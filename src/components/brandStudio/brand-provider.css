@@ -1,0 +1,10 @@
+/* Provider files remain their own original artwork even when preview logo looks are selected. */
+.bs-page .ce-logo-provider .ce-logo-img {
+  filter: none !important;
+  transform: none !important;
+  background: none !important;
+  border-radius: 0;
+  object-fit: contain;
+}
+.bs-page .ce-poster-brand .ce-logo-provider { align-self: flex-end; }
+.bs-page .ce-logo-known img[data-tone="original"] { filter: none; border-radius: 0; }

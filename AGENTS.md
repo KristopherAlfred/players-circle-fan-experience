@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Players Circle fan app (extracted from "Homecoming Gathering Guide")
+- This app is the fan-facing frontend only; PlayersOS dashboards, Admin, Athlete Creator and Brand Studio live in separate apps. Why: Architecture v3 four-app split.
+- Never create a database, Lovable Cloud project or copied records here; data comes only from the company-owned backend via the controlled migration. Why: single source of truth across all four apps.
+- `src/integrations/supabase/client.ts` is a deliberate disconnected stub returning BACKEND_PENDING; replace it only when the company backend contract is connected, and flip `BACKEND_CONNECTED` in `src/lib/backend/connection.ts`. Why: makes every unconnected path visibly pending instead of faking data.
+- Preserved source components (experience, circleEvents, templates) must not be redesigned; tsconfig keeps the source's looser strictness flags so they compile unchanged. Why: design preservation requirement (§11).

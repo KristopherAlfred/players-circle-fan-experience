@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "updatedAt": "2026-07-13T00:00:00.000Z",
+  "heroEnabled": true,
+  "widgets": [
+    {
+      "id": "videos",
+      "type": "videos",
+      "title": "EXCLUSIVE\nVIDEOS",
+      "imageSrc": "/images/dameexclusive.png?v=2",
+      "linkTo": "/access/videos",
+      "enabled": true,
+      "order": 0,
+      "imageFit": "half",
+      "cardClassName": "member-card-videos-gradient",
+      "showPlay": true
+    },
+    {
+      "id": "news",
+      "type": "news",
+      "title": "LATEST NEWS\n& UPDATES",
+      "imageSrc": "/images/dametimenewshome.png?v=4",
+      "linkTo": "/access/latest-news",
+      "enabled": true,
+      "order": 1,
+      "imageFit": "half",
+      "cardClassName": "member-card-drops-gradient"
+    },
+    {
+      "id": "events",
+      "type": "events",
+      "title": "EVENTS &\nGIVEAWAYS",
+      "imageSrc": "/images/eventsbackground.png",
+      "linkTo": "/access/events",
+      "enabled": true,
+      "order": 2,
+      "imageFit": "full",
+      "cardClassName": "member-card-events-gradient",
+      "showLock": true
+    },
+    {
+      "id": "music",
+      "type": "music",
+      "title": "DAME\nD.O.L.L.A\nMUSIC",
+      "imageSrc": "/images/damedollamusichome.png?v=13",
+      "linkTo": "/access/music",
+      "enabled": true,
+      "order": 3,
+      "imageFit": "half",
+      "cardClassName": "member-card-music-gradient",
+      "showMusicBars": true
+    }
+  ]
+}
