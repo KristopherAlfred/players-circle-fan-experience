@@ -15,7 +15,6 @@ import { Route as AppSlugRouteImport } from './routes/app.$slug'
 import { Route as BioLinkHandleRouteImport } from './routes/bio-link.$handle'
 import { Route as EIdRouteImport } from './routes/e.$id'
 import { Route as FanAppSlugRouteImport } from './routes/fan-app.$slug'
-import { Route as PreviewTemplateIdRouteImport } from './routes/preview.$templateId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -47,11 +46,6 @@ const FanAppSlugRoute = FanAppSlugRouteImport.update({
   path: '/fan-app/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PreviewTemplateIdRoute = PreviewTemplateIdRouteImport.update({
-  id: '/preview/$templateId',
-  path: '/preview/$templateId',
-  getParentRoute: () => rootRouteImport,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -60,7 +54,6 @@ export interface FileRoutesByFullPath {
   '/bio-link/$handle': typeof BioLinkHandleRoute
   '/e/$id': typeof EIdRoute
   '/fan-app/$slug': typeof FanAppSlugRoute
-  '/preview/$templateId': typeof PreviewTemplateIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -69,7 +62,6 @@ export interface FileRoutesByTo {
   '/bio-link/$handle': typeof BioLinkHandleRoute
   '/e/$id': typeof EIdRoute
   '/fan-app/$slug': typeof FanAppSlugRoute
-  '/preview/$templateId': typeof PreviewTemplateIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -79,7 +71,6 @@ export interface FileRoutesById {
   '/bio-link/$handle': typeof BioLinkHandleRoute
   '/e/$id': typeof EIdRoute
   '/fan-app/$slug': typeof FanAppSlugRoute
-  '/preview/$templateId': typeof PreviewTemplateIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -90,7 +81,6 @@ export interface FileRouteTypes {
     | '/bio-link/$handle'
     | '/e/$id'
     | '/fan-app/$slug'
-    | '/preview/$templateId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -99,7 +89,6 @@ export interface FileRouteTypes {
     | '/bio-link/$handle'
     | '/e/$id'
     | '/fan-app/$slug'
-    | '/preview/$templateId'
   id:
     | '__root__'
     | '/'
@@ -108,7 +97,6 @@ export interface FileRouteTypes {
     | '/bio-link/$handle'
     | '/e/$id'
     | '/fan-app/$slug'
-    | '/preview/$templateId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -118,7 +106,6 @@ export interface RootRouteChildren {
   BioLinkHandleRoute: typeof BioLinkHandleRoute
   EIdRoute: typeof EIdRoute
   FanAppSlugRoute: typeof FanAppSlugRoute
-  PreviewTemplateIdRoute: typeof PreviewTemplateIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -165,13 +152,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FanAppSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/preview/$templateId': {
-      id: '/preview/$templateId'
-      path: '/preview/$templateId'
-      fullPath: '/preview/$templateId'
-      preLoaderRoute: typeof PreviewTemplateIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
   }
 }
 
@@ -182,7 +162,6 @@ const rootRouteChildren: RootRouteChildren = {
   BioLinkHandleRoute: BioLinkHandleRoute,
   EIdRoute: EIdRoute,
   FanAppSlugRoute: FanAppSlugRoute,
-  PreviewTemplateIdRoute: PreviewTemplateIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

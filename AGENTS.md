@@ -34,3 +34,4 @@ use the editor.
 - Never create a database, Lovable Cloud project or copied records here; data comes only from the company-owned backend via the controlled migration. Why: single source of truth across all four apps.
 - `src/integrations/supabase/client.ts` is a deliberate disconnected stub returning BACKEND_PENDING; replace it only when the company backend contract is connected, and flip `BACKEND_CONNECTED` in `src/lib/backend/connection.ts`. Why: makes every unconnected path visibly pending instead of faking data.
 - Preserved source components (experience, circleEvents, templates) must not be redesigned; tsconfig keeps the source's looser strictness flags so they compile unchanged. Why: design preservation requirement (§11).
+- Only the Players Circle (PlayersTV `playerstv` template) fan app is exposed; other athlete templates (Dame, Sloane, Myron, generic) must not be routed or shown. Why: user scope decision.

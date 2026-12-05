@@ -25,7 +25,7 @@ export function FanAppPublicPage() {
     (async () => {
       const record = await fetchPublicFanApp(slug);
       if (!active) return;
-      if (!record || !record.is_published) {
+      if (!record || !record.is_published || record.config.templateId !== "playerstv") {
         setState("missing");
         return;
       }
@@ -33,7 +33,7 @@ export function FanAppPublicPage() {
       setAthleteId(record.athlete_id);
       setAppName(record.app_name || record.config.brand.wordmark || "Fan app");
       setState("ready");
-      if (record.config.templateId !== "dr-myron-rolle") void registerFanAppView(slug);
+      void registerFanAppView(slug);
     })();
     return () => {
       active = false;
