@@ -2903,3 +2903,60 @@ select option,
 .fc-landing .fc-event-showcase { text-align: left; padding-top: 20px; border-top: 1px solid var(--fc-line); }
 @media(max-width:760px) { .fc-device-screen .fc-bottom-nav { bottom: calc(10px + env(safe-area-inset-bottom)); padding: 7px; } }
 @media(prefers-reduced-motion: reduce) { .fc-cinematic-poster { transition: none; } }
+
+/* Official logo sting: source artwork only, with a late C-extension reveal. */
+:root {
+  --brand-intro-background: oklch(0 0 0);
+  --brand-intro-trail: oklch(.58 .24 25);
+  --brand-intro-glow: 0 0 10px oklch(.58 .24 25 / .65);
+}
+.brand-intro { position: absolute; inset: 0; z-index: 190; display: grid; place-items: center; overflow: hidden; background: var(--brand-intro-background); color: var(--fc-light); }
+.brand-intro-scene { position: relative; width: 300px; max-width: 88%; height: 180px; }
+.brand-intro-final { position: absolute; left: 0; top: 50%; width: 100%; height: auto; transform: translateY(-50%); opacity: 0; }
+.brand-intro-symbol { position: absolute; width: 76px; height: 122px; left: calc(50% - 38px); top: calc(50% - 61px); opacity: 0; }
+.brand-intro-symbol-art { position: relative; width: 100%; height: 100%; }
+.brand-intro-symbol-art>img { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.brand-intro-c { clip-path: polygon(0 0,100% 0,100% 57%,80% 70%,55% 74%,30% 71%,10% 62%,0 54%); }
+.brand-intro-complete-symbol { opacity: 0; clip-path: inset(0 0 28% 0); }
+.brand-intro-trail { position: absolute; width: 240px; height: 124px; top: calc(50% - 62px); left: calc(50% - 120px); opacity: 0; }
+.brand-intro-trail i { position: absolute; inset: 0; border: 1px solid transparent; border-top-color: var(--brand-intro-trail); border-right-color: var(--brand-intro-trail); border-radius: 50%; box-shadow: var(--brand-intro-glow); }
+.brand-intro-trail i:nth-child(2) { inset: 5px; opacity: .65; }
+.brand-intro-trail i:nth-child(3) { inset: -5px; opacity: .3; }
+.brand-intro-running .brand-intro-symbol { animation: brand-c-orbit 2.8s linear both; }
+.brand-intro-running .brand-intro-c { animation: brand-c-hide 2.8s linear both; }
+.brand-intro-running .brand-intro-complete-symbol { animation: brand-pin-complete 2.8s ease both; }
+.brand-intro-running .brand-intro-final { animation: brand-logo-resolve 2.8s ease both; }
+.brand-intro-running .brand-intro-trail { animation: brand-trail-reveal 2.8s linear both; }
+.brand-intro-running .brand-intro-trail i { animation: brand-trail-spin .16s linear infinite; }
+.brand-intro .brand-intro-skip { position: absolute; right: 20px; bottom: 32px; color: var(--fc-light); background: var(--fc-glass); border: 1px solid var(--fc-line); box-shadow: var(--fc-glass-shadow); font-size: 11px; }
+@keyframes brand-c-orbit {
+  0%, 7% { opacity: 0; transform: translate(0,0) scale(.8); }
+  14%, 21% { opacity: 1; transform: translate(0,0) scale(1); }
+  25% { transform: translate(105px,0) rotate(20deg); }
+  28% { transform: translate(0,48px) rotate(90deg); }
+  31% { transform: translate(-105px,0) rotate(180deg); }
+  34% { transform: translate(0,-48px) rotate(270deg); }
+  37% { transform: translate(105px,0) rotate(360deg); }
+  40% { transform: translate(0,48px) rotate(450deg); }
+  43% { transform: translate(-105px,0) rotate(540deg); }
+  46% { transform: translate(0,-48px) rotate(630deg); }
+  49% { transform: translate(105px,0) rotate(720deg); }
+  52% { transform: translate(0,48px) rotate(810deg); }
+  55% { transform: translate(-105px,0) rotate(900deg); }
+  58% { transform: translate(0,-48px) rotate(990deg); }
+  62% { opacity: 1; transform: translate(0,0) rotate(1080deg) scale(1); }
+  69% { opacity: 1; transform: translate(0,0) rotate(1080deg) scale(.8); }
+  81% { opacity: 1; transform: translate(-5.5px,0) rotate(1080deg) scale(.5); }
+  85%, 100% { opacity: 0; transform: translate(-5.5px,0) rotate(1080deg) scale(.5); }
+}
+.brand-intro-players .brand-intro-symbol-art { --brand-landing-offset: 39px; }
+.brand-intro-players.brand-intro-running .brand-intro-symbol-art { animation: brand-players-position 2.8s ease both; }
+@keyframes brand-players-position { 0%, 69% { transform: translate(0); } 81%, 100% { transform: translate(78px) scale(.75); } }
+@keyframes brand-c-hide { 0%, 62% { opacity: 1; } 68%, 100% { opacity: 0; } }
+@keyframes brand-pin-complete { 0%, 62% { opacity: 0; clip-path: inset(0 0 28% 0); } 64% { opacity: 1; clip-path: inset(0 0 28% 0); } 71%, 100% { opacity: 1; clip-path: inset(0); } }
+@keyframes brand-logo-resolve { 0%, 72% { opacity: 0; filter: blur(3px); } 83%, 100% { opacity: 1; filter: blur(0); } }
+@keyframes brand-trail-reveal { 0%, 23% { opacity: 0; } 27%, 57% { opacity: .65; } 63%, 100% { opacity: 0; } }
+@keyframes brand-trail-spin { to { transform: rotate(360deg); } }
+.brand-intro-reduced .brand-intro-symbol, .brand-intro-reduced .brand-intro-trail { display: none; }
+.brand-intro-reduced .brand-intro-final { animation: none; opacity: 1; }
+@media(prefers-reduced-motion: reduce) { .brand-intro-symbol, .brand-intro-trail { display: none; } .brand-intro-running .brand-intro-final { animation: none; opacity: 1; } }

@@ -1,3 +1,4 @@
+import { BrandIntro } from "@/components/fancircle/BrandIntro";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "@/lib/router-compat";
 import { Loader2, Lock } from "lucide-react";
@@ -74,6 +75,7 @@ export function FanAppPublicPage() {
 export function FanAppRuntime({ experience, athleteId, appSlug, enterPreview = false, previewLanding = false }: { experience: ExperienceConfig; athleteId: string | null; appSlug: string; enterPreview?: boolean; previewLanding?: boolean }) {
   // Mount the app once — phone layout or desktop frame — never both, so heavy media
   // (video, the 3D globe) loads a single time.
+  const [intro, setIntro] = useState(true);
   const [isDesktop, setIsDesktop] = useState(false);
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 768px)");
@@ -124,6 +126,7 @@ export function FanAppRuntime({ experience, athleteId, appSlug, enterPreview = f
         if (Math.abs(distance) > 64 && pageKey !== "landing" && pageKey !== "youreIn") navigateBySwipe(distance < 0 ? 1 : -1);
       }}
     >
+      {intro && appSlug === "players-circle" && <BrandIntro brand="players" onComplete={() => setIntro(false)} />}
       <FanAppPageView experience={experience} pageKey={pageKey} onNavigate={setPageKey} onCta={onCta} athleteId={athleteId} appSlug={appSlug} />
       {unlock && pageKey === "landing" && experience.templateId !== "dr-myron-rolle" ? (
         <JoinAuthSheet

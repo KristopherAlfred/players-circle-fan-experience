@@ -1,0 +1,51 @@
+import { useEffect, useState } from "react";
+import { SkipForward } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import fanLogo from "@/assets/fancircle/fancircle-logo.png.asset.json";
+import playersLogo from "@/assets/playerscircle-upload-logo.png.asset.json";
+
+import fanSymbol from "@/assets/brand-intro/fancircle-red-symbol.png.asset.json";
+import playersSymbol from "@/assets/brand-intro/playerscircle-red-symbol.png.asset.json";
+
+const artwork = {
+  fan: { symbol: fanSymbol.url, url: fanLogo.url, name: "FanCircle", height: 503, x: 804, y: 58, width: 243, markHeight: 390 },
+  players: { symbol: playersSymbol.url, url: playersLogo.url, name: "PlayersCircle", height: 376, x: 1086, y: 43, width: 182, markHeight: 292 },
+};
+
+/** Animate slices of the official raster, never recreate its type or red artwork. */
+export function BrandIntro({ brand = "fan", onComplete }: { brand?: "fan" | "players"; onComplete: () => void }) {
+  const logo = artwork[brand];
+  const [ready, setReady] = useState(false);
+  const [reduced, setReduced] = useState(false);
+  useEffect(() => {
+    const image = new Image();
+    image.onload = () => setReady(true);
+    image.onerror = onComplete;
+    image.src = logo.url;
+    if (image.complete && image.naturalWidth > 0) setReady(true);
+    return () => { image.onload = null; image.onerror = null; };
+  }, [logo.url, onComplete]);
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => setReduced(media.matches);
+    sync(); media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, []);
+  useEffect(() => {
+    if (!ready) return;
+    const timeout = window.setTimeout(onComplete, reduced ? 650 : 2800);
+    return () => window.clearTimeout(timeout);
+  }, [ready, reduced, onComplete]);
+  return <div className={`brand-intro brand-intro-${brand}${ready ? " brand-intro-running" : ""}${reduced ? " brand-intro-reduced" : ""}`} role="region" aria-label={`${logo.name} intro`}>
+    <div className="brand-intro-scene" aria-hidden="true">
+      <div className="brand-intro-trail"><i /><i /><i /></div>
+      <div className="brand-intro-symbol"><div className="brand-intro-symbol-art">
+        <img src={logo.symbol} alt="" className="brand-intro-c" />
+        <img src={logo.symbol} alt="" className="brand-intro-complete-symbol" />
+      </div></div>
+      <img className="brand-intro-final" src={logo.url} alt="" onLoad={() => setReady(true)} onError={onComplete} />
+    </div>
+    <Button variant="ghost" size="sm" className="brand-intro-skip" onClick={onComplete}><SkipForward size={14} />Skip intro</Button>
+    <span className="sr-only">{logo.name}</span>
+  </div>;
+}

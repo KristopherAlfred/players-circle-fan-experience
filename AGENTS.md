@@ -47,3 +47,5 @@ use the editor.
 - Keep FanCircle landing at / and its social feed at /feed; theme only the scoped FanCircle shell and leave preserved athlete/event styles independent. Why: matching brand entry must not redesign the approved premium experience.
 
 - FanCircle discovery references canonical preview event IDs through a shared browser-safe presentation selector; city filters never relabel national previews as local. Why: event-first layouts must preserve destinations and disconnected-data honesty.
+
+- Brand intro animation crops the existing official logo image into motion layers and resolves to that untouched image; never rebuild logo typography or symbols. Why: reusable launch motion must preserve exact brand artwork.
