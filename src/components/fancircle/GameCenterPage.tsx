@@ -50,7 +50,7 @@ export function GameCenterPage({ league, eventId }: { league: string; eventId: s
         {game[k].logo && <img src={game[k].logo} alt="" />}<strong>{game[k].abbr}</strong><small>{game[k].name}</small>
         {game.state !== "pre" && <b>{game[k].score}</b>}{i === 0 && <span className="fc-game-vs">VS</span>}
       </div>)}</div>
-      <small className="fc-muted">Scores from ESPN · refresh every 30s</small>
+      <small className="fc-muted">Updates every 30 secs</small>
     </div>
 
     <div className="fc-rail-heading"><h2><PlayCircle size={16} /> Highlights</h2></div>
@@ -58,7 +58,7 @@ export function GameCenterPage({ league, eventId }: { league: string; eventId: s
     {data.highlights.length ? <div className="fc-game-highlights">{data.highlights.map(h => <button type="button" key={h.id} onClick={() => h.video ? setPlayingVideo(h) : h.link && window.open(h.link, "_blank", "noopener")} className="fc-game-highlight">
       {h.thumb && <img src={h.thumb} alt="" loading="lazy" />}<PlayCircle className="fc-game-play" /><span>{h.title}</span>
     </button>)}</div> : <p className="fc-muted fc-game-empty">No highlights posted yet for this game.</p>}
-    <a className="fc-game-espn" href={data.link} target="_blank" rel="noopener noreferrer">Full game coverage on ESPN <ExternalLink size={12} /></a>
+    <a className="fc-game-espn" href={data.link} target="_blank" rel="noopener noreferrer">Full game coverage <ExternalLink size={12} /></a>
 
     <div className="fc-rail-heading"><h2><Users size={16} /> Join a team circle</h2></div>
     <div className="fc-game-circles">{sides.map(k => { const c = circles[k]; const joined = c ? preview.joined.includes(c.circleId) : false; return <div key={k} className="fc-game-circle">
