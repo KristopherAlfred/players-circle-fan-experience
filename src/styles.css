@@ -4042,3 +4042,22 @@ select option,
 .fc-chat-input button { border-radius: 50%; flex-shrink: 0; }
 .fc-chat-locked { display: grid; justify-items: center; gap: 8px; margin: 12px; padding: 28px 18px; text-align: center; border-radius: 24px; border: 1px solid color-mix(in oklab, white 12%, transparent); background: color-mix(in oklab, white 5%, transparent); backdrop-filter: blur(22px); }
 .fc-chat-locked p { font-size: 12px; opacity: .7; }
+
+/* ===== Team-themed profiles: each team's colors drive the glass ===== */
+.fc-app .fc-team-themed { --team-glow: color-mix(in oklab, var(--team) 60%, var(--team-accent) 40%); --team-lift: color-mix(in oklab, var(--team) 65%, white 35%); --primary: var(--team-lift); position: relative; isolation: isolate; background: radial-gradient(120% 60% at 0% 30%, color-mix(in oklab, var(--team) 38%, transparent), transparent 60%), radial-gradient(90% 50% at 100% 70%, color-mix(in oklab, var(--team-accent) 18%, transparent), transparent 65%), black; }
+.fc-app .fc-team-themed .fc-team-cover::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, transparent 35%, color-mix(in oklab, var(--team) 45%, transparent) 75%, black); mix-blend-mode: normal; }
+.fc-app .fc-team-themed .fc-team-intro { border-color: color-mix(in oklab, var(--team-accent) 35%, transparent); background: linear-gradient(160deg, color-mix(in oklab, var(--team) 30%, transparent), color-mix(in oklab, black 60%, transparent) 70%); box-shadow: inset 0 1px 0 color-mix(in oklab, var(--team-accent) 40%, transparent), 0 30px 60px -30px var(--team-glow); }
+.fc-app .fc-team-themed .fc-team-intro h1 { background: linear-gradient(100deg, white 40%, var(--team-accent)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.fc-app .fc-team-themed .fc-eyebrow { color: var(--team-accent); letter-spacing: .14em; }
+.fc-app .fc-team-themed .fc-team-identity-logo { background: color-mix(in oklab, white 92%, var(--team-accent)); padding: 8px; border-radius: 20px; box-shadow: 0 0 0 1px color-mix(in oklab, var(--team-accent) 50%, transparent), 0 12px 30px -10px var(--team-glow); }
+.fc-app .fc-team-themed .fc-team-profile-actions button:not([aria-pressed="true"]) { background: linear-gradient(135deg, var(--team-lift), var(--team)); border: 1px solid color-mix(in oklab, var(--team-accent) 50%, transparent); color: white; box-shadow: 0 10px 26px -10px var(--team-glow); }
+.fc-app .fc-team-themed .fc-team-tabs { border-color: color-mix(in oklab, var(--team-accent) 25%, transparent); }
+.fc-app .fc-team-themed .fc-team-tabs > button.fc-active { background: linear-gradient(135deg, var(--team-lift), var(--team)); color: white; box-shadow: 0 8px 22px -8px var(--team-glow), inset 0 1px 0 color-mix(in oklab, var(--team-accent) 60%, transparent); }
+.fc-app .fc-team-themed .fc-team-content { padding: 4px 12px 24px; }
+.fc-app .fc-team-themed .fc-team-content > h2 { margin: 8px 4px 0; font-size: 20px; background: linear-gradient(100deg, white, var(--team-accent)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.fc-app .fc-team-themed .fc-team-content > .fc-muted { margin: 2px 4px 12px; }
+.fc-app .fc-team-themed :is(.fc-social-post, .fc-reference-event, .fc-circle-row, .fc-empty) { border-color: color-mix(in oklab, var(--team-accent) 22%, transparent); }
+.fc-app .fc-team-themed .fc-social-avatar { background: linear-gradient(135deg, var(--team-lift), var(--team)); box-shadow: 0 0 0 2px var(--team-accent); }
+.fc-app .fc-team-themed .fc-social-actions button[aria-pressed="true"] { color: var(--team-accent); }
+.fc-app .fc-team-themed .fc-team-content > a, .fc-app .fc-team-themed .fc-team-content > button { width: 100%; border-radius: 999px; border-color: color-mix(in oklab, var(--team-accent) 35%, transparent); background: color-mix(in oklab, var(--team) 20%, transparent); backdrop-filter: blur(18px); }
+@media (hover: hover) { .fc-app .fc-team-themed :is(.fc-social-post, .fc-reference-event):hover { border-color: var(--team-accent); box-shadow: 0 22px 46px -22px var(--team-glow); } }

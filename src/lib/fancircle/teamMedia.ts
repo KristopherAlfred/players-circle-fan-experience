@@ -51,3 +51,14 @@ export function teamPosts(team: TeamProfile): SocialPostPreview[] {
 }
 export function postsForTeamIds(ids: string[]) { return ids.flatMap(id => { const t = teamById(id); return t ? teamPosts(t) : []; }); }
 export const reactionPhoto = reaction.url;
+
+/** Secondary team accents for themed profiles; default is a light tint of the primary. */
+const TEAM_ACCENTS: Record<string, string> = {
+  "team-baylor-bears": "#ffb81c", "team-dallas-cowboys": "#869397", "team-los-angeles-lakers": "#fdb927", "team-kansas-city-chiefs": "#ffb612",
+  "team-chicago-bears": "#c83803", "team-philadelphia-eagles": "#a5acaf", "team-golden-state-warriors": "#1d428a", "team-chicago-cubs": "#cc3433",
+  "team-texas-longhorns": "#ffffff", "team-notre-dame-fighting-irish": "#c99700", "team-green-bay-packers": "#ffb612", "team-pittsburgh-steelers": "#ffb612",
+};
+export function teamTheme(team: TeamProfile) {
+  const primary = `#${team.color || "c8102e"}`;
+  return { "--team": primary, "--team-accent": TEAM_ACCENTS[team.id] ?? `color-mix(in oklab, ${primary} 45%, white)` } as React.CSSProperties;
+}
