@@ -678,6 +678,12 @@
 @media (hover:none){.ptv-guide-card:active{transform:translateY(-3px) scale(.985)}}
 .ptv-watch-more{margin-top:10px}
 
+.ptv-show-rail{align-items:flex-start}
+.ptv-show-rail .ptv-rail-card{display:flex;flex-direction:column;align-items:stretch}
+.ptv-show-rail .ptv-rail-media{width:100%;aspect-ratio:3/4;flex-shrink:0}
+.ptv-show-rail .ptv-rail-card h2{min-height:2.6em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.ptv-show-rail .ptv-rail-card p{min-height:4.2em}
+.ptv-show-rail .ptv-rail-card:hover{transform:none}
 .ptv-rail-media.ptv-guide-img{border-radius:14px}
 .ptv-rail-card:hover .ptv-guide-img{border-color:rgba(229,9,20,.7);box-shadow:0 20px 38px -16px rgba(229,9,20,.6),0 0 0 1px rgba(229,9,20,.45)}
 .ptv-rail-card:hover .ptv-guide-main{transform:scale(1.05);filter:brightness(1.08) saturate(1.06)}
