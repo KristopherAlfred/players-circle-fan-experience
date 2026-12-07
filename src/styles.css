@@ -4025,3 +4025,20 @@ select option,
 @media (prefers-reduced-motion: reduce) {
   .fc-app *, .fc-app *::after { animation: none !important; transition: none !important; }
 }
+
+/* Group chat */
+.fc-chat { display: grid; gap: 10px; padding: 12px; }
+.fc-chat-list { display: grid; gap: 10px; max-height: 380px; overflow-y: auto; padding: 12px; border-radius: 24px; border: 1px solid color-mix(in oklab, white 12%, transparent); background: linear-gradient(165deg, color-mix(in oklab, white 7%, transparent), color-mix(in oklab, black 55%, transparent)); backdrop-filter: blur(24px) saturate(160%); }
+.fc-chat-msg { display: flex; gap: 8px; align-items: flex-end; max-width: 85%; animation: fc-chat-in .3s ease-out both; }
+@keyframes fc-chat-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.fc-chat-msg > div { padding: 8px 12px; border-radius: 18px 18px 18px 6px; background: color-mix(in oklab, white 10%, transparent); border: 1px solid color-mix(in oklab, white 12%, transparent); }
+.fc-chat-msg small { display: block; font-size: 9px; opacity: .65; margin-bottom: 2px; }
+.fc-chat-msg p { font-size: 12px; line-height: 1.4; margin: 0; }
+.fc-chat-mine { margin-left: auto; flex-direction: row-reverse; }
+.fc-chat-mine > div { border-radius: 18px 18px 6px 18px; background: linear-gradient(180deg, color-mix(in oklab, var(--primary) 85%, white 8%), var(--primary)); color: white; border-color: transparent; box-shadow: 0 8px 20px -10px var(--primary); }
+.fc-chat-avatar { display: grid; place-items: center; width: 26px; height: 26px; flex-shrink: 0; border-radius: 50%; font-size: 11px; font-weight: 700; color: white; background: linear-gradient(135deg, var(--primary), color-mix(in oklab, var(--primary) 45%, black)); }
+.fc-chat-input { display: flex; gap: 8px; align-items: center; padding: 5px 5px 5px 16px; border-radius: 999px; border: 1px solid color-mix(in oklab, white 14%, transparent); background: color-mix(in oklab, white 6%, transparent); backdrop-filter: blur(20px); }
+.fc-chat-input input { flex: 1; min-width: 0; background: transparent; border: 0; outline: 0; font-size: 12px; color: inherit; }
+.fc-chat-input button { border-radius: 50%; flex-shrink: 0; }
+.fc-chat-locked { display: grid; justify-items: center; gap: 8px; margin: 12px; padding: 28px 18px; text-align: center; border-radius: 24px; border: 1px solid color-mix(in oklab, white 12%, transparent); background: color-mix(in oklab, white 5%, transparent); backdrop-filter: blur(22px); }
+.fc-chat-locked p { font-size: 12px; opacity: .7; }
