@@ -3,6 +3,22 @@
 // Chrome) require before they allow playback with sound.
 let element: HTMLVideoElement | null = null;
 let primed: Promise<void> | null = null;
+let entryActive = false;
+const listeners = new Set<() => void>();
+const notify = () => listeners.forEach(l => l());
+
+/** True from the Enter tap until the intro finishes; survives route remounts. */
+export function isIntroEntryActive(): boolean { return entryActive; }
+export function subscribeIntroEntry(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => { listeners.delete(listener); };
+}
+export function endIntroEntry(): void {
+  element?.pause();
+  if (!entryActive) return;
+  entryActive = false;
+  notify();
+}
 
 export function getIntroVideo(src: string): HTMLVideoElement {
   if (!element) {
@@ -25,6 +41,8 @@ export function getIntroVideo(src: string): HTMLVideoElement {
 /** Call synchronously from the Enter tap. */
 export function primeIntroVideo(src: string): void {
   const video = getIntroVideo(src);
+  entryActive = true;
+  notify();
   try { video.currentTime = 0; } catch { /* not loaded yet */ }
   video.muted = false;
   video.volume = 1;

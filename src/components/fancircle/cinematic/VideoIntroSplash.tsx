@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import videoAsset from '@/assets/cinematic-intro/fancircle-final-intro.mp4.asset.json';
-import { getIntroVideo, takePrimedPlayback } from '@/lib/fancircle/introVideoPlayer';
+import { endIntroEntry, getIntroVideo, isIntroEntryActive, takePrimedPlayback } from '@/lib/fancircle/introVideoPlayer';
 import { hasSeenVideoIntro, markVideoIntroSeen } from '@/lib/fancircle/videoIntroSession';
 
 export const VIDEO_START_TIMEOUT_MS = 15000;
@@ -14,6 +14,7 @@ export function VideoIntroSplash({ onComplete }: { onComplete: () => void }) {
     if (completed.current) return;
     completed.current = true;
     markVideoIntroSeen();
+    endIntroEntry();
     completeCallback.current();
   });
   const [active, setActive] = useState(false);
@@ -21,7 +22,7 @@ export function VideoIntroSplash({ onComplete }: { onComplete: () => void }) {
 
   useEffect(() => {
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (hasSeenVideoIntro() || preference.matches) {
+    if ((hasSeenVideoIntro() && !isIntroEntryActive()) || preference.matches) {
       finish.current();
       return;
     }
