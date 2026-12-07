@@ -62,3 +62,5 @@ use the editor.
 
 - Team profiles use a verified static identity/asset catalog, explicit canonical-content associations, and separate in-memory team follows; never read source sample member totals as followers or infer event affiliations from city/name. Why: honest team discovery without backend writes or automatic community enrollment.
 - Team directory filters and profile tabs live in validated URL search state; use the shared event-card component for both team pages and discovery. Why: shareable team views and identical premium access gates without circular component imports.
+
+- The landing background player is a muted, looping, decorative sibling of the phone app, independent from the cinematic Enter intro; pause for hidden tabs/reduced motion and retain a poster fallback. Why: full-screen motion stays behind scrolling glass content without interfering with gesture-started intro playback.

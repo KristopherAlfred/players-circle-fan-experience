@@ -2,8 +2,6 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRight, ChevronRight, Compass, MessageCircle, Users, Crown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import logo from "@/assets/fancircle/fancircle-logo.png.asset.json";
-import video from "@/assets/videos/playerstv_sizzle.mp4.asset.json";
-import poster from "@/assets/videos/playerstv_sizzle_poster.jpg.asset.json";
 import fans from "@/assets/community/fans_celebrating.jpg.asset.json";
 
 import { EventShowcase } from "./EventShowcase";
@@ -13,7 +11,6 @@ import introVideoAsset from '@/assets/cinematic-intro/fancircle-final-intro.mp4.
 
 export function FanCircleLanding() {
   return <div className="fc-landing">
-    <div className="fc-landing-film"><video src={video.url} poster={poster.url} autoPlay muted loop playsInline aria-label="PlayersTV sports and culture" /><div /></div>
     <section className="fc-landing-copy">
       <h1><img src={logo.url} alt="FanCircle" /></h1>
       <p className="fc-landing-byline">BY PLAYERSTV</p>

@@ -2829,7 +2829,7 @@ select option,
 .fc-app .fc-notice button { color: var(--fc-light); }
 .fc-app .fc-cover>button, .fc-app .fc-attached button { background-color: var(--fc-dark-surface); }
 .fc-app-landing .fc-header, .fc-app-landing .fc-bottom-nav, .fc-app-landing .fc-left, .fc-app-landing .fc-right { display: none; }
-.fc-landing { position: relative; min-height: 100%; background: var(--fc-canvas); overflow: hidden; }
+.fc-landing { position: relative; min-height: 100%; background: transparent; overflow: hidden; }
 .fc-landing-film { position: absolute; inset: 0 0 auto; height: 385px; }
 .fc-landing-film video { width: 100%; height: 100%; object-fit: cover; }
 .fc-landing-film>div { position: absolute; inset: 0; background: var(--fc-film-shade); }
@@ -3683,3 +3683,15 @@ select option,
 .fc-team-tile:hover { border-color: var(--fc-red); }
 .fc-reference-filters select { min-width: 0; width: 96px; background: var(--fc-glass); border: 1px solid var(--fc-line); border-radius: 8px; color: var(--fc-ink); font-size: 11px; padding: 6px; }
 .fc-team-tags a { display: inline-flex; align-items: center; gap: 4px; padding: 6px 9px; border: 1px solid var(--fc-line); border-radius: 6px; background: var(--fc-glass); font-size: 11px; }
+
+/* Landing-only motion layer, pinned to the phone rather than its scrolling content. */
+:root { --fc-landing-scrim: linear-gradient(180deg, oklch(.04 0 0 / .16), oklch(.04 0 0 / .38) 38%, oklch(.04 0 0 / .8)); }
+.fc-landing-background { position: absolute; inset: 0; pointer-events: none; overflow: hidden; background: var(--fc-black); }
+.fc-landing-background>video, .fc-landing-background>img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.fc-landing-background-glass { position: absolute; inset: 0; background: var(--fc-landing-scrim); backdrop-filter: blur(2px); }
+.fc-device-screen .fc-app-landing, .fc-device-screen .fc-app-landing .fc-layout, .fc-device-screen .fc-app-landing .fc-main { background: transparent; position: relative; }
+.fc-app-landing .fc-landing-copy { color: var(--fc-light); }
+.fc-app-landing .fc-landing-perks { gap: 8px; }
+.fc-app-landing .fc-landing-perks>div { padding: 14px 5px; border: 1px solid var(--fc-liquid-edge); border-radius: 8px; background: var(--fc-liquid-glass); box-shadow: var(--fc-glass-shadow); backdrop-filter: blur(16px); min-height: 105px; }
+.fc-app-landing .fc-landing-copy>small, .fc-app-landing .fc-landing-perks span, .fc-app-landing .fc-landing-byline { color: var(--fc-light); }
+@media(prefers-reduced-motion: reduce) { .fc-landing-background>video { visibility: hidden; } }
