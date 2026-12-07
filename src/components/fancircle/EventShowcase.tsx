@@ -12,7 +12,7 @@ function EventLink({ event, children, className }: { event: DiscoveryEvent; chil
     : <ExclusiveEventLink id={event.id} className={className}>{children}</ExclusiveEventLink>;
 }
 
-export function EventShowcase({ kind = "all", compact = false }: { kind?: string; compact?: boolean }) {
+export function EventShowcase({ kind = "all", compact = false }: { kind?: "all" | "community" | "premium"; compact?: boolean }) {
   const [query, setQuery] = useState("");
   const [city, setCity] = useState("Chicago");
   const [selected, setSelected] = useState(0);

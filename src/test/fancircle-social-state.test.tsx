@@ -47,4 +47,11 @@ describe("Independent fan actions", () => {
     expect(result.current.membership).toBe("visitor");
     expect(result.current.booking.status).toBe("draft");
   });
+  it("uses the same joined state when joining and leaving any circle", () => {
+    const { result } = renderHook(useFanCirclePreview, { wrapper: FanCirclePreviewProvider });
+    act(() => result.current.toggleJoin("fan-circle-team-new-orleans-pelicans"));
+    expect(result.current.joined).toEqual(["fan-circle-team-new-orleans-pelicans"]);
+    act(() => result.current.toggleJoin("fan-circle-team-new-orleans-pelicans"));
+    expect(result.current.joined).toEqual([]);
+  });
 });

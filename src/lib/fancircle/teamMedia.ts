@@ -1,5 +1,6 @@
 import { teamById, type TeamProfile } from "./teamCatalog";
 import { WATCH_PARTIES, watchPartyById, type WatchPartyPreview } from "./watchParties";
+import { watchPartyDiscoveryEvent } from "./eventDiscovery";
 import baylorCover from "@/assets/fancircle/teams/baylor-cover.jpg.asset.json";
 import baylorWatch from "@/assets/fancircle/teams/baylor-watch.jpg.asset.json";
 import baylorTailgate from "@/assets/fancircle/teams/baylor-tailgate.jpg.asset.json";
@@ -34,6 +35,7 @@ export function teamWatchParty(team: TeamProfile): WatchPartyPreview {
   const city = team.place.split(",")[0] ?? team.place;
   return { id: `team-party-${team.id}`, title: `${team.name} Watch Party`, team: team.name, city: team.place, host: `${team.name} Fans in ${city}`, venue: "Sample venue", image: TAILORED[team.id]?.party || LEAGUE_MEDIA[team.league]?.party || teamCover(team), logo: team.logo, sound: "Game audio on", reserved: 40, rsvps: 24, canonical: false };
 }
+export function teamDiscoveryEvent(team: TeamProfile) { return watchPartyDiscoveryEvent(teamWatchParty(team)); }
 export function anyWatchPartyById(id: string) {
   const direct = watchPartyById(id); if (direct) return direct;
   if (!id.startsWith("team-party-")) return undefined;

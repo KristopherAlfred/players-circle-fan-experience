@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findDiscoveryEvents } from "@/lib/fancircle/eventDiscovery";
+import { DISCOVERY_EVENTS, filterDiscoveryEvents, findDiscoveryEvents } from "@/lib/fancircle/eventDiscovery";
 
 describe("local event discovery", () => {
   it("shows Chicago's preview first without presenting Texas events as local", () => {
@@ -24,5 +24,42 @@ describe("local event discovery", () => {
   });
   it("retains canonical event IDs when browsing every city", () => {
     expect(findDiscoveryEvents("travis", "All cities").map(event => event.id)).toEqual(["travis-kelce-meet-and-greet"]);
+  });
+});
+
+describe("connected Calendar, Explore and Map filters", () => {
+  it("keeps every catalog ID unique across all three views", () => {
+    expect(new Set(DISCOVERY_EVENTS.map(event => event.id)).size).toBe(DISCOVERY_EVENTS.length);
+  });
+  it("filters Free only to explicitly free events", () => {
+    const events = filterDiscoveryEvents({ freeOnly: true });
+    expect(events.every(event => event.isFree === true)).toBe(true);
+    expect(events.map(event => event.id)).toContain("damian-lillard-dallas-meet-and-greet");
+    expect(events.map(event => event.id)).not.toContain("travis-kelce-meet-and-greet");
+  });
+  it("filters Watch Parties across public and premium previews", () => {
+    const events = filterDiscoveryEvents({ watchPartiesOnly: true });
+    expect(events.every(event => event.isWatchParty)).toBe(true);
+    expect(events.map(event => event.id)).toContain("baylor-watch-party");
+  });
+  it("filters Restaurants without implying live venue availability", () => {
+    const events = filterDiscoveryEvents({ restaurantsOnly: true });
+    expect(events.length).toBeGreaterThan(0);
+    expect(events.every(event => event.isRestaurant)).toBe(true);
+    expect(events.every(event => /not confirmed|pending/.test(event.status.toLowerCase()))).toBe(true);
+  });
+  it("filters the Baylor team to its canonical Players Circle preview", () => {
+    expect(filterDiscoveryEvents({ team: "Baylor Bears" }).map(event => event.id)).toEqual(["baylor-watch-party"]);
+  });
+  it("filters Tennis independently from league sports", () => {
+    expect(filterDiscoveryEvents({ sport: "Tennis" }).map(event => event.id)).toEqual(["sloane-stephens-tennis-clinic"]);
+  });
+  it("filters the selected calendar day", () => {
+    expect(filterDiscoveryEvents({ date: "2026-12-08" }).map(event => event.id)).toEqual(["preview-bulls-loop"]);
+  });
+  it("shows Players Circle previews without relabeling them as public", () => {
+    const events = filterDiscoveryEvents({ kind: "premium" });
+    expect(events.length).toBe(6);
+    expect(events.every(event => event.kind === "premium")).toBe(true);
   });
 });
