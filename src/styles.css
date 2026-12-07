@@ -3303,13 +3303,13 @@ select option,
 .fc-header-profile { position: absolute; left: 18px; top: 50%; transform: translateY(-50%); }
 .fc-header-profile svg { width: 23px; height: 23px; color: var(--fc-muted); }
 .fc-reference-body { padding: 16px; }
-.fc-home-cover { position: relative; height: 225px; overflow: hidden; }
+.fc-home-cover { position: relative; height: 300px; overflow: hidden; }
 .fc-home-cover>img { height: 100%; width: 100%; object-fit: cover; object-position: center 26%; }
 .fc-home-cover::after, .fc-host-cover::after { content: ''; position: absolute; inset: 0; background: var(--fc-event-scrim); pointer-events: none; }
 .fc-home-cover-copy { position: absolute; z-index: 1; bottom: 5px; left: 12px; right: 12px; text-align: center; }
 .fc-app .fc-home-cover h1 { font-size: 30px; font-style: italic; font-weight: 800; line-height: 1.12; }
 .fc-home-cover p { margin: 9px 0; font-size: 11px; color: var(--fc-light); line-height: 1.4; }
-.fc-reference-home .fc-reference-body { padding-top: 9px; }
+.fc-reference-home .fc-reference-body { padding-top: 2px; }
 .fc-reference-body .fc-event-search { height: 38px; background: var(--fc-reference-glass); border-color: var(--fc-reference-edge); }
 .fc-event-search input { min-width: 0; font-size: 11px; }
 .fc-quick-access { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 8px; margin: 14px 0 18px; }
@@ -5123,9 +5123,9 @@ select option,
 .fc-app.fc-theme-light .fc-header img { filter: none; }
 .fc-app.fc-theme-light .fc-theme-toggle button.is-active { filter: invert(1) hue-rotate(180deg); }
 
-.fc-live-scores { margin: 4px 0 18px; }
-.fc-live-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
-.fc-live-head h2 { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 800; }
+.fc-live-scores { margin: 0 0 8px; }
+.fc-live-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
+.fc-live-head h2 { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 800; }
 .fc-live-head small { font-size: 10px; opacity: .55; }
 .fc-live-dot { width: 8px; height: 8px; border-radius: 50%; background: oklch(.62 .24 27); box-shadow: 0 0 10px oklch(.62 .24 27); animation: fc-live-pulse 1.4s ease-in-out infinite; }
 @keyframes fc-live-pulse { 50% { opacity: .35; } }
