@@ -124,5 +124,5 @@ This checklist separates work already possible from work that requires PlayersTV
 
 1. **Live verification:** actual identities, live records, bucket contents, secret names, scheduled jobs, and provider settings require authorized source-backend access.
 2. **FanCircle implementation:** Deron's brief has been reviewed and the architecture is documented. Schema, UI, provider integration, and rollout remain separate and feature-flagged so they cannot block the core migration.
-3. **Staging restore and fan connection:** FanCircle Staging is created, but linking/application still requires the PlayersTV backend GitHub repository, approved company access, live-source diff, and restore-plan approval. The prepared schema package has not been linked or applied.
+3. **Staging restore and fan connection:** FanCircle Staging is created; PlayersTV selected the currently connected repository for the baseline, already tracked here. Linking/application still requires ownership/sync and authorized access verification, live-source diff and restore-plan approval. The prepared schema package has not been linked or applied.
 4. **Production cutover:** requires explicit approval, a tested rollback plan, and a controlled write pause; nothing in this preparation authorizes it.

@@ -30,9 +30,10 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Players Circle fan app (extracted from "Homecoming Gathering Guide")
-- This app is the fan-facing frontend only; PlayersOS dashboards, Admin, Athlete Creator and Brand Studio live in separate apps. Why: Architecture v3 four-app split.
+- This app is the consumer frontend only; internal dashboards, Admin, Athlete Creator and Brand Studio remain separate apps sharing the company backend. Why: prevent consumer/internal workflow coupling while preserving the four-app split.
 - Never create a database, Lovable Cloud project or copied records here; data comes only from the company-owned backend via the controlled migration. Why: single source of truth across all four apps.
 - `src/integrations/supabase/client.ts` is a deliberate disconnected stub returning BACKEND_PENDING; replace it only when the company backend contract is connected, and flip `BACKEND_CONNECTED` in `src/lib/backend/connection.ts`. Why: makes every unconnected path visibly pending instead of faking data.
 - Preserved source components (experience, circleEvents, templates) must not be redesigned; tsconfig keeps the source's looser strictness flags so they compile unchanged. Why: design preservation requirement (§11).
-- Only the Players Circle (PlayersTV `playerstv` template) fan app is exposed; other athlete templates (Dame, Sloane, Myron, generic) must not be routed or shown. Why: user scope decision.
+- Reuse the preserved PlayersTV experience and canonical event destination within the broader consumer shell; unrelated athlete templates remain unrouted. Why: expand navigation without duplicating or redesigning approved event experiences.
+- Keep social and restaurant schema proposals separate from the source-parity baseline and verifier until separately approved. Why: additive feature work must not invalidate reconstruction evidence or silently authorize a restore.
 - The production target is PlayersTV-owned external Supabase, with GitHub holding source and migration history and Vercel hosting the applications; use Cursor for backend migration and security work. Why: company architecture requires externally managed infrastructure without changing the fan frontend.

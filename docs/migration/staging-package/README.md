@@ -37,9 +37,9 @@ Never replay the four Supabase and 22 Drizzle files over this consolidated basel
 
 ## 1. Commit the baseline to the company backend repository
 
-The PlayersTV backend repository URL/access is still required. Do not treat this fan app's Lovable Git remote as the backend repository.
+PlayersTV instructed us to use the currently connected repository (December 7, 2026). This complete prepared package is already tracked there, outside active migration paths. The sandbox remotes expose Lovable's repository transport, not a GitHub organization/repository URL; company ownership, GitHub sync and migration-review access still require verification. Do not create another repository or link/apply a migration as part of that verification.
 
-In Cursor, an authorized migration engineer should:
+In Cursor, an authorized migration engineer should open or clone that same verified connected GitHub repository and prepare its reviewed migration branch. The commands below are for that authorized company environment only, not commands run by this preparation:
 
 ```bash
 git clone <PLAYERS_TV_BACKEND_REPOSITORY_SSH_URL>

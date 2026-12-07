@@ -1,14 +1,19 @@
-# Players Circle fan app — open items
+# FanCircle consumer platform — open items
+
+Leadership review preparation:
+- Completed ten-part FanCircle readiness assessment and proposed release plan; no app implementation
+- Reviewed supplied three-screen FanCircle mockup and incorporated its visual direction; Discover/private/settings variants await approval
+- Selected currently connected repository as requested; prepared baseline already tracked. External GitHub ownership/sync/access not exposed by local repository transport
 
 Completed preparation: read-only source inventory, canonical-history assessment, staging/cutover/rollback runbook, company-access checklist, live inventory script, and separate FanCircle architecture.
 
 Open migration tasks:
 - Verify live backend inventory, identities, records, buckets, secret names, and schedules with authorized company access
 - Resolve source event-approval overlap, public privileged-handler authorization, athlete/auth UUID semantics, browser-bundled admin credential, and signed-media portability before real fan writes
-- Obtain the PlayersTV backend GitHub repository/access and move the prepared canonical baseline through its reviewed pull-request process
+- Verify PlayersTV ownership/sync/review access for the selected connected repository and move the already tracked baseline through its reviewed pull-request process
 - Complete the authorized live-source schema diff and resolve every difference before approving staging application
 - Dry-run and test the prepared canonical baseline on empty FanCircle Staging (`lzbqhvlrohxjujtnuyle`) only after restore-plan approval; no migration has been linked or applied
-- Implement FanCircle only as a later feature-flagged workstream; do not block core launch
+- Evolve the consumer app into FanCircle with Player Circle experiences inside it after review approval; keep unfinished social and restaurant capabilities feature-flagged
 
 Waiting on the company-owned backend migration (Architecture v3 F01/F02, R01, Q01):
 - Connect published events + discovery (`/e/:id`) to company staging backend

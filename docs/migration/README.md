@@ -7,6 +7,7 @@ Prepared without production access or changes to the original project.
 - [Migration runbook](migration-runbook.md) — staging restore, auth/storage/functions, fan connection, synchronization tests, production cutover, and rollback.
 - [Company-access checklist](company-access-checklist.md) — exact owner tasks across Supabase, GitHub, Lovable, Cursor, and Vercel.
 - [FanCircle Staging schema restore package](staging-package/README.md) — canonical schema-only candidate, historical manifest/checksums, empty-target preflight, post-restore verifier, secure CLI connection steps, and configuration inventory. Prepared for staging ref `lzbqhvlrohxjujtnuyle`; not linked or applied.
-- [FanCircle watch-party architecture](../fancircle/watch-party-architecture.md) — a separate feature-flagged design based on Deron's brief; not part of the launch-critical migration.
+- [FanCircle leadership readiness review](../fancircle/leadership-readiness-review.md) — ten-part assessment of real versus demo features, preserved components, proposed consumer navigation, additive tables, staged release, tests and leadership decisions; no implementation authorized.
+- [FanCircle watch-party architecture](../fancircle/watch-party-architecture.md) — feature-flagged restaurant design within the broader FanCircle consumer platform; separate from the source-parity migration.
 
 The first safe implementation is the read-only source inventory and canonical migration-history reconciliation. No database has been created, no existing backend has been removed or replaced, no live users or records have been modified, and no app has been published.

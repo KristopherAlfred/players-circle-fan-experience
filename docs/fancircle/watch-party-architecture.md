@@ -1,6 +1,6 @@
 # FanCircle watch-party architecture
 
-Status: **separate proposed workstream; no implementation or production migration yet**. It must not delay the company-owned backend migration or the February 1, 2027 core launch.
+Status: **proposed feature-flagged workstream within FanCircle; no implementation or production migration yet**. Leadership now places Player Circle experiences within FanCircle. Restaurant capabilities remain separate from source-parity reconstruction; expanded release scope and the earlier February 1, 2027 target require review in the [leadership readiness assessment](leadership-readiness-review.md).
 
 Sources reviewed: Deron's `FanCircle_Watch_Party_Engineering_Brief.pdf`, `Fan_Circle_by_PlayersTV.pdf`, the supplied FanCircle/Players Circle logo-concept image, and Players Circle Architecture v3. The supplied venues, times, prices, memberships, and counts are illustrative, not live records.
 
@@ -8,7 +8,7 @@ Sources reviewed: Deron's `FanCircle_Watch_Party_Engineering_Brief.pdf`, `Fan_Ci
 
 A fan organizer requests restaurant space for a specific game. The restaurant commits a room and allocation. Only after venue confirmation and organizer publication can individual fans claim places within that allocation.
 
-Fan Circle can organize discovery around Player Circle, Team Experiences, and Fan Communities. **Share to My Circle** must share the original event ID, organizer, and registration path—not clone the listing. A community-hosted watch party names the fan community as host and the restaurant as venue.
+FanCircle is the foundational consumer platform; Discover includes FanCircle and Player Circle athlete-led experiences. **Share to My Circle** must share the original event ID, organizer, and registration path—not clone the listing. A community-hosted watch party names the fan community as host and the restaurant as venue.
 
 The pilot uses direct restaurant-manager approval. OpenTable is only a possible later booking channel; no provider integration or instant confirmation is assumed.
 
@@ -220,7 +220,7 @@ The flag must not fork event IDs, RSVP tables, seat arithmetic, or existing fron
 
 ## 12. Decisions required before implementation
 
-1. Whether the proposed **$40 annual Host plan** is approved, and its exact organizer entitlement rules. It is not implemented or presented as a live price here.
+1. Host eligibility and any future annual/monthly membership terms. All leadership planning prices and percentages are provisional; no charge is launched or hardcoded.
 2. The production cancellation policy for confirmed attendee records after venue cancellation.
 3. Reservation-provider ownership/status reconciliation if a provider such as OpenTable is added later.
 4. Final venue manager invitation/onboarding and operational support ownership.
