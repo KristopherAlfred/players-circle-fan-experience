@@ -3695,3 +3695,34 @@ select option,
 .fc-app-landing .fc-landing-perks>div { padding: 14px 5px; border: 1px solid var(--fc-liquid-edge); border-radius: 8px; background: var(--fc-liquid-glass); box-shadow: var(--fc-glass-shadow); backdrop-filter: blur(16px); min-height: 105px; }
 .fc-app-landing .fc-landing-copy>small, .fc-app-landing .fc-landing-perks span, .fc-app-landing .fc-landing-byline { color: var(--fc-light); }
 @media(prefers-reduced-motion: reduce) { .fc-landing-background>video { visibility: hidden; } }
+
+/* FanCircle glass refinement: exact logo artwork, optically blended black backing. */
+:root {
+ --fc-bubble-glass: linear-gradient(145deg, oklch(1 0 0 / .22), oklch(.18 0 0 / .58) 35%, oklch(.09 .02 27 / .66));
+ --fc-bubble-sheen: linear-gradient(135deg, oklch(1 0 0 / .22), transparent 33%, transparent 77%, oklch(.6 .24 27 / .15));
+ --fc-enter-glass: linear-gradient(155deg, oklch(.8 .14 25 / .72), oklch(.57 .235 27 / .78) 28%, oklch(.34 .16 27 / .8) 68%, oklch(.6 .23 27 / .7));
+ --fc-bubble-shadow: inset 0 1px 1px oklch(1 0 0 / .45), inset 0 -1px 0 oklch(.65 .24 27 / .5), 0 10px 26px oklch(0 0 0 / .42);
+}
+.fc-landing-copy h1 img, .fc-header>a:first-child img { mix-blend-mode: screen; }
+.fc-landing-copy { padding-top: 230px; }
+.fc-landing-copy h1 img { width: 280px; height: 76px; }
+.fc-app .fc-landing-enter { position: relative; isolation: isolate; overflow: hidden; height: 58px; border-radius: 22px; font-size: 17px; font-weight: 750; background: var(--fc-enter-glass); border: 1px solid var(--fc-liquid-edge); box-shadow: var(--fc-reference-glow); backdrop-filter: blur(20px) saturate(160%); }
+.fc-app .fc-landing-enter::before, .fc-app .fc-landing-perks>a::before { content: ''; position: absolute; inset: 0; background: var(--fc-bubble-sheen); pointer-events: none; }
+.fc-app .fc-landing-enter:hover { box-shadow: var(--fc-red-shadow); filter: brightness(1.2); transform: translateY(-2px); }
+.fc-app .fc-landing-enter svg { margin-left: 10px; }
+.fc-app-landing .fc-landing-perks { gap: 9px; margin: 28px 0; }
+.fc-app .fc-landing-perks>a { position: relative; overflow: hidden; white-space: normal; display: flex; flex-direction: column; justify-content: flex-start; align-items: center; min-width: 0; height: 164px; padding: 18px 7px 12px; gap: 10px; border-radius: 24px; background: var(--fc-bubble-glass); border: 1px solid var(--fc-liquid-edge); box-shadow: var(--fc-bubble-shadow); backdrop-filter: blur(18px) saturate(150%); }
+.fc-app .fc-landing-perks>a svg { width: 25px; height: 25px; color: var(--fc-red); flex-shrink: 0; }
+.fc-landing-perks strong { font-size: 12px; line-height: 1.25; white-space: normal; }
+.fc-landing-perks span { font-size: 10px; line-height: 1.45; font-weight: 400; color: var(--fc-light); }
+.fc-landing-community { border-radius: 24px; backdrop-filter: blur(18px); }
+.fc-app .fc-landing-premium { border-radius: 18px; background: var(--fc-bubble-glass); }
+.fc-landing-exclusives { position: relative; padding: 0 24px 20px; }
+.fc-landing-exclusives .fc-rail-heading { margin-top: 0; }
+.fc-landing-exclusives .fc-rail-heading svg { color: var(--fc-red); }
+.fc-landing-exclusives .fc-reference-event { height: 235px; }
+.fc-app :is(.fc-reference-event,.fc-team-tile,.fc-team-row,.fc-circle-row,.fc-group-row,.fc-post,.fc-landing-community) { transition: border-color .22s ease, box-shadow .22s ease, filter .22s ease; }
+.fc-app :is(.fc-reference-event,.fc-team-tile,.fc-team-row,.fc-circle-row,.fc-group-row,.fc-post,.fc-landing-community):hover { border-color: var(--fc-red); box-shadow: var(--fc-bubble-shadow); filter: brightness(1.07); }
+.fc-app :is(button,a.inline-flex):focus-visible { outline: 2px solid var(--fc-red); outline-offset: 3px; }
+@media(max-width:360px) { .fc-landing-copy, .fc-landing-exclusives { padding-inline: 16px; } .fc-landing-perks strong { font-size: 11px; } }
+@media(prefers-reduced-motion: reduce) { .fc-app :is(.fc-reference-event,.fc-team-tile,.fc-team-row,.fc-circle-row,.fc-group-row,.fc-post,.fc-landing-community) { transition: none; } .fc-app .fc-landing-enter:hover { transform: none; } }
