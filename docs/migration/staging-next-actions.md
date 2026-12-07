@@ -8,7 +8,8 @@ FanCircle is the primary consumer platform. Player Circle belongs inside Discove
 
 - **Prepared and committed locally:** schema-only baseline candidate, source-history filename/hash manifest, empty-target preflight, schema verifier, configuration checklist and restore runbook. They are in the selected current repository under `docs/migration/staging-package/`, outside active migration paths.
 - **Source-code inventory:** 38 public tables, 22 public SQL functions, 18 public triggers, 94 public policies, two Auth triggers, two private buckets and six storage policies. Four historical Supabase migrations and 22 Drizzle migrations were inventoried.
-- **Not verified:** actual live source schema/migration ledgers, company GitHub ownership/sync, current staging state, Auth/provider settings, storage objects and real fan workflows. Staging ref `lzbqhvlrohxjujtnuyle` and its empty/healthy status are company-supplied, not a successful database inspection here.
+- **Repository confirmed by company owner:** use the GitHub repository currently connected to this project. Ownership/synchronization confirmation was supplied December 7; it is no longer an outstanding owner action. No independent Git-status inspection is claimed.
+- **Not verified:** actual live source schema/migration ledgers, current staging state, Auth/provider settings, storage objects and real fan workflows. Staging ref `lzbqhvlrohxjujtnuyle` and its empty/healthy status are company-supplied, not a successful database inspection here.
 - **Important history distinction:** filenames and hashes are committed, but the original 26 historical migration files and journal are not archived in this fan repository. Archive the reviewed source files as audit evidence before calling its migration-history preservation complete; never replay them together with the consolidated baseline.
 - The app is still disconnected. No migration was linked or applied, no production deployment was made, and no current users/records were modified.
 
@@ -16,7 +17,7 @@ FanCircle is the primary consumer platform. Player Circle belongs inside Discove
 
 | Order | Remaining work | Who / evidence needed |
 | --- | --- | --- |
-| 1 | Confirm the selected repository is owned by PlayersTV and synchronized | Project owner supplies Git settings/repository evidence; see section 2. |
+| 1 | Use the existing connected GitHub repository | Completed by company-owner confirmation; no new repository or reconnection needed. |
 | 2 | Complete authorized **read-only** live-source inventory | Company source operator runs `docs/migration/live-inventory.sql` in an approved low-impact window and privately captures normalized schema/migration ledgers. Exact table counts can be expensive; approve the window. |
 | 3 | Reconcile source drift with the baseline | Migration engineer compares tables, column/default/type definitions, enums, FK/unique/check constraints, indexes, sequences, grants, effective RLS, function signatures/bodies/execute grants/search paths, triggers, extensions, Auth triggers and storage policies. Compare both migration ledgers, not just filenames. Record every difference and disposition. |
 | 4 | Preserve original migration evidence | Archive reviewed original SQL files, baseline source files and Drizzle journal in a clearly **audit-only** directory in the selected repository; verify hashes and scan for secrets/private data. Hashes alone are not source history. |
@@ -35,14 +36,9 @@ Restore parity may reproduce known source weaknesses. Keep access locked down an
 
 ## 2. Steps requiring your action
 
-### A. Confirm GitHub ownership and synchronization
+### A. GitHub confirmation — completed
 
-1. In **Lovable → Project settings → Git**, confirm the provider is GitHub, note the linked repository and selected branch, and check its status. **Do not disconnect/reconnect** to prove ownership; reconnecting creates a different repository.
-2. Open that repository in GitHub and confirm it is under **PlayersTV**, not a personal account. Confirm company administrators and the migration engineer have the intended access and reviewed-change controls.
-3. Confirm the connected branch contains the prepared baseline package and review commit `0628444` (plus this next-actions update after sync). Comparing a commit proves those changes arrived; also check the current sync status.
-4. Share the repository URL and a **redacted** status screenshot or owner confirmation. No credentials, private source contents or access tokens are needed.
-
-I cannot see the Git integration status or external repository owner through local remotes: they expose Lovable's transport. Saving a local commit is not proof of completed GitHub sync. Use the currently connected repository as instructed; no new repository is needed.
+The company owner confirmed the GitHub repository is verified and instructed us to use the currently connected repository. That confirmation satisfies this owner action; no further repository URL, screenshot, replacement or reconnection is requested. Continue saving preparation in this repository. Migration review/access and restore approval remain separate from Git sync; syncing code never authorizes a database apply.
 
 ### B. Provide authorized access through company channels
 

@@ -4,14 +4,14 @@ Leadership review preparation:
 - Completed ten-part FanCircle readiness assessment and proposed release plan; no app implementation
 - Product direction approved; prepared exact staging next-actions deliverable separating company actions, safe offline work and connection verification. Restore/deployment approval remains withheld
 - Reviewed supplied three-screen FanCircle mockup and incorporated its visual direction; Discover/private/settings variants await approval
-- Selected currently connected repository as requested; prepared baseline already tracked. External GitHub ownership/sync/access not exposed by local repository transport
+- Currently connected GitHub repository verified by the company owner on December 7; use that repository, with no replacement or reconnection. Prepared baseline already tracked
 
 Completed preparation: read-only source inventory, canonical-history assessment, staging/cutover/rollback runbook, company-access checklist, live inventory script, and separate FanCircle architecture.
 
 Open migration tasks:
 - Verify live backend inventory, identities, records, buckets, secret names, and schedules with authorized company access
 - Resolve source event-approval overlap, public privileged-handler authorization, athlete/auth UUID semantics, browser-bundled admin credential, and signed-media portability before real fan writes
-- Verify PlayersTV ownership/sync/review access for the selected connected repository and move the already tracked baseline through its reviewed pull-request process
+- Move the already tracked baseline through the verified connected repository's reviewed change process; authorized migration review remains required
 - Complete the authorized live-source schema diff and resolve every difference before approving staging application
 - Dry-run and test the prepared canonical baseline on empty FanCircle Staging (`lzbqhvlrohxjujtnuyle`) only after restore-plan approval; no migration has been linked or applied
 - After staging verification, connect real Auth/events/RSVP/tickets, then build persistent social foundation, then unified Discover with All/FanCircle/Player Circle; watch-party pilot stays separately approved and feature-flagged
