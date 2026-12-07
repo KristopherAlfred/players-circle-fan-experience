@@ -61,6 +61,13 @@ Waiting on the company-owned backend migration (Architecture v3 F01/F02, R01, Q0
 - Optional cleanup: remove unused athlete templates (Dame, Sloane, Myron, generic) from shared renderer code once safe
 - Visual-regression evidence desktop + mobile vs source
 
+Connected Discover event discovery:
+- [ ] Match the uploaded three-phone reference with Calendar, Explore and Map views
+- [ ] Share one event catalog, filters and canonical event destinations across all views
+- [ ] Add interactive nearby-event map, glass preview and list/map switching
+- [ ] Preserve sponsor cards, community journeys, restaurant booking and Players Circle unlock gates
+- [ ] Verify mobile/desktop workflows, sample-data labels and tests; frontend only, not published
+
 Current FanCircle presentation update:
 - [x] Event-first feed and Discover with city selection and event search using canonical previews
 - [x] Cinematic event rails, Instagram-style profile grid and consistent glass navigation/controls
