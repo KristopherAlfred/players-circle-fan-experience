@@ -35,14 +35,13 @@ export function BrandIntro({ brand = "fan", onComplete }: { brand?: "fan" | "pla
   }, []);
   useEffect(() => {
     if (!ready) return;
-    const timeout = window.setTimeout(() => completeRef.current(), reduced ? 650 : 2500);
+    const timeout = window.setTimeout(() => completeRef.current(), reduced ? 650 : 4000);
     return () => window.clearTimeout(timeout);
   }, [ready, reduced]);
   return <div className={`brand-intro brand-intro-${brand}${ready ? " brand-intro-running" : ""}${reduced ? " brand-intro-reduced" : ""}`} role="region" aria-label={`${logo.name} intro`}>
     <div className="brand-intro-scene" aria-hidden="true">
-      <div className="brand-intro-trail"><svg viewBox="0 0 200 200"><circle className="brand-ring-outer" cx="100" cy="100" r="84" /><circle className="brand-ring-middle" cx="100" cy="100" r="79" /><circle className="brand-ring-core" cx="100" cy="100" r="76" /><circle className="brand-ring-inner" cx="100" cy="100" r="72" /></svg></div>
-      <div className="brand-intro-ghost brand-intro-ghost-one"><img src={logo.symbol} alt="" /></div>
-      <div className="brand-intro-ghost brand-intro-ghost-two"><img src={logo.symbol} alt="" /></div>
+      <div className="brand-intro-trail"><svg viewBox="0 0 200 200"><circle className="brand-ring-core" cx="100" cy="100" r="54" /></svg></div>
+      {Array.from({ length: 16 }, (_, index) => <div key={index} className={`brand-intro-ghost brand-intro-wake-${index}`}><img src={logo.symbol} alt="" /></div>)}
       <div className="brand-intro-symbol"><div className="brand-intro-symbol-art">
         <img src={logo.symbol} alt="" className="brand-intro-c" />
         <img src={logo.symbol} alt="" className="brand-intro-complete-symbol" />
