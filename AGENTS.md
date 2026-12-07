@@ -45,3 +45,5 @@ use the editor.
 - Keep watch-party booking transitions in a typed frontend contract with a single canonical preview event ID and versioned accepted terms. Why: organizer/restaurant previews can test the approval sequence without issuing real bookings or RSVP records.
 
 - Keep FanCircle landing at / and its social feed at /feed; theme only the scoped FanCircle shell and leave preserved athlete/event styles independent. Why: matching brand entry must not redesign the approved premium experience.
+
+- FanCircle discovery references canonical preview event IDs through a shared browser-safe presentation selector; city filters never relabel national previews as local. Why: event-first layouts must preserve destinations and disconnected-data honesty.

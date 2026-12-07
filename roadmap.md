@@ -35,3 +35,8 @@ Waiting on the company-owned backend migration (Architecture v3 F01/F02, R01, Q0
 - Replace temporary substitute for `curry-landing.png` (transfer from source failed)
 - Optional cleanup: remove unused athlete templates (Dame, Sloane, Myron, generic) from shared renderer code once safe
 - Visual-regression evidence desktop + mobile vs source
+
+Current FanCircle presentation update:
+- [x] Event-first feed and Discover with city selection and event search using canonical previews
+- [x] Cinematic event rails, Instagram-style profile grid and consistent glass navigation/controls
+- [x] Desktop/mobile interaction checks and focused event-filter tests
