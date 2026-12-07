@@ -1,5 +1,11 @@
 # FanCircle consumer platform — open items
 
+RSVP and Wallet presentation:
+- [x] Refine the RSVP confirmation and open a modern event-pass preview after registration
+- [x] Add an Apple Wallet-style preview without issuing unsigned or fake Wallet passes
+- [x] Verify registration → pass → QR download → My Events and removal on mobile and desktop
+- [ ] Real Apple Wallet delivery waits on company backend connection and an Apple Pass Type ID signing certificate; no backend changes authorized here
+
 Team profile preview:
 - [x] Shared team identity and asset catalog with honest pending states
 - [x] Profiles, team directory and cross-app links

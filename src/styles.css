@@ -5099,10 +5099,23 @@ select option,
 .fc-preview-pass-trigger { width:100%; min-height:40px; display:flex; align-items:center; justify-content:center; gap:7px; margin-top:11px; border-radius:14px; color:var(--fc-light); font-size:10px; }
 .fc-watch-primary-actions > .fc-preview-pass-trigger { margin-top:11px; }
 .fc-event-pass-dialog { width:min(350px,calc(100vw - 28px)); max-height:90dvh; overflow-y:auto; gap:15px; padding:22px; border:1px solid var(--fc-dark-line); border-radius:27px; color:var(--fc-light); background:radial-gradient(circle at 100% 0,oklch(.57 .235 27 / .18),transparent 42%),var(--fc-dark-canvas); box-shadow:0 30px 80px oklch(0 0 0 / .65),inset 0 1px oklch(1 0 0 / .1); }
-.fc-event-pass-dialog [data-radix-dialog-title] { padding-right:20px; font:800 22px/1.15 var(--font-display); letter-spacing:-.7px; }
+.fc-event-pass-dialog [data-radix-dialog-title] { padding-right:20px; font:800 22px/1.15 var(--font-display); letter-spacing:0; }
 .fc-event-pass-dialog [data-radix-dialog-description] { color:var(--fc-gold); font-size:10px; }
-.fc-event-pass-paper { padding:17px; border-radius:22px; color:var(--fc-dark-surface); background:var(--fc-light); box-shadow:0 18px 35px oklch(0 0 0 / .25); }
-.fc-event-pass-qr { width:min(238px,100%); aspect-ratio:1; display:grid; place-items:center; margin:0 auto 15px; padding:8px; border:1px solid oklch(.16 0 0 / .1); border-radius:15px; overflow:hidden; }
+.fc-event-pass-ticket { overflow:hidden; border:1px solid var(--fc-dark-line); border-radius:22px; background:var(--fc-dark-surface); box-shadow:var(--fc-glass-shadow); }
+.fc-event-pass-cover { position:relative; isolation:isolate; min-height:145px; padding:15px; display:flex; flex-wrap:wrap; align-content:space-between; gap:30px 8px; color:var(--fc-light); }
+.fc-event-pass-cover > img,.fc-event-pass-cover-shade { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:-2; }
+.fc-event-pass-cover-shade { z-index:-1; background:linear-gradient(180deg,color-mix(in oklab,var(--fc-dark-canvas) 30%,transparent),color-mix(in oklab,var(--fc-dark-canvas) 95%,transparent)); }
+.fc-event-pass-cover > span { display:flex; align-items:center; gap:6px; font-size:10px; font-weight:800; }
+.fc-event-pass-cover > small { margin-left:auto; padding:4px 6px; border:1px solid var(--fc-dark-line); border-radius:6px; background:var(--fc-glass); font-size:7px; }
+.fc-event-pass-cover h2 { flex-basis:100%; margin:0; font:750 21px/1.2 var(--font-display); letter-spacing:0; overflow-wrap:anywhere; }
+.fc-event-pass-facts { display:grid; grid-template-columns:1fr 1fr; gap:12px; padding:15px; color:var(--fc-light); }
+.fc-event-pass-facts > div { display:flex; flex-direction:column; gap:5px; min-width:0; }
+.fc-event-pass-facts small { color:var(--fc-dark-muted); font-size:7px; }
+.fc-event-pass-facts strong { font-size:11px; overflow-wrap:anywhere; }
+.fc-event-pass-facts span { color:var(--fc-dark-muted); font-size:9px; }
+.fc-event-pass-perforation { margin:0 12px; border-top:1px dashed var(--fc-dark-line); }
+.fc-event-pass-paper { padding:15px; border-radius:0; color:var(--fc-dark-surface); background:var(--fc-light); }
+.fc-event-pass-qr { width:min(156px,100%); aspect-ratio:1; display:grid; place-items:center; margin:0 auto 10px; padding:5px; border:1px solid var(--fc-dark-line); border-radius:12px; overflow:hidden; }
 .fc-event-pass-qr img { display:block; width:100%; height:100%; object-fit:contain; }
 .fc-event-pass-qr > span { padding:25px; color:var(--fc-dark-muted); font-size:10px; line-height:1.5; text-align:center; }
 .fc-event-pass-details { display:flex; flex-direction:column; gap:8px; padding-top:13px; border-top:1px dashed oklch(.16 0 0 / .22); }
@@ -5111,8 +5124,23 @@ select option,
 .fc-event-pass-code { margin:13px 0 0; overflow-wrap:anywhere; color:var(--fc-dark-muted); font-size:7px; letter-spacing:.7px; }
 .fc-event-pass-disclaimer { margin:0; color:var(--fc-dark-muted); font-size:9px; line-height:1.55; }
 .fc-event-pass-dialog > a { display:flex; align-items:center; justify-content:center; gap:7px; }
-.fc-event-pass-dialog.fc-app { min-height:0; height:auto; align-content:start; }
+.fc-event-pass-dialog.fc-app { min-height:0; height:auto; align-content:start; z-index:150; }
 .fc-event-pass-dialog > button.absolute { position:absolute; top:14px; right:14px; width:32px; height:32px; margin:0; display:grid; place-items:center; }
+.fc-app .fc-wallet-preview-button { min-height:50px; gap:11px; border-radius:15px; background:var(--fc-reference-glass); border:1px solid var(--fc-dark-line); color:var(--fc-light); box-shadow:var(--fc-glass-shadow); }
+.fc-wallet-preview-button > span { display:flex; flex-direction:column; align-items:flex-start; gap:3px; font-size:13px; }
+.fc-wallet-preview-button small { font-size:8px; color:var(--fc-dark-muted); font-weight:400; }
+.fc-wallet-pending { display:flex; align-items:flex-start; gap:10px; padding:13px; border-radius:14px; background:var(--fc-glass); border:1px solid var(--fc-dark-line); color:var(--fc-light); }
+.fc-wallet-pending > svg { flex:none; }
+.fc-wallet-pending strong { font-size:11px; }
+.fc-wallet-pending p { margin:5px 0 0; font-size:10px; line-height:1.6; color:var(--fc-dark-muted); }
+.fc-event-pass-wallet-view { animation:fc-pass-reveal .3s ease-out; }
+.fc-rsvp-confirmation { display:flex; align-items:center; gap:10px; margin-top:12px; padding:13px; background:var(--fc-reference-glass); border:1px solid var(--fc-glass-border-strong); border-radius:16px; color:var(--fc-ink); }
+.fc-rsvp-confirmation > div { display:flex; flex-direction:column; gap:4px; }
+.fc-rsvp-confirmation strong { font-size:11px; }
+.fc-rsvp-confirmation small { color:var(--fc-muted); font-size:9px; line-height:1.5; }
+.fc-app .fc-watch-rsvp:not(:disabled) { min-height:48px; border-radius:18px; background:var(--fc-reference-red); color:var(--fc-light); box-shadow:var(--fc-glass-shadow); }
+@keyframes fc-pass-reveal { from { opacity:.5; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+@media (prefers-reduced-motion:reduce) { .fc-event-pass-wallet-view { animation:none; } }
 
 /* FanCircle light mode: invert the dark glass UI, keep media natural */
 .fc-app.fc-theme-light { filter: invert(1) hue-rotate(180deg); }

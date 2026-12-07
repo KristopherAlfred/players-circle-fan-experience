@@ -144,7 +144,8 @@ export function WatchPartyOrganizerPage() {
 export function WatchPartyPage({ id }: { id: string }) {
   const p = useFanCirclePreview();
   const b = p.booking;
-  const rsvp: "going" | "waitlist" | "none" = Object.prototype.hasOwnProperty.call(p.eventRsvps, id) ? p.eventRsvps[id]! : "none";
+  const rsvp = Object.prototype.hasOwnProperty.call(p.eventRsvps, id) ? p.eventRsvps[id] : "none";
+  const [passRequested, setPassRequested] = useState(false);
   const [notified, setNotified] = useState(false);
   const [added, setAdded] = useState(false);
   const [following, setFollowing] = useState(false);
@@ -190,8 +191,8 @@ export function WatchPartyPage({ id }: { id: string }) {
       </div>
       <div className="fc-watch-primary-actions">
         <Button className="fc-watch-notify" aria-pressed={notified} onClick={() => { setNotified(!notified); p.setNotice(notified ? "Confirmation notification preview turned off." : "Confirmation notification selected for this preview only. No subscription was created."); }}><Bell size={19} />{notified ? "Notification Selected · Preview" : "Notify Me When Confirmed"}</Button>
-        <Button className="fc-watch-rsvp" disabled={!canRsvp} onClick={() => { p.setEventRsvp(id, "going"); p.setNotice("Registered in this preview only. Your QR pass preview is now in My Events; no ticket was created."); }}><Check size={18} />{rsvp === "going" ? "Registered · Preview" : canRsvp ? party.canonical ? "RSVP · Preview" : "Register for team event · Preview" : "RSVP (Available after confirmation)"}</Button>
-        {rsvp === "going" && <PreviewEventPass event={teamEvent} />}
+        <Button className="fc-watch-rsvp" disabled={!canRsvp || rsvp === "going"} onClick={() => { setPassRequested(true); p.setEventRsvp(id, "going"); }}><Check size={18} />{rsvp === "going" ? "You’re going · Preview" : canRsvp ? "RSVP · Preview" : "RSVP (Available after confirmation)"}</Button>
+        {rsvp === "going" && <><div className="fc-rsvp-confirmation" role="status"><ShieldCheck size={21} /><div><strong>Your game-day plan is saved</strong><small>Session-only preview · find it in My Events</small></div></div><PreviewEventPass event={teamEvent} initiallyOpen={passRequested} /></>}
         {(canRsvp || rsvp !== "none") && <div className="fc-watch-rsvp-tools"><Button variant="ghost" disabled={!canRsvp} onClick={() => { p.setEventRsvp(id, "waitlist"); p.setNotice("Waitlist design state only. No queue position was reserved."); }}>{rsvp === "waitlist" ? "Waitlist preview selected" : "Waitlist · preview"}</Button>{rsvp !== "none" && <Button variant="ghost" onClick={() => p.setEventRsvp(id, "none")}><X size={14} />Cancel attendance preview</Button>}</div>}
         {rsvp !== "none" && <Button variant="outline" asChild className="fc-watch-my-events"><Link to="/my-events"><CalendarDays size={16} />View in My Events<ArrowRight size={15} /></Link></Button>}
       </div>
