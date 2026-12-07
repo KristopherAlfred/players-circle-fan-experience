@@ -2,6 +2,7 @@
 
 Leadership review preparation:
 - Completed ten-part FanCircle readiness assessment and proposed release plan; no app implementation
+- Product direction approved; prepared exact staging next-actions deliverable separating company actions, safe offline work and connection verification. Restore/deployment approval remains withheld
 - Reviewed supplied three-screen FanCircle mockup and incorporated its visual direction; Discover/private/settings variants await approval
 - Selected currently connected repository as requested; prepared baseline already tracked. External GitHub ownership/sync/access not exposed by local repository transport
 
@@ -13,7 +14,7 @@ Open migration tasks:
 - Verify PlayersTV ownership/sync/review access for the selected connected repository and move the already tracked baseline through its reviewed pull-request process
 - Complete the authorized live-source schema diff and resolve every difference before approving staging application
 - Dry-run and test the prepared canonical baseline on empty FanCircle Staging (`lzbqhvlrohxjujtnuyle`) only after restore-plan approval; no migration has been linked or applied
-- Evolve the consumer app into FanCircle with Player Circle experiences inside it after review approval; keep unfinished social and restaurant capabilities feature-flagged
+- After staging verification, connect real Auth/events/RSVP/tickets, then build persistent social foundation, then unified Discover with All/FanCircle/Player Circle; watch-party pilot stays separately approved and feature-flagged
 
 Waiting on the company-owned backend migration (Architecture v3 F01/F02, R01, Q01):
 - Connect published events + discovery (`/e/:id`) to company staging backend
