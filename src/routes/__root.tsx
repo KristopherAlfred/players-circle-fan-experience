@@ -132,14 +132,14 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const pathname = useRouterState({ select: s => s.location.pathname });
-  const preserved = /^\/(e|app|fan-app|bio-link)\//.test(pathname) || pathname === "/auth" || pathname === "/player-circle/experience";
+  const preserved = /^\/(e|app|fan-app|bio-link)\//.test(pathname) || pathname === "/auth" || pathname === "/player-circle/experience" || pathname === "/brand-intro-preview";
 
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
         <AthleteProvider>
           <FanCirclePreviewProvider>
-            <BackendPendingBanner />
+            {pathname !== "/brand-intro-preview" && <BackendPendingBanner />}
             {preserved ? <Outlet /> : <FanCircleShell><Outlet /></FanCircleShell>}
           </FanCirclePreviewProvider>
         </AthleteProvider>

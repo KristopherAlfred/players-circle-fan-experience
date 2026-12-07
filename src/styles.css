@@ -6,6 +6,16 @@
 
 /* PlayersTV's isolated broadcast palette. */
 :root {
+  --cine-black: oklch(0.035 0 0);
+  --cine-energy: oklch(0.62 0.25 26);
+  --cine-light: oklch(0.97 0.015 240);
+  --cine-atmosphere: oklch(0.64 0.12 235);
+  --cine-field: oklch(0.25 0.055 155);
+  --cine-crowd: oklch(0.12 0.012 24);
+  --cine-control: oklch(0.16 0 0 / 80%);
+  --cine-border: oklch(1 0 0 / 16%);
+  --cine-muted: oklch(0.65 0 0);
+  --cine-control-shade: linear-gradient(transparent, oklch(0.035 0 0 / 95%) 35%);
   --ptv-background: oklch(0.13 0 0);
   --ptv-surface: oklch(0.19 0 0);
   --ptv-foreground: oklch(0.98 0 0);
@@ -21,6 +31,25 @@
   --ptv-baylor-gold: oklch(0.8 0.15 85);
   --ptv-group-shade: linear-gradient(160deg, oklch(1 0 0 / 8%), transparent 55%, oklch(0.62 0.23 28 / 12%));
 }
+
+.cine-preview, .cine-loading { background: var(--cine-black); color: var(--cine-light); min-height: 100dvh; }
+.cine-preview { position: relative; overflow: hidden; font-family: 'Work Sans', sans-serif; }
+.cine-scene { position: absolute; inset: 0; overflow: hidden; }
+.cine-scene > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cine-overlay { z-index: 1; }
+.cine-header { position: absolute; top: 22px; left: 28px; right: 28px; z-index: 3; display: flex; align-items: center; gap: 16px; font-size: 13px; font-weight: 600; }
+.cine-label { color: var(--cine-muted); font-size: 10px; margin-left: 14px; }
+.cine-footer { position: absolute; inset: auto 0 0; z-index: 3; padding: 52px max(24px, calc((100% - 940px) / 2)) 22px; background: var(--cine-control-shade); }
+.cine-caption { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; color: var(--cine-muted); margin-bottom: 14px; }
+.cine-caption > span:first-child { color: var(--cine-light); }
+.cine-scrubber { width: 100%; height: 3px; accent-color: var(--cine-energy); display: block; cursor: pointer; }
+.cine-controls { display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 18px; min-height: 44px; }
+.cine-controls button, .cine-header a { background: var(--cine-control); color: var(--cine-light); border: 1px solid var(--cine-border); backdrop-filter: blur(18px); border-radius: 50%; height: 44px; width: 44px; }
+.cine-controls button:hover, .cine-header a:hover { border-color: var(--cine-energy); background: var(--cine-control); }
+.cine-controls svg, .cine-header svg { width: 17px; height: 17px; }
+.cine-enter { background: var(--cine-energy); color: var(--cine-light); border-radius: 6px; font-size: 12px; }
+.cine-note { margin: 13px 0 0; color: var(--cine-muted); text-align: center; font-size: 10px; line-height: 1.5; }
+@media(max-width: 600px) { .cine-header { top: 16px; left: 16px; right: 16px; gap: 8px; } .cine-label { display: block; margin: 3px 0 0; } .cine-footer { padding: 42px 18px 20px; } .cine-caption { font-size: 10px; } .cine-controls { gap: 8px; } }
 
 /*
  * Design system definition.

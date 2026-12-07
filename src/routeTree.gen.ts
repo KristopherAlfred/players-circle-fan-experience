@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as BrandIntroPreviewRouteImport } from './routes/brand-intro-preview'
 import { Route as CirclesRouteImport } from './routes/circles'
 import { Route as DiscoverRouteImport } from './routes/discover'
 import { Route as FeedRouteImport } from './routes/feed'
@@ -37,6 +38,11 @@ const IndexRoute = IndexRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BrandIntroPreviewRoute = BrandIntroPreviewRouteImport.update({
+  id: '/brand-intro-preview',
+  path: '/brand-intro-preview',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CirclesRoute = CirclesRouteImport.update({
@@ -128,6 +134,7 @@ const WatchPartiesNewRoute = WatchPartiesNewRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/brand-intro-preview': typeof BrandIntroPreviewRoute
   '/circles': typeof CirclesRouteWithChildren
   '/discover': typeof DiscoverRoute
   '/feed': typeof FeedRoute
@@ -149,6 +156,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/brand-intro-preview': typeof BrandIntroPreviewRoute
   '/discover': typeof DiscoverRoute
   '/feed': typeof FeedRoute
   '/membership': typeof MembershipRoute
@@ -170,6 +178,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/brand-intro-preview': typeof BrandIntroPreviewRoute
   '/circles': typeof CirclesRouteWithChildren
   '/discover': typeof DiscoverRoute
   '/feed': typeof FeedRoute
@@ -193,6 +202,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/brand-intro-preview'
     | '/circles'
     | '/discover'
     | '/feed'
@@ -214,6 +224,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/brand-intro-preview'
     | '/discover'
     | '/feed'
     | '/membership'
@@ -234,6 +245,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/auth'
+    | '/brand-intro-preview'
     | '/circles'
     | '/discover'
     | '/feed'
@@ -256,6 +268,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthRoute: typeof AuthRoute
+  BrandIntroPreviewRoute: typeof BrandIntroPreviewRoute
   CirclesRoute: typeof CirclesRouteWithChildren
   DiscoverRoute: typeof DiscoverRoute
   FeedRoute: typeof FeedRoute
@@ -287,6 +300,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/brand-intro-preview': {
+      id: '/brand-intro-preview'
+      path: '/brand-intro-preview'
+      fullPath: '/brand-intro-preview'
+      preLoaderRoute: typeof BrandIntroPreviewRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/circles': {
@@ -427,6 +447,7 @@ const CirclesRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthRoute: AuthRoute,
+  BrandIntroPreviewRoute: BrandIntroPreviewRoute,
   CirclesRoute: CirclesRouteWithChildren,
   DiscoverRoute: DiscoverRoute,
   FeedRoute: FeedRoute,
