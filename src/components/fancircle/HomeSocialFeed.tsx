@@ -17,6 +17,8 @@ import { useScores } from "./TeamLiveGame";
 import { ReferenceEventCard } from "./ReferenceEventCard";
 
 type FeedItem = { key: string; node: ReactNode };
+/** The sponsored cards shown in the feed, in this order (owner request): State Farm, Dr Pepper, DICK'S. */
+const FEED_SPONSORED = ["travis-kelce-meet-and-greet", "baylor-watch-party", "kyrie-irving-shoe-giveaway"];
 const SAMPLE_TEAMS = ["team-baylor-bears", "team-dallas-cowboys"];
 
 /** Video-first home feed (owner request: rivalry of the day on top, then videos only with one event card after every six; events also sit in their own row above). Built around the fan's interests, with a little outside them for discovery. Posts, venues and event dates are illustrative samples; scores and highlights are real. */
@@ -57,7 +59,7 @@ export function HomeSocialFeed() {
     ];
     // After every six videos, one event: sponsored and recommended take turns.
     const asEvent = (event: DiscoveryEvent, sponsored: boolean): FeedItem => ({ key: `event-${event.id}`, node: <EventPost event={event} sponsored={sponsored} /> });
-    const sponsored = mixUp(DISCOVERY_EVENTS.filter(event => event.kind === "premium")).map(event => asEvent(event, true));
+    const sponsored = FEED_SPONSORED.flatMap(id => { const event = DISCOVERY_EVENTS.find(item => item.id === id); return event ? [asEvent(event, true)] : []; });
     const recommended = upcoming.filter(event => event.kind !== "premium").map(event => asEvent(event, false));
     const feed = cardEvery([...first, ...mixFeed(rest, extra)], takeTurns(sponsored, recommended));
     const rivalry = games && now ? pickRivalry(games, myLeagues, dayKey(now)) : undefined;

@@ -5607,3 +5607,6 @@ select option,
 .fc-playoff li.is-mine a { border-color: rgb(255 210 120 / .45); background: rgb(255 210 120 / .1); }
 .fc-playoff li small { display: block; font-size: 9px; color: rgb(255 255 255 / .55); }
 .fc-playoff li em { font-style: normal; opacity: .55; }
+/* Sponsored cards in the feed grow to show the whole card instead of cropping its last lines. */
+.fc-app .fc-feed-event > .fc-sponsored-reference { aspect-ratio: auto; height: auto; }
+.fc-app .fc-feed-event > .fc-sponsored-reference > .ce-poster { aspect-ratio: auto; height: auto; min-height: 199px; }
