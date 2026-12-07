@@ -6,6 +6,7 @@ import {
   useRouter,
   HeadContent,
   Scripts,
+  useRouterState,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
@@ -15,6 +16,8 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { AthleteProvider } from "../contexts/AthleteContext";
 import { ThemeProvider } from "../theme/ThemeContext";
 import { BackendPendingBanner } from "../components/BackendPendingBanner";
+import { FanCircleShell } from "@/components/fancircle/FanCircleShell";
+import { FanCirclePreviewProvider } from "@/components/fancircle/PreviewContext";
 
 function NotFoundComponent() {
   return (
@@ -81,11 +84,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Players Circle" },
-      { name: "description", content: "Athlete-hosted experiences, events and fan access." },
+      { title: "FanCircle by PlayersTV" },
+      { name: "description", content: "Fan communities, conversations and Player Circle premium experiences." },
       { name: "author", content: "PlayersTV" },
-      { property: "og:title", content: "Players Circle" },
-      { property: "og:description", content: "Athlete-hosted experiences, events and fan access." },
+      { property: "og:title", content: "FanCircle by PlayersTV" },
+      { property: "og:description", content: "Fan communities, conversations and Player Circle premium experiences." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@playerstv" },
@@ -128,14 +131,17 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const pathname = useRouterState({ select: s => s.location.pathname });
+  const preserved = /^\/(e|app|fan-app|bio-link)\//.test(pathname) || pathname === "/auth" || pathname === "/player-circle/experience";
 
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
         <AthleteProvider>
-          <BackendPendingBanner />
-          {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-          <Outlet />
+          <FanCirclePreviewProvider>
+            <BackendPendingBanner />
+            {preserved ? <Outlet /> : <FanCircleShell><Outlet /></FanCircleShell>}
+          </FanCirclePreviewProvider>
         </AthleteProvider>
       </ThemeProvider>
     </QueryClientProvider>

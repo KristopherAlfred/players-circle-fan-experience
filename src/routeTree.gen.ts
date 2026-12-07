@@ -11,10 +11,22 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as CirclesRouteImport } from './routes/circles'
+import { Route as DiscoverRouteImport } from './routes/discover'
+import { Route as MembershipRouteImport } from './routes/membership'
+import { Route as PlayerCircleRouteImport } from './routes/player-circle'
+import { Route as ProfileRouteImport } from './routes/profile'
+import { Route as RestaurantPreviewRouteImport } from './routes/restaurant-preview'
 import { Route as AppSlugRouteImport } from './routes/app.$slug'
 import { Route as BioLinkHandleRouteImport } from './routes/bio-link.$handle'
+import { Route as CirclesIndexRouteImport } from './routes/circles.index'
+import { Route as CirclesIdRouteImport } from './routes/circles.$id'
 import { Route as EIdRouteImport } from './routes/e.$id'
 import { Route as FanAppSlugRouteImport } from './routes/fan-app.$slug'
+import { Route as PlayerCircleExperienceRouteImport } from './routes/player-circle_.experience'
+import { Route as ProfilesHandleRouteImport } from './routes/profiles.$handle'
+import { Route as WatchPartiesIdRouteImport } from './routes/watch-parties.$id'
+import { Route as WatchPartiesNewRouteImport } from './routes/watch-parties.new'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -24,6 +36,36 @@ const IndexRoute = IndexRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CirclesRoute = CirclesRouteImport.update({
+  id: '/circles',
+  path: '/circles',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DiscoverRoute = DiscoverRouteImport.update({
+  id: '/discover',
+  path: '/discover',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MembershipRoute = MembershipRouteImport.update({
+  id: '/membership',
+  path: '/membership',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlayerCircleRoute = PlayerCircleRouteImport.update({
+  id: '/player-circle',
+  path: '/player-circle',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfileRoute = ProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RestaurantPreviewRoute = RestaurantPreviewRouteImport.update({
+  id: '/restaurant-preview',
+  path: '/restaurant-preview',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppSlugRoute = AppSlugRouteImport.update({
@@ -36,6 +78,16 @@ const BioLinkHandleRoute = BioLinkHandleRouteImport.update({
   path: '/bio-link/$handle',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CirclesIndexRoute = CirclesIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => CirclesRoute,
+} as any)
+const CirclesIdRoute = CirclesIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => CirclesRoute,
+} as any)
 const EIdRoute = EIdRouteImport.update({
   id: '/e/$id',
   path: '/e/$id',
@@ -46,66 +98,166 @@ const FanAppSlugRoute = FanAppSlugRouteImport.update({
   path: '/fan-app/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PlayerCircleExperienceRoute = PlayerCircleExperienceRouteImport.update({
+  id: '/player-circle_/experience',
+  path: '/player-circle/experience',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfilesHandleRoute = ProfilesHandleRouteImport.update({
+  id: '/profiles/$handle',
+  path: '/profiles/$handle',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WatchPartiesIdRoute = WatchPartiesIdRouteImport.update({
+  id: '/watch-parties/$id',
+  path: '/watch-parties/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WatchPartiesNewRoute = WatchPartiesNewRouteImport.update({
+  id: '/watch-parties/new',
+  path: '/watch-parties/new',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/circles': typeof CirclesRouteWithChildren
+  '/discover': typeof DiscoverRoute
+  '/membership': typeof MembershipRoute
+  '/player-circle': typeof PlayerCircleRoute
+  '/profile': typeof ProfileRoute
+  '/restaurant-preview': typeof RestaurantPreviewRoute
   '/app/$slug': typeof AppSlugRoute
   '/bio-link/$handle': typeof BioLinkHandleRoute
+  '/circles/$id': typeof CirclesIdRoute
   '/e/$id': typeof EIdRoute
   '/fan-app/$slug': typeof FanAppSlugRoute
+  '/player-circle/experience': typeof PlayerCircleExperienceRoute
+  '/profiles/$handle': typeof ProfilesHandleRoute
+  '/watch-parties/$id': typeof WatchPartiesIdRoute
+  '/watch-parties/new': typeof WatchPartiesNewRoute
+  '/circles/': typeof CirclesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/discover': typeof DiscoverRoute
+  '/membership': typeof MembershipRoute
+  '/player-circle': typeof PlayerCircleRoute
+  '/profile': typeof ProfileRoute
+  '/restaurant-preview': typeof RestaurantPreviewRoute
   '/app/$slug': typeof AppSlugRoute
   '/bio-link/$handle': typeof BioLinkHandleRoute
+  '/circles/$id': typeof CirclesIdRoute
   '/e/$id': typeof EIdRoute
   '/fan-app/$slug': typeof FanAppSlugRoute
+  '/player-circle/experience': typeof PlayerCircleExperienceRoute
+  '/profiles/$handle': typeof ProfilesHandleRoute
+  '/watch-parties/$id': typeof WatchPartiesIdRoute
+  '/watch-parties/new': typeof WatchPartiesNewRoute
+  '/circles': typeof CirclesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/circles': typeof CirclesRouteWithChildren
+  '/discover': typeof DiscoverRoute
+  '/membership': typeof MembershipRoute
+  '/player-circle': typeof PlayerCircleRoute
+  '/profile': typeof ProfileRoute
+  '/restaurant-preview': typeof RestaurantPreviewRoute
   '/app/$slug': typeof AppSlugRoute
   '/bio-link/$handle': typeof BioLinkHandleRoute
+  '/circles/$id': typeof CirclesIdRoute
   '/e/$id': typeof EIdRoute
   '/fan-app/$slug': typeof FanAppSlugRoute
+  '/player-circle_/experience': typeof PlayerCircleExperienceRoute
+  '/profiles/$handle': typeof ProfilesHandleRoute
+  '/watch-parties/$id': typeof WatchPartiesIdRoute
+  '/watch-parties/new': typeof WatchPartiesNewRoute
+  '/circles/': typeof CirclesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/auth'
+    | '/circles'
+    | '/discover'
+    | '/membership'
+    | '/player-circle'
+    | '/profile'
+    | '/restaurant-preview'
     | '/app/$slug'
     | '/bio-link/$handle'
+    | '/circles/$id'
     | '/e/$id'
     | '/fan-app/$slug'
+    | '/player-circle/experience'
+    | '/profiles/$handle'
+    | '/watch-parties/$id'
+    | '/watch-parties/new'
+    | '/circles/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/auth'
+    | '/discover'
+    | '/membership'
+    | '/player-circle'
+    | '/profile'
+    | '/restaurant-preview'
     | '/app/$slug'
     | '/bio-link/$handle'
+    | '/circles/$id'
     | '/e/$id'
     | '/fan-app/$slug'
+    | '/player-circle/experience'
+    | '/profiles/$handle'
+    | '/watch-parties/$id'
+    | '/watch-parties/new'
+    | '/circles'
   id:
     | '__root__'
     | '/'
     | '/auth'
+    | '/circles'
+    | '/discover'
+    | '/membership'
+    | '/player-circle'
+    | '/profile'
+    | '/restaurant-preview'
     | '/app/$slug'
     | '/bio-link/$handle'
+    | '/circles/$id'
     | '/e/$id'
     | '/fan-app/$slug'
+    | '/player-circle_/experience'
+    | '/profiles/$handle'
+    | '/watch-parties/$id'
+    | '/watch-parties/new'
+    | '/circles/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthRoute: typeof AuthRoute
+  CirclesRoute: typeof CirclesRouteWithChildren
+  DiscoverRoute: typeof DiscoverRoute
+  MembershipRoute: typeof MembershipRoute
+  PlayerCircleRoute: typeof PlayerCircleRoute
+  ProfileRoute: typeof ProfileRoute
+  RestaurantPreviewRoute: typeof RestaurantPreviewRoute
   AppSlugRoute: typeof AppSlugRoute
   BioLinkHandleRoute: typeof BioLinkHandleRoute
   EIdRoute: typeof EIdRoute
   FanAppSlugRoute: typeof FanAppSlugRoute
+  PlayerCircleExperienceRoute: typeof PlayerCircleExperienceRoute
+  ProfilesHandleRoute: typeof ProfilesHandleRoute
+  WatchPartiesIdRoute: typeof WatchPartiesIdRoute
+  WatchPartiesNewRoute: typeof WatchPartiesNewRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -124,6 +276,48 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/circles': {
+      id: '/circles'
+      path: '/circles'
+      fullPath: '/circles'
+      preLoaderRoute: typeof CirclesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/discover': {
+      id: '/discover'
+      path: '/discover'
+      fullPath: '/discover'
+      preLoaderRoute: typeof DiscoverRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/membership': {
+      id: '/membership'
+      path: '/membership'
+      fullPath: '/membership'
+      preLoaderRoute: typeof MembershipRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/player-circle': {
+      id: '/player-circle'
+      path: '/player-circle'
+      fullPath: '/player-circle'
+      preLoaderRoute: typeof PlayerCircleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profile': {
+      id: '/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof ProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/restaurant-preview': {
+      id: '/restaurant-preview'
+      path: '/restaurant-preview'
+      fullPath: '/restaurant-preview'
+      preLoaderRoute: typeof RestaurantPreviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/app/$slug': {
       id: '/app/$slug'
       path: '/app/$slug'
@@ -137,6 +331,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/bio-link/$handle'
       preLoaderRoute: typeof BioLinkHandleRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/circles/': {
+      id: '/circles/'
+      path: '/'
+      fullPath: '/circles/'
+      preLoaderRoute: typeof CirclesIndexRouteImport
+      parentRoute: typeof CirclesRoute
+    }
+    '/circles/$id': {
+      id: '/circles/$id'
+      path: '/$id'
+      fullPath: '/circles/$id'
+      preLoaderRoute: typeof CirclesIdRouteImport
+      parentRoute: typeof CirclesRoute
     }
     '/e/$id': {
       id: '/e/$id'
@@ -152,16 +360,67 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FanAppSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/player-circle_/experience': {
+      id: '/player-circle_/experience'
+      path: '/player-circle/experience'
+      fullPath: '/player-circle/experience'
+      preLoaderRoute: typeof PlayerCircleExperienceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profiles/$handle': {
+      id: '/profiles/$handle'
+      path: '/profiles/$handle'
+      fullPath: '/profiles/$handle'
+      preLoaderRoute: typeof ProfilesHandleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/watch-parties/$id': {
+      id: '/watch-parties/$id'
+      path: '/watch-parties/$id'
+      fullPath: '/watch-parties/$id'
+      preLoaderRoute: typeof WatchPartiesIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/watch-parties/new': {
+      id: '/watch-parties/new'
+      path: '/watch-parties/new'
+      fullPath: '/watch-parties/new'
+      preLoaderRoute: typeof WatchPartiesNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
+
+interface CirclesRouteChildren {
+  CirclesIdRoute: typeof CirclesIdRoute
+  CirclesIndexRoute: typeof CirclesIndexRoute
+}
+
+const CirclesRouteChildren: CirclesRouteChildren = {
+  CirclesIdRoute: CirclesIdRoute,
+  CirclesIndexRoute: CirclesIndexRoute,
+}
+
+const CirclesRouteWithChildren =
+  CirclesRoute._addFileChildren(CirclesRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthRoute: AuthRoute,
+  CirclesRoute: CirclesRouteWithChildren,
+  DiscoverRoute: DiscoverRoute,
+  MembershipRoute: MembershipRoute,
+  PlayerCircleRoute: PlayerCircleRoute,
+  ProfileRoute: ProfileRoute,
+  RestaurantPreviewRoute: RestaurantPreviewRoute,
   AppSlugRoute: AppSlugRoute,
   BioLinkHandleRoute: BioLinkHandleRoute,
   EIdRoute: EIdRoute,
   FanAppSlugRoute: FanAppSlugRoute,
+  PlayerCircleExperienceRoute: PlayerCircleExperienceRoute,
+  ProfilesHandleRoute: ProfilesHandleRoute,
+  WatchPartiesIdRoute: WatchPartiesIdRoute,
+  WatchPartiesNewRoute: WatchPartiesNewRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

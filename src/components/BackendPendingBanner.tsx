@@ -7,7 +7,7 @@ export function BackendPendingBanner() {
     <div
       role="status"
       data-testid="backend-pending-banner"
-      className="sticky top-0 z-[100] w-full bg-amber-400 px-3 py-1.5 text-center text-[11px] font-semibold tracking-wide text-black"
+      className="backend-pending-banner"
     >
       {BACKEND_PENDING_MESSAGE} Events, RSVPs, tickets and sign-in are not live yet.
     </div>
