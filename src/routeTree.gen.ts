@@ -33,6 +33,7 @@ import { Route as TeamsIndexRouteImport } from './routes/teams.index'
 import { Route as TeamsIdRouteImport } from './routes/teams.$id'
 import { Route as WatchPartiesIdRouteImport } from './routes/watch-parties.$id'
 import { Route as WatchPartiesNewRouteImport } from './routes/watch-parties.new'
+import { Route as GamesLeagueIdRouteImport } from './routes/games.$league.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -154,6 +155,11 @@ const WatchPartiesNewRoute = WatchPartiesNewRouteImport.update({
   path: '/watch-parties/new',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GamesLeagueIdRoute = GamesLeagueIdRouteImport.update({
+  id: '/games/$league/$id',
+  path: '/games/$league/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -180,6 +186,7 @@ export interface FileRoutesByFullPath {
   '/watch-parties/new': typeof WatchPartiesNewRoute
   '/circles/': typeof CirclesIndexRoute
   '/teams/': typeof TeamsIndexRoute
+  '/games/$league/$id': typeof GamesLeagueIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -204,6 +211,7 @@ export interface FileRoutesByTo {
   '/watch-parties/new': typeof WatchPartiesNewRoute
   '/circles': typeof CirclesIndexRoute
   '/teams': typeof TeamsIndexRoute
+  '/games/$league/$id': typeof GamesLeagueIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -231,6 +239,7 @@ export interface FileRoutesById {
   '/watch-parties/new': typeof WatchPartiesNewRoute
   '/circles/': typeof CirclesIndexRoute
   '/teams/': typeof TeamsIndexRoute
+  '/games/$league/$id': typeof GamesLeagueIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -259,6 +268,7 @@ export interface FileRouteTypes {
     | '/watch-parties/new'
     | '/circles/'
     | '/teams/'
+    | '/games/$league/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -283,6 +293,7 @@ export interface FileRouteTypes {
     | '/watch-parties/new'
     | '/circles'
     | '/teams'
+    | '/games/$league/$id'
   id:
     | '__root__'
     | '/'
@@ -309,6 +320,7 @@ export interface FileRouteTypes {
     | '/watch-parties/new'
     | '/circles/'
     | '/teams/'
+    | '/games/$league/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -332,6 +344,7 @@ export interface RootRouteChildren {
   ProfilesHandleRoute: typeof ProfilesHandleRoute
   WatchPartiesIdRoute: typeof WatchPartiesIdRoute
   WatchPartiesNewRoute: typeof WatchPartiesNewRoute
+  GamesLeagueIdRoute: typeof GamesLeagueIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -504,6 +517,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WatchPartiesNewRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/games/$league/$id': {
+      id: '/games/$league/$id'
+      path: '/games/$league/$id'
+      fullPath: '/games/$league/$id'
+      preLoaderRoute: typeof GamesLeagueIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -553,6 +573,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProfilesHandleRoute: ProfilesHandleRoute,
   WatchPartiesIdRoute: WatchPartiesIdRoute,
   WatchPartiesNewRoute: WatchPartiesNewRoute,
+  GamesLeagueIdRoute: GamesLeagueIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
