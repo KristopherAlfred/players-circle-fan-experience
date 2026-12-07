@@ -1,16 +1,14 @@
 import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, Sparkles, X } from "lucide-react";
-import { DISCOVERY_CITIES } from "@/lib/fancircle/eventDiscovery";
 import { EVENT_OPTIONS, SPORT_OPTIONS, onOpenInterests, saveInterests, useFanInterests } from "@/lib/fancircle/fanInterests";
 import { useFanCirclePreview } from "./PreviewContext";
 
 const STEPS = [
   { title: "What do you love to watch?", hint: "Pick as many as you like. Your feed is built around these." },
   { title: "What sounds like a good time?", hint: "We'll put these kinds of events in front of you first." },
-  { title: "Where do you watch?", hint: "Your city decides which watch parties and local events lead your home screen." },
 ] as const;
 
-/** First-visit questions in a glass sheet over the app: sports, kinds of events and city. Answers stay on this device and only shape what is shown. */
+/** First-visit questions in a glass sheet over the app: sports and kinds of events (the city question is off for now, owner request). Answers stay on this device and only shape what is shown. */
 export function FanWelcome({ ready }: { ready: boolean }) {
   const saved = useFanInterests();
   const p = useFanCirclePreview();
@@ -50,7 +48,6 @@ export function FanWelcome({ ready }: { ready: boolean }) {
         <div className="fc-welcome-bubbles" role="group" aria-label={current.title}>
           {step === 0 && SPORT_OPTIONS.map(s => bubble(s.id, s.icon, s.label, sports.includes(s.id), () => setSports(v => flip(v, s.id))))}
           {step === 1 && EVENT_OPTIONS.map(o => bubble(o.id, o.icon, o.label, events.includes(o.id), () => setEvents(v => flip(v, o.id))))}
-          {step === 2 && DISCOVERY_CITIES.map(name => bubble(name, "📍", name, city === name, () => setCity(name)))}
         </div>
       </div>
       <div className="fc-welcome-actions">
