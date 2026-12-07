@@ -3904,6 +3904,7 @@ select option,
 .fc-app .fc-sponsored-reference::before,
 .fc-app .fc-sponsored-reference::after { display: none; }
 .fc-app .fc-sponsored-reference > .ce-poster { width: 100%; height: 100%; border-radius: 20px; }
+.fc-app .fc-sponsored-reference:is(:hover, :focus-visible) > .ce-poster { border: 1px solid oklch(1 0 0 / .34); box-shadow: 0 26px 52px -28px var(--fc-event-shadow), inset 0 1px 0 oklch(1 0 0 / .28); }
 .fc-app .fc-sponsored-reference:active,
 .fc-app .fc-sponsored-reference:hover { transform: none; border: 0; background: transparent; box-shadow: none; }
 .fc-app .fc-sponsored-reference:focus-visible { border-radius: 20px; }
