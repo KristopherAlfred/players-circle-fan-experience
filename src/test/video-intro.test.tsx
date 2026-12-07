@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { VideoIntroSplash, VIDEO_START_TIMEOUT_MS, VIDEO_STALL_TIMEOUT_MS } from '@/components/fancircle/cinematic/VideoIntroSplash';
 import { hasSeenVideoIntro, markVideoIntroSeen } from '@/lib/fancircle/videoIntroSession';
+import { endIntroEntry, primeIntroVideo } from '@/lib/fancircle/introVideoPlayer';
 
 vi.mock('@/lib/fancircle/videoIntroSession', () => ({ hasSeenVideoIntro: vi.fn(), markVideoIntroSeen: vi.fn() }));
 beforeEach(() => {
@@ -58,6 +59,15 @@ describe('final FanCircle video splash', () => {
     render(<VideoIntroSplash onComplete={complete} />);
     expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled();
     expect(complete).toHaveBeenCalledTimes(1);
+  });
+  it('still plays after an Enter tap when the phone has Reduce Motion on', () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+    primeIntroVideo('/intro.mp4');
+    const complete = vi.fn();
+    const { container } = render(<VideoIntroSplash onComplete={complete} />);
+    expect(container.querySelector('video')).not.toBeNull();
+    expect(complete).not.toHaveBeenCalled();
+    endIntroEntry();
   });
   it('exits immediately on a media load failure', () => {
     const complete = vi.fn();

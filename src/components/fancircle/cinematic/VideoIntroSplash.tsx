@@ -22,14 +22,17 @@ export function VideoIntroSplash({ onComplete }: { onComplete: () => void }) {
 
   useEffect(() => {
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if ((hasSeenVideoIntro() && !isIntroEntryActive()) || preference.matches) {
+    // An explicit Enter tap always plays the intro, even with the phone's
+    // Reduce Motion setting on (common on iPhones); only automatic openings skip it.
+    const tapped = isIntroEntryActive();
+    if (!tapped && (hasSeenVideoIntro() || preference.matches)) {
       finish.current();
       return;
     }
     // Navigation may remount this before video playback starts; do not consume
     // the session until the browser actually plays it (or a terminal exit).
     setActive(true);
-    const reduceMotion = () => { if (preference.matches) finish.current(); };
+    const reduceMotion = () => { if (preference.matches && !tapped) finish.current(); };
     preference.addEventListener('change', reduceMotion);
     return () => preference.removeEventListener('change', reduceMotion);
   }, []);
