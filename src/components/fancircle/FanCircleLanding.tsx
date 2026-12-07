@@ -9,7 +9,6 @@ import { resetVideoIntroForEntry } from '@/lib/fancircle/videoIntroSession';
 import { primeIntroVideo } from '@/lib/fancircle/introVideoPlayer';
 import introVideoAsset from '@/assets/cinematic-intro/fancircle-final-intro.mp4.asset.json';
 import { DISCOVERY_EVENTS } from '@/lib/fancircle/eventDiscovery';
-import { ReferenceEventCard } from './ReferenceEventCard';
 
 export function FanCircleLanding() {
   return <div className="fc-landing">
@@ -24,7 +23,6 @@ export function FanCircleLanding() {
       <Button variant="outline" asChild className="fc-landing-premium"><Link to="/player-circle/experience"><Crown size={18} /><span>Player Circle Premium<small>Membership Coming Soon</small></span><ArrowRight size={18} /></Link></Button>
       <p className="fc-landing-footer">A BIGGER GAME. TOGETHER.</p>
     </section>
-    <section className="fc-landing-exclusives" aria-label="Players Circle event previews"><div className="fc-rail-heading"><h2>Closer to the game.</h2><Crown size={18} /></div><div className="fc-reference-grid">{DISCOVERY_EVENTS.filter(event => ["travis-kelce-meet-and-greet", "kyrie-irving-shoe-giveaway"].includes(event.id)).map(event => <ReferenceEventCard key={event.id} event={event} />)}</div><p className="fc-demo-note">Players Circle previews · events and sponsorships not confirmed</p></section>
     <EventShowcase compact />
   </div>;
 }
