@@ -3,6 +3,27 @@ import { describe, expect, it } from "vitest";
 import { FanCirclePreviewProvider, useFanCirclePreview } from "@/components/fancircle/PreviewContext";
 
 describe("Independent fan actions", () => {
+  it("following the Dallas Cowboys does not join Cowboys Fans in Chicago or grant Players Circle", () => {
+    const { result } = renderHook(useFanCirclePreview, { wrapper: FanCirclePreviewProvider });
+    act(() => result.current.toggleTeamFollow("team-dallas-cowboys"));
+    expect(result.current.followedTeams).toEqual(["team-dallas-cowboys"]);
+    expect(result.current.joined).not.toContain("preview-cowboys-chicago");
+    expect(result.current.followed).toEqual([]);
+    expect(result.current.membership).toBe("visitor");
+  });
+  it("joining Cowboys Fans in Chicago never automatically follows the Cowboys", () => {
+    const { result } = renderHook(useFanCirclePreview, { wrapper: FanCirclePreviewProvider });
+    act(() => result.current.toggleJoin("preview-cowboys-chicago"));
+    expect(result.current.joined).toEqual(["preview-cowboys-chicago"]);
+    expect(result.current.followedTeams).toEqual([]);
+  });
+  it("unfollowing a team leaves community membership intact", () => {
+    const { result } = renderHook(useFanCirclePreview, { wrapper: FanCirclePreviewProvider });
+    act(() => { result.current.toggleTeamFollow("team-dallas-cowboys"); result.current.toggleJoin("preview-cowboys-chicago"); });
+    act(() => result.current.toggleTeamFollow("team-dallas-cowboys"));
+    expect(result.current.followedTeams).toEqual([]);
+    expect(result.current.joined).toEqual(["preview-cowboys-chicago"]);
+  });
   it("keeps a newly created community in the preview without granting Host or Players Circle membership", () => {
     const { result } = renderHook(useFanCirclePreview, { wrapper: FanCirclePreviewProvider });
     act(() => result.current.setCreatedCircles([{ id: "preview-created-1", name: "Chicago Game Day", category: "Teams", description: "Session preview", image: "" }]));

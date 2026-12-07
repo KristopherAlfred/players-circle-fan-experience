@@ -1,0 +1,10 @@
+# Team profile preview
+
+- 235 supported profiles from the preserved catalog: NFL, NBA, WNBA, MLB, NHL, MLS and college sports. The directory covers all entries; search and league filters are shareable.
+- 234 identities matched to ESPN's public team catalog on December 7, 2026. Team marks are sourced assets, not affiliation claims. 121 real venue photographs were available; other pages explicitly use sample arena imagery pending a team stadium cover. Connecticut Sun remains an unverified legacy identity with its logo pending, not a guessed replacement.
+- Logos and stadium images are stored as project asset pointers. ESPN identity links provide attribution. Public catalog data is a dated snapshot, not official team-management verification, a live roster, a game schedule, an event partnership, or a license assertion.
+- `/teams` and `/teams/$id` are within the existing FanCircle phone shell; links appear in search, feed, Discover, Communities and fan profiles. Posts, Events, Communities and Fans are separate tabs.
+- Team follows are independent session-only state. Following never joins a community; joining never follows a team. Personalized feed content is selected using explicit team-to-content associations, not fuzzy athlete/city matches. Unknown follower totals remain unavailable; no fictitious follower directory is shown.
+- Multiple created preview communities can reference the same team. New community creation joins only that community as its creator, not the team. All changes disappear when the preview session resets.
+- Existing canonical watch-party and premium event IDs are reused. Exclusive events use the existing access gate. No schedules, official posts, new event availability, confirmed partnerships, payments or real social writes are invented.
+- No company backend, authentication, database, migrations, preserved event experiences, intro, or published site changed.

@@ -1,5 +1,11 @@
 # FanCircle consumer platform — open items
 
+Team profile preview:
+- [x] Shared team identity and asset catalog with honest pending states
+- [x] Profiles, team directory and cross-app links
+- [x] Separate team follows, personalized content and multi-community associations
+- [x] Tests and mobile/desktop interaction checks; not published
+
 Six-screen reference preview (December 7):
 - [x] Cinematic Home and unified Discover with exclusive access gates
 - [x] Watch-party details and Host workflow, without unapproved prices or real bookings

@@ -1,17 +1,20 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
-import { PREVIEW_BOOKING, PREVIEW_FAN, PREVIEW_CIRCLES } from "@/lib/fancircle/previewFixtures";
+import { PREVIEW_BOOKING, PREVIEW_FAN } from "@/lib/fancircle/previewFixtures";
 import type { MembershipState, PreviewBooking } from "@/lib/fancircle/contracts";
+import type { TeamCommunity } from "@/lib/fancircle/teamContent";
 
 function usePreviewState() {
   const [followed, setFollowed] = useState<string[]>([]);
+  const [followedTeams, setFollowedTeams] = useState<string[]>([]);
   const [joined, setJoined] = useState<string[]>([]);
   const [profile, setProfile] = useState(PREVIEW_FAN);
   const [booking, setBooking] = useState<PreviewBooking>(PREVIEW_BOOKING);
   const [membership, setMembership] = useState<MembershipState>("visitor");
   const [notice, setNotice] = useState("");
-  const [createdCircles, setCreatedCircles] = useState<typeof PREVIEW_CIRCLES>([]);
+  const [createdCircles, setCreatedCircles] = useState<TeamCommunity[]>([]);
   const toggle = (values: string[], id: string) => values.includes(id) ? values.filter(v => v !== id) : [...values, id];
-  return { followed, joined, profile, setProfile, booking, setBooking, membership, setMembership, notice, setNotice, createdCircles, setCreatedCircles,
+  return { followed, followedTeams, joined, profile, setProfile, booking, setBooking, membership, setMembership, notice, setNotice, createdCircles, setCreatedCircles,
+    toggleTeamFollow: (id: string) => setFollowedTeams(v => toggle(v, id)),
     toggleFollow: (id: string) => setFollowed(v => toggle(v, id)), toggleJoin: (id: string) => setJoined(v => toggle(v, id)) };
 }
 const PreviewContext = createContext<ReturnType<typeof usePreviewState> | null>(null);

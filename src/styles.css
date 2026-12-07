@@ -3405,3 +3405,281 @@ select option,
 .fc-app .fc-booking-status { border: 1px solid var(--fc-reference-edge); border-radius: 8px; padding: 10px 12px; margin: 14px 0; font-size: 11px; }
 .fc-watch-hero+.fc-section>.fc-eyebrow { font-size: 9px; }
 .fc-app .fc-watch-hero+.fc-section>h1 { margin-top: 10px; }
+
+/* Scoped team identity tokens: sourced from the verified ESPN catalog. */
+.fc-app { --fc-team-accent: var(--fc-red); }
+.fc-app [data-team="team-atlanta-hawks"] { --fc-team-accent: #c8102e; }
+.fc-app [data-team="team-boston-celtics"] { --fc-team-accent: #008348; }
+.fc-app [data-team="team-brooklyn-nets"] { --fc-team-accent: #000000; }
+.fc-app [data-team="team-charlotte-hornets"] { --fc-team-accent: #008ca8; }
+.fc-app [data-team="team-chicago-bulls"] { --fc-team-accent: #ce1141; }
+.fc-app [data-team="team-cleveland-cavaliers"] { --fc-team-accent: #860038; }
+.fc-app [data-team="team-dallas-mavericks"] { --fc-team-accent: #0064b1; }
+.fc-app [data-team="team-denver-nuggets"] { --fc-team-accent: #0e2240; }
+.fc-app [data-team="team-detroit-pistons"] { --fc-team-accent: #1d428a; }
+.fc-app [data-team="team-golden-state-warriors"] { --fc-team-accent: #fdb927; }
+.fc-app [data-team="team-houston-rockets"] { --fc-team-accent: #ce0e2d; }
+.fc-app [data-team="team-indiana-pacers"] { --fc-team-accent: #0c2340; }
+.fc-app [data-team="team-la-clippers"] { --fc-team-accent: #12173f; }
+.fc-app [data-team="team-los-angeles-lakers"] { --fc-team-accent: #552583; }
+.fc-app [data-team="team-memphis-grizzlies"] { --fc-team-accent: #5d76a9; }
+.fc-app [data-team="team-miami-heat"] { --fc-team-accent: #98002e; }
+.fc-app [data-team="team-milwaukee-bucks"] { --fc-team-accent: #00471b; }
+.fc-app [data-team="team-minnesota-timberwolves"] { --fc-team-accent: #266092; }
+.fc-app [data-team="team-new-orleans-pelicans"] { --fc-team-accent: #0a2240; }
+.fc-app [data-team="team-new-york-knicks"] { --fc-team-accent: #1d428a; }
+.fc-app [data-team="team-oklahoma-city-thunder"] { --fc-team-accent: #007ac1; }
+.fc-app [data-team="team-orlando-magic"] { --fc-team-accent: #0150b5; }
+.fc-app [data-team="team-philadelphia-76ers"] { --fc-team-accent: #1d428a; }
+.fc-app [data-team="team-phoenix-suns"] { --fc-team-accent: #29127a; }
+.fc-app [data-team="team-portland-trail-blazers"] { --fc-team-accent: #e03a3e; }
+.fc-app [data-team="team-sacramento-kings"] { --fc-team-accent: #5a2d81; }
+.fc-app [data-team="team-san-antonio-spurs"] { --fc-team-accent: #000000; }
+.fc-app [data-team="team-toronto-raptors"] { --fc-team-accent: #d91244; }
+.fc-app [data-team="team-utah-jazz"] { --fc-team-accent: #4e008e; }
+.fc-app [data-team="team-washington-wizards"] { --fc-team-accent: #e31837; }
+.fc-app [data-team="team-arizona-cardinals"] { --fc-team-accent: #a40227; }
+.fc-app [data-team="team-atlanta-falcons"] { --fc-team-accent: #a71930; }
+.fc-app [data-team="team-baltimore-ravens"] { --fc-team-accent: #29126f; }
+.fc-app [data-team="team-buffalo-bills"] { --fc-team-accent: #00338d; }
+.fc-app [data-team="team-carolina-panthers"] { --fc-team-accent: #0085ca; }
+.fc-app [data-team="team-chicago-bears"] { --fc-team-accent: #0b1c3a; }
+.fc-app [data-team="team-cincinnati-bengals"] { --fc-team-accent: #fb4f14; }
+.fc-app [data-team="team-cleveland-browns"] { --fc-team-accent: #472a08; }
+.fc-app [data-team="team-dallas-cowboys"] { --fc-team-accent: #002a5c; }
+.fc-app [data-team="team-denver-broncos"] { --fc-team-accent: #0a2343; }
+.fc-app [data-team="team-detroit-lions"] { --fc-team-accent: #0076b6; }
+.fc-app [data-team="team-green-bay-packers"] { --fc-team-accent: #204e32; }
+.fc-app [data-team="team-houston-texans"] { --fc-team-accent: #021018; }
+.fc-app [data-team="team-indianapolis-colts"] { --fc-team-accent: #003b75; }
+.fc-app [data-team="team-jacksonville-jaguars"] { --fc-team-accent: #007487; }
+.fc-app [data-team="team-kansas-city-chiefs"] { --fc-team-accent: #e31837; }
+.fc-app [data-team="team-las-vegas-raiders"] { --fc-team-accent: #000000; }
+.fc-app [data-team="team-los-angeles-chargers"] { --fc-team-accent: #0080c6; }
+.fc-app [data-team="team-los-angeles-rams"] { --fc-team-accent: #003594; }
+.fc-app [data-team="team-miami-dolphins"] { --fc-team-accent: #008e97; }
+.fc-app [data-team="team-minnesota-vikings"] { --fc-team-accent: #4f2683; }
+.fc-app [data-team="team-new-england-patriots"] { --fc-team-accent: #002a5c; }
+.fc-app [data-team="team-new-orleans-saints"] { --fc-team-accent: #d3bc8d; }
+.fc-app [data-team="team-new-york-giants"] { --fc-team-accent: #003c7f; }
+.fc-app [data-team="team-new-york-jets"] { --fc-team-accent: #115740; }
+.fc-app [data-team="team-philadelphia-eagles"] { --fc-team-accent: #06424d; }
+.fc-app [data-team="team-pittsburgh-steelers"] { --fc-team-accent: #000000; }
+.fc-app [data-team="team-san-francisco-49ers"] { --fc-team-accent: #aa0000; }
+.fc-app [data-team="team-seattle-seahawks"] { --fc-team-accent: #002a5c; }
+.fc-app [data-team="team-tampa-bay-buccaneers"] { --fc-team-accent: #bd1c36; }
+.fc-app [data-team="team-tennessee-titans"] { --fc-team-accent: #4495d2; }
+.fc-app [data-team="team-washington-commanders"] { --fc-team-accent: #5a1414; }
+.fc-app [data-team="team-arizona-diamondbacks"] { --fc-team-accent: #aa182c; }
+.fc-app [data-team="team-atlanta-braves"] { --fc-team-accent: #0c2340; }
+.fc-app [data-team="team-baltimore-orioles"] { --fc-team-accent: #df4601; }
+.fc-app [data-team="team-boston-red-sox"] { --fc-team-accent: #0d2b56; }
+.fc-app [data-team="team-chicago-cubs"] { --fc-team-accent: #0e3386; }
+.fc-app [data-team="team-chicago-white-sox"] { --fc-team-accent: #000000; }
+.fc-app [data-team="team-cincinnati-reds"] { --fc-team-accent: #c6011f; }
+.fc-app [data-team="team-cleveland-guardians"] { --fc-team-accent: #002b5c; }
+.fc-app [data-team="team-colorado-rockies"] { --fc-team-accent: #33006f; }
+.fc-app [data-team="team-detroit-tigers"] { --fc-team-accent: #0a2240; }
+.fc-app [data-team="team-houston-astros"] { --fc-team-accent: #002d62; }
+.fc-app [data-team="team-kansas-city-royals"] { --fc-team-accent: #004687; }
+.fc-app [data-team="team-los-angeles-angels"] { --fc-team-accent: #ba0021; }
+.fc-app [data-team="team-los-angeles-dodgers"] { --fc-team-accent: #005a9c; }
+.fc-app [data-team="team-miami-marlins"] { --fc-team-accent: #00a3e0; }
+.fc-app [data-team="team-milwaukee-brewers"] { --fc-team-accent: #13294b; }
+.fc-app [data-team="team-minnesota-twins"] { --fc-team-accent: #031f40; }
+.fc-app [data-team="team-new-york-mets"] { --fc-team-accent: #002d72; }
+.fc-app [data-team="team-new-york-yankees"] { --fc-team-accent: #132448; }
+.fc-app [data-team="team-athletics"] { --fc-team-accent: #003831; }
+.fc-app [data-team="team-philadelphia-phillies"] { --fc-team-accent: #e81828; }
+.fc-app [data-team="team-pittsburgh-pirates"] { --fc-team-accent: #000000; }
+.fc-app [data-team="team-san-diego-padres"] { --fc-team-accent: #2f241d; }
+.fc-app [data-team="team-san-francisco-giants"] { --fc-team-accent: #000000; }
+.fc-app [data-team="team-seattle-mariners"] { --fc-team-accent: #005c5c; }
+.fc-app [data-team="team-st-louis-cardinals"] { --fc-team-accent: #be0a14; }
+.fc-app [data-team="team-tampa-bay-rays"] { --fc-team-accent: #092c5c; }
+.fc-app [data-team="team-texas-rangers"] { --fc-team-accent: #003278; }
+.fc-app [data-team="team-toronto-blue-jays"] { --fc-team-accent: #134a8e; }
+.fc-app [data-team="team-washington-nationals"] { --fc-team-accent: #ab0003; }
+.fc-app [data-team="team-anaheim-ducks"] { --fc-team-accent: #fc4c02; }
+.fc-app [data-team="team-boston-bruins"] { --fc-team-accent: #231f20; }
+.fc-app [data-team="team-buffalo-sabres"] { --fc-team-accent: #00468b; }
+.fc-app [data-team="team-calgary-flames"] { --fc-team-accent: #dd1a32; }
+.fc-app [data-team="team-carolina-hurricanes"] { --fc-team-accent: #e30426; }
+.fc-app [data-team="team-chicago-blackhawks"] { --fc-team-accent: #e31937; }
+.fc-app [data-team="team-colorado-avalanche"] { --fc-team-accent: #860038; }
+.fc-app [data-team="team-columbus-blue-jackets"] { --fc-team-accent: #002d62; }
+.fc-app [data-team="team-dallas-stars"] { --fc-team-accent: #20864c; }
+.fc-app [data-team="team-detroit-red-wings"] { --fc-team-accent: #e30526; }
+.fc-app [data-team="team-edmonton-oilers"] { --fc-team-accent: #00205b; }
+.fc-app [data-team="team-florida-panthers"] { --fc-team-accent: #e51937; }
+.fc-app [data-team="team-los-angeles-kings"] { --fc-team-accent: #121212; }
+.fc-app [data-team="team-minnesota-wild"] { --fc-team-accent: #124734; }
+.fc-app [data-team="team-montr-al-canadiens"] { --fc-team-accent: #c41230; }
+.fc-app [data-team="team-nashville-predators"] { --fc-team-accent: #fdba31; }
+.fc-app [data-team="team-new-jersey-devils"] { --fc-team-accent: #e30b2b; }
+.fc-app [data-team="team-new-york-islanders"] { --fc-team-accent: #00529b; }
+.fc-app [data-team="team-new-york-rangers"] { --fc-team-accent: #0056ae; }
+.fc-app [data-team="team-ottawa-senators"] { --fc-team-accent: #dd1a32; }
+.fc-app [data-team="team-philadelphia-flyers"] { --fc-team-accent: #fe5823; }
+.fc-app [data-team="team-pittsburgh-penguins"] { --fc-team-accent: #000000; }
+.fc-app [data-team="team-san-jose-sharks"] { --fc-team-accent: #00788a; }
+.fc-app [data-team="team-seattle-kraken"] { --fc-team-accent: #000d33; }
+.fc-app [data-team="team-st-louis-blues"] { --fc-team-accent: #0070b9; }
+.fc-app [data-team="team-tampa-bay-lightning"] { --fc-team-accent: #003e7e; }
+.fc-app [data-team="team-toronto-maple-leafs"] { --fc-team-accent: #003e7e; }
+.fc-app [data-team="team-utah-mammoth"] { --fc-team-accent: #000000; }
+.fc-app [data-team="team-vancouver-canucks"] { --fc-team-accent: #003e7e; }
+.fc-app [data-team="team-vegas-golden-knights"] { --fc-team-accent: #344043; }
+.fc-app [data-team="team-washington-capitals"] { --fc-team-accent: #d71830; }
+.fc-app [data-team="team-winnipeg-jets"] { --fc-team-accent: #002d62; }
+.fc-app [data-team="team-atlanta-dream"] { --fc-team-accent: #e31837; }
+.fc-app [data-team="team-chicago-sky"] { --fc-team-accent: #5091cd; }
+.fc-app [data-team="team-dallas-wings"] { --fc-team-accent: #002b5c; }
+.fc-app [data-team="team-golden-state-valkyries"] { --fc-team-accent: #b38fcf; }
+.fc-app [data-team="team-indiana-fever"] { --fc-team-accent: #002d62; }
+.fc-app [data-team="team-las-vegas-aces"] { --fc-team-accent: #a7a8aa; }
+.fc-app [data-team="team-los-angeles-sparks"] { --fc-team-accent: #552583; }
+.fc-app [data-team="team-minnesota-lynx"] { --fc-team-accent: #266092; }
+.fc-app [data-team="team-new-york-liberty"] { --fc-team-accent: #86cebc; }
+.fc-app [data-team="team-phoenix-mercury"] { --fc-team-accent: #3c286e; }
+.fc-app [data-team="team-seattle-storm"] { --fc-team-accent: #2c5235; }
+.fc-app [data-team="team-washington-mystics"] { --fc-team-accent: #e03a3e; }
+.fc-app [data-team="team-atlanta-united"] { --fc-team-accent: #9d2235; }
+.fc-app [data-team="team-austin-fc"] { --fc-team-accent: #00b140; }
+.fc-app [data-team="team-charlotte-fc"] { --fc-team-accent: #0085ca; }
+.fc-app [data-team="team-chicago-fire"] { --fc-team-accent: #7ccdef; }
+.fc-app [data-team="team-fc-cincinnati"] { --fc-team-accent: #003087; }
+.fc-app [data-team="team-colorado-rapids"] { --fc-team-accent: #8a2432; }
+.fc-app [data-team="team-columbus-crew"] { --fc-team-accent: #000000; }
+.fc-app [data-team="team-fc-dallas"] { --fc-team-accent: #c6093b; }
+.fc-app [data-team="team-d-c-united"] { --fc-team-accent: #000000; }
+.fc-app [data-team="team-houston-dynamo"] { --fc-team-accent: #ff6b00; }
+.fc-app [data-team="team-inter-miami"] { --fc-team-accent: #231f20; }
+.fc-app [data-team="team-la-galaxy"] { --fc-team-accent: #00235d; }
+.fc-app [data-team="team-lafc"] { --fc-team-accent: #000000; }
+.fc-app [data-team="team-minnesota-united"] { --fc-team-accent: #000000; }
+.fc-app [data-team="team-cf-montr-al"] { --fc-team-accent: #003da6; }
+.fc-app [data-team="team-nashville-sc"] { --fc-team-accent: #ece83a; }
+.fc-app [data-team="team-new-england-revolution"] { --fc-team-accent: #022166; }
+.fc-app [data-team="team-new-york-city-fc"] { --fc-team-accent: #9fd2ff; }
+.fc-app [data-team="team-new-york-red-bulls"] { --fc-team-accent: #ba0c2f; }
+.fc-app [data-team="team-orlando-city"] { --fc-team-accent: #60269e; }
+.fc-app [data-team="team-philadelphia-union"] { --fc-team-accent: #051f31; }
+.fc-app [data-team="team-portland-timbers"] { --fc-team-accent: #2c5234; }
+.fc-app [data-team="team-real-salt-lake"] { --fc-team-accent: #a32035; }
+.fc-app [data-team="team-san-diego-fc"] { --fc-team-accent: #697a7C; }
+.fc-app [data-team="team-san-jose-earthquakes"] { --fc-team-accent: #003da6; }
+.fc-app [data-team="team-seattle-sounders"] { --fc-team-accent: #2dc84d; }
+.fc-app [data-team="team-sporting-kc"] { --fc-team-accent: #a7c6ed; }
+.fc-app [data-team="team-st-louis-city-sc"] { --fc-team-accent: #ec1458; }
+.fc-app [data-team="team-toronto-fc"] { --fc-team-accent: #aa182c; }
+.fc-app [data-team="team-vancouver-whitecaps"] { --fc-team-accent: #ffffff; }
+.fc-app [data-team="team-lsu-tigers"] { --fc-team-accent: #461d76; }
+.fc-app [data-team="team-texas-longhorns"] { --fc-team-accent: #af5c37; }
+.fc-app [data-team="team-alabama-crimson-tide"] { --fc-team-accent: #9e1b32; }
+.fc-app [data-team="team-auburn-tigers"] { --fc-team-accent: #002b5c; }
+.fc-app [data-team="team-georgia-bulldogs"] { --fc-team-accent: #ba0c2f; }
+.fc-app [data-team="team-florida-gators"] { --fc-team-accent: #0021a5; }
+.fc-app [data-team="team-kentucky-wildcats"] { --fc-team-accent: #0033a0; }
+.fc-app [data-team="team-ole-miss-rebels"] { --fc-team-accent: #13294b; }
+.fc-app [data-team="team-mississippi-state-bulldogs"] { --fc-team-accent: #5d1725; }
+.fc-app [data-team="team-south-carolina-gamecocks"] { --fc-team-accent: #73000a; }
+.fc-app [data-team="team-tennessee-volunteers"] { --fc-team-accent: #ff8200; }
+.fc-app [data-team="team-texas-aandm-aggies"] { --fc-team-accent: #500000; }
+.fc-app [data-team="team-arkansas-razorbacks"] { --fc-team-accent: #a32136; }
+.fc-app [data-team="team-missouri-tigers"] { --fc-team-accent: #f1b82d; }
+.fc-app [data-team="team-oklahoma-sooners"] { --fc-team-accent: #990000; }
+.fc-app [data-team="team-vanderbilt-commodores"] { --fc-team-accent: #000000; }
+.fc-app [data-team="team-michigan-wolverines"] { --fc-team-accent: #00274c; }
+.fc-app [data-team="team-ohio-state-buckeyes"] { --fc-team-accent: #ba0c2f; }
+.fc-app [data-team="team-michigan-state-spartans"] { --fc-team-accent: #173f35; }
+.fc-app [data-team="team-penn-state-nittany-lions"] { --fc-team-accent: #061440; }
+.fc-app [data-team="team-purdue-boilermakers"] { --fc-team-accent: #ceb888; }
+.fc-app [data-team="team-indiana-hoosiers"] { --fc-team-accent: #970310; }
+.fc-app [data-team="team-iowa-hawkeyes"] { --fc-team-accent: #231f20; }
+.fc-app [data-team="team-wisconsin-badgers"] { --fc-team-accent: #a00000; }
+.fc-app [data-team="team-nebraska-cornhuskers"] { --fc-team-accent: #e31937; }
+.fc-app [data-team="team-oregon-ducks"] { --fc-team-accent: #00934b; }
+.fc-app [data-team="team-usc-trojans"] { --fc-team-accent: #9d2235; }
+.fc-app [data-team="team-ucla-bruins"] { --fc-team-accent: #2774ae; }
+.fc-app [data-team="team-washington-huskies"] { --fc-team-accent: #33006f; }
+.fc-app [data-team="team-northwestern-wildcats"] { --fc-team-accent: #492f92; }
+.fc-app [data-team="team-illinois-fighting-illini"] { --fc-team-accent: #ff5f05; }
+.fc-app [data-team="team-minnesota-golden-gophers"] { --fc-team-accent: #5e0a2f; }
+.fc-app [data-team="team-maryland-terrapins"] { --fc-team-accent: #ce1126; }
+.fc-app [data-team="team-rutgers-scarlet-knights"] { --fc-team-accent: #ce0e2d; }
+.fc-app [data-team="team-duke-blue-devils"] { --fc-team-accent: #00539b; }
+.fc-app [data-team="team-north-carolina-tar-heels"] { --fc-team-accent: #7bafd4; }
+.fc-app [data-team="team-nc-state-wolfpack"] { --fc-team-accent: #cc0000; }
+.fc-app [data-team="team-clemson-tigers"] { --fc-team-accent: #f56600; }
+.fc-app [data-team="team-florida-state-seminoles"] { --fc-team-accent: #782f40; }
+.fc-app [data-team="team-miami-hurricanes"] { --fc-team-accent: #f47423; }
+.fc-app [data-team="team-virginia-tech-hokies"] { --fc-team-accent: #6a2c3e; }
+.fc-app [data-team="team-virginia-cavaliers"] { --fc-team-accent: #232d4b; }
+.fc-app [data-team="team-louisville-cardinals"] { --fc-team-accent: #c9001f; }
+.fc-app [data-team="team-notre-dame-fighting-irish"] { --fc-team-accent: #062340; }
+.fc-app [data-team="team-syracuse-orange"] { --fc-team-accent: #000e54; }
+.fc-app [data-team="team-stanford-cardinal"] { --fc-team-accent: #8c1515; }
+.fc-app [data-team="team-cal-golden-bears"] { --fc-team-accent: #041e42; }
+.fc-app [data-team="team-smu-mustangs"] { --fc-team-accent: #a80000; }
+.fc-app [data-team="team-tcu-horned-frogs"] { --fc-team-accent: #4d1979; }
+.fc-app [data-team="team-texas-tech-red-raiders"] { --fc-team-accent: #da291c; }
+.fc-app [data-team="team-houston-cougars"] { --fc-team-accent: #c8102e; }
+.fc-app [data-team="team-byu-cougars"] { --fc-team-accent: #0047ba; }
+.fc-app [data-team="team-iowa-state-cyclones"] { --fc-team-accent: #ae192d; }
+.fc-app [data-team="team-kansas-jayhawks"] { --fc-team-accent: #0051ba; }
+.fc-app [data-team="team-kansas-state-wildcats"] { --fc-team-accent: #330a57; }
+.fc-app [data-team="team-oklahoma-state-cowboys"] { --fc-team-accent: #fe5c00; }
+.fc-app [data-team="team-west-virginia-mountaineers"] { --fc-team-accent: #eaaa00; }
+.fc-app [data-team="team-arizona-wildcats"] { --fc-team-accent: #cc0033; }
+.fc-app [data-team="team-arizona-state-sun-devils"] { --fc-team-accent: #ffc627; }
+.fc-app [data-team="team-colorado-buffaloes"] { --fc-team-accent: #cfb87c; }
+.fc-app [data-team="team-utah-utes"] { --fc-team-accent: #be0000; }
+.fc-app [data-team="team-uconn-huskies"] { --fc-team-accent: #0c2340; }
+.fc-app [data-team="team-villanova-wildcats"] { --fc-team-accent: #00205b; }
+.fc-app [data-team="team-gonzaga-bulldogs"] { --fc-team-accent: #041e42; }
+.fc-app [data-team="team-howard-bison"] { --fc-team-accent: #003a63; }
+.fc-app [data-team="team-jackson-state-tigers"] { --fc-team-accent: #123297; }
+.fc-app [data-team="team-famu-rattlers"] { --fc-team-accent: #F89728; }
+.fc-app [data-team="team-prairie-view-aandm-panthers"] { --fc-team-accent: #582c83; }
+.fc-team-profile { min-width: 0; }
+.fc-team-cover { position: relative; height: 210px; overflow: hidden; }
+.fc-team-cover>img { width: 100%; height: 100%; object-fit: cover; }
+.fc-team-cover-shade { position: absolute; inset: 0; background: var(--fc-event-scrim); }
+.fc-team-cover-tools { position: absolute; inset: 12px 16px auto; display: flex; justify-content: space-between; }
+.fc-app .fc-team-cover-tools button, .fc-app .fc-team-cover-tools a { background-color: var(--fc-black); color: var(--fc-light); }
+.fc-team-venue { position: absolute; bottom: 18px; right: 16px; left: 100px; display: flex; gap: 5px; justify-content: flex-end; align-items: center; color: var(--fc-light); font-size: 10px; text-align: right; }
+.fc-team-intro { padding: 0 18px 20px; border-bottom: 1px solid color-mix(in oklab, var(--fc-team-accent) 55%, var(--fc-line)); }
+.fc-team-profile-actions { position: relative; display: flex; align-items: flex-end; justify-content: space-between; margin-top: -34px; margin-bottom: 18px; }
+.fc-team-profile-actions .fc-team-identity-logo, .fc-team-profile-actions .fc-team-identity-mono { width: 82px; height: 82px; padding: 12px; border-radius: 8px; border: 1px solid var(--fc-liquid-edge); background: var(--fc-liquid-glass); box-shadow: var(--fc-liquid-shadow); backdrop-filter: blur(20px); }
+.fc-team-intro h1 { font-size: 28px; line-height: 1.15; overflow-wrap: anywhere; margin: 8px 0; }
+.fc-team-followers { display: flex; align-items: center; gap: 7px; margin: 14px 0; font-size: 11px; color: var(--fc-muted); }
+.fc-team-followers strong { color: var(--fc-light); }
+.fc-team-source { display: inline-flex; align-items: center; gap: 5px; color: var(--fc-muted); font-size: 10px; margin-top: 9px; }
+.fc-team-tabs { display: grid; grid-template-columns: .9fr .9fr 1.35fr .75fr; padding: 10px 10px; gap: 4px; }
+.fc-app .fc-team-tabs>button { width: 100%; font-size: 11px; padding: 6px; min-width: 0; border-radius: 6px; }
+.fc-team-content { padding: 18px; min-height: 230px; }
+.fc-team-content h2 { font-size: 19px; }
+.fc-team-content>.fc-muted { font-size: 12px; line-height: 1.6; margin: 9px 0 18px; }
+.fc-team-content .fc-post { margin: 0 0 12px; padding: 14px; }
+.fc-team-content .fc-circle-row { gap: 10px; }
+.fc-team-content .fc-circle-row a { min-width: 0; }
+.fc-team-content .fc-circle-row strong { overflow-wrap: anywhere; }
+.fc-team-content .fc-circle-row button { font-size: 11px; padding: 8px; flex-shrink: 0; }
+.fc-team-identity-logo { width: 46px; height: 46px; object-fit: contain; flex-shrink: 0; }
+.fc-team-identity-mono { width: 46px; height: 46px; display: grid; place-items: center; flex-shrink: 0; font-weight: 700; background: color-mix(in oklab, var(--fc-team-accent) 25%, var(--fc-glass)); }
+.fc-team-list { display: grid; gap: 10px; }
+.fc-team-row { display: flex; gap: 10px; align-items: center; padding: 12px 10px; border-radius: 8px; background: var(--fc-glass); border: 1px solid var(--fc-line); border-left: 2px solid color-mix(in oklab, var(--fc-team-accent) 65%, var(--fc-line)); box-shadow: var(--fc-glass-shadow); }
+.fc-team-row>a { display: flex; gap: 10px; align-items: center; flex: 1; min-width: 0; }
+.fc-team-row strong { display: block; font-size: 12px; overflow-wrap: anywhere; }
+.fc-team-row small { display: block; color: var(--fc-muted); font-size: 10px; margin-top: 4px; }
+.fc-team-row button { font-size: 11px; padding: 7px; min-width: 77px; flex-shrink: 0; }
+.fc-team-row button svg { width: 13px; height: 13px; }
+.fc-team-rail-section { padding: 14px 0; }
+.fc-team-rail { display: flex; gap: 10px; overflow-x: auto; padding: 4px 0 12px; scrollbar-width: thin; }
+.fc-team-tile { display: flex; flex-direction: column; align-items: center; text-align: center; width: 110px; flex: 0 0 110px; min-height: 146px; padding: 15px 10px; border-radius: 8px; background: var(--fc-liquid-glass); box-shadow: var(--fc-glass-shadow); border: 1px solid var(--fc-line); border-bottom-color: var(--fc-team-accent); }
+.fc-team-tile strong { font-size: 11px; margin-top: 10px; line-height: 1.4; }
+.fc-team-tile small { color: var(--fc-muted); font-size: 9px; margin-top: auto; padding-top: 6px; }
+.fc-team-tile:hover { border-color: var(--fc-red); }
+.fc-reference-filters select { min-width: 0; width: 96px; background: var(--fc-glass); border: 1px solid var(--fc-line); border-radius: 8px; color: var(--fc-ink); font-size: 11px; padding: 6px; }
+.fc-team-tags a { display: inline-flex; align-items: center; gap: 4px; padding: 6px 9px; border: 1px solid var(--fc-line); border-radius: 6px; background: var(--fc-glass); font-size: 11px; }
