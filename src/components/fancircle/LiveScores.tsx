@@ -1,17 +1,22 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { loadScores, type ScoreGame } from "@/lib/fancircle/scores";
 
 const SPEED = 42; // px per second of automatic drift
+const DRAG_THRESHOLD = 8;
+
+type PointerStart = { x: number; y: number; left: number; mouse: boolean; league: string; eventId: string };
 
 export function LiveScores() {
+  const navigate = useNavigate();
   const [games, setGames] = useState<ScoreGame[] | null>(null);
   const [playing, setPlaying] = useState(false);
   const windowRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const paused = useRef(false);
   const dragged = useRef(false);
-  const drag = useRef<{ x: number; left: number } | null>(null);
+  const suppressClick = useRef(false);
+  const drag = useRef<PointerStart | null>(null);
 
   useEffect(() => { setPlaying(!window.matchMedia("(prefers-reduced-motion: reduce)").matches); }, []);
   useEffect(() => {
@@ -50,26 +55,42 @@ export function LiveScores() {
     const el = windowRef.current;
     if (!el) return;
     paused.current = true;
-    if (e.pointerType !== "mouse") return; // touch and pen already slide natively
-    try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* capture is optional */ }
-    drag.current = { x: e.clientX, left: el.scrollLeft };
     dragged.current = false;
+    suppressClick.current = false;
+    const anchor = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>("a.fc-ticker-chip") : null;
+    const mouse = e.pointerType === "mouse";
+    drag.current = { x: e.clientX, y: e.clientY, left: el.scrollLeft, mouse, league: anchor?.dataset.league ?? "", eventId: anchor?.dataset.eventId ?? "" };
+    if (!mouse) return; // touch and pen already slide natively
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* capture is optional */ }
   };
   const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const d = drag.current, el = windowRef.current;
     if (!d || !el) return;
     const dx = e.clientX - d.x;
-    if (Math.abs(dx) > 3) {
-      dragged.current = true;
+    const dy = e.clientY - d.y;
+    if (Math.hypot(dx, dy) > DRAG_THRESHOLD) dragged.current = true;
+    if (!d.mouse) return;
+    if (dragged.current) {
       el.classList.add("is-dragging");
       el.scrollLeft = d.left - dx;
     }
   };
+  const onPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    const d = drag.current;
+    const isTap = d && !dragged.current && Math.hypot(e.clientX - d.x, e.clientY - d.y) <= DRAG_THRESHOLD;
+    if (isTap && d.league && d.eventId) {
+      e.preventDefault();
+      suppressClick.current = true;
+      void navigate({ to: "/games/$league/$id", params: { league: d.league, id: d.eventId } });
+    }
+    release();
+  };
   const onClickCapture = (e: React.MouseEvent) => {
-    if (!dragged.current) return;
+    if (!dragged.current && !suppressClick.current) return;
     e.preventDefault();
     e.stopPropagation();
     dragged.current = false;
+    suppressClick.current = false;
   };
 
   const liveCount = games?.filter(g => g.state === "in").length ?? 0;
@@ -78,9 +99,9 @@ export function LiveScores() {
     {games === null ? <p className="fc-muted">Loading scores…</p> : !games.length ? <p className="fc-muted">No games today.</p> :
       <div className="fc-ticker-window" ref={windowRef}
         onPointerEnter={hold} onPointerLeave={release}
-        onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={release} onPointerCancel={release}
+        onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={release}
         onClickCapture={onClickCapture}>
-        <div className="fc-ticker-track" ref={trackRef}>{[...games, ...games].map((g, idx) => <Link to="/games/$league/$id" params={{ league: g.league, id: g.eventId }} key={`${g.id}-${idx}`} draggable={false} aria-hidden={idx >= games.length ? true : undefined} tabIndex={idx >= games.length ? -1 : undefined} className={`fc-ticker-chip${g.state === "in" ? " is-live" : ""}`}>
+        <div className="fc-ticker-track" ref={trackRef}>{[...games, ...games].map((g, idx) => <Link to="/games/$league/$id" params={{ league: g.league, id: g.eventId }} data-league={g.league} data-event-id={g.eventId} key={`${g.id}-${idx}`} draggable={false} aria-hidden={idx >= games.length ? true : undefined} tabIndex={idx >= games.length ? -1 : undefined} className={`fc-ticker-chip${g.state === "in" ? " is-live" : ""}`}>
           <span className="fc-ticker-league">{g.league}</span>
           {[g.away, g.home].map((s, i) => <span key={i} className="fc-ticker-team">{s.logo && <img src={s.logo} alt="" draggable={false} />}<strong>{s.abbr}</strong>{g.state !== "pre" && <b>{s.score}</b>}</span>)}
           <em>{g.state === "in" ? "LIVE · " : ""}{g.detail}</em>
