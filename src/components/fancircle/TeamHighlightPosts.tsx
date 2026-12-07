@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, Play } from "lucide-react";
 import { FeedVideo } from "./FeedVideo";
 import { loadGame, type Highlight, type ScoreLeague } from "@/lib/fancircle/scores";
-import { loadLeagueHighlights } from "@/lib/fancircle/highlightFeed";
+import { loadLeagueHighlights, pickStandout } from "@/lib/fancircle/highlightFeed";
 import { latestFinal, loadTeamSchedule, scheduleLeague } from "@/lib/fancircle/teamSchedule";
 import { TEAM_PROFILES, teamById, type TeamProfile } from "@/lib/fancircle/teamCatalog";
 
@@ -14,7 +14,7 @@ async function standoutFor(team: TeamProfile): Promise<HighlightPost | null> {
   if (!league) return null;
   const game = latestFinal(await loadTeamSchedule(team.sourceUrl));
   if (!game) return null;
-  const highlight = (await loadGame(league, game.id)).highlights.find(h => h.video || h.link);
+  const highlight = pickStandout((await loadGame(league, game.id, 40)).highlights);
   if (!highlight) return null;
   const post: HighlightPost = { key: `${league}-${game.id}`, name: team.name, abbr: team.abbr, teamId: team.id, league, gameId: game.id, detail: `${game.home ? "vs" : "@"} ${game.opponent}${game.result ? ` · ${game.result}` : ""}`, highlight };
   if (team.logo) post.logo = team.logo;

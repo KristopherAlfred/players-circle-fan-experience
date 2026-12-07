@@ -38,7 +38,7 @@ export function gameForTeam(games: ScoreGame[], teamName: string): ScoreGame | u
   return games.find(g => g.home.name.toLowerCase() === n || g.away.name.toLowerCase() === n);
 }
 
-export async function loadGame(league: ScoreLeague, eventId: string): Promise<{ game: ScoreGame | null; highlights: Highlight[]; link: string; homeWin?: number | null }> {
+export async function loadGame(league: ScoreLeague, eventId: string, maxHighlights = 8): Promise<{ game: ScoreGame | null; highlights: Highlight[]; link: string; homeWin?: number | null }> {
   const path = SCORE_FEEDS[league];
   const link = `https://www.espn.com/${path.split("/")[1] === "college-football" ? "college-football" : path.split("/")[1] === "mens-college-basketball" ? "mens-college-basketball" : path.split("/")[1] === "usa.1" ? "soccer" : path.split("/")[1]}/game/_/gameId/${eventId}`;
   const r = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${path}/summary?event=${encodeURIComponent(eventId)}`);
@@ -46,6 +46,6 @@ export async function loadGame(league: ScoreLeague, eventId: string): Promise<{ 
   const d = await r.json();
   const comp = d.header?.competitions?.[0];
   const game = comp ? toGame(league, { id: eventId, competitions: [comp], status: comp.status }) : null;
-  const highlights: Highlight[] = (d.videos ?? []).slice(0, 8).map((v: any) => ({ id: String(v.id), title: v.headline ?? "Highlight", thumb: v.thumbnail, video: v.links?.source?.HD?.href ?? v.links?.source?.href, link: v.links?.web?.href }));
+  const highlights: Highlight[] = (d.videos ?? []).slice(0, maxHighlights).map((v: any) => ({ id: String(v.id), title: v.headline ?? "Highlight", thumb: v.thumbnail, video: v.links?.source?.HD?.href ?? v.links?.source?.href, link: v.links?.web?.href }));
   return { game, highlights, link, homeWin: homeWinChance(d) };
 }

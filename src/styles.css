@@ -5377,3 +5377,5 @@ select option,
 /* Team posts show the team's own logo instead of an initial */
 .fc-app .fc-social-post .fc-social-avatar.fc-social-avatar-logo { background: oklch(1 0 0 / .1); box-shadow: 0 0 0 1px oklch(1 0 0 / .22), inset 0 1px 0 oklch(1 0 0 / .2); animation: none; overflow: hidden; }
 .fc-social-avatar-logo img { width: 23px; height: 23px; object-fit: contain; }
+/* The tap layer over a feed video must stay perfectly clear (no glass blur over the picture) */
+.fc-app .fc-feed-video > button { background: transparent; background-image: none; border: 0; box-shadow: none; backdrop-filter: none; border-radius: 0; }

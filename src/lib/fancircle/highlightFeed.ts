@@ -1,13 +1,33 @@
-// Standout highlights from recently finished games in one league, read from the same public scores feed. Display-only; nothing is stored.
+// Standout highlights from the most talked-about recently finished games in one league, read from the same public scores feed. Display-only; nothing is stored.
 import { loadGame, SCORE_FEEDS, type Highlight, type ScoreLeague } from "./scores";
 
-export type LeagueHighlight = { gameId: string; league: ScoreLeague; date: string; teamName: string; teamAbbr: string; teamLogo?: string; opponent: string; home: boolean; result: string; highlight: Highlight };
+export type LeagueHighlight = { gameId: string; league: ScoreLeague; date: string; teamName: string; teamAbbr: string; teamLogo?: string; opponent: string; home: boolean; result: string; buzz: number; highlight: Highlight };
 type FinishedGame = Omit<LeagueHighlight, "highlight">;
 
-const ymd = (d: Date) => d.toISOString().slice(0, 10).replace(/-/g, "");
+const DRAMA = /rall|stun|upset|comeback|storm|walk-off|time expires|seconds left|final seconds|overtime|\bOT\b|late|miss|title|champion/i;
+const WOW = /wins|game-winning|walk-off|hail mary|one-handed|pick-six|to the house|wows|stun|storm|celebrat|impressive|breaks free|heaves|beauty|diving|leaps|hurdle|trick|blocked|fumble|intercept|champion|overtime|\d{2}-yard/i;
+const DULL = /makes \d+-yard field goal|full highlights|press conference|interview|preview|recap|['‘][^'’]{8,}['’]|\bproud\b|\btalks\b|\bdiscusses\b|\breacts to\b| on (winning|losing|the win|the loss)/i;
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-/** Finished games, newest first, each told from the winner's side (home side on a tie). */
+const rank = (c: any) => { const r = Number(c?.curatedRank?.current); return r >= 1 && r <= 25 ? r : null; };
+
+/** How much a finished game is worth showing: ranked teams, tight finishes, overtime, upsets, title games and dramatic headlines all count. */
+export function gameBuzz(comp: any): number {
+  const cs: any[] = comp?.competitors ?? [];
+  const win = cs.find(c => c?.winner); const lose = cs.find(c => c !== win);
+  let buzz = 0;
+  for (const c of cs) { const r = rank(c); if (r) buzz += (26 - r) / 5; }
+  const margin = Math.abs(Number(cs[0]?.score) - Number(cs[1]?.score));
+  if (Number.isFinite(margin)) buzz += margin <= 3 ? 6 : margin <= 8 ? 4 : 0;
+  if (Number(comp?.status?.period) > 4) buzz += 4;
+  const wr = rank(win), lr = rank(lose);
+  if (lr && (!wr || wr > lr)) buzz += 5;
+  if ((comp?.notes ?? []).length) buzz += 4;
+  if (DRAMA.test(String(comp?.headlines?.[0]?.shortLinkText ?? comp?.headlines?.[0]?.description ?? ""))) buzz += 3;
+  return Math.round(buzz * 10) / 10;
+}
+
+/** Finished games told from the winner's side, most buzz first (newest first on a tie). */
 export function finishedGames(data: any, league: ScoreLeague): FinishedGame[] {
   const out: FinishedGame[] = [];
   for (const e of data?.events ?? []) {
@@ -17,21 +37,47 @@ export function finishedGames(data: any, league: ScoreLeague): FinishedGame[] {
     const me = cs.find(c => c?.winner) ?? cs.find(c => c?.homeAway === "home") ?? cs[0];
     const opp = cs.find(c => c !== me);
     if (!me?.team?.displayName || !opp) continue;
-    const g: FinishedGame = { gameId: String(e.id), league, date: String(e.date ?? ""), teamName: me.team.displayName, teamAbbr: me.team.abbreviation ?? "", opponent: opp.team?.shortDisplayName ?? opp.team?.displayName ?? "TBD", home: me.homeAway === "home", result: `${me.winner ? "W" : opp.winner ? "L" : "T"} ${me.score ?? ""}-${opp.score ?? ""}` };
+    const g: FinishedGame = { gameId: String(e.id), league, date: String(e.date ?? ""), teamName: me.team.displayName, teamAbbr: me.team.abbreviation ?? "", opponent: opp.team?.shortDisplayName ?? opp.team?.displayName ?? "TBD", home: me.homeAway === "home", result: `${me.winner ? "W" : opp.winner ? "L" : "T"} ${me.score ?? ""}-${opp.score ?? ""}`, buzz: gameBuzz(comp) };
     if (me.team.logo) g.teamLogo = me.team.logo;
     out.push(g);
   }
-  return out.sort((a, b) => b.date.localeCompare(a.date));
+  return out.sort((a, b) => b.buzz - a.buzz || b.date.localeCompare(a.date));
 }
 
-export async function loadLeagueHighlights(league: ScoreLeague, max = 14, days = 14, now = new Date()): Promise<LeagueHighlight[]> {
-  const from = new Date(now.getTime() - days * 86400_000);
-  const groups = league === "CFB" ? "&groups=80" : "";
-  const r = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${SCORE_FEEDS[league]}/scoreboard?dates=${ymd(from)}-${ymd(now)}&limit=100${groups}`);
-  if (!r.ok) return [];
-  const games = finishedGames(await r.json(), league).slice(0, max);
+/** The one clip to post from a game: big plays and game-winners beat routine ones, later plays break ties. */
+export function pickStandout(highlights: Highlight[]): Highlight | undefined {
+  let best: Highlight | undefined; let bestScore = -Infinity;
+  highlights.forEach((h, i) => {
+    if (!h.video && !h.link) return;
+    const hits = h.title.match(new RegExp(WOW.source, "gi"))?.length ?? 0;
+    const score = hits * 3 - (DULL.test(h.title) ? 9 : 0) + (h.video ? 2 : 0) + i / Math.max(highlights.length, 1);
+    if (score > bestScore) { best = h; bestScore = score; }
+  });
+  return best;
+}
+
+async function board(league: ScoreLeague, query: string): Promise<any> {
+  const groups = league === "CFB" ? "groups=80&" : "";
+  const r = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${SCORE_FEEDS[league]}/scoreboard?${groups}limit=100${query}`);
+  return r.ok ? r.json() : null;
+}
+
+/** Standout clips from the most talked-about games of the last few weeks of the season. */
+export async function loadLeagueHighlights(league: ScoreLeague, max = 18, weeksBack = 2): Promise<LeagueHighlight[]> {
+  const now = await board(league, "");
+  if (!now) return [];
+  const year = Number(now.season?.year), type = Number(now.season?.type), week = Number(now.week?.number);
+  const boards: any[] = [now];
+  if (year && type && week) {
+    const asks: string[] = [];
+    for (let w = week - 1; w >= Math.max(1, week - weeksBack); w--) asks.push(`&dates=${year}&seasontype=${type}&week=${w}`);
+    if (type === 3) asks.push(`&dates=${year}&seasontype=2&week=15`, `&dates=${year}&seasontype=2&week=14`);
+    boards.push(...await Promise.all(asks.map(q => board(league, q).catch(() => null))));
+  }
+  const seen = new Set<string>();
+  const games = boards.flatMap(b => b ? finishedGames(b, league) : []).filter(g => !seen.has(g.gameId) && Boolean(seen.add(g.gameId))).sort((a, b) => b.buzz - a.buzz || b.date.localeCompare(a.date)).slice(0, max);
   const found = await Promise.all(games.map(async g => {
-    try { const highlight = (await loadGame(league, g.gameId)).highlights.find(h => h.video || h.link); return highlight ? { ...g, highlight } : null; } catch { return null; }
+    try { const highlight = pickStandout((await loadGame(league, g.gameId, 40)).highlights); return highlight ? { ...g, highlight } : null; } catch { return null; }
   }));
   return found.filter((x): x is LeagueHighlight => x !== null);
 }
