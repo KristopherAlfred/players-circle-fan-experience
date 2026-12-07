@@ -1,0 +1,27 @@
+import { useEffect, useState } from "react";
+import { CalendarDays } from "lucide-react";
+import { loadTeamSchedule, scheduleSource, scheduleWindow, type ScheduleGame } from "@/lib/fancircle/teamSchedule";
+
+export function TeamSchedule({ team }: { team: { name: string; sourceUrl?: string } }) {
+  const [games, setGames] = useState<ScheduleGame[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const supported = Boolean(scheduleSource(team.sourceUrl));
+  useEffect(() => {
+    if (!supported) return;
+    let alive = true;
+    loadTeamSchedule(team.sourceUrl).then(g => alive && setGames(scheduleWindow(g))).catch(() => alive && setFailed(true));
+    return () => { alive = false; };
+  }, [team.sourceUrl, supported]);
+  if (!supported) return null;
+  return <section className="fc-schedule" aria-label={`${team.name} schedule`}>
+    <header><CalendarDays size={15} /><h2>{team.name} schedule</h2></header>
+    {failed && <p className="fc-cfp-empty">Schedule is unavailable right now.</p>}
+    {!failed && !games && <p className="fc-cfp-empty">Loading schedule…</p>}
+    {games && !games.length && <p className="fc-cfp-empty">No upcoming games listed.</p>}
+    {games && games.length > 0 && <ul>{games.map(g => <li key={g.id} className={`is-${g.state}`}>
+      <span className="fc-schedule-date">{new Date(g.date).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })}<small>{g.state === "post" ? "Final" : g.state === "in" ? "Live" : new Date(g.date).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}</small></span>
+      <span className="fc-schedule-opp">{g.opponentLogo && <img src={g.opponentLogo} alt="" />}<span>{g.home ? "vs" : "@"} {g.opponent}</span></span>
+      {g.result && <b className={g.result.startsWith("W") ? "is-win" : ""}>{g.result}</b>}
+    </li>)}</ul>}
+  </section>;
+}

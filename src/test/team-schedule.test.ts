@@ -1,0 +1,15 @@
+import { describe, expect, it } from "vitest";
+import { scheduleSource, scheduleWindow } from "@/lib/fancircle/teamSchedule";
+describe("team schedule", () => {
+  it("finds the feed for a team from its source link", () => {
+    expect(scheduleSource("https://www.espn.com/nfl/team/_/name/dal/dallas-cowboys")).toEqual({ path: "football/nfl", id: "dal" });
+    expect(scheduleSource("https://www.espn.com/college-football/team/_/id/239/baylor-bears")).toEqual({ path: "football/college-football", id: "239" });
+    expect(scheduleSource(undefined)).toBeNull();
+  });
+  it("shows last result then upcoming games", () => {
+    const now = Date.parse("2026-12-07T12:00:00Z");
+    const g = (id: string, date: string, state: string) => ({ id, date, opponent: id, home: true, state });
+    const w = scheduleWindow([g("c", "2026-12-14T18:00:00Z", "pre"), g("a", "2026-11-30T18:00:00Z", "post"), g("b", "2026-12-01T18:00:00Z", "post")], now);
+    expect(w.map(x => x.id)).toEqual(["b", "c"]);
+  });
+});
