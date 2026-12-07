@@ -65,3 +65,4 @@ use the editor.
 - Event-pass and Apple Wallet presentation remains a shared frontend preview; never download an unsigned .pkpass or simulate Wallet installation. Why: real Wallet passes require verified company registrations and server-side Apple certificate signing.
 
 - The landing background player is a muted, looping, decorative sibling of the phone app, independent from the cinematic Enter intro; pause for hidden tabs/reduced motion and retain a poster fallback. Why: full-screen motion stays behind scrolling glass content without interfering with gesture-started intro playback.
+- FanCircleShell shows a header back button on every non-tab path in place of the profile avatar; it steps back through in-app history and falls back to /feed when the page was opened directly. Why: one shared back control instead of per-page ones.
