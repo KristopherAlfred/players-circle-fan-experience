@@ -11,7 +11,6 @@ import { HomeSocialFeed } from "./HomeSocialFeed";
 import { useFanCirclePreview } from "./PreviewContext";
 export { ReferenceEventCard } from "./ReferenceEventCard";
 const shortcuts = [{ title: "My Events", to: "/my-events", icon: CalendarCheck }, { title: "Communities", to: "/circles", icon: Users }, { title: "Restaurants", to: "/watch-parties/new", icon: Utensils }, { title: "Players Circle", to: "/player-circle", icon: Crown }] as const;
-const HOME_WATCH_PARTY_CITIES = [...new Set(DISCOVERY_EVENTS.filter(event => event.kind === "community").map(event => event.city))].sort();
 export function FanCircleHome() {
   const [query, setQuery] = useState("");
   const p = useFanCirclePreview();
@@ -20,7 +19,6 @@ export function FanCircleHome() {
     <div className="fc-home-cover"><img src={COMMUNITY_MEDIA.arena} alt="Red-lit stadium" /><div className="fc-home-cover-copy"><h1>Find Your People.</h1><p>Discover events, join communities,<br />and experience the game together.</p></div></div>
     <div className="fc-reference-body">
       <div className="fc-event-search"><Search size={17} /><input aria-label="Search FanCircle teams, events and restaurants" placeholder="Search teams, events, restaurants…" value={query} onChange={e => setQuery(e.target.value)} /><Link to="/discover" aria-label="Open event filters" className="fc-event-filter"><SlidersHorizontal size={15} /></Link></div>
-      <div className="fc-home-location"><MapPin size={15} /><span>Your area</span><select aria-label="Choose your watch party location" value={p.watchPartyCity} onChange={e => { p.setWatchPartyCity(e.target.value); setQuery(""); }}>{HOME_WATCH_PARTY_CITIES.map(city => <option key={city} value={city}>{city}</option>)}</select></div>
       <div className="fc-quick-access">{shortcuts.map(item => <Button variant="outline" asChild key={item.title}><Link to={item.to}><item.icon /><span>{item.title}</span></Link></Button>)}</div>
       {query && TEAM_PROFILES.filter(team => `${team.name} ${team.place}`.toLowerCase().includes(query.toLowerCase())).slice(0, 5).map(team => <TeamRow key={team.id} team={team} />)}
       {query && <Button variant="ghost" asChild><Link to="/circles">Find “{query}” in communities<ArrowUpRight size={14} /></Link></Button>}
