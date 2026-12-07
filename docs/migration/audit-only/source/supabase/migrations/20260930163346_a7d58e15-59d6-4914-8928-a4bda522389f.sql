@@ -1,0 +1,1 @@
+CREATE POLICY "Service process manages news access" ON public.fan_news_access FOR ALL TO service_role USING (true) WITH CHECK (true);

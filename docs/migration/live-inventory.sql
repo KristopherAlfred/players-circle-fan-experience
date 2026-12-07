@@ -7,6 +7,8 @@
 -- Some auth/storage/cron queries require elevated source-database privileges.
 
 begin transaction read only;
+set local statement_timeout = '60s';
+set local lock_timeout = '3s';
 
 select 'database' as section, current_database() as name,
        current_setting('server_version') as value;
@@ -113,13 +115,13 @@ where rolname not like 'pg_%'
 order by rolname;
 
 -- Exact public-table counts. This may be expensive on large tables; run only
--- during the approved source inventory window. Temporary data is discarded.
-create temporary table _players_circle_table_counts
-  (schema_name text, table_name text, row_count bigint) on commit drop;
+-- during the approved source inventory window. Emits counts via NOTICE without
+-- creating temporary tables; CREATE TABLE is forbidden in read-only transactions.
 
 do $$
 declare
   item record;
+  row_count bigint;
 begin
   for item in
     select schemaname, tablename
@@ -127,18 +129,11 @@ begin
     where schemaname = 'public'
     order by tablename
   loop
-    execute format(
-      'insert into pg_temp._players_circle_table_counts
-       select %L, %L, count(*)::bigint from %I.%I',
-      item.schemaname, item.tablename, item.schemaname, item.tablename
-    );
+    execute format('select count(*)::bigint from %I.%I', item.schemaname, item.tablename) into row_count;
+    raise notice 'table_count: %', jsonb_build_object('schema',item.schemaname,'table',item.tablename,'count',row_count);
   end loop;
 end
 $$;
-
-select 'table_count' as section, schema_name, table_name, row_count
-from pg_temp._players_circle_table_counts
-order by table_name;
 
 -- Auth: aggregate counts only; no UUIDs, emails, hashes, tokens, or metadata.
 select 'auth_user_count' as section, count(*)::bigint as value
@@ -163,8 +158,30 @@ group by bucket_id
 order by bucket_id;
 
 -- Scheduled jobs: no command, destination URL, payload, or credential output.
-select 'cron_job' as section, jobid, schedule, database, username, active
-from cron.job
-order by jobid;
+do $$
+declare item record;
+begin
+  if to_regclass('cron.job') is not null then
+    for item in execute 'select jobid, schedule, database, username, active from cron.job order by jobid' loop
+      raise notice 'cron_job: %', to_jsonb(item);
+    end loop;
+  else
+    raise notice 'cron_job: extension/table absent';
+  end if;
+  if to_regclass('supabase_migrations.schema_migrations') is not null then
+    for item in execute 'select version from supabase_migrations.schema_migrations order by version' loop
+      raise notice 'supabase_migration: %', to_jsonb(item);
+    end loop;
+  else
+    raise notice 'supabase_migration: ledger absent';
+  end if;
+  if to_regclass('drizzle.__drizzle_migrations') is not null then
+    for item in execute 'select id, hash, created_at from drizzle.__drizzle_migrations order by id' loop
+      raise notice 'drizzle_migration: %', to_jsonb(item);
+    end loop;
+  else
+    raise notice 'drizzle_migration: ledger absent';
+  end if;
+end $$;
 
 rollback;

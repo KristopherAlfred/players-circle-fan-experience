@@ -2,6 +2,8 @@
 
 Prepared without production access or changes to the original project.
 
+- [Latest staging preparation results](staging-preparation-results.md) — archived originals, offline source comparison, corrected restore defect, tested read-only checks, exact Cursor/Supabase procedure and remaining remote-access blockers.
+
 - [Source backend inventory](source-backend-inventory.md) — checked-in schema, migration histories, permissions, functions, integrations, and live-verification gaps.
 - [Read-only live inventory script](live-inventory.sql) — authorized aggregate/metadata verification without user rows, object paths, secret values, function bodies, or job commands.
 - [Migration runbook](migration-runbook.md) — staging restore, auth/storage/functions, fan connection, synchronization tests, production cutover, and rollback.

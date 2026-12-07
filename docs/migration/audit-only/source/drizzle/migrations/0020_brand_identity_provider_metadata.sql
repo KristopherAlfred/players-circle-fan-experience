@@ -1,0 +1,2 @@
+ALTER TABLE public.brand_identities ADD COLUMN IF NOT EXISTS provider_metadata jsonb NOT NULL DEFAULT '{}'::jsonb;
+COMMENT ON COLUMN public.brand_identities.provider_metadata IS 'Brand provider provenance, exact source domain, asset type/theme/format, palette source, last checked and version; no credentials or full provider responses.';

@@ -25,6 +25,7 @@
       "Add pg_cron extension and postgres grants required by historical migration 0021.",
       "Create circle-event-media and sponsor-logos as private buckets.",
       "Append two auth.users triggers and six storage policies in source baseline order.",
+      "Restore public, pg_catalog search_path before appended scripts so unqualified source storage policy references resolve.",
       "Exclude application data, auth records, object bytes, seed rows, and cron.schedule."
     ]
   },

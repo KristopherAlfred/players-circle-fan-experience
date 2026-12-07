@@ -1,0 +1,15 @@
+CREATE EXTENSION IF NOT EXISTS pg_cron;
+CREATE TABLE public.brand_provider_assets (domain text PRIMARY KEY, provider jsonb NOT NULL, expires_at timestamptz NOT NULL);
+GRANT SELECT ON public.brand_provider_assets TO anon, authenticated;
+GRANT INSERT, UPDATE, DELETE ON public.brand_provider_assets TO authenticated;
+GRANT ALL ON public.brand_provider_assets TO service_role;
+ALTER TABLE public.brand_provider_assets ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Read unexpired public brand artwork" ON public.brand_provider_assets FOR SELECT TO anon, authenticated USING (expires_at > now());
+CREATE POLICY "Admins insert public brand artwork" ON public.brand_provider_assets FOR INSERT TO authenticated WITH CHECK ((SELECT public.has_role((SELECT auth.uid()), 'admin')));
+CREATE POLICY "Admins update public brand artwork" ON public.brand_provider_assets FOR UPDATE TO authenticated USING ((SELECT public.has_role((SELECT auth.uid()), 'admin'))) WITH CHECK ((SELECT public.has_role((SELECT auth.uid()), 'admin')));
+CREATE POLICY "Admins delete public brand artwork" ON public.brand_provider_assets FOR DELETE TO authenticated USING ((SELECT public.has_role((SELECT auth.uid()), 'admin')));
+INSERT INTO public.brand_provider_assets (domain,provider,expires_at) VALUES
+('coca-cola.com','{"domain":"coca-cola.com","name":"Coca-Cola","color":"#F40000","onDark":{"url":"https://cdn.brandfetch.io/idftrGPfCd/theme/light/logo.svg?c=1bxn048o0f5tbpqf5ko8yvwfr0gWdiWGJkc","ratio":3.186528497409326,"type":"logo","theme":"light","format":"svg"},"onLight":null,"source":"brandfetch","checkedAt":"2026-11-30T16:01:27Z","status":"reviewed-domain","version":"1"}','2026-12-30T16:01:27Z'),
+('nike.com','{"domain":"nike.com","name":"Nike","color":"#111111","onDark":{"url":"https://cdn.brandfetch.io/id_0dwKPKT/theme/light/logo.svg?c=1bxn048o0f5tbpqf5ko8yvwfr0gWdiWGJkc","ratio":2.8627450980392157,"type":"logo","theme":"light","format":"svg"},"onLight":null,"source":"brandfetch","checkedAt":"2026-11-30T16:01:27Z","status":"reviewed-domain","version":"1"}','2026-12-30T16:01:27Z'),
+('pepsi.com','{"domain":"pepsi.com","name":"Pepsi","color":"#0000FE","onDark":{"url":"https://cdn.brandfetch.io/idGhGN0KKe/w/186/h/186/theme/dark/logo.png?c=1bxn048o0f5tbpqf5ko8yvwfr0gWdiWGJkc","ratio":1,"type":"logo","theme":"dark","format":"png"},"onLight":null,"source":"brandfetch","checkedAt":"2026-11-30T16:01:27Z","status":"reviewed-domain","version":"1"}','2026-12-30T16:01:27Z');
+SELECT cron.schedule('expire-brandfetch-artwork-cache','17 3 * * *', $$DELETE FROM public.brand_provider_assets WHERE expires_at <= now(); UPDATE public.brand_identities SET logo_wordmark_light = NULL, logo_wordmark_dark = NULL, provider_metadata = provider_metadata - 'provider', needs_review = true WHERE provenance = 'brandfetch' AND synced_at < now() - interval '30 days';$$);

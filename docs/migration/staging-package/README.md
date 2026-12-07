@@ -11,6 +11,8 @@ This package reconstructs the source structure only. It contains no application 
 - Candidate canonical result: 38 public tables, RLS enabled on all 38, 22 public functions, 18 public triggers, 94 public policies, 112 table-grant statements, two auth triggers, two private buckets, and six application storage policies.
 - The December 2 public baseline has no application `INSERT` or `COPY` statements.
 - Static package tests cover those counts, private buckets, lack of application data, CLI cleanup, and disabled scheduling.
+- Original source SQL/journal/baseline files are now preserved byte-for-byte under `../audit-only/source/`; all 31 checksums pass. They are audit-only, never a runner input.
+- See [current preparation results and exact operator procedure](../staging-preparation-results.md) for strengthened checks, the corrected schema-lookup portability defect, local test limitations and remaining remote gates. This supersedes older checklist statuses.
 
 This is still **source-code verification, not live-schema verification**. An authorized source operator must complete the live diff before approval. The source migration filenames do not prove which migrations ran on the live backend.
 
@@ -23,6 +25,7 @@ This is still **source-code verification, not live-schema verification**. An aut
 3. Adds `pg_cron` and its postgres grants, required by historical migration `0021` but absent from the public dump.
 4. Does **not** schedule the Brandfetch cleanup job. Enable it only after live verification and an isolated staging test window.
 5. Excludes historical connector/bootstrap/cache seed rows. Real configuration/data must come only from the reviewed source export.
+6. Restores `search_path = public, pg_catalog` before appending the separate source Auth/storage scripts; otherwise the dump's empty lookup makes unqualified storage references fail. Original definitions remain unchanged.
 
 Never replay the four Supabase and 22 Drizzle files over this consolidated baseline. Keep them as audit evidence in the company backend repository.
 
@@ -34,10 +37,12 @@ Never replay the four Supabase and 22 Drizzle files over this consolidated basel
 - `preflight.sql` — read-only empty-target guard.
 - `verify-schema-only.sql` — read-only structural assertions; run before any data restore.
 - `staging-configuration.md` — auth, storage, functions, schedules, application variables, and security gaps.
+- `catalog-fingerprint.sql`, `reference-catalog.json` — names/hashes-only definition comparison; reference generated from a local source reconstruction, not live data or managed-service verification.
+- `candidate.sha256`, `offline-comparison.json` — candidate integrity and exact offline comparison/test limitations.
 
 ## 1. Commit the baseline to the company backend repository
 
-PlayersTV instructed us to use the currently connected repository (December 7, 2026). This complete prepared package is already tracked there, outside active migration paths. The sandbox remotes expose Lovable's repository transport, not a GitHub organization/repository URL; company ownership, GitHub sync and migration-review access still require verification. Do not create another repository or link/apply a migration as part of that verification.
+PlayersTV verified ownership/synchronization and instructed us to use the currently connected repository (December 7, 2026). This package is tracked there outside active migration paths. No replacement repository or reconnection is needed. Migration review, source verification, staging permissions and restore approval remain separate gates.
 
 In Cursor, an authorized migration engineer should open or clone that same verified connected GitHub repository and prepare its reviewed migration branch. The commands below are for that authorized company environment only, not commands run by this preparation:
 
@@ -48,7 +53,7 @@ git switch -c migration/fancircle-staging-baseline
 mkdir -p supabase/migrations migration-evidence
 ```
 
-Copy this entire package into `migration-evidence/fancircle-staging/`, then copy **only** the canonical SQL into `supabase/migrations/20261207000000_fancircle_source_schema_baseline.sql`. Keep the historical source migrations in their original paths as audit evidence; do not edit or replay them as part of the destination restore.
+After live reconciliation and restore-plan review, copy this package into `migration-evidence/fancircle-staging/`, then copy **only** the approved canonical SQL into `supabase/migrations/20261207000000_fancircle_source_schema_baseline.sql` in the company checkout. Keep original paths nested under `docs/migration/audit-only/source/`, never at active repository-root migration paths. Do not replay the histories or their seed/schedule statements.
 
 ```bash
 git status --short

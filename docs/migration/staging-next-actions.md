@@ -2,6 +2,8 @@
 
 **December 7, 2026 · Product direction approved; database restore and production deployment not authorized.**
 
+Current preparation results, completed offline checks and the exact remaining operator steps are in [staging preparation results](staging-preparation-results.md).
+
 FanCircle is the primary consumer platform. Player Circle belongs inside Discover. Preserve the athlete event system, premium event designs, Athlete Event Creator, PlayersTV Admin and Brand Studio. Work order: staging reconstruction → verified consumer connection → real social foundation → unified Discover → separately approved direct-restaurant watch-party pilot. No paid Host membership, commissions, sports betting or other monetization work is started.
 
 ## Current status — what is and is not verified
@@ -10,7 +12,7 @@ FanCircle is the primary consumer platform. Player Circle belongs inside Discove
 - **Source-code inventory:** 38 public tables, 22 public SQL functions, 18 public triggers, 94 public policies, two Auth triggers, two private buckets and six storage policies. Four historical Supabase migrations and 22 Drizzle migrations were inventoried.
 - **Repository confirmed by company owner:** use the GitHub repository currently connected to this project. Ownership/synchronization confirmation was supplied December 7; it is no longer an outstanding owner action. No independent Git-status inspection is claimed.
 - **Not verified:** actual live source schema/migration ledgers, current staging state, Auth/provider settings, storage objects and real fan workflows. Staging ref `lzbqhvlrohxjujtnuyle` and its empty/healthy status are company-supplied, not a successful database inspection here.
-- **Important history distinction:** filenames and hashes are committed, but the original 26 historical migration files and journal are not archived in this fan repository. Archive the reviewed source files as audit evidence before calling its migration-history preservation complete; never replay them together with the consolidated baseline.
+- **Audit preservation complete:** 26 original historical migration files, the journal and four baseline files are archived under `docs/migration/audit-only/source/`; all 31 checksums match. Never replay these histories together with the consolidated baseline.
 - The app is still disconnected. No migration was linked or applied, no production deployment was made, and no current users/records were modified.
 
 ## 1. What remains to complete the staging schema restore
@@ -20,7 +22,7 @@ FanCircle is the primary consumer platform. Player Circle belongs inside Discove
 | 1 | Use the existing connected GitHub repository | Completed by company-owner confirmation; no new repository or reconnection needed. |
 | 2 | Complete authorized **read-only** live-source inventory | Company source operator runs `docs/migration/live-inventory.sql` in an approved low-impact window and privately captures normalized schema/migration ledgers. Exact table counts can be expensive; approve the window. |
 | 3 | Reconcile source drift with the baseline | Migration engineer compares tables, column/default/type definitions, enums, FK/unique/check constraints, indexes, sequences, grants, effective RLS, function signatures/bodies/execute grants/search paths, triggers, extensions, Auth triggers and storage policies. Compare both migration ledgers, not just filenames. Record every difference and disposition. |
-| 4 | Preserve original migration evidence | Archive reviewed original SQL files, baseline source files and Drizzle journal in a clearly **audit-only** directory in the selected repository; verify hashes and scan for secrets/private data. Hashes alone are not source history. |
+| 4 | Preserve original migration evidence | Completed: 31 original files preserved byte-for-byte and verified in the audit-only archive. |
 | 5 | Finish the reproducible restore package | Final reviewed schema-only baseline, transformation notes, file hash, tool versions, managed-schema compatibility, grant/access matrix, preflight and verification plan. Keep public schema, Auth triggers and storage setup order explicit; exclude users, application rows, object bytes and active jobs. |
 | 6 | Prove tooling/preflight works before application | Authorized engineer connects only to FanCircle Staging with protected local credentials, checks name/org/ref, remote ledger and empty-target preflight; performs a dry run. Resolve missing optional schema/table handling or CLI/version issues before declaring the plan ready. |
 | 7 | Review and explicitly approve the restore | Named owner approves the exact baseline revision, sanitized source diff, staging-only target, dry-run output, verification procedure and partial-failure recovery. Product-direction approval is **not** this approval. |
@@ -28,9 +30,9 @@ FanCircle is the primary consumer platform. Player Circle belongs inside Discove
 
 ### Verification gaps in the existing scripts
 
-The prepared verifier checks expected object names/counts, RLS enabled, private buckets, no active cron jobs and zero public rows. It does **not** prove exact function bodies, effective policy authorization, column/constraint/index parity or all grants. Add a normalized definition diff and explicit privilege/allow/deny checks; matching counts can conceal wrong definitions.
+The strengthened verifier now checks index/constraint/trigger health and required grants, with a companion definition fingerprint/comparator. Offline source-reference parity passes; live-source parity and effective security allow/deny testing still require authorized access. Matching counts alone are never sufficient.
 
-Preflight must also verify the **entire** destination application migration ledger is empty, destination identity, no unexpected application objects and the expected managed Auth/Storage environment. The current SQL checks the baseline version, public tables, known buckets and known Auth triggers, so it is not sufficient by itself. Rehearse optional-table/schema cases against an isolated disposable local target before using it as a remote gate.
+Preflight now rejects populated Supabase/Drizzle ledgers, residual public objects and existing users/buckets/objects, while handling absent/empty ledgers safely. Those cases were tested on a disposable local target; real managed-service dependency/identity checks and remote execution remain required.
 
 Restore parity may reproduce known source weaknesses. Keep access locked down and sign-up/external effects disabled until separately reviewed staging security corrections pass. Do not silently patch production or conceal security changes within a purported exact source baseline.
 
@@ -75,7 +77,7 @@ Without live/staging credentials or database writes, I can:
 - Prepare typed company-backend contracts and the Feed/Discover/Circles/Profile component reuse plan without flipping the connection flag or pretending preview data is real.
 - Refine the social data model and direct restaurant approval test plan as separate workstreams; no social schema is merged into source-parity verification.
 
-**I cannot safely claim or complete now:** live-source parity, GitHub ownership/sync, remote preflight, staging restore, provider/SMTP configuration, persistent account/social activity, genuine RSVP/tickets or deployment. These depend on the evidence, permissions and approvals above. This deliverable updates guidance only; it does not start an app redesign or activate backend writes.
+**I cannot safely claim or complete now:** live-source parity, remote preflight, staging restore, provider/SMTP configuration, persistent account/social activity, genuine RSVP/tickets or deployment. GitHub verification is complete by owner confirmation. Database work depends on the evidence, permissions and approvals above; no app redesign or remote writes are included.
 
 ## 5. Verification required before connecting FanCircle
 
@@ -114,4 +116,4 @@ Schema-only restore is necessary but **not enough** to connect fans.
 
 Approve the company staging contract and acceptance evidence, then connect the consumer app to that staging backend and replace its deliberate pending stub. Repeat the signed-in journey through the actual connected FanCircle UI. No public deployment or production cutover is included; each requires separate authorization.
 
-**Immediate next company action:** verify the existing Git connection in Lovable and GitHub, and assign the authorized source/migration operators. **Next engineering action:** reconcile the live schema/ledgers and harden the preflight/verification package before requesting restore approval.
+**Immediate next company action:** assign authorized source/migration operators to run the prepared read-only capture and remote preflight. **Next engineering action:** reconcile live results with the tested candidate and request explicit restore approval; GitHub confirmation is already complete.

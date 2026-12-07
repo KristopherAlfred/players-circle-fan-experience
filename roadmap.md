@@ -9,6 +9,7 @@ Leadership review preparation:
 Completed preparation: read-only source inventory, canonical-history assessment, staging/cutover/rollback runbook, company-access checklist, live inventory script, and separate FanCircle architecture.
 
 Open migration tasks:
+- Completed audit-only preservation (31 files), stronger preflight/inventory/verifier, catalog comparator, search-path portability correction and offline tests (13 SQL + 9 project tests); remote inventory/preflight wait on authorized database access
 - Verify live backend inventory, identities, records, buckets, secret names, and schedules with authorized company access
 - Resolve source event-approval overlap, public privileged-handler authorization, athlete/auth UUID semantics, browser-bundled admin credential, and signed-media portability before real fan writes
 - Move the already tracked baseline through the verified connected repository's reviewed change process; authorized migration review remains required

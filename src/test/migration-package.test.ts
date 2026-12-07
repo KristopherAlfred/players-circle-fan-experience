@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 
 const packageRoot = "docs/migration/staging-package";
@@ -16,6 +17,17 @@ const manifest = JSON.parse(readFileSync(`${packageRoot}/manifest.json`, "utf8")
 const matches = (pattern: RegExp) => canonical.match(pattern)?.length ?? 0;
 
 describe("FanCircle staging migration package", () => {
+  it("preserves every archived source file byte-for-byte without making it an active migration", () => {
+    const lines = readFileSync(`${packageRoot}/source-history.sha256`, "utf8").trim().split("\n");
+    expect(lines).toHaveLength(31);
+    for (const line of lines) {
+      const [expected, path] = line.split("  ");
+      if (!expected || !path) throw new Error("Invalid source checksum entry");
+      const contents = readFileSync(`docs/migration/audit-only/source/${path}`);
+      expect(createHash("sha256").update(contents).digest("hex")).toBe(expected);
+    }
+  });
+
   it("preserves all 38 tables and enables RLS on every one", () => {
     expect(matches(/^CREATE TABLE public\./gm)).toBe(38);
     expect(matches(/^ALTER TABLE public\..* ENABLE ROW LEVEL SECURITY;/gm)).toBe(38);
@@ -42,6 +54,13 @@ describe("FanCircle staging migration package", () => {
     expect(canonical).not.toMatch(/^\\(?:un)?restrict/gm);
     expect(canonical).not.toMatch(/^CREATE SCHEMA public;/gm);
     expect(matches(/^CREATE SCHEMA IF NOT EXISTS public;/gm)).toBe(1);
+  });
+
+  it("restores the schema lookup before the appended storage policies", () => {
+    const lookup = canonical.indexOf("SET search_path = public, pg_catalog;");
+    const storagePolicies = canonical.indexOf("CREATE POLICY sponsor_storage_admin_read");
+    expect(lookup).toBeGreaterThan(0);
+    expect(storagePolicies).toBeGreaterThan(lookup);
   });
 
   it("installs cron capability without enabling duplicate scheduled work", () => {

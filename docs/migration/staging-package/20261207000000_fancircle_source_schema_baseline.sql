@@ -3465,6 +3465,9 @@ CREATE EXTENSION IF NOT EXISTS pg_cron WITH SCHEMA pg_catalog;
 GRANT USAGE ON SCHEMA cron TO postgres;
 GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA cron TO postgres;
 
+-- The public dump clears search_path; the original storage policy script was
+-- run separately with public visible. Restore that lookup before appending it.
+SET search_path = public, pg_catalog;
 
 -- Auth triggers
 CREATE TRIGGER circle_profile_signup AFTER INSERT ON auth.users FOR EACH ROW EXECUTE FUNCTION public.create_circle_profile();

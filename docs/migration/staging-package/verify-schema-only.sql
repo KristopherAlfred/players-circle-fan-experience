@@ -4,6 +4,8 @@
 -- Run after the canonical schema migration and BEFORE any application data restore.
 
 begin transaction read only;
+set local statement_timeout = '60s';
+set local lock_timeout = '3s';
 
 do $$
 declare
@@ -136,6 +138,36 @@ begin
     execute format('select count(*) from public.%I', item.tablename) into actual_count;
     if actual_count <> 0 then
       raise exception 'VERIFY FAILED: public.% contains % rows before data restore', item.tablename, actual_count;
+    end if;
+  end loop;
+
+  -- Counts are not definition parity: catalog-fingerprint.sql and comparison
+  -- against the approved reference are mandatory companion checks.
+  if exists (select 1 from pg_index i join pg_class c on c.oid = i.indrelid
+             join pg_namespace n on n.oid = c.relnamespace
+             where n.nspname = 'public' and (not i.indisvalid or not i.indisready)) then
+    raise exception 'VERIFY FAILED: invalid or unfinished public index';
+  end if;
+  if exists (select 1 from pg_constraint c join pg_namespace n on n.oid = c.connamespace
+             where n.nspname = 'public' and not c.convalidated) then
+    raise exception 'VERIFY FAILED: unvalidated public constraint';
+  end if;
+  if exists (select 1 from pg_trigger t join pg_class c on c.oid = t.tgrelid
+             join pg_namespace n on n.oid = c.relnamespace
+             where n.nspname = 'public' and not t.tgisinternal and t.tgenabled <> 'O') then
+    raise exception 'VERIFY FAILED: public trigger is not normally enabled';
+  end if;
+  if exists (select 1 from auth.users) or exists (select 1 from storage.objects) then
+    raise exception 'VERIFY FAILED: users or object metadata present before data restore';
+  end if;
+  if not has_schema_privilege('authenticated', 'public', 'USAGE')
+     or not has_schema_privilege('service_role', 'public', 'USAGE') then
+    raise exception 'VERIFY FAILED: required public schema usage grant missing';
+  end if;
+  foreach missing in array expected_tables loop
+    if not (select bool_and(has_table_privilege('service_role', 'public.' || quote_ident(missing), privilege))
+            from unnest(array['SELECT','INSERT','UPDATE','DELETE']) privilege) then
+      raise exception 'VERIFY FAILED: service role has no required table access to %', missing;
     end if;
   end loop;
 end

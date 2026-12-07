@@ -1,0 +1,67 @@
+{
+  "source_commit": "2a7a66bd829b93789bce966253441e6a3870964f",
+  "source_live_verified": false,
+  "source_public_statements": 521,
+  "canonical_statements": 534,
+  "unchanged_public_statement_definitions": 521,
+  "public_differences": [
+    "CREATE SCHEMA public becomes CREATE SCHEMA IF NOT EXISTS public",
+    "psql restrict/unrestrict commands removed"
+  ],
+  "appended_statement_types": [
+    "CreateExtensionStmt",
+    "GrantStmt",
+    "GrantStmt",
+    "VariableSetStmt",
+    "CreateTrigStmt",
+    "CreateTrigStmt",
+    "InsertStmt",
+    "CreatePolicyStmt",
+    "CreatePolicyStmt",
+    "CreatePolicyStmt",
+    "CreatePolicyStmt",
+    "CreatePolicyStmt",
+    "CreatePolicyStmt"
+  ],
+  "archived_files": 31,
+  "archived_supabase_migrations": 4,
+  "archived_drizzle_migrations": 22,
+  "canonical_sha256": "ece8f755676865fe56a7780997ccc3b8d82cfe2c58c755c820ec9db8330efb35",
+  "live_comparison": "NOT RUN: no source/staging DB credentials or database tools available",
+  "public_object_counts": {
+    "CreateStmt": 38,
+    "CreateFunctionStmt": 22,
+    "CreateTrigStmt": 18,
+    "CreatePolicyStmt": 94,
+    "IndexStmt": 9,
+    "AlterTableStmt": 117,
+    "GrantStmt": 181
+  },
+  "portability_fix": "SET search_path = public, pg_catalog before appended source scripts; reproduced missing app_role failure without fix",
+  "offline_tests": {
+    "postgresql": "17.12",
+    "tests_passed": 13,
+    "managed_auth_storage": "minimal local fixtures, not actual Supabase services",
+    "pg_cron": "not installed locally; full verifier correctly fails this prerequisite; remaining checks tested separately",
+    "staging_apply": false
+  },
+  "local_catalog_counts": {
+    "column": 376,
+    "constraint": 105,
+    "default_acl": 6,
+    "enum": 1,
+    "function": 22,
+    "function_acl": 22,
+    "index": 58,
+    "policy": 100,
+    "relation": 38,
+    "schema_usage": 3,
+    "table_acl": 38,
+    "trigger": 20
+  },
+  "local_catalog_difference": {
+    "missing": [],
+    "unexpected": [],
+    "changed": []
+  }
+}
