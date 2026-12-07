@@ -48,6 +48,5 @@ use the editor.
 
 - FanCircle discovery references canonical preview event IDs through a shared browser-safe presentation selector; city filters never relabel national previews as local. Why: event-first layouts must preserve destinations and disconnected-data honesty.
 
-- Brand intro animation crops the existing official logo image into motion layers and resolves to that untouched image; never rebuild logo typography or symbols. Why: reusable launch motion must preserve exact brand artwork.
-- Keep both brand intros on the same four-second timeline with tightly delayed official-symbol layers for the trailing wake. Why: the trail must follow the entire C silhouette rather than disconnected wide rings.
-- Keep the final video splash isolated at /brand-intro-preview until rollout approval; reuse VideoIntroSplash for future activation, with session-only playback tracking and bounded loading/stall fallbacks. Why: mobile review must not activate a new opening for everyone or delay app access.
+- Player Circle's logo intro crops the existing official artwork into motion layers and resolves to the untouched image on its four-second timeline. Why: preserving the premium experience requires exact artwork rather than rebuilt typography or symbols.
+- FanCircleShell opens with VideoIntroSplash using session-only playback tracking and bounded loading/stall fallbacks; retain /brand-intro-preview as an optional direct entry to the same video. Why: the owner approved automatic opening playback, with no generated FanCircle animation or tab-navigation replay.

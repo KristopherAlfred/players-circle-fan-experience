@@ -1,11 +1,12 @@
 # FanCircle consumer platform — open items
 
-Final cinematic video splash (mobile preview only):
+Final cinematic video splash (automatic opening approved):
 - [x] Save the exact supplied MP4 as a project asset; replace the generated preview at /brand-intro-preview
 - [x] Full-screen aspect-preserving muted inline autoplay, session guard, skip, reduced-motion bypass and bounded failure/stall exit
 - [x] Verify exact 372×760 mobile playback, automatic feed entry, tab navigation, session bypass, skip, reduced motion and failed-video exit; 13 focused tests pass
-- [ ] Enable the final splash for all FanCircle users — waiting on owner approval after mobile review
-- Existing default launch intros and all backend work remain unchanged; preview completion bypasses the old FanCircle intro
+- [x] Enable the supplied video automatically when FanCircle opens; remove FanCircle's generated opening and globe-preview code/button
+- [x] Verify fresh-session opening at / and /feed at 372×760, automatic completion, tab navigation, refresh, reduced motion and video failure; 15 tests pass
+- Player Circle's original intro and all backend work remain unchanged; no publishing requested
 
 Frontend-only redesign (approved uploaded brief):
 - [x] Restore Player Circle landing; matching FanCircle landing and dark glossy theme; desktop/mobile entry and social navigation verified

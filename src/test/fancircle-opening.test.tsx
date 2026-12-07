@@ -1,0 +1,38 @@
+import type { ReactNode } from 'react';
+import { cleanup, fireEvent, render } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { FanCircleShell } from '@/components/fancircle/FanCircleShell';
+import { hasSeenVideoIntro } from '@/lib/fancircle/videoIntroSession';
+
+vi.mock('@/lib/fancircle/videoIntroSession', () => ({ hasSeenVideoIntro: vi.fn(), markVideoIntroSeen: vi.fn() }));
+vi.mock('@/components/fancircle/PreviewContext', () => ({ useFanCirclePreview: () => ({ notice: '', setNotice: vi.fn() }) }));
+vi.mock('@tanstack/react-router', () => ({
+  useRouterState: () => false,
+  Link: ({ children, to }: { children: ReactNode; to: string }) => <a href={to}>{children}</a>,
+}));
+beforeEach(() => {
+  vi.mocked(hasSeenVideoIntro).mockReturnValue(false);
+  vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+  vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
+  vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
+});
+afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.clearAllMocks(); vi.unstubAllGlobals(); });
+describe('FanCircle automatic opening', () => {
+  it('plays the supplied video on initial app entry and does not replay when page content changes', () => {
+    const { container, rerender, getByText } = render(<FanCircleShell><p>Fan page</p></FanCircleShell>);
+    const video = container.querySelector('video');
+    if (!video) throw new Error('Opening video did not mount');
+    expect(HTMLMediaElement.prototype.play).toHaveBeenCalledTimes(1);
+    fireEvent.ended(video);
+    expect(getByText('Fan page')).toBeTruthy();
+    rerender(<FanCircleShell><p>Discover page</p></FanCircleShell>);
+    expect(HTMLMediaElement.prototype.play).toHaveBeenCalledTimes(1);
+    expect(container.querySelector('video')).toBeNull();
+  });
+  it('enters the app directly in an existing session', () => {
+    vi.mocked(hasSeenVideoIntro).mockReturnValue(true);
+    const { getByText } = render(<FanCircleShell><p>Fan page</p></FanCircleShell>);
+    expect(getByText('Fan page')).toBeTruthy();
+    expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled();
+  });
+});
