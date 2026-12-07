@@ -5181,7 +5181,6 @@ select option,
 .fc-landing-community-cta { padding: 14px 16px 16px; display: flex; align-items: center; gap: 12px; text-align: left; }
 .fc-marquee { margin-bottom: 12px; text-align: left; }
 .fc-marquee-head { display: flex; align-items: center; justify-content: space-between; padding: 0 14px 8px; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--fc-light); }
-.fc-marquee-head button { width: 24px; height: 24px; border-radius: 999px; display: grid; place-items: center; background: oklch(1 0 0 / .08); border: 1px solid oklch(1 0 0 / .14); color: var(--fc-light); }
 .fc-marquee-window { overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
 .fc-marquee-track { display: flex; gap: 10px; width: max-content; animation: fc-marquee-left var(--fc-marquee-duration, 40s) linear infinite; }
 .fc-marquee-track.fc-marquee-right { animation-name: fc-marquee-right; }
