@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, Play } from "lucide-react";
 import { FeedVideo } from "./FeedVideo";
+import { PostActions } from "./PostEngagement";
 import { loadGame, type Highlight, type ScoreLeague } from "@/lib/fancircle/scores";
 import { loadLeagueHighlights, pickStandout } from "@/lib/fancircle/highlightFeed";
 import { latestFinal, loadTeamSchedule, scheduleLeague } from "@/lib/fancircle/teamSchedule";
@@ -56,6 +57,7 @@ export function TeamHighlightPosts({ teamIds }: { teamIds: string[] }) {
 
 export function HighlightPostCard({ post }: { post: HighlightPost }) {
   const { highlight } = post;
+  const id = `highlight-${post.key}`; const sharePath = `/games/${post.league}/${post.gameId}`;
   const logo = post.logo ? <img src={post.logo} alt="" /> : <span>{post.abbr}</span>;
   return <article className="fc-social-post fc-highlight-post">
     <header>
@@ -63,8 +65,9 @@ export function HighlightPostCard({ post }: { post: HighlightPost }) {
       <div><strong>{post.name}</strong><small>Game highlight · {post.detail}</small></div>
     </header>
     <div className="fc-highlight-media">{highlight.video
-      ? <FeedVideo src={highlight.video} {...(highlight.thumb ? { poster: highlight.thumb } : {})} label={highlight.title} />
+      ? <FeedVideo src={highlight.video} {...(highlight.thumb ? { poster: highlight.thumb } : {})} label={highlight.title} reel={{ id, author: post.name, sub: `Game highlight · ${post.detail}`, caption: highlight.title, sharePath, ...(post.logo ? { logo: post.logo } : {}) }} />
       : <button type="button" onClick={() => highlight.link && window.open(highlight.link, "_blank", "noopener")} aria-label={`Open highlight: ${highlight.title}`}>{highlight.thumb && <img src={highlight.thumb} alt="" loading="lazy" />}<span className="fc-highlight-play"><Play size={20} fill="currentColor" /></span></button>}</div>
+    <PostActions target={{ id, title: highlight.title, sharePath }} />
     <p><strong>{post.name}</strong> {highlight.title}</p>
     <Link to="/games/$league/$id" params={{ league: post.league, id: post.gameId }} className="fc-social-cta">More highlights from this game <ArrowUpRight size={12} /></Link>
   </article>;

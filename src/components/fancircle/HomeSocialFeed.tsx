@@ -1,11 +1,10 @@
-import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Heart, MessageCircle, Send, Bookmark, MapPin, Play, Utensils, ArrowUpRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { MapPin, Play, Utensils, ArrowUpRight } from "lucide-react";
 import { SAMPLE_FAN_POSTS, SAMPLE_RESTAURANTS } from "@/lib/fancircle/watchParties";
 import { postsForTeamIds, type SocialPostPreview } from "@/lib/fancircle/teamMedia";
 import { useFanCirclePreview } from "./PreviewContext";
 import { FeedVideo } from "./FeedVideo";
+import { PostActions } from "./PostEngagement";
 import { teamById } from "@/lib/fancircle/teamCatalog";
 import { HighlightPostCard, useHighlightPosts } from "./TeamHighlightPosts";
 
@@ -28,21 +27,14 @@ export function HomeSocialFeed() {
 }
 
 export function SocialPost({ post }: { post: SocialPostPreview }) {
-  const p = useFanCirclePreview();
-  const [liked, setLiked] = useState<Record<string, boolean>>({});
-  const [saved, setSaved] = useState<Record<string, boolean>>({});
+  const sharePath = post.partyId ? `/watch-parties/${post.partyId}` : post.teamId ? `/teams/${post.teamId}` : "/feed";
   const logo = post.teamId ? teamById(post.teamId)?.logo : undefined;
   return <article className="fc-social-post">
       <header>{logo ? <span className="fc-social-avatar fc-social-avatar-logo"><img src={logo} alt="" loading="lazy" /></span> : <span className="fc-social-avatar">{post.author.charAt(0)}</span>}<div><strong>{post.author}</strong><small><MapPin size={10} />{post.place}</small></div></header>
       <div className="fc-social-media">{post.media.kind === "video"
-        ? <><FeedVideo src={post.media.src} poster={post.media.poster} label={post.caption} /><span className="fc-social-clip"><Play size={10} fill="currentColor" />Clip</span></>
+        ? <><FeedVideo src={post.media.src} poster={post.media.poster} label={post.caption} reel={{ id: post.id, author: post.author, sub: post.place, caption: post.caption, sharePath, ...(logo ? { logo } : {}) }} /><span className="fc-social-clip"><Play size={10} fill="currentColor" />Clip</span></>
         : <img src={post.media.src} alt={post.caption} loading="lazy" />}</div>
-      <div className="fc-social-actions">
-        <Button variant="ghost" size="icon" aria-pressed={!!liked[post.id]} aria-label="Like" onClick={() => setLiked(s => ({ ...s, [post.id]: !s[post.id] }))}><Heart fill={liked[post.id] ? "currentColor" : "none"} /></Button>
-        <Button variant="ghost" size="icon" aria-label="Comment" onClick={() => p.setNotice("Comments await the company backend connection.")}><MessageCircle /></Button>
-        <Button variant="ghost" size="icon" aria-label="Share" onClick={() => p.setNotice("Sharing is a preview only.")}><Send /></Button>
-        <Button variant="ghost" size="icon" className="fc-social-save" aria-pressed={!!saved[post.id]} aria-label="Save" onClick={() => setSaved(s => ({ ...s, [post.id]: !s[post.id] }))}><Bookmark fill={saved[post.id] ? "currentColor" : "none"} /></Button>
-      </div>
+      <PostActions target={{ id: post.id, title: post.caption, sharePath }} />
       <p><strong>{post.author}</strong> {post.caption}</p>
       {post.partyId && <Link to="/watch-parties/$id" params={{ id: post.partyId }} className="fc-social-cta">View watch party <ArrowUpRight size={12} /></Link>}
     </article>;
