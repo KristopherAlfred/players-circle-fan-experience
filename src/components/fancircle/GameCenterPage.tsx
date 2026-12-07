@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { loadGame, SCORE_FEEDS, type Highlight, type ScoreGame, type ScoreLeague, type ScoreSide } from "@/lib/fancircle/scores";
 import { TEAM_PROFILES } from "@/lib/fancircle/teamCatalog";
 import { useFanCirclePreview } from "./PreviewContext";
+import { WinProbability } from "./TeamLiveGame";
 
 type ChatMsg = { id: number; side: "away" | "home"; text: string };
 
@@ -15,14 +16,10 @@ function circleFor(side: ScoreSide) {
 
 export function GameCenterPage({ league, eventId }: { league: string; eventId: string }) {
   const valid = league in SCORE_FEEDS;
-  const [data, setData] = useState<{ game: ScoreGame | null; highlights: Highlight[]; link: string } | null>(null);
+  const [data, setData] = useState<{ game: ScoreGame | null; highlights: Highlight[]; link: string; homeWin?: number | null } | null>(null);
   const [failed, setFailed] = useState(false);
   const [playingVideo, setPlayingVideo] = useState<Highlight | null>(null);
   const preview = useFanCirclePreview();
-  const [mySide, setMySide] = useState<"away" | "home" | null>(null);
-  const [chat, setChat] = useState<ChatMsg[]>([]);
-  const [draft, setDraft] = useState("");
-  const [taps, setTaps] = useState({ away: 0, home: 0 });
 
   useEffect(() => {
     if (!valid) return;
@@ -40,8 +37,6 @@ export function GameCenterPage({ league, eventId }: { league: string; eventId: s
   if (!game) return <section className="fc-game-center"><p className="fc-muted">Game details are unavailable right now.</p></section>;
 
   const sides = (["away", "home"] as const);
-  const total = taps.away + taps.home || 1;
-  const send = () => { if (!mySide || !draft.trim()) return; setChat(c => [...c, { id: Date.now(), side: mySide, text: draft.trim().slice(0, 200) }]); setDraft(""); };
 
   return <section className="fc-game-center">
     <div className="fc-game-hero">
@@ -50,6 +45,7 @@ export function GameCenterPage({ league, eventId }: { league: string; eventId: s
         {game[k].logo && <img src={game[k].logo} alt="" />}<strong>{game[k].abbr}</strong><small>{game[k].name}</small>
         {game.state !== "pre" && <b>{game[k].score}</b>}{i === 0 && <span className="fc-game-vs">VS</span>}
       </div>)}</div>
+      <WinProbability game={game} homeWin={data.homeWin} />
       <small className="fc-muted">Updates every 30 secs</small>
     </div>
 
@@ -66,6 +62,20 @@ export function GameCenterPage({ league, eventId }: { league: string; eventId: s
       {c ? <><Button size="sm" className={joined ? "fc-joined" : ""} onClick={() => preview.toggleJoin(c.circleId)}>{joined ? "Joined" : "Join circle"}</Button><Link to="/circles/$id" params={{ id: c.circleId }} className="fc-game-circle-link">Open</Link></> : <small className="fc-muted">Circle coming soon</small>}
     </div>; })}</div>
 
+    <CircleBattle game={game} />
+  </section>;
+}
+
+/** Local-only rivalry chat and tap battle for one game; reused on team and circle pages. */
+export function CircleBattle({ game }: { game: ScoreGame }) {
+  const sides = (["away", "home"] as const);
+  const [mySide, setMySide] = useState<"away" | "home" | null>(null);
+  const [chat, setChat] = useState<ChatMsg[]>([]);
+  const [draft, setDraft] = useState("");
+  const [taps, setTaps] = useState({ away: 0, home: 0 });
+  const total = taps.away + taps.home || 1;
+  const send = () => { if (!mySide || !draft.trim()) return; setChat(c => [...c, { id: Date.now(), side: mySide, text: draft.trim().slice(0, 200) }]); setDraft(""); };
+  return <>
     <div className="fc-rail-heading"><h2><Swords size={16} /> Circle Battle</h2></div>
     <div className="fc-game-battle">
       <p className="fc-muted">Pick your side, then trash-talk and tap to power up your circle. Preview only — messages and taps stay on this device for this visit.</p>
@@ -80,5 +90,5 @@ export function GameCenterPage({ league, eventId }: { league: string; eventId: s
         <Button type="submit" size="icon" disabled={!mySide || !draft.trim()} aria-label="Send message"><Send size={14} /></Button>
       </form>
     </div>
-  </section>;
+  </>;
 }

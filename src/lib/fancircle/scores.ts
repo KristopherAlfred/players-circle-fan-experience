@@ -24,7 +24,21 @@ export async function loadScores(): Promise<ScoreGame[]> {
 }
 
 export type Highlight = { id: string; title: string; thumb?: string; video?: string; link?: string };
-export async function loadGame(league: ScoreLeague, eventId: string): Promise<{ game: ScoreGame | null; highlights: Highlight[]; link: string }> {
+/** Home-team win chance (0–100) from the live win-probability feed, or the pregame projection. */
+export function homeWinChance(d: any): number | null {
+  const wp = d?.winprobability; const last = Array.isArray(wp) && wp.length ? wp[wp.length - 1] : null;
+  if (last && typeof last.homeWinPercentage === "number") return Math.round(last.homeWinPercentage * 1000) / 10;
+  const proj = Number.parseFloat(d?.predictor?.homeTeam?.gameProjection ?? "");
+  return Number.isFinite(proj) ? Math.round(proj * 10) / 10 : null;
+}
+
+/** Finds today's game for a team by its display name. */
+export function gameForTeam(games: ScoreGame[], teamName: string): ScoreGame | undefined {
+  const n = teamName.toLowerCase();
+  return games.find(g => g.home.name.toLowerCase() === n || g.away.name.toLowerCase() === n);
+}
+
+export async function loadGame(league: ScoreLeague, eventId: string): Promise<{ game: ScoreGame | null; highlights: Highlight[]; link: string; homeWin?: number | null }> {
   const path = SCORE_FEEDS[league];
   const link = `https://www.espn.com/${path.split("/")[1] === "college-football" ? "college-football" : path.split("/")[1] === "mens-college-basketball" ? "mens-college-basketball" : path.split("/")[1] === "usa.1" ? "soccer" : path.split("/")[1]}/game/_/gameId/${eventId}`;
   const r = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${path}/summary?event=${encodeURIComponent(eventId)}`);
@@ -33,5 +47,5 @@ export async function loadGame(league: ScoreLeague, eventId: string): Promise<{ 
   const comp = d.header?.competitions?.[0];
   const game = comp ? toGame(league, { id: eventId, competitions: [comp], status: comp.status }) : null;
   const highlights: Highlight[] = (d.videos ?? []).slice(0, 8).map((v: any) => ({ id: String(v.id), title: v.headline ?? "Highlight", thumb: v.thumbnail, video: v.links?.source?.HD?.href ?? v.links?.source?.href, link: v.links?.web?.href }));
-  return { game, highlights, link };
+  return { game, highlights, link, homeWin: homeWinChance(d) };
 }

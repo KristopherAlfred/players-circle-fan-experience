@@ -1,3 +1,4 @@
+import { TeamLiveGame } from "./TeamLiveGame";
 import { CircleChat } from "./CircleChat";
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
@@ -95,6 +96,7 @@ export function CirclePage({ id }: { id: string }) {
   return <section className="fc-circle-page">
     <div className="fc-cover fc-circle-cover"><img src={circle.image} alt={`${circle.name} community`} /><Link className="fc-circle-back" to="/circles" aria-label="Back to communities"><ArrowLeft size={17} /></Link></div>
     <section className="fc-circle-intro"><p className="fc-eyebrow">FREE FANCIRCLE COMMUNITY</p><h1>{circle.name}</h1><div className="fc-team-tags">{teamIds.map(teamId => { const team = TEAM_PROFILES.find(t => t.id === teamId); return team ? <Link to="/teams/$id" params={{ id: teamId }} key={teamId}>{team.name}<ArrowUpRight size={12} /></Link> : null; })}</div><p className="fc-meta"><Globe size={16} />Public circle <span>·</span> Members pending</p><p>{circle.description}</p><div className="fc-actions"><JoinButton id={id} /><ShareButton title={circle.name} path={`/circles/${id}`} label="Share circle" /></div><small className="fc-fixture-label">Sample community · joining is session-only · organizer and moderators pending connection</small></section>
+    <TeamLiveGame teamNames={teams.map(t => t.name)} />
     <div className="fc-line-tabs fc-circle-tabs" role="tablist" aria-label="Circle sections">{["Posts", "Chat", "Events", "Members"].map(t => <Button variant="ghost" role="tab" aria-selected={tab === t} className={tab === t ? "fc-active" : ""} onClick={() => setTab(t)} key={t}>{t}</Button>)}</div>
     <div className="fc-circle-content" role="tabpanel" aria-label={tab} key={tab}>
       {tab === "Posts" && <>{joined ? <Composer circleId={id} /> : <div className="fc-circle-gate"><Users /><div><strong>Join the conversation</strong><p>Read public posts now. Join this circle to post and chat in the preview.</p></div><JoinButton id={id} short /></div>}{standardPosts.map(post => <PostCard key={post.id} post={post} />)}{fanPosts.map(post => <SocialPost key={post.id} post={post} />)}{!standardPosts.length && !fanPosts.length && <EmptyState title="Start the conversation" text="This circle has no sample posts yet. Join to create a session-only preview post." />}<p className="fc-demo-note">Sample fan posts and media · not official team content or live activity</p></>}

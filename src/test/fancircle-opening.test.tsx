@@ -8,7 +8,7 @@ const routeState = vi.hoisted(() => ({ landing: false }));
 vi.mock('@/components/fancircle/LandingVideoBackground', () => ({ LandingVideoBackground: () => null }));
 
 vi.mock('@/lib/fancircle/videoIntroSession', () => ({ hasSeenVideoIntro: vi.fn(), markVideoIntroSeen: vi.fn() }));
-vi.mock('@/components/fancircle/PreviewContext', () => ({ useFanCirclePreview: () => ({ notice: '', setNotice: vi.fn() }) }));
+vi.mock('@/components/fancircle/PreviewContext', () => ({ useFanCirclePreview: () => ({ notice: '', setNotice: vi.fn(), profile: { avatar: '' } }) }));
 vi.mock('@tanstack/react-router', () => ({
   useRouterState: () => routeState.landing,
   useNavigate: () => vi.fn(),
