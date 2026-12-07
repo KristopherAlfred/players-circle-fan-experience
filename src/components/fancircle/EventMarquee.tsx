@@ -8,7 +8,7 @@ export function EventMarquee({ events, direction = "left", label }: { events: Di
   const [playing, setPlaying] = useState(false);
   useEffect(() => { setPlaying(!window.matchMedia("(prefers-reduced-motion: reduce)").matches); }, []);
   return <div className="fc-marquee" aria-label={label}>
-    <div className="fc-marquee-head"><span>{label}</span><button type="button" onClick={() => setPlaying(p => !p)} aria-label={playing ? `Pause ${label}` : `Play ${label}`}>{playing ? <Pause size={12} /> : <Play size={12} />}</button></div>
+    <div className="fc-marquee-head fc-rail-heading"><h2>{label}</h2><button type="button" onClick={() => setPlaying(p => !p)} aria-label={playing ? `Pause ${label}` : `Play ${label}`}>{playing ? <Pause size={12} /> : <Play size={12} />}</button></div>
     <div className="fc-marquee-window">
       <div className={`fc-marquee-track fc-marquee-${direction}${playing ? "" : " is-paused"}`} style={{ ["--fc-marquee-duration" as string]: `${events.length * 5}s` }}>
         {[...events, ...events].map((event, index) => <div className="fc-marquee-item" key={`${event.id}-${index}`} aria-hidden={index >= events.length ? true : undefined}><ReferenceEventCard event={event} /></div>)}
