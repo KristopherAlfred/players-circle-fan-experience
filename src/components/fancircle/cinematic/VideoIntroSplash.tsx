@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import videoAsset from '@/assets/cinematic-intro/fancircle-final-intro.mp4.asset.json';
+import { getIntroVideo, takePrimedPlayback } from '@/lib/fancircle/introVideoPlayer';
 import { hasSeenVideoIntro, markVideoIntroSeen } from '@/lib/fancircle/videoIntroSession';
 
 export const VIDEO_START_TIMEOUT_MS = 15000;
 export const VIDEO_STALL_TIMEOUT_MS = 5000;
 
 export function VideoIntroSplash({ onComplete }: { onComplete: () => void }) {
-  const video = useRef<HTMLVideoElement>(null);
+  const host = useRef<HTMLElement>(null);
   const completed = useRef(false);
   const completeCallback = useRef(onComplete);
   const finish = useRef(() => {
@@ -33,8 +34,9 @@ export function VideoIntroSplash({ onComplete }: { onComplete: () => void }) {
   }, []);
 
   useEffect(() => {
-    const element = video.current;
-    if (!active || !element) return;
+    if (!active || !host.current) return;
+    const element = getIntroVideo(videoAsset.url);
+    host.current.appendChild(element);
     let disposed = false;
     let watchdog = window.setTimeout(() => finish.current(), VIDEO_START_TIMEOUT_MS);
     const resetWatchdog = () => {
@@ -47,9 +49,10 @@ export function VideoIntroSplash({ onComplete }: { onComplete: () => void }) {
     const exit = () => finish.current();
     element.addEventListener('error', exit);
     element.addEventListener('ended', exit);
-    element.muted = false;
-    element.volume = 1;
-    const playback = element.play();
+    const primed = takePrimedPlayback();
+    let playback: Promise<void> | undefined;
+    if (primed) playback = primed;
+    else { element.muted = false; element.volume = 1; playback = element.play(); }
     playback?.catch(() => {
       if (disposed || completed.current) return;
       // Browsers may reject sound on direct entry or after navigation.
@@ -70,10 +73,9 @@ export function VideoIntroSplash({ onComplete }: { onComplete: () => void }) {
       element.removeEventListener('error', exit);
       element.removeEventListener('ended', exit);
       element.pause();
+      element.remove();
     };
   }, [active]);
 
-  return <section className="fc-video-splash" aria-label="FanCircle opening intro">
-    {active && <video ref={video} className="fc-video-splash-media" src={videoAsset.url} playsInline webkit-playsinline="true" preload="auto" disablePictureInPicture disableRemotePlayback controlsList="nodownload nofullscreen noremoteplayback noplaybackrate" onContextMenu={(e) => e.preventDefault()} aria-label="Official FanCircle intro" />}
-  </section>;
+  return <section ref={host} className="fc-video-splash" aria-label="FanCircle opening intro" />;
 }

@@ -15,7 +15,6 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { AthleteProvider } from "../contexts/AthleteContext";
 import { ThemeProvider } from "../theme/ThemeContext";
-import { BackendPendingBanner } from "../components/BackendPendingBanner";
 import { FanCircleShell } from "@/components/fancircle/FanCircleShell";
 import { FanCirclePreviewProvider } from "@/components/fancircle/PreviewContext";
 
@@ -139,7 +138,6 @@ function RootComponent() {
       <ThemeProvider>
         <AthleteProvider>
           <FanCirclePreviewProvider>
-            {pathname !== "/brand-intro-preview" && <BackendPendingBanner />}
             {preserved ? <Outlet /> : <FanCircleShell><Outlet /></FanCircleShell>}
           </FanCirclePreviewProvider>
         </AthleteProvider>
