@@ -31,3 +31,9 @@ it("always keeps the most talked-about highlights and varies the rest", () => {
   const picked = freshViral(posts, 4, list => [...list].reverse());
   expect(picked.map(p => p.buzz)).toEqual([9, 8, 1, 2]);
 });
+
+it("lists the State Farm, Dr Pepper and DICK'S sponsored cards first, in that order", async () => {
+  const { DISCOVERY_EVENTS, sponsorsInOrder } = await import("@/lib/fancircle/eventDiscovery");
+  expect(DISCOVERY_EVENTS.filter(e => e.kind === "premium").slice(0, 3).map(e => e.id)).toEqual(["travis-kelce-meet-and-greet", "baylor-watch-party", "kyrie-irving-shoe-giveaway"]);
+  expect(sponsorsInOrder([{ id: "x" }, { id: "kyrie-irving-shoe-giveaway" }, { id: "travis-kelce-meet-and-greet" }]).map(e => e.id)).toEqual(["travis-kelce-meet-and-greet", "kyrie-irving-shoe-giveaway", "x"]);
+});

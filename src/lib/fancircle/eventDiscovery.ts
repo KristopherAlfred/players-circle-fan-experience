@@ -123,7 +123,13 @@ function separateOverlappingPins(events: DiscoveryEvent[]): DiscoveryEvent[] {
 }
 
 /** One shared preview catalog for Home, Calendar, Explore, Map and team pages. */
-export const DISCOVERY_EVENTS: DiscoveryEvent[] = separateOverlappingPins([...communityEvents, ...premiumEvents]);
+/** Owner's order for the sponsored cards wherever they are listed: Travis Kelce (State Farm), Baylor (Dr Pepper), Kyrie Irving (DICK'S), then the rest. */
+export const SPONSOR_LEAD = ["travis-kelce-meet-and-greet", "baylor-watch-party", "kyrie-irving-shoe-giveaway"];
+export function sponsorsInOrder<T extends { id: string }>(events: T[]): T[] {
+  const place = (id: string) => { const i = SPONSOR_LEAD.indexOf(id); return i < 0 ? SPONSOR_LEAD.length : i; };
+  return events.map((event, index) => ({ event, index })).sort((a, b) => place(a.event.id) - place(b.event.id) || a.index - b.index).map(x => x.event);
+}
+export const DISCOVERY_EVENTS: DiscoveryEvent[] = separateOverlappingPins([...communityEvents, ...sponsorsInOrder(premiumEvents)]);
 
 export type DiscoveryFilters = {
   query?: string;

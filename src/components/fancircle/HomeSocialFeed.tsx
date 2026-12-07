@@ -4,7 +4,7 @@ import { Link } from "@tanstack/react-router";
 import { MapPin, Play, Utensils, ArrowUpRight, CalendarDays, Crown, SlidersHorizontal, Swords } from "lucide-react";
 import { SAMPLE_FAN_POSTS, SAMPLE_RESTAURANTS } from "@/lib/fancircle/watchParties";
 import { postsForTeamIds, type SocialPostPreview } from "@/lib/fancircle/teamMedia";
-import { DISCOVERY_EVENTS, type DiscoveryEvent } from "@/lib/fancircle/eventDiscovery";
+import { DISCOVERY_EVENTS, type DiscoveryEvent, SPONSOR_LEAD } from "@/lib/fancircle/eventDiscovery";
 import { NO_INTERESTS, SPORT_OPTIONS, backSide, countdownLabel, eventFits, eventStart, feedClipSports, cardEvery, circleTeamIds, feedLeagues, likesSport, mixFeed, openInterests, pickRivalry, rivalrySides, subscribeRivalry, takeTurns, useFanInterests } from "@/lib/fancircle/fanInterests";
 import { dayKey } from "@/lib/fancircle/highlightFeed";
 import type { ScoreGame } from "@/lib/fancircle/scores";
@@ -18,7 +18,7 @@ import { ReferenceEventCard } from "./ReferenceEventCard";
 
 type FeedItem = { key: string; node: ReactNode };
 /** The sponsored cards shown in the feed, in this order (owner request): State Farm, Dr Pepper, DICK'S. */
-const FEED_SPONSORED = ["travis-kelce-meet-and-greet", "baylor-watch-party", "kyrie-irving-shoe-giveaway"];
+const FEED_SPONSORED = SPONSOR_LEAD;
 const SAMPLE_TEAMS = ["team-baylor-bears", "team-dallas-cowboys"];
 
 /** Video-first home feed (owner request: rivalry of the day on top, then videos only with one event card after every six; events also sit in their own row above). Built around the fan's interests, with a little outside them for discovery. Posts, venues and event dates are illustrative samples; scores and highlights are real. */
