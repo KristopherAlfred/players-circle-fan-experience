@@ -5187,9 +5187,10 @@ select option,
 /* Compact horizontal score ticker */
 .fc-live-head { display: flex; align-items: center; gap: 8px; }
 .fc-live-head h2 { margin-right: auto; }
-.fc-ticker-window { overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); }
-.fc-ticker-track { display: flex; gap: 8px; width: max-content; animation: fc-marquee-left var(--fc-ticker-duration, 40s) linear infinite; }
-.fc-ticker-track.is-paused { animation-play-state: paused; }
+.fc-ticker-window { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; user-select: none; -webkit-user-select: none; cursor: grab; mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); }
+.fc-ticker-window::-webkit-scrollbar { display: none; }
+.fc-ticker-window.is-dragging { cursor: grabbing; scroll-behavior: auto; }
+.fc-ticker-track { display: flex; gap: 8px; width: max-content; }
 .fc-ticker-chip { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border-radius: 999px; white-space: nowrap; font-size: 11px; background: oklch(1 0 0 / .06); border: 1px solid oklch(1 0 0 / .12); backdrop-filter: blur(16px); }
 .fc-ticker-chip.is-live { border-color: oklch(.62 .24 27 / .6); box-shadow: 0 0 14px oklch(.62 .24 27 / .25); }
 .fc-ticker-league { font-size: 9px; font-weight: 800; opacity: .6; }
@@ -5198,7 +5199,6 @@ select option,
 .fc-ticker-team b { font-variant-numeric: tabular-nums; }
 .fc-ticker-chip em { font-style: normal; font-size: 9px; opacity: .7; }
 .fc-ticker-chip.is-live em { color: var(--fc-red); opacity: 1; font-weight: 700; }
-@media (prefers-reduced-motion: reduce) { .fc-ticker-track { animation: none; } .fc-ticker-window { overflow-x: auto; } }
 
 /* Game center */
 .fc-game-center { padding: 16px 16px 110px; display: grid; gap: 12px; }
@@ -5275,23 +5275,6 @@ select option,
 .fc-winprob-bar span { display: block; height: 100%; background: linear-gradient(90deg, #ff3b3b, #b30000); border-radius: inherit; transition: width .6s ease; }
 .fc-team-live-battle { margin-top: 12px; padding-top: 4px; border-top: 1px solid rgb(255 255 255 / .1); }
 
-/* College Football Playoff bracket (Home) */
-.fc-cfp { margin: 14px 0; padding: 14px; border-radius: 22px; background: linear-gradient(160deg, rgb(255 255 255 / .08), rgb(0 0 0 / .35)); border: 1px solid rgb(255 255 255 / .12); backdrop-filter: blur(18px); color: #fff; }
-.fc-cfp header { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; color: #ff4d5e; }
-.fc-cfp h2 { font-size: 15px; font-weight: 700; color: #fff; margin: 0; }
-.fc-cfp-rounds { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 4px; }
-.fc-cfp-round { flex: 0 0 168px; scroll-snap-align: start; display: flex; flex-direction: column; justify-content: space-around; gap: 8px; }
-.fc-cfp-round h3 { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: rgb(255 255 255 / .55); margin: 0; }
-.fc-cfp-game { border-radius: 14px; padding: 7px 8px; background: rgb(255 255 255 / .06); border: 1px solid rgb(255 255 255 / .1); }
-.fc-cfp-game.is-in { box-shadow: 0 0 14px rgb(255 40 60 / .45); border-color: rgb(255 77 94 / .6); }
-.fc-cfp-game small { display: block; font-size: 9px; color: rgb(255 255 255 / .5); margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.fc-cfp-team { display: grid; grid-template-columns: auto 18px minmax(0,1fr) auto; align-items: center; gap: 6px; font-size: 12px; color: rgb(255 255 255 / .75); padding: 2px 0; }
-.fc-cfp-team.is-winner { color: #fff; font-weight: 700; }
-.fc-cfp-team img, .fc-cfp-logo { width: 18px; height: 18px; object-fit: contain; }
-.fc-cfp-seed { font-size: 9px; color: rgb(255 255 255 / .45); min-width: 10px; }
-.fc-cfp-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.fc-cfp-empty, .fc-cfp-tbd { font-size: 12px; color: rgb(255 255 255 / .55); margin: 0; }
-
 /* Team schedule (team profile + circle) */
 .fc-schedule { margin: 12px 0; padding: 12px 14px; border-radius: 20px; background: linear-gradient(160deg, rgb(255 255 255 / .08), rgb(0 0 0 / .35)); border: 1px solid rgb(255 255 255 / .12); backdrop-filter: blur(18px); color: #fff; }
 .fc-schedule header { display: flex; align-items: center; gap: 8px; color: #ff4d5e; margin-bottom: 8px; }
@@ -5306,3 +5289,4 @@ select option,
 .fc-schedule-opp img { width: 20px; height: 20px; object-fit: contain; flex-shrink: 0; }
 .fc-schedule b { font-size: 11px; color: rgb(255 255 255 / .6); }
 .fc-schedule b.is-win { color: #fff; }
+.fc-schedule-empty { font-size: 12px; color: rgb(255 255 255 / .55); margin: 0; }
