@@ -73,4 +73,4 @@ use the editor.
 - `HomeSocialFeed` builds the feed from `fanInterests.ts` (device-only): `mixFeed` interleaves picked and discovery posts; shuffle seed drawn in a browser effect. Daily leagues read scores one `dates=YYYYMMDD` day at a time (ranges are rejected).
 - Schedule win chances come only from the scores feed projection via `teamWinChance`; a game without one shows no chance. Why: never invent a probability.
 - Tab and filter changes never push history (`replace: true`, `resetScroll: false`); FanCircleShell's `holdPlace` keeps a tapped tab row in place when its section shrinks. Why: one shared fix for tab jolts.
-- Per-game event recommendations come from `gameDay.ts` (`gameDayIdeas`) at `/games/$league/$id/events`: sample listings only, player meetups always route to membership, saved plan and alerts are session-only. Why: one honest game-day guide reused by scores and schedules until hosts post real events.
+- Per-game event recommendations come only from `gameDayIdeas` (`gameDay.ts`): labelled samples, player meetups route to membership, plan and alerts session-only. Why: one honest guide for scores and schedules.
