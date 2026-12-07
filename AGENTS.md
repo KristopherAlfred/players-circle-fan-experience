@@ -71,3 +71,4 @@ use the editor.
 - League highlight posts load the scores feed by season week (`dates=<year>&seasontype&week`), never by a date range, rank games with `gameBuzz` and choose one clip with `pickStandout`. Why: the feed rejects date ranges with a 400, which silently emptied the feed.
 - Any clear tap layer over media must out-rank the global `.fc-app button` glass rule (use a `parent > button.class` selector) and reset `backdrop-filter` and `background-image`. Why: the global button glass otherwise blurs the picture underneath.
 - The Home feed passes `fresh` to `useHighlightPosts` and shuffles sample posts with a seed drawn in a browser effect; other feeds keep their fixed order. Why: every visit shows a new mix without a server/browser mismatch.
+- Schedule win chances come only from the scores feed projection via `teamWinChance`; a game without one shows no chance. Why: never invent a probability.

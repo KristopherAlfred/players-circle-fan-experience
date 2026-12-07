@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { latestFinal, scheduleLeague, scheduleSource, scheduleWindow } from "@/lib/fancircle/teamSchedule";
+import { latestFinal, scheduleLeague, scheduleSource, scheduleWindow, teamWinChance } from "@/lib/fancircle/teamSchedule";
 describe("team schedule", () => {
   it("finds the feed for a team from its source link", () => {
     expect(scheduleSource("https://www.espn.com/nfl/team/_/name/dal/dallas-cowboys")).toEqual({ path: "football/nfl", id: "dal" });
@@ -17,5 +17,12 @@ describe("team schedule", () => {
     expect(scheduleLeague("https://www.espn.com/college-football/team/_/id/239/baylor-bears")).toBe("CFB");
     expect(scheduleLeague("https://www.espn.com/nba/team/_/name/atl/atlanta-hawks")).toBe("NBA");
     expect(scheduleLeague(undefined)).toBeNull();
+  });
+  it("turns the home side's projection into this team's win chance", () => {
+    expect(teamWinChance(63.7, true)).toBe(64);
+    expect(teamWinChance(63.7, false)).toBe(36);
+    expect(teamWinChance(null, true)).toBeNull();
+    expect(teamWinChance(undefined, false)).toBeNull();
+    expect(teamWinChance(Number.NaN, true)).toBeNull();
   });
 });

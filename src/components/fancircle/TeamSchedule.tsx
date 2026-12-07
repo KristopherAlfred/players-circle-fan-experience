@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { CalendarDays, PlayCircle } from "lucide-react";
-import { loadTeamSchedule, scheduleLeague, scheduleSource, scheduleWindow, type ScheduleGame } from "@/lib/fancircle/teamSchedule";
+import { CalendarDays, PlayCircle, TrendingUp } from "lucide-react";
+import { loadTeamSchedule, scheduleLeague, scheduleSource, scheduleWindow, teamWinChance, type ScheduleGame } from "@/lib/fancircle/teamSchedule";
+import { loadGame } from "@/lib/fancircle/scores";
 
 export function TeamSchedule({ team }: { team: { name: string; sourceUrl?: string } }) {
   const [games, setGames] = useState<ScheduleGame[] | null>(null);
@@ -14,6 +15,19 @@ export function TeamSchedule({ team }: { team: { name: string; sourceUrl?: strin
     return () => { alive = false; };
   }, [team.sourceUrl, supported]);
   const league = scheduleLeague(team.sourceUrl);
+  // Pregame win chances for the upcoming games, where the scores feed publishes a projection; games without one show none.
+  const [chances, setChances] = useState<Record<string, number>>({});
+  const upcoming = (games ?? []).filter(g => g.state === "pre").map(g => `${g.id}:${g.home ? 1 : 0}`).join(",");
+  useEffect(() => {
+    if (!league || !upcoming) return;
+    let alive = true;
+    for (const entry of upcoming.split(",")) {
+      const [id = "", home] = entry.split(":");
+      loadGame(league, id, 0).then(g => { const chance = teamWinChance(g.homeWin, home === "1"); if (alive && chance !== null) setChances(c => ({ ...c, [id]: chance })); }).catch(() => undefined);
+    }
+    return () => { alive = false; };
+  }, [league, upcoming]);
+  const anyChance = (games ?? []).some(g => g.state === "pre" && chances[g.id] !== undefined);
   if (!supported) return null;
   return <section className="fc-schedule" aria-label={`${team.name} schedule`}>
     <header><CalendarDays size={15} /><h2>{team.name} schedule</h2></header>
@@ -21,11 +35,13 @@ export function TeamSchedule({ team }: { team: { name: string; sourceUrl?: strin
     {!failed && !games && <p className="fc-schedule-empty">Loading schedule…</p>}
     {games && !games.length && <p className="fc-schedule-empty">No upcoming games listed.</p>}
     {games && games.some(g => g.state === "post") && league && <p className="fc-schedule-hint"><PlayCircle size={11} />Tap a past game to watch its highlights</p>}
+    {anyChance && <p className="fc-schedule-hint"><TrendingUp size={11} />Win chances are pregame projections and can change</p>}
     {games && games.length > 0 && <ul>{games.map(g => {
       const row = <>
         <span className="fc-schedule-date">{new Date(g.date).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })}<small>{g.state === "post" ? "Final" : g.state === "in" ? "Live" : new Date(g.date).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}</small></span>
         <span className="fc-schedule-opp">{g.opponentLogo && <img src={g.opponentLogo} alt="" />}<span>{g.home ? "vs" : "@"} {g.opponent}</span></span>
         {g.result && <b className={g.result.startsWith("W") ? "is-win" : ""}>{g.result}</b>}
+        {g.state === "pre" && chances[g.id] !== undefined && <span className="fc-schedule-chance" aria-label={`${team.name} win chance ${chances[g.id]}%`}><strong>{chances[g.id]}%</strong><small>to win</small><i><i style={{ width: `${chances[g.id]}%` }} /></i></span>}
       </>;
       const open = league && g.state !== "pre";
       return <li key={g.id} className={`is-${g.state}${open ? " is-link" : ""}`}>{open

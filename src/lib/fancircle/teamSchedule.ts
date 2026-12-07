@@ -54,3 +54,9 @@ export function scheduleWindow(games: ScheduleGame[], now = Date.now(), upcoming
   const last = sorted.filter(g => g.state === "post").slice(-past);
   return [...last, ...next];
 }
+
+/** This team's chance to win (0–100, whole number) from the home side's projection; null when there is no projection. */
+export function teamWinChance(homeWin: number | null | undefined, home: boolean): number | null {
+  if (typeof homeWin !== "number" || !Number.isFinite(homeWin) || homeWin < 0 || homeWin > 100) return null;
+  return Math.round(home ? homeWin : 100 - homeWin);
+}
