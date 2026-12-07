@@ -44,17 +44,20 @@ export function finishedGames(data: any, league: ScoreLeague): FinishedGame[] {
   return out.sort((a, b) => b.buzz - a.buzz || b.date.localeCompare(a.date));
 }
 
-/** The one clip to post from a game: big plays and game-winners beat routine ones, later plays break ties. */
-export function pickStandout(highlights: Highlight[]): Highlight | undefined {
-  let best: Highlight | undefined; let bestScore = -Infinity;
-  highlights.forEach((h, i) => {
-    if (!h.video && !h.link) return;
+/** A game's best clips, best first: big plays and game-winners beat routine ones, later plays break ties, and interviews or routine clips are left out when anything better exists. */
+export function standoutClips(highlights: Highlight[], max = 3): Highlight[] {
+  const scored = highlights.flatMap((h, i) => {
+    if (!h.video && !h.link) return [];
     const hits = h.title.match(new RegExp(WOW.source, "gi"))?.length ?? 0;
-    const score = hits * 3 - (DULL.test(h.title) ? 9 : 0) + (h.video ? 2 : 0) + i / Math.max(highlights.length, 1);
-    if (score > bestScore) { best = h; bestScore = score; }
-  });
-  return best;
+    const dull = DULL.test(h.title);
+    return [{ h, dull, score: hits * 3 - (dull ? 9 : 0) + (h.video ? 2 : 0) + i / Math.max(highlights.length, 1) }];
+  }).sort((x, y) => y.score - x.score);
+  const good = scored.filter(x => !x.dull);
+  return (good.length ? good : scored).slice(0, max).map(x => x.h);
 }
+
+/** The one clip to post from a game. */
+export const pickStandout = (highlights: Highlight[]): Highlight | undefined => standoutClips(highlights, 1)[0];
 
 async function board(league: ScoreLeague, query: string): Promise<any> {
   const groups = league === "CFB" ? "groups=80&" : "";
@@ -62,8 +65,8 @@ async function board(league: ScoreLeague, query: string): Promise<any> {
   return r.ok ? r.json() : null;
 }
 
-/** Standout clips from the most talked-about games of the last few weeks of the season. */
-export async function loadLeagueHighlights(league: ScoreLeague, max = 18, weeksBack = 2): Promise<LeagueHighlight[]> {
+/** Standout clips from the most talked-about games of the last few weeks of the season; `choose` picks the clip for each game. */
+export async function loadLeagueHighlights(league: ScoreLeague, max = 18, weeksBack = 2, choose: (clips: Highlight[]) => Highlight | undefined = pickStandout): Promise<LeagueHighlight[]> {
   const now = await board(league, "");
   if (!now) return [];
   const year = Number(now.season?.year), type = Number(now.season?.type), week = Number(now.week?.number);
@@ -77,7 +80,7 @@ export async function loadLeagueHighlights(league: ScoreLeague, max = 18, weeksB
   const seen = new Set<string>();
   const games = boards.flatMap(b => b ? finishedGames(b, league) : []).filter(g => !seen.has(g.gameId) && Boolean(seen.add(g.gameId))).sort((a, b) => b.buzz - a.buzz || b.date.localeCompare(a.date)).slice(0, max);
   const found = await Promise.all(games.map(async g => {
-    try { const highlight = pickStandout((await loadGame(league, g.gameId, 40)).highlights); return highlight ? { ...g, highlight } : null; } catch { return null; }
+    try { const highlight = choose((await loadGame(league, g.gameId, 40)).highlights); return highlight ? { ...g, highlight } : null; } catch { return null; }
   }));
   return found.filter((x): x is LeagueHighlight => x !== null);
 }

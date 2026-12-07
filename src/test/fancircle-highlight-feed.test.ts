@@ -21,4 +21,17 @@ describe("league highlight feed", () => {
     expect(pick?.id).toBe("win");
     expect(pickStandout([])).toBeUndefined();
   });
+
+  it("offers several good clips per game and a repeatable shuffle for feed refreshes", async () => {
+    const { standoutClips } = await import("@/lib/fancircle/highlightFeed");
+    const { shuffled, seededRandom } = await import("@/lib/fancircle/shuffle");
+    const mk = (id: string, title: string) => ({ id, title, video: `https://example.com/${id}.mp4` });
+    const best = standoutClips([mk("a", "Coach talks about the win"), mk("b", "Game-winning hail mary stuns the crowd"), mk("c", "Returner breaks free for 80-yard score")], 3);
+    expect(best.map(h => h.id)).toEqual(["b", "c"]);
+    const items = [1, 2, 3, 4, 5, 6, 7, 8];
+    const once = shuffled(items, seededRandom(7));
+    expect(once).toEqual(shuffled(items, seededRandom(7)));
+    expect([...once].sort((x, y) => x - y)).toEqual(items);
+    expect(shuffled(items, seededRandom(8))).not.toEqual(once);
+  });
 });

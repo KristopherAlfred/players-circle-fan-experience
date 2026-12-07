@@ -1,3 +1,5 @@
+import { useEffect, useMemo, useState } from "react";
+import { seededRandom, shuffled } from "@/lib/fancircle/shuffle";
 import { Link } from "@tanstack/react-router";
 import { MapPin, Play, Utensils, ArrowUpRight } from "lucide-react";
 import { SAMPLE_FAN_POSTS, SAMPLE_RESTAURANTS } from "@/lib/fancircle/watchParties";
@@ -16,12 +18,16 @@ export function HomeSocialFeed() {
   const feed: SocialPostPreview[] = [];
   const base: SocialPostPreview[] = SAMPLE_FAN_POSTS;
   for (let i = 0; i < Math.max(base.length, teamFeed.length); i++) { if (base[i]) feed.push(base[i]); if (teamFeed[i]) feed.push(teamFeed[i]); }
-  const highlights = useHighlightPosts(feedTeams, "CFB");
+  // A new order on every visit, like a social feed; the seed is drawn in the browser so the first paint matches the server.
+  const [seed, setSeed] = useState(0);
+  useEffect(() => { setSeed(1 + Math.floor(Math.random() * 2147483646)); }, []);
+  const posts = useMemo(() => seed ? shuffled(feed, seededRandom(seed)) : feed, [seed, feed.map(f => f.id).join("|")]); // eslint-disable-line react-hooks/exhaustive-deps
+  const highlights = useHighlightPosts(feedTeams, "CFB", 4, true);
   return <section className="fc-home-social" aria-label="Fan feed">
     <div className="fc-rail-heading"><h2>Recommended Restaurants</h2><Link to="/watch-parties/new">Host <ArrowUpRight size={12} /></Link></div>
     <div className="fc-restaurant-rail">{SAMPLE_RESTAURANTS.map(r => <Link key={r.name} to="/watch-parties/new" className="fc-restaurant-card"><img src={r.image} alt={r.name} loading="lazy" /><div><strong>{r.name}</strong><small><Utensils size={11} />{r.detail}</small></div></Link>)}</div>
     <div className="fc-rail-heading"><h2>From the Feed</h2><span className="fc-feed-live">Fan reactions</span></div>
-    {Array.from({ length: Math.max(feed.length, highlights.length) }, (_, i) => { const h = highlights[i]; const post = feed[i]; return [h && <HighlightPostCard key={h.key} post={h} />, post && <SocialPost key={post.id} post={post} />]; })}
+    {Array.from({ length: Math.max(posts.length, highlights.length) }, (_, i) => { const h = highlights[i]; const post = posts[i]; return [h && <HighlightPostCard key={h.key} post={h} />, post && <SocialPost key={post.id} post={post} />]; })}
     <p className="fc-demo-note">Sample posts, venues and reactions · not real accounts or bookings</p>
   </section>;
 }

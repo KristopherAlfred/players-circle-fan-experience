@@ -4,26 +4,32 @@ import { ArrowUpRight, Play } from "lucide-react";
 import { FeedVideo } from "./FeedVideo";
 import { PostActions } from "./PostEngagement";
 import { loadGame, type Highlight, type ScoreLeague } from "@/lib/fancircle/scores";
-import { loadLeagueHighlights, pickStandout } from "@/lib/fancircle/highlightFeed";
+import { loadLeagueHighlights, pickStandout, standoutClips } from "@/lib/fancircle/highlightFeed";
+import { shuffled } from "@/lib/fancircle/shuffle";
 import { latestFinal, loadTeamSchedule, scheduleLeague } from "@/lib/fancircle/teamSchedule";
 import { TEAM_PROFILES, teamById, type TeamProfile } from "@/lib/fancircle/teamCatalog";
 
 export type HighlightPost = { key: string; name: string; abbr: string; logo?: string; teamId?: string; league: ScoreLeague; gameId: string; detail: string; highlight: Highlight };
 
-async function standoutFor(team: TeamProfile): Promise<HighlightPost | null> {
+type Choose = (clips: Highlight[]) => Highlight | undefined;
+/** A different one of a game's best clips on each visit. */
+const anyStandout: Choose = clips => { const best = standoutClips(clips, 3); return best[Math.floor(Math.random() * best.length)]; };
+const FRESH_POOL = 28, FRESH_SHOWN = 16;
+
+async function standoutFor(team: TeamProfile, choose: Choose = pickStandout): Promise<HighlightPost | null> {
   const league = scheduleLeague(team.sourceUrl);
   if (!league) return null;
   const game = latestFinal(await loadTeamSchedule(team.sourceUrl));
   if (!game) return null;
-  const highlight = pickStandout((await loadGame(league, game.id, 40)).highlights);
+  const highlight = choose((await loadGame(league, game.id, 40)).highlights);
   if (!highlight) return null;
   const post: HighlightPost = { key: `${league}-${game.id}`, name: team.name, abbr: team.abbr, teamId: team.id, league, gameId: game.id, detail: `${game.home ? "vs" : "@"} ${game.opponent}${game.result ? ` · ${game.result}` : ""}`, highlight };
   if (team.logo) post.logo = team.logo;
   return post;
 }
 
-async function leaguePosts(league: ScoreLeague): Promise<HighlightPost[]> {
-  return (await loadLeagueHighlights(league)).map(h => {
+async function leaguePosts(league: ScoreLeague, fresh: boolean): Promise<HighlightPost[]> {
+  return (await (fresh ? loadLeagueHighlights(league, FRESH_POOL, 3, anyStandout) : loadLeagueHighlights(league))).map(h => {
     const team = TEAM_PROFILES.find(t => t.name.toLowerCase() === h.teamName.toLowerCase());
     const post: HighlightPost = { key: `${h.league}-${h.gameId}`, name: h.teamName, abbr: h.teamAbbr, league: h.league, gameId: h.gameId, detail: `${h.home ? "vs" : "@"} ${h.opponent} · ${h.result}`, highlight: h.highlight };
     const logo = team?.logo ?? h.teamLogo;
@@ -33,20 +39,22 @@ async function leaguePosts(league: ScoreLeague): Promise<HighlightPost[]> {
   });
 }
 
-/** Standout highlights: the latest finished game of each listed team, then recent games across `league`. One post per game. Real clips from the scores feed; nothing is stored. */
-export function useHighlightPosts(teamIds: string[], league?: ScoreLeague, teamLimit = 4): HighlightPost[] {
+/** Standout highlights: the latest finished game of each listed team, then recent games across `league`. One post per game. Real clips from the scores feed; nothing is stored.
+ * `fresh` reloads like a social feed: every visit draws a new mix of games, clips and order from a larger pool. */
+export function useHighlightPosts(teamIds: string[], league?: ScoreLeague, teamLimit = 4, fresh = false): HighlightPost[] {
   const [posts, setPosts] = useState<HighlightPost[]>([]);
   const key = teamIds.slice(0, teamLimit).join(",");
   useEffect(() => {
     let alive = true;
     const teams = key.split(",").flatMap(id => { const t = teamById(id); return t ? [t] : []; });
-    Promise.all([Promise.all(teams.map(t => standoutFor(t).catch(() => null))), league ? leaguePosts(league).catch(() => []) : Promise.resolve([])]).then(([mine, more]) => {
+    Promise.all([Promise.all(teams.map(t => standoutFor(t, fresh ? anyStandout : pickStandout).catch(() => null))), league ? leaguePosts(league, fresh).catch(() => []) : Promise.resolve([])]).then(([mine, more]) => {
       if (!alive) return;
       const seen = new Set<string>();
-      setPosts([...mine.filter((x): x is HighlightPost => x !== null), ...more].filter(p => !seen.has(p.key) && Boolean(seen.add(p.key))));
+      const all = [...mine.filter((x): x is HighlightPost => x !== null), ...more].filter(p => !seen.has(p.key) && Boolean(seen.add(p.key)));
+      setPosts(fresh ? shuffled(all).slice(0, FRESH_SHOWN) : all);
     });
     return () => { alive = false; };
-  }, [key, league]);
+  }, [key, league, fresh]);
   return posts;
 }
 
