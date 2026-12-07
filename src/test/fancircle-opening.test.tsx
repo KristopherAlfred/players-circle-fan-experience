@@ -21,6 +21,22 @@ beforeEach(() => {
 });
 afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.clearAllMocks(); vi.unstubAllGlobals(); });
 describe('FanCircle automatic opening', () => {
+  it('re-arms playback after returning to the landing page and entering again', () => {
+    const { container, rerender } = render(<FanCircleShell><p>Feed</p></FanCircleShell>);
+    const first = container.querySelector('video');
+    if (!first) throw new Error('First intro missing');
+    fireEvent.ended(first);
+    routeState.landing = true;
+    rerender(<FanCircleShell><p>Landing</p></FanCircleShell>);
+    routeState.landing = false;
+    rerender(<FanCircleShell><p>Feed</p></FanCircleShell>);
+    expect(HTMLMediaElement.prototype.play).toHaveBeenCalledTimes(2);
+    const second = container.querySelector('video');
+    if (!second) throw new Error('Repeated entry intro missing');
+    fireEvent.ended(second);
+    rerender(<FanCircleShell><p>Discover</p></FanCircleShell>);
+    expect(HTMLMediaElement.prototype.play).toHaveBeenCalledTimes(2);
+  });
   it('waits on the landing page and starts the video when Enter FanCircle opens the feed', () => {
     routeState.landing = true;
     const { container, rerender } = render(<FanCircleShell><p>Landing page</p></FanCircleShell>);

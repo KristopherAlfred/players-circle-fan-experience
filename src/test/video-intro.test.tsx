@@ -25,7 +25,7 @@ describe('final FanCircle video splash', () => {
     expect(video.volume).toBe(1);
     expect(HTMLMediaElement.prototype.play).toHaveBeenCalledTimes(1);
   });
-  it('falls back to muted playback when sound is blocked and enables sound on tap', async () => {
+  it('keeps playback moving if browser policy blocks sound', async () => {
     vi.mocked(HTMLMediaElement.prototype.play).mockRejectedValueOnce(new Error('Sound blocked'));
     const complete = vi.fn();
     const view = render(<VideoIntroSplash onComplete={complete} />);
@@ -33,10 +33,7 @@ describe('final FanCircle video splash', () => {
     const video = getVideo(view.container);
     expect(video.muted).toBe(true);
     expect(complete).not.toHaveBeenCalled();
-    fireEvent.click(view.getByRole('button', { name: 'Turn intro sound on' }));
-    expect(video.muted).toBe(false);
-    fireEvent.click(view.getByRole('button', { name: 'Mute intro sound' }));
-    expect(video.muted).toBe(true);
+    expect(HTMLMediaElement.prototype.play).toHaveBeenCalledTimes(2);
   });
   it('claims the session and completes exactly once when playback ends', () => {
     const complete = vi.fn();
@@ -60,12 +57,6 @@ describe('final FanCircle video splash', () => {
     const complete = vi.fn();
     render(<VideoIntroSplash onComplete={complete} />);
     expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled();
-    expect(complete).toHaveBeenCalledTimes(1);
-  });
-  it('skips immediately', () => {
-    const complete = vi.fn();
-    const { getByRole } = render(<VideoIntroSplash onComplete={complete} />);
-    fireEvent.click(getByRole('button', { name: 'Skip Intro' }));
     expect(complete).toHaveBeenCalledTimes(1);
   });
   it('exits immediately on a media load failure', () => {

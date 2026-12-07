@@ -1,6 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { Volume2, VolumeX } from 'lucide-react';
 import videoAsset from '@/assets/cinematic-intro/fancircle-final-intro.mp4.asset.json';
 import { hasSeenVideoIntro, markVideoIntroSeen } from '@/lib/fancircle/videoIntroSession';
 
@@ -18,7 +16,6 @@ export function VideoIntroSplash({ onComplete }: { onComplete: () => void }) {
     completeCallback.current();
   });
   const [active, setActive] = useState(false);
-  const [muted, setMuted] = useState(false);
   useEffect(() => { completeCallback.current = onComplete; }, [onComplete]);
 
   useEffect(() => {
@@ -56,9 +53,8 @@ export function VideoIntroSplash({ onComplete }: { onComplete: () => void }) {
     playback?.catch(() => {
       if (disposed || completed.current) return;
       // Browsers may reject sound on direct entry or after navigation.
-      // Keep the intro moving and offer a user-gesture sound control.
+      // Keep the intro moving when browser policy prevents audio autoplay.
       element.muted = true;
-      setMuted(true);
       element.play()?.catch(() => { if (!disposed) exit(); });
     });
     return () => {
@@ -72,24 +68,7 @@ export function VideoIntroSplash({ onComplete }: { onComplete: () => void }) {
     };
   }, [active]);
 
-  const toggleSound = () => {
-    const element = video.current;
-    if (!element) return;
-    const nextMuted = !element.muted;
-    element.muted = nextMuted;
-    setMuted(nextMuted);
-    if (!nextMuted) {
-      element.volume = 1;
-      element.play()?.catch(() => {
-        element.muted = true;
-        setMuted(true);
-      });
-    }
-  };
-
   return <section className="fc-video-splash" aria-label="FanCircle opening intro">
     {active && <video ref={video} className="fc-video-splash-media" src={videoAsset.url} playsInline preload="auto" aria-label="Official FanCircle intro" />}
-    <Button variant="ghost" size="icon" className="fc-video-splash-sound" aria-label={muted ? 'Turn intro sound on' : 'Mute intro sound'} title={muted ? 'Turn sound on' : 'Mute sound'} onClick={toggleSound}>{muted ? <VolumeX /> : <Volume2 />}</Button>
-    <Button variant="ghost" className="fc-video-splash-skip" onClick={() => finish.current()}>Skip Intro</Button>
   </section>;
 }

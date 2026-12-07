@@ -1,6 +1,7 @@
 # FanCircle consumer platform — open items
 
 Final cinematic video splash (automatic opening approved):
+- [x] Replay on every landing Enter FanCircle click, including after Back; remove Skip Intro and volume controls while retaining original sound
 - [x] Enable the original intro soundtrack, with mute/unmute and muted fallback when browser sound autoplay is blocked
 - [x] Keep the original video contained inside the same iPhone screen for app entry and direct intro preview; preserve aspect ratio without zoom or cropping
 - [x] Move intro after Enter FanCircle; verify landing → click → original video → feed on 372×760 mobile and 877×780 desktop, without tab replay; 11 focused tests pass
