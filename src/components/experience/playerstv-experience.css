@@ -685,6 +685,9 @@
 .ptv-show-rail .ptv-rail-card p{min-height:4.2em}
 .ptv-show-rail .ptv-rail-card:hover{transform:none}
 .ptv-rail-media.ptv-guide-img{border-radius:14px}
+.ptv-show-rail .ptv-guide-img{border-color:var(--originals-glass-line);box-shadow:var(--originals-glass-shadow);isolation:isolate}
+.ptv-show-rail .ptv-guide-img:before{content:'';position:absolute;inset:0;z-index:1;border-radius:inherit;background:var(--originals-glass-reflection);box-shadow:var(--originals-glass-shadow);pointer-events:none}
+.ptv-show-rail .ptv-guide-img:after{z-index:1;background:var(--originals-glass-sheen)}
 .ptv-rail-card:hover .ptv-guide-img{border-color:rgba(229,9,20,.7);box-shadow:0 20px 38px -16px rgba(229,9,20,.6),0 0 0 1px rgba(229,9,20,.45)}
 .ptv-rail-card:hover .ptv-guide-main{transform:scale(1.05);filter:brightness(1.08) saturate(1.06)}
 .ptv-rail-card:hover .ptv-guide-img:after{transform:translateX(130%)}

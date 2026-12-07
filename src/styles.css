@@ -2512,6 +2512,10 @@ select option,
   --iphone-edge: oklch(1 0 0 / .12);
   --iphone-shadow: 0 40px 120px oklch(0 0 0 / .65);
   --iphone-indicator: oklch(1 0 0 / .35);
+  --originals-glass-line: oklch(1 0 0 / .24);
+  --originals-glass-reflection: linear-gradient(135deg, oklch(1 0 0 / .19), transparent 38%, transparent 65%, oklch(1 0 0 / .05));
+  --originals-glass-shadow: inset 0 1px 0 oklch(1 0 0 / .38), inset 0 -1px 0 oklch(1 0 0 / .08), 0 10px 24px -14px oklch(0 0 0 / .85);
+  --originals-glass-sheen: linear-gradient(105deg, transparent 38%, oklch(1 0 0 / .3) 50%, transparent 62%);
 }
 .fan-iphone-stage { min-height: calc(100dvh - 86px); flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 6px 20px; }
 .fan-iphone-frame { padding: 10px; border: 1px solid var(--iphone-edge); border-radius: 2.9rem; background: var(--iphone-bezel); box-shadow: var(--iphone-shadow); flex-shrink: 0; }
