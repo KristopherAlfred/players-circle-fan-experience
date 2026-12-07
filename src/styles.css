@@ -5607,15 +5607,22 @@ select option,
 .fc-playoff li.is-mine a { border-color: rgb(255 210 120 / .45); background: rgb(255 210 120 / .1); }
 .fc-playoff li small { display: block; font-size: 9px; color: rgb(255 255 255 / .55); }
 .fc-playoff li em { font-style: normal; opacity: .55; }
-/* Sponsored cards in the feed grow to show the whole card instead of cropping its last lines. */
-.fc-app .fc-feed-event > .fc-sponsored-reference { aspect-ratio: auto; height: auto; }
-.fc-app .fc-feed-event > .fc-sponsored-reference > .ce-poster { aspect-ratio: auto; height: auto; min-height: 199px; }
 .fc-comment-initial { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; font-size: 12px; font-weight: 700; color: #fff; background: linear-gradient(135deg, rgb(255 255 255 / .22), rgb(255 255 255 / .06)); border: 1px solid rgb(255 255 255 / .18); }
 .fc-app :is(.fc-post-engage, .fc-reel-actions) button span { font-variant-numeric: tabular-nums; }
 /* Sponsored cards always show in full: 16:10 when the copy fits, growing taller when a long title needs it (never cropped). */
 .fc-app .fc-reference-event.fc-sponsored-reference, .fc-marquee-item .fc-reference-event.fc-sponsored-reference { display: grid; aspect-ratio: auto; height: auto; }
 .fc-app .fc-reference-event.fc-sponsored-reference::before, .fc-marquee-item .fc-reference-event.fc-sponsored-reference::before { content: ""; display: block; position: static; inset: auto; grid-area: 1 / 1; width: auto; height: auto; padding-top: 62.5%; border: 0; background: none; opacity: 1; transform: none; animation: none; pointer-events: none; }
 .fc-app .fc-reference-event.fc-sponsored-reference > .ce-poster, .fc-marquee-item .fc-reference-event.fc-sponsored-reference > .ce-poster { grid-area: 1 / 1; aspect-ratio: auto; height: auto; min-height: 0; }
+/* Feed sponsorships use a compact 16:9 landscape composition; every line stays visible without stretching the card. */
+.fc-app .fc-feed-event > .fc-sponsored-reference::before { padding-top: 56.25%; }
+.fc-app .fc-feed-event .ce-poster { --logo-scale: .58; }
+.fc-app .fc-feed-event .ce-poster-copy { position: absolute; inset: 0 auto 0 0; width: 72%; min-height: 0; padding: 12px 14px; justify-content: flex-end; gap: 4px; }
+.fc-app .fc-feed-event .ce-poster-brand { flex-wrap: nowrap; align-items: center; gap: 6px; margin-bottom: 0; }
+.fc-app .fc-feed-event .ce-poster-brand .ce-poster-brand-meta > span { font-size: 8px; letter-spacing: .16em; }
+.fc-app .fc-feed-event .ce-poster-title { font-size: 16px; line-height: 1.05; }
+.fc-app .fc-feed-event .ce-poster-athlete { font-size: 10px; }
+.fc-app .fc-feed-event .ce-poster-facts { gap: 3px 8px; margin-top: 2px; font-size: 9px; line-height: 1.25; }
+.fc-app .fc-feed-event .ce-poster-facts svg { width: 10px; height: 10px; }
 .fc-marquee-track { align-items: stretch; }
 .fc-marquee-item { display: grid; }
 /* Players Circle tab: reference layout (hero, four tiles, membership card, athletes, sponsored cards). */
