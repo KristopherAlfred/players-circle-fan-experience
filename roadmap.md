@@ -69,6 +69,12 @@ Connected Discover event discovery:
 - [x] Verify Calendar/Explore, premium unlock, sample-data labels, mobile/desktop layout and all 80 tests; frontend only, not published
 - [ ] Validate live Google Maps rendering on an authorized preview origin; sandbox Maps testing is unsupported
 
+Profile event collection and rewards:
+- [x] Add past-event memory cards using canonical event IDs and premium destinations
+- [x] Add creative collectible milestones at 1, 3, 5 and 10 verified events
+- [x] Keep sample attendance and reward states clearly preview-only; no prizes or perks issued
+- [x] Test reward thresholds and verify profile interactions on mobile/desktop; not published
+
 Joined circles and team profiles:
 - [x] Make every joined/followed circle open its feed, events, chat and member experience
 - [x] Unify circle join/follow language and state without merging team follows with community memberships
