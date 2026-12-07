@@ -9,7 +9,7 @@ import { EmptyState, ShareButton } from "./SocialControls";
 import fanCircleLogo from "@/assets/fancircle/fancircle-logo.png.asset.json";
 import sportsBar from "@/assets/fancircle/sports-bar.png.asset.json";
 import { illustrativeCapacity } from "@/lib/fancircle/referencePreview";
-import { watchPartyById } from "@/lib/fancircle/watchParties";
+import { anyWatchPartyById } from "@/lib/fancircle/teamMedia";
 
 const labels = { draft: "Draft", pending_venue: "Pending manager approval", changes_proposed: "New terms proposed", venue_confirmed: "Venue confirmation preview", published: "Published preview", cancelled: "Cancelled preview", declined: "Declined preview" };
 function BookingFacts() { const { booking: b } = useFanCirclePreview(); return <dl className="fc-booking-facts"><div><dt>Game</dt><dd>{b.game}</dd></div><div><dt>Venue / room</dt><dd>{b.venue} / {b.room}</dd></div><div><dt>Requested allocation</dt><dd>{b.seats || "Not specified"} {b.seats > 0 && "sample seats"}</dd></div><div><dt>Sound</dt><dd>{b.sound}</dd></div><div><dt>Minimum spend</dt><dd>{b.minimum}</dd></div><div><dt>Deposit</dt><dd>{b.deposit}</dd></div><div><dt>Terms</dt><dd>Version {b.termsVersion} · {b.acceptedVersion === b.termsVersion ? "accepted in preview" : "acceptance pending"}</dd></div></dl>; }
@@ -24,7 +24,7 @@ export function WatchPartyPage({ id }: { id: string }) {
   const [notified, setNotified] = useState(false);
   const [added, setAdded] = useState(false);
   const [following, setFollowing] = useState(false);
-  const party = watchPartyById(id);
+  const party = anyWatchPartyById(id);
   if (!party) return <EmptyState title="Watch party unavailable" text="No connected public event was found." />;
   const base = party.canonical ? illustrativeCapacity(rsvp === "rsvp") : { reserved: party.reserved, rsvps: party.rsvps, available: party.reserved - party.rsvps };
   const capacity = base;

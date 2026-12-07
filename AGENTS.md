@@ -60,7 +60,7 @@ use the editor.
 - Keep illustrative watch-party capacity separate from booking state and clearly marked in the UI. Why: reference counts must never become actual venue commitments or attendance records.
 - New communities remain in the scoped preview context; reset the phone's internal scroll on route navigation. Why: prototypes must not imply durable writes, and each screen should open at its intended first view.
 
-- Team profiles use a verified static identity/asset catalog, explicit canonical-content associations, and separate in-memory team follows; never read source sample member totals as followers or infer event affiliations from city/name. Why: honest team discovery without backend writes or automatic community enrollment.
+- Team profiles use a verified static identity/asset catalog plus `teamMedia.ts` for illustrative team-tailored photos, one display-only sample watch party and sample fan posts per team (owner request); keep these labelled samples, never official posts, follower totals or bookable events, and keep team follows separate from community joins. Why: rich team pages without fabricating real data.
 - Team directory filters and profile tabs live in validated URL search state; use the shared event-card component for both team pages and discovery. Why: shareable team views and identical premium access gates without circular component imports.
 
 - The landing background player is a muted, looping, decorative sibling of the phone app, independent from the cinematic Enter intro; pause for hidden tabs/reduced motion and retain a poster fallback. Why: full-screen motion stays behind scrolling glass content without interfering with gesture-started intro playback.
