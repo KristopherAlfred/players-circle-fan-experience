@@ -4,12 +4,14 @@ import { ArrowUpRight, Play } from "lucide-react";
 import { FeedVideo } from "./FeedVideo";
 import { PostActions } from "./PostEngagement";
 import { loadGame, type Highlight, type ScoreLeague } from "@/lib/fancircle/scores";
-import { loadLeagueHighlights, pickStandout, standoutClips } from "@/lib/fancircle/highlightFeed";
+import { loadLeagueHighlights, loadTopicClips, pickStandout, standoutClips } from "@/lib/fancircle/highlightFeed";
+import type { SportOption } from "@/lib/fancircle/fanInterests";
 import { shuffled } from "@/lib/fancircle/shuffle";
 import { latestFinal, loadTeamSchedule, scheduleLeague } from "@/lib/fancircle/teamSchedule";
 import { TEAM_PROFILES, teamById, type TeamProfile } from "@/lib/fancircle/teamCatalog";
 
-export type HighlightPost = { key: string; name: string; abbr: string; logo?: string; teamId?: string; league: ScoreLeague; gameId: string; detail: string; highlight: Highlight };
+/** A highlight post. `game` is set for game highlights; clip posts for sports without game pages carry a `tag` instead. */
+export type HighlightPost = { key: string; name: string; abbr: string; logo?: string; teamId?: string; game?: { league: ScoreLeague; id: string }; tag?: string; detail: string; highlight: Highlight };
 
 type Choose = (clips: Highlight[]) => Highlight | undefined;
 /** A different one of a game's best clips on each visit. */
@@ -23,15 +25,15 @@ async function standoutFor(team: TeamProfile, choose: Choose = pickStandout): Pr
   if (!game) return null;
   const highlight = choose((await loadGame(league, game.id, 40)).highlights);
   if (!highlight) return null;
-  const post: HighlightPost = { key: `${league}-${game.id}`, name: team.name, abbr: team.abbr, teamId: team.id, league, gameId: game.id, detail: `${game.home ? "vs" : "@"} ${game.opponent}${game.result ? ` · ${game.result}` : ""}`, highlight };
+  const post: HighlightPost = { key: `${league}-${game.id}`, name: team.name, abbr: team.abbr, teamId: team.id, game: { league, id: game.id }, detail: `${game.home ? "vs" : "@"} ${game.opponent}${game.result ? ` · ${game.result}` : ""}`, highlight };
   if (team.logo) post.logo = team.logo;
   return post;
 }
 
-async function leaguePosts(league: ScoreLeague, fresh: boolean): Promise<HighlightPost[]> {
-  return (await (fresh ? loadLeagueHighlights(league, FRESH_POOL, 3, anyStandout) : loadLeagueHighlights(league))).map(h => {
+async function leaguePosts(league: ScoreLeague, fresh: boolean, pool = FRESH_POOL): Promise<HighlightPost[]> {
+  return (await (fresh ? loadLeagueHighlights(league, pool, 3, anyStandout) : loadLeagueHighlights(league))).map(h => {
     const team = TEAM_PROFILES.find(t => t.name.toLowerCase() === h.teamName.toLowerCase());
-    const post: HighlightPost = { key: `${h.league}-${h.gameId}`, name: h.teamName, abbr: h.teamAbbr, league: h.league, gameId: h.gameId, detail: `${h.home ? "vs" : "@"} ${h.opponent} · ${h.result}`, highlight: h.highlight };
+    const post: HighlightPost = { key: `${h.league}-${h.gameId}`, name: h.teamName, abbr: h.teamAbbr, game: { league: h.league, id: h.gameId }, detail: `${h.home ? "vs" : "@"} ${h.opponent} · ${h.result}`, highlight: h.highlight };
     const logo = team?.logo ?? h.teamLogo;
     if (logo) post.logo = logo;
     if (team) post.teamId = team.id;
@@ -58,6 +60,44 @@ export function useHighlightPosts(teamIds: string[], league?: ScoreLeague, teamL
   return posts;
 }
 
+async function clipPosts(sport: SportOption): Promise<HighlightPost[]> {
+  const clips = (await Promise.all(sport.clips.map(path => loadTopicClips(path).catch(() => [])))).flat();
+  return clips.map(highlight => ({ key: `clip-${sport.id}-${highlight.id}`, name: sport.label, abbr: sport.icon, tag: `${sport.label} clip`, detail: "Latest", highlight }));
+}
+const unique = (posts: HighlightPost[]) => { const seen = new Set<string>(); return posts.filter(p => !seen.has(p.key) && Boolean(seen.add(p.key))); };
+
+/** The Home feed's highlights: `mine` from the fan's teams, leagues and clip sports, `extra` a few from other leagues for discovery.
+ * Every visit draws a new mix; the more leagues a fan picks, the fewer games are read from each. */
+export function useFeedHighlights(teamIds: string[], mine: ScoreLeague[], extra: ScoreLeague[], clipSports: SportOption[], enabled = true): { mine: HighlightPost[]; extra: HighlightPost[] } | null {
+  const [posts, setPosts] = useState<{ mine: HighlightPost[]; extra: HighlightPost[] } | null>(null);
+  const key = [teamIds.slice(0, 4).join(","), mine.join(","), extra.join(","), clipSports.map(s => s.id).join(",")].join("|");
+  useEffect(() => {
+    let alive = true;
+    // Posts loaded for earlier picks must not linger while the new picks load.
+    setPosts(null);
+    if (!enabled) return;
+    const [teamKey = "", mineKey = "", extraKey = "", clipKey = ""] = key.split("|");
+    const leagues = (text: string) => text.split(",").filter(Boolean) as ScoreLeague[];
+    const mineLeagues = leagues(mineKey);
+    const teams = teamKey.split(",").flatMap(id => { const t = teamById(id); return t ? [t] : []; });
+    const pool = Math.max(6, Math.ceil(FRESH_POOL / Math.max(mineLeagues.length, 1)));
+    const settle = <T,>(jobs: Promise<T[]>[]) => Promise.all(jobs.map(job => job.catch(() => [] as T[]))).then(lists => lists.flat());
+    Promise.all([
+      Promise.all(teams.map(t => standoutFor(t, anyStandout).catch(() => null))),
+      settle(mineLeagues.map(l => leaguePosts(l, true, pool))),
+      settle(clipKey.split(",").flatMap(id => { const s = clipSports.find(x => x.id === id); return s ? [clipPosts(s)] : []; })),
+      settle(shuffled(leagues(extraKey)).slice(0, 3).map(l => leaguePosts(l, true, 4))),
+    ]).then(([team, league, clips, other]) => {
+      if (!alive) return;
+      const own = unique([...team.filter((x): x is HighlightPost => x !== null), ...shuffled([...league, ...clips])]).slice(0, FRESH_SHOWN + 4);
+      const ownKeys = new Set(own.map(p => p.key));
+      setPosts({ mine: own, extra: shuffled(unique(other).filter(p => !ownKeys.has(p.key))).slice(0, 6) });
+    });
+    return () => { alive = false; };
+  }, [key, enabled]); // eslint-disable-line react-hooks/exhaustive-deps
+  return posts;
+}
+
 export function TeamHighlightPosts({ teamIds }: { teamIds: string[] }) {
   const posts = useHighlightPosts(teamIds);
   return <>{posts.map(post => <HighlightPostCard key={post.key} post={post} />)}</>;
@@ -65,18 +105,19 @@ export function TeamHighlightPosts({ teamIds }: { teamIds: string[] }) {
 
 export function HighlightPostCard({ post }: { post: HighlightPost }) {
   const { highlight } = post;
-  const id = `highlight-${post.key}`; const sharePath = `/games/${post.league}/${post.gameId}`;
+  const id = `highlight-${post.key}`; const sharePath = post.game ? `/games/${post.game.league}/${post.game.id}` : "/feed";
+  const sub = `${post.tag ?? "Game highlight"} · ${post.detail}`;
   const logo = post.logo ? <img src={post.logo} alt="" /> : <span>{post.abbr}</span>;
   return <article className="fc-social-post fc-highlight-post">
     <header>
       {post.teamId ? <Link to="/teams/$id" params={{ id: post.teamId }} className="fc-highlight-logo" aria-label={`${post.name} team page`}>{logo}</Link> : <span className="fc-highlight-logo">{logo}</span>}
-      <div><strong>{post.name}</strong><small>Game highlight · {post.detail}</small></div>
+      <div><strong>{post.name}</strong><small>{sub}</small></div>
     </header>
     <div className="fc-highlight-media">{highlight.video
-      ? <FeedVideo src={highlight.video} {...(highlight.thumb ? { poster: highlight.thumb } : {})} label={highlight.title} reel={{ id, author: post.name, sub: `Game highlight · ${post.detail}`, caption: highlight.title, sharePath, ...(post.logo ? { logo: post.logo } : {}), ...(post.teamId ? { teamId: post.teamId } : {}) }} />
+      ? <FeedVideo src={highlight.video} {...(highlight.thumb ? { poster: highlight.thumb } : {})} label={highlight.title} reel={{ id, author: post.name, sub: sub, caption: highlight.title, sharePath, ...(post.logo ? { logo: post.logo } : {}), ...(post.teamId ? { teamId: post.teamId } : {}) }} />
       : <button type="button" onClick={() => highlight.link && window.open(highlight.link, "_blank", "noopener")} aria-label={`Open highlight: ${highlight.title}`}>{highlight.thumb && <img src={highlight.thumb} alt="" loading="lazy" />}<span className="fc-highlight-play"><Play size={20} fill="currentColor" /></span></button>}</div>
     <PostActions target={{ id, title: highlight.title, sharePath }} />
     <p><strong>{post.name}</strong> {highlight.title}</p>
-    <Link to="/games/$league/$id" params={{ league: post.league, id: post.gameId }} className="fc-social-cta">More highlights from this game <ArrowUpRight size={12} /></Link>
+    {post.game && <Link to="/games/$league/$id" params={{ league: post.game.league, id: post.game.id }} className="fc-social-cta">More highlights from this game <ArrowUpRight size={12} /></Link>}
   </article>;
 }

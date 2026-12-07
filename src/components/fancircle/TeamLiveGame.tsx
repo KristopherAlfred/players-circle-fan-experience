@@ -39,7 +39,7 @@ export function WinProbability({ game, homeWin }: { game: ScoreGame; homeWin?: n
   </div>;
 }
 
-function LiveGameCard({ game, battle }: { game: ScoreGame; battle?: boolean }) {
+export function LiveGameCard({ game, battle }: { game: ScoreGame; battle?: boolean }) {
   const homeWin = useHomeWin(game);
   return <article className={`fc-team-live${game.state === "in" ? " is-live" : ""}`}>
     <Link to="/games/$league/$id" params={{ league: game.league, id: game.eventId }} className="fc-team-live-board">

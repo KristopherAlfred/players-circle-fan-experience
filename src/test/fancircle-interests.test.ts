@@ -1,0 +1,71 @@
+import { describe, expect, it } from "vitest";
+import { DISCOVERY_EVENTS } from "@/lib/fancircle/eventDiscovery";
+import { NO_INTERESTS, countdownLabel, eventFits, feedClipSports, feedLeagues, likesSport, mixFeed, pickRivalry, readInterests, type FanInterests } from "@/lib/fancircle/fanInterests";
+import type { ScoreGame, ScoreLeague } from "@/lib/fancircle/scores";
+
+const fan = (sports: string[], events: string[] = []): FanInterests => ({ sports, events, city: "Chicago", done: true });
+const game = (id: string, league: ScoreLeague, state: string): ScoreGame => ({ id, eventId: id, league, state, detail: "", away: { abbr: "A", name: "A", score: "0" }, home: { abbr: "H", name: "H", score: "0" } });
+
+describe("feed interests", () => {
+  it("fills the feed from the sports a fan picked and keeps the rest for discovery", () => {
+    const picks = fan(["cfb", "cbb", "tennis"]);
+    expect(feedLeagues(picks).mine).toEqual(["CFB", "CBB"]);
+    expect(feedLeagues(picks).extra).toContain("NBA");
+    expect(feedLeagues(picks).extra).not.toContain("CFB");
+    expect(feedClipSports(picks).map(s => s.id)).toEqual(["tennis"]);
+    expect(likesSport(picks, "College")).toBe(true);
+    expect(likesSport(picks, "Tennis")).toBe(true);
+    expect(likesSport(picks, "NHL")).toBe(false);
+  });
+
+  it("shows every sport until a fan picks, college football first", () => {
+    expect(feedLeagues(NO_INTERESTS).mine[0]).toBe("CFB");
+    expect(feedLeagues(NO_INTERESTS).mine).toHaveLength(8);
+    expect(feedLeagues(NO_INTERESTS).extra).toEqual([]);
+    expect(likesSport(NO_INTERESTS, "NHL")).toBe(true);
+  });
+
+  it("matches events by sport and by the kinds of events picked", () => {
+    const nbaWatch = DISCOVERY_EVENTS.find(e => e.sport === "NBA" && e.category === "Watch Party")!;
+    const nflWatch = DISCOVERY_EVENTS.find(e => e.sport === "NFL" && e.category === "Watch Party")!;
+    const runClub = DISCOVERY_EVENTS.find(e => e.category === "Run Club")!;
+    expect(eventFits(fan(["nba"], ["watch-parties"]), nbaWatch)).toBe(true);
+    expect(eventFits(fan(["nba"], ["watch-parties"]), nflWatch)).toBe(false);
+    expect(eventFits(fan(["nba"], ["active"]), nbaWatch)).toBe(false);
+    expect(eventFits(fan([], ["active"]), runClub)).toBe(true);
+    expect(eventFits(NO_INTERESTS, runClub)).toBe(true);
+  });
+
+  it("keeps everything a fan asked for and adds one discovery post after every three", () => {
+    const mine = ["a", "b", "c", "d", "e", "f", "g"], extra = ["x", "y", "z", "w"];
+    expect(mixFeed(mine, extra)).toEqual(["a", "b", "c", "x", "d", "e", "f", "y", "g"]);
+    expect(mixFeed([], extra)).toEqual(extra);
+    expect(mixFeed(mine, [])).toEqual(mine);
+  });
+
+  it("picks one rivalry for the whole day, live games in the fan's sports first", () => {
+    const games = [game("n1", "NBA", "in"), game("c1", "CFB", "pre"), game("c2", "CFB", "in"), game("h1", "NHL", "post")];
+    expect(pickRivalry(games, ["CFB"], "20261207")?.id).toBe("c2");
+    expect(pickRivalry([game("n1", "NBA", "in"), game("c1", "CFB", "pre")], ["NHL"], "20261207")?.id).toBe("n1");
+    expect(pickRivalry([game("h1", "NHL", "post")], ["CFB"], "20261207")?.id).toBe("h1");
+    expect(pickRivalry([], ["CFB"], "20261207")).toBeUndefined();
+    const many = Array.from({ length: 6 }, (_, i) => game(`g${i}`, "NBA", "pre"));
+    expect(pickRivalry(many, ["NBA"], "20261207")).toBe(pickRivalry([...many].reverse(), ["NBA"], "20261207"));
+  });
+
+  it("counts down to an event and stops once it is over", () => {
+    const now = new Date(2026, 11, 7, 16, 0);
+    expect(countdownLabel("2026-12-10", "4:00 PM", now)).toBe("Starts in 3 days");
+    expect(countdownLabel("2026-12-07", "9:00 PM", now)).toBe("Starts in 5 hours");
+    expect(countdownLabel("2026-12-07", "4:20 PM", now)).toBe("Starts in 20 min");
+    expect(countdownLabel("2026-12-07", "3:00 PM", now)).toBe("Happening now");
+    expect(countdownLabel("2026-12-06", "7:00 PM", now)).toBeNull();
+    expect(countdownLabel(null, null, now)).toBeNull();
+  });
+
+  it("ignores saved answers it does not recognise", () => {
+    expect(readInterests(null)).toEqual(NO_INTERESTS);
+    expect(readInterests("not json")).toEqual(NO_INTERESTS);
+    expect(readInterests(JSON.stringify({ sports: ["nba", "curling", 4], events: ["tailgates"], city: "Dallas", done: true }))).toEqual({ sports: ["nba"], events: ["tailgates"], city: "Dallas", done: true });
+  });
+});

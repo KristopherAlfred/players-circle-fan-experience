@@ -76,6 +76,10 @@ export async function loadLeagueHighlights(league: ScoreLeague, max = 18, weeksB
     for (let w = week - 1; w >= Math.max(1, week - weeksBack); w--) asks.push(`&dates=${year}&seasontype=${type}&week=${w}`);
     if (type === 3) asks.push(`&dates=${year}&seasontype=2&week=15`, `&dates=${year}&seasontype=2&week=14`);
     boards.push(...await Promise.all(asks.map(q => board(league, q).catch(() => null))));
+  } else {
+    // Leagues that play daily have no season week: read each of the last few days on its own (a date range is rejected).
+    const asks = Array.from({ length: Math.max(weeksBack, 2) + 1 }, (_, i) => `&dates=${dayKey(new Date(Date.now() - (i + 1) * 86400000))}`);
+    boards.push(...await Promise.all(asks.map(q => board(league, q).catch(() => null))));
   }
   const seen = new Set<string>();
   const games = boards.flatMap(b => b ? finishedGames(b, league) : []).filter(g => !seen.has(g.gameId) && Boolean(seen.add(g.gameId))).sort((a, b) => b.buzz - a.buzz || b.date.localeCompare(a.date)).slice(0, max);
@@ -83,4 +87,25 @@ export async function loadLeagueHighlights(league: ScoreLeague, max = 18, weeksB
     try { const highlight = choose((await loadGame(league, g.gameId, 40)).highlights); return highlight ? { ...g, highlight } : null; } catch { return null; }
   }));
   return found.filter((x): x is LeagueHighlight => x !== null);
+}
+
+/** A calendar day as the scores feed expects it, for example 20261206. */
+export const dayKey = (day: Date) => `${day.getFullYear()}${String(day.getMonth() + 1).padStart(2, "0")}${String(day.getDate()).padStart(2, "0")}`;
+
+/** Recent video clips for a sport without game pages (tennis, golf, fights), best first. Empty when the feed has none right now. */
+export async function loadTopicClips(path: string, max = 3): Promise<Highlight[]> {
+  const r = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${path}/news?limit=50`);
+  if (!r.ok) return [];
+  const media: any[] = ((await r.json())?.articles ?? []).filter((a: any) => a?.type === "Media" && a?.links?.api?.self?.href).slice(0, 8);
+  const clips = await Promise.all(media.map(async a => {
+    try {
+      const v = (await (await fetch(String(a.links.api.self.href).replace(/^http:/, "https:"))).json())?.videos?.[0];
+      const video = v?.links?.source?.HD?.href ?? v?.links?.source?.href;
+      if (!video) return null;
+      const clip: Highlight = { id: String(a.id ?? v.id), title: a.headline ?? v.headline ?? "Clip", video };
+      const thumb = v.thumbnail ?? a.images?.[0]?.url; if (thumb) clip.thumb = thumb;
+      return clip;
+    } catch { return null; }
+  }));
+  return standoutClips(clips.filter((c): c is Highlight => c !== null), max);
 }

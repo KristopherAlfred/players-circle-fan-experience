@@ -5458,3 +5458,64 @@ select option,
 .fc-app :is(.fc-team-content, .fc-my-events-list)[role="tabpanel"] { animation: fc-tab-flow .28s ease both; }
 @keyframes fc-tab-flow { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .fc-app [role="tabpanel"], .fc-app .fc-main { animation: none; } }
+
+/* Welcome questions: a translucent glass sheet over the app with bubble choices. */
+.fc-welcome { position: absolute; inset: 0; z-index: 180; display: grid; align-items: end; padding: 14px; background: radial-gradient(120% 70% at 50% 100%, rgb(190 20 20 / .28), transparent 70%), rgb(0 0 0 / .46); backdrop-filter: blur(14px) saturate(140%); animation: fc-welcome-fade .35s ease both; overscroll-behavior: contain; }
+.fc-welcome-sheet { position: relative; display: grid; gap: 12px; max-height: 100%; overflow: hidden; padding: 18px 16px 14px; border-radius: 34px; color: #fff; border: 1px solid rgb(255 255 255 / .2); background: linear-gradient(160deg, rgb(255 255 255 / .16), rgb(255 255 255 / .04) 42%, rgb(0 0 0 / .42)); box-shadow: inset 0 1px 0 rgb(255 255 255 / .34), inset 0 -18px 40px -24px rgb(255 60 60 / .5), 0 30px 70px -20px #000; backdrop-filter: blur(30px) saturate(170%); animation: fc-welcome-rise .55s cubic-bezier(.2,.9,.25,1.05) both; }
+.fc-welcome-sheet::before { content: ""; position: absolute; inset: 0 12% auto; height: 1px; background: linear-gradient(90deg, transparent, rgb(255 255 255 / .7), transparent); pointer-events: none; }
+.fc-welcome-top { display: flex; align-items: center; justify-content: space-between; }
+.fc-welcome-mark { display: inline-flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: rgb(255 255 255 / .78); }
+.fc-welcome-mark svg { color: oklch(.68 .23 25); }
+.fc-app .fc-welcome button.fc-welcome-skip { display: inline-flex; align-items: center; gap: 4px; padding: 6px 11px; border-radius: 999px; font-size: 11px; color: rgb(255 255 255 / .8); background: rgb(255 255 255 / .08); border: 1px solid rgb(255 255 255 / .16); box-shadow: none; }
+.fc-welcome-dots { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
+.fc-welcome-dots i { height: 3px; border-radius: 3px; background: rgb(255 255 255 / .18); transition: background .4s ease; }
+.fc-welcome-dots i.is-on { background: linear-gradient(90deg, oklch(.62 .24 27), oklch(.74 .19 35)); box-shadow: 0 0 10px oklch(.62 .24 27 / .7); }
+.fc-welcome-step { display: grid; gap: 8px; min-height: 0; animation: fc-welcome-step .4s cubic-bezier(.2,.8,.2,1) both; }
+.fc-welcome-step h2 { margin: 2px 0 0; font-size: 23px; line-height: 1.1; font-weight: 800; letter-spacing: -.01em; }
+.fc-welcome-step p { margin: 0; font-size: 12px; line-height: 1.4; color: rgb(255 255 255 / .7); }
+.fc-welcome-bubbles { display: flex; flex-wrap: wrap; gap: 8px; max-height: 330px; overflow-y: auto; padding: 6px 2px 8px; scrollbar-width: none; }
+.fc-app .fc-welcome button.fc-welcome-bubble { display: inline-flex; align-items: center; gap: 7px; padding: 10px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; color: #fff; border: 1px solid rgb(255 255 255 / .2); background: radial-gradient(120% 140% at 30% 0%, rgb(255 255 255 / .22), rgb(255 255 255 / .05) 55%, rgb(0 0 0 / .2)); box-shadow: inset 0 1px 0 rgb(255 255 255 / .4), inset 0 -8px 14px -10px rgb(0 0 0 / .7), 0 8px 18px -12px #000; backdrop-filter: blur(16px); transition: transform .3s cubic-bezier(.2,.9,.3,1.3), background .3s ease, border-color .3s ease, box-shadow .3s ease; }
+.fc-app .fc-welcome button.fc-welcome-bubble > span { font-size: 16px; line-height: 1; }
+.fc-app .fc-welcome button.fc-welcome-bubble.is-on { border-color: oklch(.72 .2 27); background: radial-gradient(120% 140% at 30% 0%, oklch(.74 .19 30), oklch(.55 .235 27) 60%, oklch(.36 .16 27)); box-shadow: inset 0 1px 0 rgb(255 255 255 / .55), 0 10px 26px -8px oklch(.57 .235 27 / .8); transform: scale(1.04); }
+.fc-app .fc-welcome button.fc-welcome-bubble:active { transform: scale(.94); }
+.fc-welcome-actions { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: center; }
+.fc-app .fc-welcome button.fc-welcome-back { display: inline-flex; align-items: center; gap: 5px; padding: 12px 14px; border-radius: 999px; font-size: 12px; color: rgb(255 255 255 / .85); background: rgb(255 255 255 / .08); border: 1px solid rgb(255 255 255 / .16); }
+.fc-app .fc-welcome button.fc-welcome-next { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 18px; border-radius: 999px; font-size: 14px; font-weight: 700; color: #fff; border: 1px solid oklch(.74 .19 30); background: linear-gradient(180deg, oklch(.68 .22 28), oklch(.5 .225 27)); box-shadow: inset 0 1px 0 rgb(255 255 255 / .5), 0 14px 30px -10px oklch(.57 .235 27 / .85); }
+.fc-app .fc-welcome button.fc-welcome-next:disabled { opacity: .45; filter: saturate(.4); transform: none; cursor: not-allowed; }
+.fc-welcome-note { text-align: center; font-size: 10px; color: rgb(255 255 255 / .55); }
+@keyframes fc-welcome-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fc-welcome-rise { from { opacity: 0; transform: translateY(40px) scale(.94); } to { opacity: 1; transform: none; } }
+@keyframes fc-welcome-step { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .fc-welcome, .fc-welcome-sheet, .fc-welcome-step { animation: none; } }
+
+/* For You feed: interest chips and the cards mixed between posts. */
+.fc-feed-item { display: grid; min-width: 0; }
+.fc-app .fc-rail-heading > button.fc-feed-personalize { display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px; border-radius: 999px; font-size: 10px; color: inherit; }
+.fc-feed-picks { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin-top: -4px; }
+.fc-feed-picks span { flex: none; padding: 5px 10px; border-radius: 999px; font-size: 10px; border: 1px solid var(--fc-event-edge, var(--fc-line)); background: var(--fc-glass); }
+.fc-feed-picks .fc-feed-picks-more { color: var(--fc-muted); border-style: dashed; }
+.fc-feed-tag { display: inline-flex; align-items: center; gap: 4px; width: fit-content; padding: 4px 9px; border-radius: 999px; font-size: 9px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #fff; border: 1px solid rgb(255 255 255 / .22); background: rgb(0 0 0 / .5); backdrop-filter: blur(12px); }
+.fc-feed-fresh { position: relative; display: grid; min-width: 0; }
+.fc-feed-fresh > .fc-feed-tag { position: absolute; top: 13px; right: 12px; z-index: 3; }
+.fc-app .fc-feed-event > .fc-reference-event { display: block; width: auto; margin: 0 10px 12px; }
+.fc-countdown-link { position: relative; display: block; min-height: 170px; color: #fff; }
+.fc-countdown-link > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.fc-countdown-link > div { position: relative; display: grid; gap: 6px; align-content: end; min-height: 170px; padding: 14px; background: linear-gradient(180deg, rgb(0 0 0 / .1), rgb(0 0 0 / .86)); }
+.fc-countdown-link h3 { margin: 0; font-size: 18px; line-height: 1.15; font-weight: 800; }
+.fc-countdown-time { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: 20px; font-weight: 800; color: oklch(.74 .19 30); text-shadow: 0 0 18px oklch(.57 .235 27 / .7); }
+.fc-countdown-link small { font-size: 10px; color: rgb(255 255 255 / .7); }
+.fc-feed-countdown > .fc-social-cta { margin-top: 10px; }
+.fc-app .fc-feed-game > .fc-team-live { margin: 0 10px 12px; }
+.fc-rivalry-sides { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 2px 12px 10px; }
+.fc-app .fc-rivalry-sides > button { display: grid; justify-items: center; gap: 5px; padding: 14px 8px 12px; border-radius: 22px; color: inherit; text-align: center; min-width: 0; }
+.fc-rivalry-sides button img { width: 54px; height: 54px; object-fit: contain; transition: transform .35s cubic-bezier(.2,.9,.3,1.3); }
+.fc-rivalry-sides button strong { font-size: 12px; line-height: 1.2; }
+.fc-rivalry-sides button b { font-size: 20px; font-weight: 800; }
+.fc-rivalry-sides button small { font-size: 9px; letter-spacing: .1em; text-transform: uppercase; color: var(--fc-muted); }
+.fc-app .fc-rivalry-sides > button.is-mine { border-color: oklch(.68 .22 28); box-shadow: inset 0 1px 0 rgb(255 255 255 / .3), 0 12px 28px -12px oklch(.57 .235 27 / .9); }
+.fc-rivalry-sides button.is-mine img { transform: scale(1.12); }
+.fc-rivalry-sides button.is-mine small { color: oklch(.74 .19 30); }
+.fc-rivalry-vs { position: absolute; left: 50%; top: 42%; translate: -50% -50%; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; font-size: 9px; font-weight: 800; color: #fff; background: linear-gradient(180deg, oklch(.68 .22 28), oklch(.45 .2 27)); box-shadow: 0 0 0 3px rgb(0 0 0 / .55), 0 0 18px oklch(.57 .235 27 / .8); pointer-events: none; }
+.fc-interest-summary { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 10px; }
+.fc-interest-summary span { padding: 6px 11px; border-radius: 999px; font-size: 11px; border: 1px solid oklch(1 0 0 / .14); background: oklch(1 0 0 / .06); }
+.fc-app button.fc-interest-edit { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px; color: inherit; font-size: 13px; }
