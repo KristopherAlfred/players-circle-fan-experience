@@ -5,6 +5,13 @@ import { eventRows } from "@/lib/circleEvents/eventRows";
 import { supabase } from "@/integrations/supabase/client";
 import { BACKEND_CONNECTED } from "@/lib/backend/connection";
 import { CircleEventCard } from "@/components/circleEvents/CircleEventCard";
+import { COMMUNITY_MEDIA as M } from "@/lib/playersTvCommunity";
+
+/** Design previews of the previous sponsored cards. Not real events: no RSVP, removed once the company backend is connected. */
+const PREVIEW_CARDS = [
+  { title: "Travis Kelce Meet & Greet", city: "Austin, TX", venue: "Moody Center", capacity: 400, starts_at: "2027-01-24T19:00:00", hero_image_url: M.kelcePortrait, page: { sponsors: [{ name: "State Farm" }] } },
+  { title: "Kyrie Signature Shoe Experience", city: "Dallas, TX", venue: "DICK'S House of Sport", capacity: 250, starts_at: "2027-01-31T18:00:00", hero_image_url: M.kyrieHoodie, page: { sponsors: [{ name: "DICK'S Sporting Goods" }] } },
+];
 
 /** Real published events in the Players Circle Events tab: distinct Featured / Live / Upcoming swipe rails. */
 export function PublishedCircleEvents({ onOpenEvent, sponsoredOnly = false }: { onOpenEvent: (id: string) => void; sponsoredOnly?: boolean }) {
@@ -13,8 +20,13 @@ export function PublishedCircleEvents({ onOpenEvent, sponsoredOnly = false }: { 
   if (!BACKEND_CONNECTED) return (
     <section className="ptv-section" aria-label="Featured partnerships" data-testid="sponsored-events-pending">
       <h3 className="ptv-section-title">{sponsoredOnly ? "Sponsored events" : "Featured partnerships"}</h3>
-      <div className="mx-4 rounded-2xl border border-dashed border-white/20 p-5 text-center text-xs text-white/60">
-        Sponsored event cards load from published events once Players Circle is connected to the company backend.
+      <div className="ce-circle-rail">
+        {PREVIEW_CARDS.map(ev => (
+          <div key={ev.title} className="relative" aria-label={`${ev.title} (design preview)`}>
+            <CircleEventCard ev={ev} />
+            <span className="absolute left-3 top-3 z-10 rounded-full bg-black/70 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">Design preview</span>
+          </div>
+        ))}
       </div>
     </section>
   );
