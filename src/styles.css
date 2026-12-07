@@ -2508,6 +2508,18 @@ select option,
 
 /* FanCircle social shell: scoped tokens leave approved premium styles intact. */
 :root {
+  --iphone-bezel: oklch(.22 0 0);
+  --iphone-edge: oklch(1 0 0 / .12);
+  --iphone-shadow: 0 24px 65px oklch(0 0 0 / .55);
+  --iphone-indicator: oklch(1 0 0 / .35);
+}
+.fan-iphone-stage { min-height: calc(100dvh - 86px); flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 18px 20px; }
+.fan-iphone-frame { padding: 9px; border: 1px solid var(--iphone-edge); border-radius: 46px; background: var(--iphone-bezel); box-shadow: var(--iphone-shadow); flex-shrink: 0; }
+.fan-iphone-screen { position: relative; height: min(760px, calc(100dvh - 168px)); aspect-ratio: 372 / 760; overflow: hidden; border-radius: 37px; background: var(--fc-black); }
+.fan-iphone-island { position: absolute; z-index: 200; top: 9px; left: 50%; transform: translateX(-50%); width: 76px; height: 20px; border-radius: 999px; background: var(--fc-black); pointer-events: none; }
+.fan-iphone-home-indicator { position: absolute; z-index: 200; bottom: 6px; left: 50%; transform: translateX(-50%); width: 100px; height: 4px; border-radius: 999px; background: var(--iphone-indicator); pointer-events: none; }
+.fan-iphone-caption { margin: 0; font-size: 9px; line-height: 1.5; color: var(--ptv-muted); }
+:root {
   --fc-paper: oklch(1 0 0); --fc-ink: oklch(.16 0 0); --fc-red: oklch(.57 .235 27);
   --fc-canvas: oklch(.975 0 0); --fc-line: oklch(.91 0 0); --fc-muted: oklch(.52 0 0);
   --fc-black: oklch(.08 0 0); --fc-pale: oklch(.96 .014 28); --fc-warning: oklch(.96 .055 84);

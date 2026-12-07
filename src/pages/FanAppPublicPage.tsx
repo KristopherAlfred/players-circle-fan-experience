@@ -139,20 +139,20 @@ export function FanAppRuntime({ experience, athleteId, appSlug, enterPreview = f
   }
 
   return (
-    <div className="min-h-screen w-full" style={{ background: backdrop || "#050505" }}>
+    <div className="fan-runtime-shell w-full" style={{ background: backdrop || "#050505" }}>
       {/* Phone-first: the app fills the screen on mobile */}
       {!isDesktop && <div className="md:hidden h-[100dvh] w-full">{screen}</div>}
 
       {/* Desktop: framed device on the athlete's brand backdrop */}
-      {isDesktop && <div className="hidden min-h-screen flex-col items-center justify-center gap-5 py-10 md:flex">
-        <div className="rounded-[2.9rem] border border-white/12 bg-gradient-to-b from-white/[0.14] to-white/[0.02] p-[10px] shadow-[0_40px_120px_rgba(0,0,0,0.65)]">
-          <div className="relative h-[760px] w-[372px] overflow-hidden rounded-[2.4rem] bg-black">
-            <span className="pointer-events-none absolute left-1/2 top-2.5 z-[200] h-6 w-24 -translate-x-1/2 rounded-full bg-black" />
+      {isDesktop && <div className="fan-iphone-stage hidden md:flex">
+        <div className="fan-iphone-frame" aria-label="iPhone preview frame">
+          <div className="fan-iphone-screen">
+            <span className="fan-iphone-island" aria-hidden="true" />
             {screen}
-            <span className="pointer-events-none absolute bottom-1.5 left-1/2 z-[200] h-1 w-28 -translate-x-1/2 rounded-full bg-white/35" />
+            <span className="fan-iphone-home-indicator" aria-hidden="true" />
           </div>
         </div>
-        {experience.templateId !== "dr-myron-rolle" && <p className="text-[11px] uppercase tracking-[0.22em] text-white/30">
+        {experience.templateId !== "dr-myron-rolle" && <p className="fan-iphone-caption">
           {experience.brand.wordmark || "Fan app"} · powered by Players Circle
         </p>}
       </div>}
