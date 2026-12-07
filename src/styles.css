@@ -3907,3 +3907,61 @@ select option,
 .fc-app .fc-premium-grid .ce-poster { width: 100%; }
 .fc-app .fc-premium-events { padding-inline: 16px; }
 @media(prefers-reduced-motion:reduce) { .fc-app .fc-premium-grid { scroll-behavior: auto; } }
+
+/* FanCircle watch-party detail: cinematic reference layout, scoped to this screen. */
+.fc-app:has(.fc-watch-detail) .fc-header { display: none; }
+.fc-watch-detail { min-height: 100%; background: var(--fc-black); color: var(--fc-light); }
+.fc-app .fc-watch-detail .fc-watch-hero { height: 330px; overflow: hidden; background: var(--fc-black); }
+.fc-app .fc-watch-detail .fc-watch-hero::after { background: linear-gradient(180deg, oklch(.04 0 0 / .5), transparent 28%, oklch(.06 .01 27 / .3) 55%, var(--fc-black) 100%); }
+.fc-watch-background { position: absolute; inset: 0; }
+.fc-watch-topbar { position: absolute; z-index: 5; top: 0; left: 0; right: 0; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 27px 16px 0; }
+.fc-watch-topbar > img { width: 138px; height: 42px; object-fit: contain; mix-blend-mode: screen; }
+.fc-watch-topbar > div { display: flex; justify-content: flex-end; gap: 6px; }
+.fc-app .fc-watch-topbar :is(a, button) { display: grid; place-items: center; width: 38px; height: 38px; padding: 0; border: 1px solid var(--fc-community-edge); border-radius: 50%; color: var(--fc-light); background: var(--fc-community-control); box-shadow: inset 0 1px 0 var(--fc-event-highlight), 0 8px 24px -16px var(--fc-event-shadow); backdrop-filter: blur(18px) saturate(150%); }
+.fc-app .fc-watch-topbar :is(a, button) svg { width: 19px; height: 19px; }
+.fc-app .fc-watch-hero > .fc-watch-team-logo { position: absolute; z-index: 1; right: 8px; top: 138px; width: 132px; height: 132px; object-fit: contain; opacity: .9; filter: drop-shadow(0 14px 26px var(--fc-event-shadow)); transform: rotate(-5deg); }
+.fc-watch-hero-copy { position: absolute; z-index: 2; left: 18px; right: 16px; bottom: 20px; }
+.fc-app .fc-watch-hero-copy .fc-public-badge { min-height: 27px; padding: 6px 12px; border-radius: 999px; background: var(--fc-reference-red); box-shadow: var(--fc-reference-glow); font-size: 9px; letter-spacing: .08em; }
+.fc-app .fc-watch-hero-copy h1 { margin: 12px 0 14px; max-width: 260px; font-size: 35px; font-style: italic; font-weight: 800; line-height: .98; letter-spacing: -.045em; text-shadow: 0 4px 22px var(--fc-event-shadow); }
+.fc-watch-event-meta { display: flex; align-items: center; gap: 10px; }
+.fc-watch-event-meta > span,
+.fc-watch-hero-copy > p { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--fc-light); font-size: 10px; line-height: 1.4; white-space: nowrap; }
+.fc-watch-event-meta > span + span { padding-left: 10px; border-left: 1px solid var(--fc-reference-edge); }
+.fc-watch-hero-copy > p { margin-top: 10px; }
+.fc-watch-detail-body { position: relative; z-index: 3; padding: 0 14px 104px; }
+.fc-capacity-card { overflow: hidden; padding: 13px 12px 14px; border: 1px solid var(--fc-event-edge); border-radius: 24px; background: var(--fc-reference-glass); box-shadow: inset 0 1px 0 var(--fc-event-highlight), 0 0 28px -14px var(--fc-event-glow), 0 18px 38px -26px var(--fc-event-shadow); backdrop-filter: blur(24px) saturate(150%); }
+.fc-app .fc-capacity-card .fc-capacity-preview { gap: 0; margin: 0; }
+.fc-app .fc-capacity-card .fc-capacity-preview > div { padding: 0 4px; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.fc-app .fc-capacity-card .fc-capacity-preview > div + div { border-left: 1px solid var(--fc-reference-edge); }
+.fc-app .fc-capacity-card .fc-capacity-preview strong { font-size: 30px; letter-spacing: -.03em; }
+.fc-app .fc-capacity-card .fc-capacity-preview small { margin-top: 5px; color: var(--fc-light); font-size: 9px; }
+.fc-app .fc-capacity-card .fc-capacity-preview > div:last-child strong { color: var(--fc-red); text-shadow: 0 0 14px var(--fc-event-glow); }
+.fc-app .fc-capacity-card .fc-capacity-meter { height: 8px; margin: 13px 2px 0; border: 1px solid var(--fc-community-edge); border-radius: 999px; box-shadow: inset 0 2px 5px var(--fc-event-shadow); }
+.fc-app .fc-capacity-card .fc-capacity-meter::before { border-radius: inherit; }
+.fc-watch-demo { display: flex; align-items: center; justify-content: center; gap: 5px; margin: 10px 0 14px; color: var(--fc-muted); font-size: 8px; font-style: italic; line-height: 1.4; text-align: center; }
+.fc-watch-booking { display: grid; grid-template-columns: 32px minmax(0,1fr) 20px; align-items: center; gap: 11px; padding: 15px 14px; border: 1px solid var(--fc-event-edge); border-radius: 22px; background: var(--fc-reference-glass); box-shadow: inset 0 1px 0 var(--fc-event-highlight), 0 10px 28px -18px var(--fc-event-glow); backdrop-filter: blur(22px) saturate(150%); transition: transform .3s var(--fc-event-ease), border-color .3s ease, box-shadow .3s ease; }
+.fc-watch-booking > svg { color: var(--fc-red); }
+.fc-watch-booking > svg:last-child { color: var(--fc-light); }
+.fc-watch-booking strong { display: block; font-size: 16px; letter-spacing: -.02em; }
+.fc-watch-booking p { margin: 4px 0 0; color: var(--fc-muted); font-size: 9px; line-height: 1.45; }
+.fc-watch-detail-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; margin: 12px 0; }
+.fc-watch-detail-grid > div { display: flex; min-width: 0; min-height: 77px; padding: 11px 6px 9px; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--fc-community-edge); border-radius: 18px; background: var(--fc-community-control); box-shadow: inset 0 1px 0 var(--fc-event-highlight); text-align: center; }
+.fc-watch-detail-grid strong { font-size: 10px; line-height: 1.2; }
+.fc-watch-detail-grid small { color: var(--fc-muted); font-size: 8px; line-height: 1.25; overflow-wrap: anywhere; }
+.fc-watch-detail-grid .fc-watch-pending { color: var(--fc-red); }
+.fc-watch-primary-actions { display: grid; gap: 10px; }
+.fc-app .fc-watch-primary-actions > button { width: 100%; min-height: 47px; height: auto; padding: 10px 12px; border-radius: 18px; font-size: 12px; white-space: normal; }
+.fc-app .fc-watch-notify { border-color: var(--fc-event-edge); background: var(--fc-reference-red); box-shadow: var(--fc-reference-glow); }
+.fc-app .fc-watch-rsvp { border-color: var(--fc-community-edge); background: var(--fc-community-control); color: var(--fc-muted); }
+.fc-app .fc-watch-rsvp:not(:disabled) { color: var(--fc-light); background: var(--fc-reference-glass); }
+.fc-watch-rsvp-tools { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px; }
+.fc-app .fc-watch-rsvp-tools > button { height: auto; min-height: 28px; padding: 4px 8px; font-size: 9px; }
+.fc-watch-event-actions { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 9px; margin-top: 14px; }
+.fc-app .fc-watch-event-actions > button { display: flex; min-width: 0; height: 76px; padding: 10px 5px; flex-direction: column; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--fc-community-edge); border-radius: 18px; background: var(--fc-reference-glass); box-shadow: inset 0 1px 0 var(--fc-event-highlight); color: var(--fc-light); font-size: 10px; white-space: normal; }
+.fc-app .fc-watch-event-actions > button[aria-pressed="true"] { border-color: var(--fc-event-edge); color: var(--fc-red); }
+@media(hover:hover) { .fc-watch-booking:hover { transform: translateY(-2px); border-color: var(--fc-red); box-shadow: var(--fc-red-shadow); } }
+@media(max-width:760px) { .fc-watch-topbar { padding-top: max(12px, env(safe-area-inset-top)); } }
+@media(max-width:360px) { .fc-app .fc-watch-hero-copy h1 { font-size: 31px; } .fc-watch-event-meta > span, .fc-watch-hero-copy > p { font-size: 8.5px; } .fc-app .fc-watch-hero > .fc-watch-team-logo { width: 112px; height: 112px; } }
+.fc-app:has(.fc-watch-detail) .fc-bottom-nav > a[href="/discover"] { color: var(--fc-light); background: var(--fc-glass-highlight); }
+.fc-app:has(.fc-watch-detail) .fc-bottom-nav > a[href="/discover"] > svg { color: var(--fc-red); filter: drop-shadow(0 0 6px var(--fc-red)); }
+@media(prefers-reduced-motion:reduce) { .fc-watch-booking { transition: none; } }

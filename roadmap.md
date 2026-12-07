@@ -69,6 +69,7 @@ Current FanCircle presentation update:
 - [x] Premium bubble-glass event tiles, shared hover/sheen treatment and smooth page transitions; 68 tests plus desktop/mobile browser checks passed
 - [x] Compact reference-style pill search with working Discover filter link, refined shortcut tiles and consistent glass controls; desktop/mobile checks and 68 tests passed
 - [x] Reuse all six preserved Players Circle sponsor cards across FanCircle with source 16:10 artwork, 86% swipe rails, matching public-event sizing and intact membership gates; desktop/mobile checks and 68 tests passed
+- [x] Match the Cowboys watch-party detail reference with cinematic hero, Cowboys logo, glass capacity/status/action panels, working preview controls and approval-gated RSVP; desktop/mobile checks and 68 tests passed
 
 Official logo intro (updated to supplied six-stage storyboards):
 - [x] Reusable frontend intro for both official logos: C-only fast orbit, late pointed extension, exact final artwork
