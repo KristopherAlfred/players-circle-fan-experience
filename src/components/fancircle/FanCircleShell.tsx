@@ -23,8 +23,10 @@ export function FanCircleShell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: state => state.location.pathname });
   const routeLoading = useRouterState({ select: state => state.isLoading });
   const scrollArea = useRef<HTMLDivElement>(null);
+  const lastScrollPath = useRef<string | null>(null);
   useEffect(() => {
-    if (routeLoading) return;
+    if (routeLoading || lastScrollPath.current === pathname) return;
+    lastScrollPath.current = pathname;
     const frame = requestAnimationFrame(() => { if (scrollArea.current) scrollArea.current.scrollTop = 0; });
     return () => cancelAnimationFrame(frame);
   }, [pathname, routeLoading]);
