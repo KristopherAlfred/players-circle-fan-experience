@@ -2911,10 +2911,12 @@ select option,
 .fc-app .fc-header { background: var(--fc-liquid-glass); box-shadow: var(--fc-glass-shadow); }
 .fc-device-screen .fc-layout { padding-bottom: 112px; }
 .fc-device-screen .fc-app-landing .fc-layout { padding-bottom: 0; }
-.fc-device-screen .fc-bottom-nav { position: absolute; bottom: 14px; left: 12px; right: 12px; border: 1px solid var(--fc-liquid-edge); border-radius: 24px; padding: 7px; background: var(--fc-liquid-glass); backdrop-filter: blur(28px) saturate(180%); box-shadow: var(--fc-liquid-shadow); }
-.fc-app .fc-bottom-nav>a { min-height: 55px; justify-content: center; border: 1px solid transparent; border-radius: 18px; gap: 5px; font-size: 10px; }
-.fc-app .fc-bottom-nav>a.fc-nav-active { background: var(--fc-active-glass); border-color: var(--fc-liquid-edge); box-shadow: var(--fc-glass-shadow); }
-.fc-app .fc-bottom-nav>a:hover { background: var(--fc-glass-highlight); }
+.fc-device-screen .fc-bottom-nav { position: absolute; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); left: 12px; right: 12px; height: 62px; flex: none; gap: 2px; border: 1px solid var(--fc-liquid-edge); border-radius: 999px; padding: 5px; background: var(--fc-liquid-glass); backdrop-filter: blur(28px) saturate(180%); box-shadow: var(--fc-liquid-shadow); }
+.fc-app .fc-bottom-nav>a { height: 100%; min-height: 0; justify-content: center; padding: 4px 2px; border: 1px solid transparent; border-radius: 999px; gap: 3px; font-size: 9.5px; font-weight: 600; letter-spacing: .01em; color: var(--fc-muted); }
+.fc-app .fc-bottom-nav>a>svg { width: 20px; height: 20px; flex-shrink: 0; }
+.fc-app .fc-bottom-nav>a.fc-nav-active { color: var(--fc-light); background: var(--fc-glass-highlight); border-color: transparent; box-shadow: var(--fc-glass-shadow); }
+.fc-app .fc-bottom-nav>a.fc-nav-active>svg { color: var(--fc-red); filter: drop-shadow(0 0 6px var(--fc-red)); }
+.fc-app .fc-bottom-nav>a:hover { color: var(--fc-light); background: var(--fc-glass-highlight); }
 .fc-app .fc-profile { padding-top: 1px; }
 .fc-profile .fc-profile-top { margin-bottom: 13px; }
 .fc-profile .fc-avatar-large { width: 84px; height: 84px; }
@@ -2937,7 +2939,7 @@ select option,
 .fc-gallery-dialog>h2 { padding: 0 24px; font-size: 16px; }
 .fc-gallery-dialog .fc-post { border: 0; }
 .fc-landing .fc-event-showcase { text-align: left; padding-top: 20px; border-top: 1px solid var(--fc-line); }
-@media(max-width:760px) { .fc-device-screen .fc-bottom-nav { bottom: calc(10px + env(safe-area-inset-bottom)); padding: 7px; } }
+@media(max-width:760px) { .fc-device-screen .fc-bottom-nav { bottom: calc(10px + env(safe-area-inset-bottom, 0px)); left: 10px; right: 10px; padding: 5px; } }
 @media(prefers-reduced-motion: reduce) { .fc-cinematic-poster { transition: none; } }
 
 /* Cinematic official-artwork sting with a silhouette-following wake. */
@@ -3381,9 +3383,9 @@ select option,
 .fc-capacity-preview>div:last-child strong { color: var(--fc-red); }
 .fc-capacity-meter { height: 5px; border-radius: 4px; background: var(--fc-dark-line); overflow: hidden; }
 .fc-capacity-meter::before { content: ''; display: block; width: 71.1%; height: 100%; background: var(--fc-reference-red); box-shadow: var(--fc-reference-glow); }
-.fc-app .fc-bottom-nav { border-radius: 12px; background: var(--fc-reference-glass); }
-.fc-app .fc-bottom-nav>a { border-radius: 8px; }
-.fc-app .fc-bottom-nav>a.fc-nav-active { background: var(--fc-active-glass); box-shadow: var(--fc-reference-glow); }
+.fc-app .fc-bottom-nav { border-radius: 999px; background: var(--fc-reference-glass); }
+.fc-app .fc-bottom-nav>a { border-radius: 999px; }
+.fc-app .fc-bottom-nav>a.fc-nav-active { color: var(--fc-light); background: var(--fc-glass-highlight); box-shadow: var(--fc-glass-shadow); }
 .fc-unlock { padding: 0; background: var(--fc-black); backdrop-filter: none; overflow-y: auto; }
 .fc-unlock-card { width: 100%; max-width: none; min-height: 100%; border: 0; border-radius: 0; background: var(--fc-black); box-shadow: none; overflow: hidden; padding: 225px 24px 30px; animation: none; text-align: left; color: var(--fc-light); }
 .fc-unlock-athlete { position: absolute; top: 0; left: 0; width: 100%; height: 340px; object-fit: cover; object-position: center 25%; }
