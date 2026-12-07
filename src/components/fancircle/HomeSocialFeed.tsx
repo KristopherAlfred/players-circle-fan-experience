@@ -5,11 +5,13 @@ import { Button } from "@/components/ui/button";
 import { SAMPLE_FAN_POSTS, SAMPLE_RESTAURANTS } from "@/lib/fancircle/watchParties";
 import { postsForTeamIds, type SocialPostPreview } from "@/lib/fancircle/teamMedia";
 import { useFanCirclePreview } from "./PreviewContext";
+import { TeamHighlightPosts } from "./TeamHighlightPosts";
 
 /** Social-style home feed. All posts, restaurants and reactions are illustrative samples. */
 export function HomeSocialFeed() {
   const p = useFanCirclePreview();
-  const teamFeed = postsForTeamIds([...new Set([...p.followedTeams, "team-baylor-bears", "team-dallas-cowboys"])]);
+  const feedTeams = [...new Set([...p.followedTeams, "team-baylor-bears", "team-dallas-cowboys"])];
+  const teamFeed = postsForTeamIds(feedTeams);
   const feed: SocialPostPreview[] = [];
   const base: SocialPostPreview[] = SAMPLE_FAN_POSTS;
   for (let i = 0; i < Math.max(base.length, teamFeed.length); i++) { if (base[i]) feed.push(base[i]); if (teamFeed[i]) feed.push(teamFeed[i]); }
@@ -17,6 +19,7 @@ export function HomeSocialFeed() {
     <div className="fc-rail-heading"><h2>Recommended Restaurants</h2><Link to="/watch-parties/new">Host <ArrowUpRight size={12} /></Link></div>
     <div className="fc-restaurant-rail">{SAMPLE_RESTAURANTS.map(r => <Link key={r.name} to="/watch-parties/new" className="fc-restaurant-card"><img src={r.image} alt={r.name} loading="lazy" /><div><strong>{r.name}</strong><small><Utensils size={11} />{r.detail}</small></div></Link>)}</div>
     <div className="fc-rail-heading"><h2>From the Feed</h2><span className="fc-feed-live">Fan reactions</span></div>
+    <TeamHighlightPosts teamIds={feedTeams} />
     {feed.map(post => <SocialPost key={post.id} post={post} />)}
     <p className="fc-demo-note">Sample posts, venues and reactions · not real accounts or bookings</p>
   </section>;

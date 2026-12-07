@@ -5346,3 +5346,17 @@ select option,
   .fc-device-screen .fc-header>div,
   .fc-device-screen .fc-header-profile { top: calc(env(safe-area-inset-top) + 26px); }
 }
+
+/* Past games open highlights; standout highlight posts in the feed */
+.fc-schedule-hint { display: flex; align-items: center; gap: 5px; margin: 0 0 8px; font-size: 10px; color: rgb(255 255 255 / .55); }
+.fc-schedule li.is-link { display: block; padding: 0; transition: transform .3s ease, border-color .3s ease, background .3s ease; }
+.fc-schedule li.is-link > a { display: grid; grid-template-columns: 92px minmax(0,1fr) auto auto; align-items: center; gap: 8px; padding: 8px 10px; color: inherit; border-radius: inherit; }
+.fc-schedule-play { color: #ff4d5e; flex-shrink: 0; }
+@media (hover: hover) { .fc-schedule li.is-link:hover { transform: translateY(-1px); border-color: rgb(255 255 255 / .28); background: rgb(255 255 255 / .1); } }
+.fc-highlight-logo { display: grid; place-items: center; width: 34px; height: 34px; flex-shrink: 0; border-radius: 50%; background: rgb(255 255 255 / .1); box-shadow: 0 0 0 2px rgb(255 77 94 / .7); overflow: hidden; font-size: 10px; font-weight: 700; }
+.fc-highlight-logo img { width: 24px; height: 24px; object-fit: contain; }
+.fc-highlight-media { position: relative; aspect-ratio: 16 / 9; background: #000; }
+.fc-highlight-media :is(button, video, img) { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.fc-highlight-media img { object-fit: cover; transition: transform .6s cubic-bezier(.2,.8,.2,1); }
+.fc-highlight-play { position: absolute; inset: 50% auto auto 50%; translate: -50% -50%; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; color: #fff; background: rgb(0 0 0 / .45); border: 1px solid rgb(255 255 255 / .35); backdrop-filter: blur(12px); transition: transform .3s ease, background .3s ease; }
+@media (hover: hover) { .fc-highlight-media button:hover img { transform: scale(1.04); } .fc-highlight-media button:hover .fc-highlight-play { transform: scale(1.08); background: rgb(225 29 46 / .8); } }

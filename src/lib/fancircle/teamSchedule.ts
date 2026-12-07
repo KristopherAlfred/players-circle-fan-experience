@@ -1,4 +1,6 @@
 // Upcoming/recent schedule for a team, read from the same public scores feed, keyed off the team's verified source URL.
+import { SCORE_FEEDS, type ScoreLeague } from "./scores";
+
 export type ScheduleGame = { id: string; date: string; opponent: string; opponentLogo?: string; home: boolean; state: string; result?: string };
 
 const PATHS: Record<string, string> = { nfl: "football/nfl", nba: "basketball/nba", wnba: "basketball/wnba", mlb: "baseball/mlb", nhl: "hockey/nhl", "college-football": "football/college-football", "mens-college-basketball": "basketball/mens-college-basketball", soccer: "soccer/usa.1" };
@@ -34,10 +36,21 @@ export async function loadTeamSchedule(sourceUrl?: string): Promise<ScheduleGame
   return parseSchedule(await r.json(), src.id);
 }
 
-/** Next few upcoming games, preceded by the most recent result. */
-export function scheduleWindow(games: ScheduleGame[], now = Date.now(), upcoming = 5): ScheduleGame[] {
+/** Scores-feed league key for a team, used to open a past game's highlights page. */
+export function scheduleLeague(sourceUrl?: string): ScoreLeague | null {
+  const src = scheduleSource(sourceUrl);
+  return src ? (Object.keys(SCORE_FEEDS) as ScoreLeague[]).find(k => SCORE_FEEDS[k] === src.path) ?? null : null;
+}
+
+/** Most recent finished game, if any. */
+export function latestFinal(games: ScheduleGame[]): ScheduleGame | undefined {
+  return [...games].filter(g => g.state === "post").sort((a, b) => a.date.localeCompare(b.date)).pop();
+}
+
+/** Next few upcoming games, preceded by the most recent results. */
+export function scheduleWindow(games: ScheduleGame[], now = Date.now(), upcoming = 5, past = 4): ScheduleGame[] {
   const sorted = [...games].sort((a, b) => a.date.localeCompare(b.date));
   const next = sorted.filter(g => g.state !== "post" && Date.parse(g.date) >= now - 6 * 3600_000).slice(0, upcoming);
-  const last = sorted.filter(g => g.state === "post").slice(-1);
+  const last = sorted.filter(g => g.state === "post").slice(-past);
   return [...last, ...next];
 }
