@@ -71,7 +71,7 @@ use the editor.
 - League highlight posts load the scores feed by season week (`dates=<year>&seasontype&week`), never a date range (it returns 400); rank games with `gameBuzz`, pick one clip with `pickStandout`.
 - Any clear tap layer over media must out-rank the global `.fc-app button` glass rule (use a `parent > button.class` selector) and reset `backdrop-filter` and `background-image`. Why: the global button glass otherwise blurs the picture underneath.
 - `HomeSocialFeed` builds the feed from `fanInterests.ts` (device-only): `mixFeed` interleaves picked and discovery posts; shuffle seed drawn in a browser effect. Daily leagues read scores one `dates=YYYYMMDD` day at a time (ranges are rejected).
-- Schedule win chances come only from the scores feed projection via `teamWinChance`; a game without one shows no chance. Why: never invent a probability.
+- Schedule win chances come only from the scores feed via `teamWinChance`; never invent one.
 - Tab and filter changes never push history (`replace: true`, `resetScroll: false`); FanCircleShell's `holdPlace` stops tab jolts.
-- Per-game event ideas come only from `gameDayIdeas` (`gameDay.ts`): labelled samples, player meetups go to membership, plan/alerts session-only.
-- Rankings and playoff rounds come only from the scores feed (`feedRank`, `playoffRound`, `rankings.ts`); unranked teams show none.
+- Per-game event ideas come only from `gameDayIdeas`: labelled samples, session-only plan.
+- Rankings/playoff rounds come only from the scores feed (`feedRank`, `playoffRound`).
