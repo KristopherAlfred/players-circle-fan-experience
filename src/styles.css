@@ -3843,3 +3843,40 @@ select option,
   .fc-app .fc-reference-event::before,
   .fc-app :is(.fc-team-tile, .fc-team-row, .fc-circle-row, .fc-group-row, .fc-post, .fc-watch-card, .fc-cinematic-poster, .fc-landing-perks > a, .fc-landing-community, .fc-quick-access > a) { transition: none; }
 }
+
+/* Compact reference search and softly illuminated controls. */
+.fc-app .fc-event-search {
+  height: 38px;
+  padding: 0 6px 0 13px;
+  gap: 9px;
+  border: 1px solid var(--fc-community-edge);
+  border-radius: 999px;
+  background: var(--fc-community-control);
+  box-shadow: inset 0 1px 0 var(--fc-event-highlight), 0 9px 24px -18px var(--fc-event-shadow);
+  backdrop-filter: blur(24px) saturate(155%);
+}
+.fc-app .fc-event-search > svg { width: 16px; height: 16px; color: var(--fc-light); opacity: .72; }
+.fc-app .fc-event-search input { height: 100%; padding: 0; color: var(--fc-light); font-size: 10px; letter-spacing: .005em; }
+.fc-app .fc-event-search input::placeholder { color: var(--fc-muted); opacity: .9; }
+.fc-app .fc-event-search > button,
+.fc-app .fc-event-search > .fc-event-filter { display: grid; place-items: center; width: 28px; height: 28px; min-height: 28px; padding: 0; flex: 0 0 28px; border: 1px solid var(--fc-event-edge); border-radius: 50%; color: var(--fc-light); background: var(--fc-event-glass); box-shadow: inset 0 1px 0 var(--fc-event-highlight); transition: transform .3s var(--fc-event-ease), border-color .3s ease, background .3s ease; }
+.fc-app .fc-quick-access { gap: 8px; margin-top: 14px; }
+.fc-app .fc-quick-access > a { height: 62px; border-radius: 16px; background: var(--fc-community-control); box-shadow: inset 0 1px 0 var(--fc-event-highlight), 0 10px 25px -20px var(--fc-event-shadow); }
+.fc-app .fc-quick-access > a > svg { width: 19px; height: 19px; stroke-width: 1.65; }
+.fc-app .fc-quick-access > a > span { font-size: 8px; letter-spacing: .01em; }
+.fc-app .fc-quick-access > a:last-child { background: var(--fc-reference-red); box-shadow: var(--fc-reference-glow); }
+.fc-app .fc-reference-title > button { width: 34px; height: 34px; border: 1px solid var(--fc-community-edge); border-radius: 50%; background: var(--fc-community-control); color: var(--fc-light); }
+.fc-app .fc-reference-filters > button { height: 30px; min-height: 30px; padding: 0 12px; border: 1px solid var(--fc-community-edge); border-radius: 999px; background: var(--fc-community-control); box-shadow: inset 0 1px 0 var(--fc-event-highlight); }
+.fc-app .fc-reference-filters > .fc-filter-selected { background: var(--fc-reference-red); box-shadow: var(--fc-reference-glow); }
+.fc-app :is(.fc-team-tile, .fc-team-row, .fc-circle-row, .fc-watch-card, .fc-post) { border-color: var(--fc-community-edge); border-radius: 18px; background: var(--fc-reference-glass); backdrop-filter: blur(18px) saturate(145%); }
+.fc-app :is(.fc-host-link, .fc-form > button, .fc-watch-card a) { border-radius: 999px; }
+.fc-app .fc-form :is(input, select, textarea) { border: 1px solid var(--fc-community-edge); border-radius: 14px; background: var(--fc-community-control); color: var(--fc-light); transition: border-color .3s ease, box-shadow .3s ease; }
+.fc-app .fc-form :is(input, select, textarea):focus { border-color: var(--fc-event-edge); box-shadow: 0 0 0 3px var(--fc-event-glow); }
+.fc-app .fc-header > div > button:first-child { width: 38px; height: 38px; border: 1px solid var(--fc-community-edge); border-radius: 14px; background: var(--fc-community-control); box-shadow: inset 0 1px 0 var(--fc-event-highlight); }
+@media(hover:hover) {
+  .fc-app .fc-event-search:hover { border-color: var(--fc-event-edge); box-shadow: inset 0 1px 0 var(--fc-event-highlight), 0 10px 28px -16px var(--fc-event-glow); }
+  .fc-app .fc-event-search > :is(button, .fc-event-filter):hover { transform: scale(1.06); background: var(--fc-reference-glass); }
+}
+@media(prefers-reduced-motion:reduce) {
+  .fc-app .fc-form :is(input, select, textarea) { transition: none; }
+}

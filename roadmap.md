@@ -67,6 +67,7 @@ Current FanCircle presentation update:
 - [x] Desktop/mobile interaction checks and focused event-filter tests
 - [x] Communities rounded-glass reference, immediately visible college teams, verified Baylor profile and expandable team results; mobile/desktop checks and 15 focused tests passed
 - [x] Premium bubble-glass event tiles, shared hover/sheen treatment and smooth page transitions; 68 tests plus desktop/mobile browser checks passed
+- [x] Compact reference-style pill search with working Discover filter link, refined shortcut tiles and consistent glass controls; desktop/mobile checks and 68 tests passed
 
 Official logo intro (updated to supplied six-stage storyboards):
 - [x] Reusable frontend intro for both official logos: C-only fast orbit, late pointed extension, exact final artwork
