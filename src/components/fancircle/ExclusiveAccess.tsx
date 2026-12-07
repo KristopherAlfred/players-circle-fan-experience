@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { BACKEND_CONNECTED } from "@/lib/backend/connection";
 import { exclusiveEventAccess } from "@/lib/fancircle/contracts";
 import { useFanCirclePreview } from "./PreviewContext";
+import { COMMUNITY_MEDIA } from "@/lib/playersTvCommunity";
 
 export function ExclusiveBadge({ small = false }: { small?: boolean }) {
   return <span className={`fc-exclusive-badge${small ? " fc-exclusive-badge-sm" : ""}`}><Crown aria-hidden="true" />Players Circle Exclusive</span>;
@@ -20,8 +21,8 @@ const BENEFITS = [
 
 export function UnlockPlayersCircle({ onClose }: { onClose: () => void }) {
   return <div className="fc-unlock" role="dialog" aria-modal="true" aria-labelledby="fc-unlock-title">
-    <div className="fc-unlock-glow" aria-hidden="true" />
     <div className="fc-unlock-card">
+      <img className="fc-unlock-athlete" src={COMMUNITY_MEDIA.kyrieHoodie} alt="Kyrie Irving" />
       <Button variant="ghost" size="icon" className="fc-unlock-close" aria-label="Close" onClick={onClose}><X /></Button>
       <div className="fc-unlock-crown"><Crown /></div>
       <h2 id="fc-unlock-title">Unlock Players Circle</h2>

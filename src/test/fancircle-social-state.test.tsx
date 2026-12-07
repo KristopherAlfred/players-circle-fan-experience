@@ -3,6 +3,13 @@ import { describe, expect, it } from "vitest";
 import { FanCirclePreviewProvider, useFanCirclePreview } from "@/components/fancircle/PreviewContext";
 
 describe("Independent fan actions", () => {
+  it("keeps a newly created community in the preview without granting Host or Players Circle membership", () => {
+    const { result } = renderHook(useFanCirclePreview, { wrapper: FanCirclePreviewProvider });
+    act(() => result.current.setCreatedCircles([{ id: "preview-created-1", name: "Chicago Game Day", category: "Teams", description: "Session preview", image: "" }]));
+    expect(result.current.createdCircles.map(circle => circle.name)).toEqual(["Chicago Game Day"]);
+    expect(result.current.membership).toBe("visitor");
+    expect(result.current.booking.status).toBe("draft");
+  });
   it("following a fan does not join a circle, RSVP or grant membership", () => {
     const { result } = renderHook(useFanCirclePreview, { wrapper: FanCirclePreviewProvider });
     act(() => result.current.toggleFollow("preview-maya"));

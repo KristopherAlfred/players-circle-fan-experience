@@ -1,5 +1,12 @@
 # FanCircle consumer platform — open items
 
+Six-screen reference preview (December 7):
+- [x] Cinematic Home and unified Discover with exclusive access gates
+- [x] Watch-party details and Host workflow, without unapproved prices or real bookings
+- [x] Free searchable communities with session-only create/join/manage
+- [x] Athlete-led Unlock screen; preserve intro, source event screens and phone dimensions
+- [x] Verified 372×760 mobile and 877×780 desktop intro, unlock, community creation, restaurant approval → publish → RSVP preview; 46 focused tests passed; not published
+
 Final cinematic video splash (automatic opening approved):
 - [x] Replay on every landing Enter FanCircle click, including after Back; remove Skip Intro and volume controls while retaining original sound
 - [x] Enable the original intro soundtrack, with mute/unmute and muted fallback when browser sound autoplay is blocked
