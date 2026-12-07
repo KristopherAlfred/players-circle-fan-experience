@@ -2508,16 +2508,16 @@ select option,
 
 /* FanCircle social shell: scoped tokens leave approved premium styles intact. */
 :root {
-  --iphone-bezel: oklch(.22 0 0);
+  --iphone-bezel: linear-gradient(to bottom, oklch(1 0 0 / .14), oklch(1 0 0 / .02));
   --iphone-edge: oklch(1 0 0 / .12);
-  --iphone-shadow: 0 24px 65px oklch(0 0 0 / .55);
+  --iphone-shadow: 0 40px 120px oklch(0 0 0 / .65);
   --iphone-indicator: oklch(1 0 0 / .35);
 }
 .fan-iphone-stage { min-height: calc(100dvh - 86px); flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 6px 20px; }
-.fan-iphone-frame { padding: 9px; border: 1px solid var(--iphone-edge); border-radius: 46px; background: var(--iphone-bezel); box-shadow: var(--iphone-shadow); flex-shrink: 0; }
-.fan-iphone-screen { position: relative; height: min(860px, calc(100dvh - 122px)); aspect-ratio: 372 / 760; overflow: hidden; border-radius: 37px; background: var(--fc-black); }
-.fan-iphone-island { position: absolute; z-index: 200; top: 9px; left: 50%; transform: translateX(-50%); width: 76px; height: 20px; border-radius: 999px; background: var(--fc-black); pointer-events: none; }
-.fan-iphone-home-indicator { position: absolute; z-index: 200; bottom: 6px; left: 50%; transform: translateX(-50%); width: 100px; height: 4px; border-radius: 999px; background: var(--iphone-indicator); pointer-events: none; }
+.fan-iphone-frame { padding: 10px; border: 1px solid var(--iphone-edge); border-radius: 2.9rem; background: var(--iphone-bezel); box-shadow: var(--iphone-shadow); flex-shrink: 0; }
+.fan-iphone-screen { position: relative; height: 760px; width: 372px; aspect-ratio: 372 / 760; overflow: hidden; border-radius: 2.4rem; background: var(--fc-black); }
+.fan-iphone-island { position: absolute; z-index: 200; top: 10px; left: 50%; transform: translateX(-50%); width: 96px; height: 24px; border-radius: 999px; background: var(--fc-black); pointer-events: none; }
+.fan-iphone-home-indicator { position: absolute; z-index: 200; bottom: 6px; left: 50%; transform: translateX(-50%); width: 112px; height: 4px; border-radius: 999px; background: var(--iphone-indicator); pointer-events: none; }
 .fan-iphone-caption { margin: 0; font-size: 9px; line-height: 1.5; color: var(--ptv-muted); }
 :root {
   --fc-paper: oklch(1 0 0); --fc-ink: oklch(.16 0 0); --fc-red: oklch(.57 .235 27);
@@ -2728,7 +2728,7 @@ select option,
 
 /* FanCircle runs as a phone-sized app on desktop, not a desktop dashboard. */
 .fc-device-stage { min-height: calc(100dvh - 44px); display: flex; align-items: center; justify-content: center; padding: 7px 16px; background: var(--fc-black); }
-.fc-device-screen { container: fancircle / inline-size; height: min(860px, calc(100dvh - 80px)); }
+.fc-device-screen { container: fancircle / inline-size; height: 760px; }
 .fc-device-screen .fc-app { min-height: 0; height: 100%; display: flex; flex-direction: column; overflow: hidden; background: var(--fc-paper); }
 .fc-device-screen .fc-header { flex-shrink: 0; height: 92px; padding-top: 27px; }
 .fc-device-screen .fc-layout { flex: 1; min-height: 0; width: 100%; margin: 0; padding-bottom: 0; overflow-y: auto; overscroll-behavior: contain; scroll-padding-block: 16px; }
