@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { loadScores, type ScoreGame } from "@/lib/fancircle/scores";
+import { loadScores, type ScoreGame, playoffRound } from "@/lib/fancircle/scores";
 
 const SPEED = 42; // px per second of automatic drift
 const DRAG_THRESHOLD = 8;
@@ -102,8 +102,8 @@ export function LiveScores() {
         onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={release}
         onClickCapture={onClickCapture}>
         <div className="fc-ticker-track" ref={trackRef}>{[...games, ...games].map((g, idx) => <Link to="/games/$league/$id" params={{ league: g.league, id: g.eventId }} data-league={g.league} data-event-id={g.eventId} key={`${g.id}-${idx}`} draggable={false} aria-hidden={idx >= games.length ? true : undefined} tabIndex={idx >= games.length ? -1 : undefined} className={`fc-ticker-chip${g.state === "in" ? " is-live" : ""}`}>
-          <span className="fc-ticker-league">{g.league}</span>
-          {[g.away, g.home].map((s, i) => <span key={i} className="fc-ticker-team">{s.logo && <img src={s.logo} alt="" draggable={false} />}<strong>{s.abbr}</strong>{g.state !== "pre" && <b>{s.score}</b>}</span>)}
+          <span className={`fc-ticker-league${playoffRound(g.note) ? " is-playoff" : ""}`}>{playoffRound(g.note) ? `CFP · ${playoffRound(g.note)}` : g.league}</span>
+          {[g.away, g.home].map((s, i) => <span key={i} className="fc-ticker-team">{s.logo && <img src={s.logo} alt="" draggable={false} />}{s.rank && <i className="fc-rank">{s.rank}</i>}<strong>{s.abbr === "TBD" ? "TBD" : s.abbr}</strong>{g.state !== "pre" && <b>{s.score}</b>}</span>)}
           <em>{g.state === "in" ? "LIVE · " : ""}{g.detail}</em>
         </Link>)}</div>
       </div>}

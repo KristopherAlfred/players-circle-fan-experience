@@ -44,7 +44,7 @@ export function LiveGameCard({ game, battle }: { game: ScoreGame; battle?: boole
   return <article className={`fc-team-live${game.state === "in" ? " is-live" : ""}`}>
     <Link to="/games/$league/$id" params={{ league: game.league, id: game.eventId }} className="fc-team-live-board">
       <p className="fc-eyebrow">{game.state === "in" ? <><span className="fc-live-dot" />LIVE · </> : null}{game.league} · {game.detail}</p>
-      <div className="fc-team-live-row">{[game.away, game.home].map((s, i) => <div key={i} className="fc-team-live-side">{s.logo && <img src={s.logo} alt="" />}<strong>{s.abbr}</strong>{game.state !== "pre" && <b>{s.score}</b>}</div>)}</div>
+      <div className="fc-team-live-row">{[game.away, game.home].map((s, i) => <div key={i} className="fc-team-live-side">{s.logo && <img src={s.logo} alt="" />}<strong>{s.rank && <i className="fc-rank">#{s.rank}</i>}{s.abbr}</strong>{game.state !== "pre" && <b>{s.score}</b>}</div>)}</div>
     </Link>
     <WinProbability game={game} homeWin={homeWin} />
     {battle && <div className="fc-team-live-battle"><CircleBattle game={game} /></div>}

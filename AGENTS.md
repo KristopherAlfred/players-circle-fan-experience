@@ -74,3 +74,4 @@ use the editor.
 - Schedule win chances come only from the scores feed projection via `teamWinChance`; a game without one shows no chance. Why: never invent a probability.
 - Tab and filter changes never push history (`replace: true`, `resetScroll: false`); FanCircleShell's `holdPlace` stops tab jolts.
 - Per-game event ideas come only from `gameDayIdeas` (`gameDay.ts`): labelled samples, player meetups go to membership, plan/alerts session-only.
+- Rankings and playoff rounds come only from the scores feed (`feedRank`, `playoffRound`, `rankings.ts`); unranked teams show none.

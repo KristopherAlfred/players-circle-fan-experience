@@ -1,14 +1,45 @@
 /** ESPN public scoreboard feeds; display-only, no FanCircle records are created. */
 export const SCORE_FEEDS = { NFL: "football/nfl", NBA: "basketball/nba", NHL: "hockey/nhl", WNBA: "basketball/wnba", MLB: "baseball/mlb", CFB: "football/college-football", CBB: "basketball/mens-college-basketball", MLS: "soccer/usa.1" } as const;
 export type ScoreLeague = keyof typeof SCORE_FEEDS;
-export type ScoreSide = { abbr: string; name: string; score: string; logo?: string; color?: string };
-export type ScoreGame = { id: string; eventId: string; league: ScoreLeague; state: string; detail: string; away: ScoreSide; home: ScoreSide };
+/** `rank` is the team's national ranking or playoff seed as the scores feed reports it; absent when unranked. */
+export type ScoreSide = { abbr: string; name: string; score: string; logo?: string; color?: string; rank?: number };
+export type ScoreGame = { id: string; eventId: string; league: ScoreLeague; state: string; detail: string; away: ScoreSide; home: ScoreSide; date?: string; note?: string };
 const ORDER: Record<string, number> = { in: 0, post: 1, pre: 2 };
 
-function side(c: any): ScoreSide { return { abbr: c?.team?.abbreviation ?? "—", name: c?.team?.displayName ?? "", score: c?.score ?? "", logo: c?.team?.logo, color: c?.team?.color }; }
+/** A ranking the feed reports, or undefined: it marks unranked teams with 99 or 0. */
+export function feedRank(value: unknown): number | undefined {
+  const n = Number(value);
+  return Number.isInteger(n) && n >= 1 && n <= 25 ? n : undefined;
+}
+/** Short playoff round for a game note such as "College Football Playoff Quarterfinal at the … Bowl"; null for any other game. */
+export function playoffRound(note?: string): string | null {
+  if (!note || !/college football playoff/i.test(note)) return null;
+  if (/first round/i.test(note)) return "First Round";
+  if (/quarterfinal/i.test(note)) return "Quarterfinal";
+  if (/semifinal/i.test(note)) return "Semifinal";
+  if (/championship/i.test(note)) return "National Championship";
+  return "Playoff";
+}
+function side(c: any): ScoreSide { const rank = feedRank(c?.curatedRank?.current ?? c?.rank); return { ...(rank ? { rank } : {}), abbr: c?.team?.abbreviation ?? "—", name: c?.team?.displayName ?? "", score: c?.score ?? "", logo: c?.team?.logo, color: c?.team?.color }; }
 function toGame(league: ScoreLeague, e: any): ScoreGame {
   const c = e.competitions?.[0]?.competitors ?? [];
-  return { id: `${league}-${e.id}`, eventId: String(e.id), league, state: e.status?.type?.state ?? "pre", detail: e.status?.type?.shortDetail ?? "", home: side(c.find((x: any) => x.homeAway === "home")), away: side(c.find((x: any) => x.homeAway === "away")) };
+  return { id: `${league}-${e.id}`, eventId: String(e.id), league, state: e.status?.type?.state ?? "pre", detail: e.status?.type?.shortDetail ?? "", date: e.date ?? e.competitions?.[0]?.date, note: e.competitions?.[0]?.notes?.[0]?.headline ?? e.gameNote, home: side(c.find((x: any) => x.homeAway === "home")), away: side(c.find((x: any) => x.homeAway === "away")) };
+}
+
+/** Every College Football Playoff game of the current season, in date order; matchups not decided yet come back as TBD. */
+let playoffCache: { at: number; games: Promise<ScoreGame[]> } | null = null;
+export function loadPlayoffGames(): Promise<ScoreGame[]> {
+  if (playoffCache && Date.now() - playoffCache.at < 60_000) return playoffCache.games;
+  const games = fetch(`https://site.api.espn.com/apis/site/v2/sports/${SCORE_FEEDS.CFB}/scoreboard?seasontype=3`)
+    .then(r => r.ok ? r.json() : { events: [] })
+    .then(d => (d.events ?? []).map((e: any) => toGame("CFB", e)).filter((g: ScoreGame) => playoffRound(g.note)).sort((a: ScoreGame, b: ScoreGame) => (a.date ?? "").localeCompare(b.date ?? "")))
+    .catch(() => []);
+  playoffCache = { at: Date.now(), games };
+  return games;
+}
+/** Playoff games worth a place in the scores: a known team on at least one side, and not finished more than three days ago. */
+export function tickerPlayoffGames(games: ScoreGame[], now = Date.now()): ScoreGame[] {
+  return games.filter(g => (g.home.name || g.away.name) && !(g.home.abbr === "TBD" && g.away.abbr === "TBD") && !(g.state === "post" && g.date && now - Date.parse(g.date) > 3 * 86400_000));
 }
 
 export async function loadScores(): Promise<ScoreGame[]> {
@@ -20,7 +51,9 @@ export async function loadScores(): Promise<ScoreGame[]> {
       return (d.events ?? []).map((e: any) => toGame(league, e));
     } catch { return []; }
   }));
-  return all.flat().sort((a, b) => (ORDER[a.state] ?? 3) - (ORDER[b.state] ?? 3));
+  const today = all.flat();
+  const playoff = tickerPlayoffGames(await loadPlayoffGames()).filter(g => !today.some(t => t.id === g.id));
+  return [...today, ...playoff].sort((a, b) => (ORDER[a.state] ?? 3) - (ORDER[b.state] ?? 3));
 }
 
 /** Where a game is played, as the scores feed reports it. */
@@ -47,7 +80,7 @@ export async function loadGame(league: ScoreLeague, eventId: string, maxHighligh
   if (!r.ok) return { game: null, highlights: [], link };
   const d = await r.json();
   const comp = d.header?.competitions?.[0];
-  const game = comp ? toGame(league, { id: eventId, competitions: [comp], status: comp.status }) : null;
+  const game = comp ? toGame(league, { id: eventId, competitions: [comp], status: comp.status, date: comp.date, gameNote: d.header?.gameNote }) : null;
   const highlights: Highlight[] = (d.videos ?? []).slice(0, maxHighlights).map((v: any) => ({ id: String(v.id), title: v.headline ?? "Highlight", thumb: v.thumbnail, video: v.links?.source?.HD?.href ?? v.links?.source?.href, link: v.links?.web?.href }));
   const v = d.gameInfo?.venue;
   const venue: GameVenue | undefined = v?.fullName ? { name: v.fullName, city: [v.address?.city, v.address?.state].filter(Boolean).join(", "), image: v.images?.[0]?.href } : undefined;

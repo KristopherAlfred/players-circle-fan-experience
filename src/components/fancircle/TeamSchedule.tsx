@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { CalendarDays, ChevronRight, PlayCircle, Sparkles, TrendingUp } from "lucide-react";
+import { CalendarDays, ChevronRight, PlayCircle, Sparkles, TrendingUp, Trophy } from "lucide-react";
 import { loadTeamSchedule, scheduleLeague, scheduleSource, scheduleWindow, teamWinChance, type ScheduleGame } from "@/lib/fancircle/teamSchedule";
-import { loadGame } from "@/lib/fancircle/scores";
+import { loadGame, playoffRound } from "@/lib/fancircle/scores";
 
 export function TeamSchedule({ team }: { team: { name: string; sourceUrl?: string } }) {
   const [games, setGames] = useState<ScheduleGame[] | null>(null);
@@ -39,7 +39,7 @@ export function TeamSchedule({ team }: { team: { name: string; sourceUrl?: strin
     {games && games.length > 0 && <ul>{games.map(g => {
       const row = <>
         <span className="fc-schedule-date">{new Date(g.date).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })}<small>{g.state === "post" ? "Final" : g.state === "in" ? "Live" : new Date(g.date).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}</small></span>
-        <span className="fc-schedule-opp">{g.opponentLogo && <img src={g.opponentLogo} alt="" />}<span>{g.home ? "vs" : "@"} {g.opponent}</span></span>
+        <span className="fc-schedule-opp">{g.opponentLogo && <img src={g.opponentLogo} alt="" />}<span>{g.home ? "vs" : "@"} {g.opponentRank ? <i className="fc-rank">#{g.opponentRank}</i> : null}{g.opponent === "TBD" ? "Opponent to be decided" : g.opponent}{g.note && <small className={playoffRound(g.note) ? "is-playoff" : ""}>{playoffRound(g.note) ? <Trophy size={10} /> : null}{g.note}</small>}</span></span>
         {g.result && <b className={g.result.startsWith("W") ? "is-win" : ""}>{g.result}</b>}
         {g.state === "pre" && chances[g.id] !== undefined && <span className="fc-schedule-chance" aria-label={`${team.name} win chance ${chances[g.id]}%`}><strong>{chances[g.id]}%</strong><small>to win</small><i><i style={{ width: `${chances[g.id]}%` }} /></i></span>}
       </>;

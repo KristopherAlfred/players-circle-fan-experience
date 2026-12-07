@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ChevronRight, ExternalLink, MessageCircle, PlayCircle, Send, Sparkles, Swords, Users, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { loadGame, SCORE_FEEDS, type Highlight, type ScoreGame, type ScoreLeague, type ScoreSide } from "@/lib/fancircle/scores";
+import { loadGame, playoffRound, SCORE_FEEDS, type Highlight, type ScoreGame, type ScoreLeague, type ScoreSide } from "@/lib/fancircle/scores";
 import { TEAM_PROFILES } from "@/lib/fancircle/teamCatalog";
 import { useFanCirclePreview } from "./PreviewContext";
 import { WinProbability } from "./TeamLiveGame";
@@ -41,8 +41,9 @@ export function GameCenterPage({ league, eventId }: { league: string; eventId: s
   return <section className="fc-game-center">
     <div className="fc-game-hero">
       <p className="fc-eyebrow">{game.league} · {game.state === "in" ? <span className="fc-game-live">LIVE</span> : null} {game.detail}</p>
+      {game.note && <p className={`fc-game-note${playoffRound(game.note) ? " is-playoff" : ""}`}>{game.note}</p>}
       <div className="fc-game-board">{sides.map((k, i) => <div key={k} className="fc-game-team">
-        {game[k].logo && <img src={game[k].logo} alt="" />}<strong>{game[k].abbr}</strong><small>{game[k].name}</small>
+        {game[k].logo && <img src={game[k].logo} alt="" />}<strong>{game[k].rank && <i className="fc-rank">#{game[k].rank}</i>}{game[k].abbr}</strong><small>{game[k].name}</small>
         {game.state !== "pre" && <b>{game[k].score}</b>}{i === 0 && <span className="fc-game-vs">VS</span>}
       </div>)}</div>
       <WinProbability game={game} homeWin={data.homeWin} />

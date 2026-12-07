@@ -5576,3 +5576,34 @@ select option,
 .fc-gameday-party small { font-size: 10px; color: rgb(255 255 255 / .6); }
 .fc-gameday-host { border-radius: 999px; }
 .fc-gameday-note { margin: 0; font-size: 10px; line-height: 1.4; color: rgb(255 255 255 / .5); }
+
+/* Rankings and the College Football Playoff */
+.fc-rank { font-style: normal; font-size: .72em; font-weight: 700; color: #ff8a94; margin-right: 3px; font-variant-numeric: tabular-nums; }
+.fc-ticker-league.is-playoff { opacity: 1; color: #ffd27a; }
+.fc-schedule-opp span small { display: flex; align-items: center; gap: 3px; font-size: 9px; color: rgb(255 255 255 / .5); white-space: normal; line-height: 1.25; }
+.fc-schedule-opp span small.is-playoff { color: #ffd27a; }
+.fc-game-note { margin: 0 0 8px; font-size: 11px; color: rgb(255 255 255 / .7); }
+.fc-game-note.is-playoff { color: #ffd27a; font-weight: 600; }
+.fc-team-rank { display: inline-flex; align-items: center; gap: 6px; margin: 4px 0 2px; padding: 4px 10px 4px 5px; border-radius: 999px; background: rgb(255 255 255 / .08); border: 1px solid rgb(255 255 255 / .16); box-shadow: inset 0 1px 0 rgb(255 255 255 / .18); backdrop-filter: blur(14px); font-size: 11px; color: rgb(255 255 255 / .8); }
+.fc-team-rank strong { padding: 2px 8px; border-radius: 999px; background: linear-gradient(135deg, #ff4d5e, #c8102e); color: #fff; font-size: 12px; font-weight: 800; }
+.fc-playoff { margin: 12px 0; padding: 12px 14px; border-radius: 20px; color: #fff; background: linear-gradient(150deg, rgb(255 210 120 / .14), rgb(0 0 0 / .35)); border: 1px solid rgb(255 210 120 / .28); backdrop-filter: blur(18px); }
+.fc-playoff header { display: flex; align-items: center; gap: 8px; color: #ffd27a; margin-bottom: 8px; }
+.fc-playoff h2 { margin: 0; font-size: 14px; font-weight: 700; color: #fff; }
+.fc-playoff-next { display: block; padding: 10px 12px; border-radius: 16px; color: #fff; background: rgb(255 255 255 / .06); border: 1px solid rgb(255 255 255 / .1); transition: transform .3s ease, background .3s ease; }
+.fc-playoff-next:hover { transform: translateY(-2px); background: rgb(255 255 255 / .1); }
+.fc-playoff-next small { font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: #ffd27a; }
+.fc-playoff-next > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 6px 0; }
+.fc-playoff-next > div span { display: flex; align-items: center; gap: 5px; font-size: 18px; }
+.fc-playoff-next > div img { width: 30px; height: 30px; object-fit: contain; }
+.fc-playoff-next > div em { font-style: normal; font-size: 10px; opacity: .6; }
+.fc-playoff-next p { margin: 0; font-size: 11px; line-height: 1.35; color: rgb(255 255 255 / .7); }
+.fc-playoff details { margin-top: 8px; }
+.fc-playoff summary { display: flex; align-items: center; justify-content: space-between; list-style: none; cursor: pointer; padding: 6px 2px; font-size: 12px; font-weight: 600; }
+.fc-playoff summary::-webkit-details-marker { display: none; }
+.fc-playoff summary svg { transition: transform .3s ease; }
+.fc-playoff details[open] summary svg { transform: rotate(90deg); }
+.fc-playoff ul { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 5px; }
+.fc-playoff li a { display: block; padding: 7px 10px; border-radius: 12px; color: #fff; background: rgb(255 255 255 / .04); border: 1px solid rgb(255 255 255 / .07); font-size: 11px; }
+.fc-playoff li.is-mine a { border-color: rgb(255 210 120 / .45); background: rgb(255 210 120 / .1); }
+.fc-playoff li small { display: block; font-size: 9px; color: rgb(255 255 255 / .55); }
+.fc-playoff li em { font-style: normal; opacity: .55; }

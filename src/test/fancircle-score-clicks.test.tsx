@@ -9,7 +9,7 @@ vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => navigate,
   Link: ({ children, to, params, ...props }: { children: ReactNode; to: string; params: { league: string; id: string } }) => <a href={to.replace("$league", params.league).replace("$id", params.id)} {...props}>{children}</a>,
 }));
-vi.mock("@/lib/fancircle/scores", () => ({ loadScores: vi.fn() }));
+vi.mock("@/lib/fancircle/scores", async original => ({ ...(await original<typeof import("@/lib/fancircle/scores")>()), loadScores: vi.fn() }));
 
 const game: ScoreGame = {
   id: "CFB-401810001", eventId: "401810001", league: "CFB", state: "in", detail: "3rd · 8:24",
