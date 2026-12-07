@@ -50,3 +50,4 @@ use the editor.
 
 - Player Circle's logo intro crops the existing official artwork into motion layers and resolves to the untouched image on its four-second timeline. Why: preserving the premium experience requires exact artwork rather than rebuilt typography or symbols.
 - FanCircleShell defers VideoIntroSplash on the landing route until entry to the feed, using session-only playback tracking and bounded loading/stall fallbacks; render its absolute, contain-fitted splash inside the phone screen, including at /brand-intro-preview. Why: Enter FanCircle must play the uncropped supplied intro within the same device without consuming the session before the click or replaying on tab navigation.
+- Attempt original intro audio playback, fall back to muted playback on browser rejection, and expose a gesture-driven sound toggle. Why: preserve the soundtrack without letting autoplay restrictions block entry.

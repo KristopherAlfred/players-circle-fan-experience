@@ -18,6 +18,26 @@ function getVideo(container: HTMLElement) {
   return video;
 }
 describe('final FanCircle video splash', () => {
+  it('plays the original intro with sound at full volume', () => {
+    const { container } = render(<VideoIntroSplash onComplete={vi.fn()} />);
+    const video = getVideo(container);
+    expect(video.muted).toBe(false);
+    expect(video.volume).toBe(1);
+    expect(HTMLMediaElement.prototype.play).toHaveBeenCalledTimes(1);
+  });
+  it('falls back to muted playback when sound is blocked and enables sound on tap', async () => {
+    vi.mocked(HTMLMediaElement.prototype.play).mockRejectedValueOnce(new Error('Sound blocked'));
+    const complete = vi.fn();
+    const view = render(<VideoIntroSplash onComplete={complete} />);
+    await act(async () => {});
+    const video = getVideo(view.container);
+    expect(video.muted).toBe(true);
+    expect(complete).not.toHaveBeenCalled();
+    fireEvent.click(view.getByRole('button', { name: 'Turn intro sound on' }));
+    expect(video.muted).toBe(false);
+    fireEvent.click(view.getByRole('button', { name: 'Mute intro sound' }));
+    expect(video.muted).toBe(true);
+  });
   it('claims the session and completes exactly once when playback ends', () => {
     const complete = vi.fn();
     const { container } = render(<VideoIntroSplash onComplete={complete} />);
