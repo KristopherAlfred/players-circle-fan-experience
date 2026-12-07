@@ -69,6 +69,12 @@ Connected Discover event discovery:
 - [x] Verify Calendar/Explore, premium unlock, sample-data labels, mobile/desktop layout and all 80 tests; frontend only, not published
 - [ ] Validate live Google Maps rendering on an authorized preview origin; sandbox Maps testing is unsupported
 
+Team registration and QR passes:
+- [x] Enable unofficial team-event registration previews and shared My Events plans
+- [x] Resolve generated per-team event IDs in My Events without duplicating catalog records
+- [x] Generate scannable, downloadable QR previews for Going only; never valid admission credentials
+- [x] Test registration, QR generation, waitlist exclusion and mobile/desktop flow; not published
+
 My Events:
 - [x] Add dedicated Going and Waitlist destination linked from Home and Profile
 - [x] Share RSVP state between event details and My Events across navigation

@@ -5114,3 +5114,26 @@ select option,
 .fc-watch-my-events { width:100%; display:flex; justify-content:center; gap:7px; margin-top:10px; border-radius:14px; }
 @media (hover:hover) { .fc-my-events-history:hover { transform:translateY(-3px); border-color:rgba(255,255,255,.22); background:rgba(255,255,255,.07); } }
 @media (prefers-reduced-motion:reduce) { .fc-my-events-history { transition:none; } }
+
+/* Team registration and locally generated preview passes */
+.fc-team-event-host { display:flex; align-items:center; gap:10px; margin:12px 0 16px; padding:12px 13px; border:1px solid color-mix(in oklab,var(--team) 35%,var(--fc-dark-line)); border-radius:16px; color:var(--team-accent); background:linear-gradient(120deg,color-mix(in oklab,var(--team) 12%,transparent),var(--fc-glass)); box-shadow:var(--fc-glass-shadow); }
+.fc-team-event-host > span { display:flex; flex-direction:column; gap:4px; }
+.fc-team-event-host strong { color:var(--fc-light); font-size:10px; }
+.fc-team-event-host small { color:var(--fc-dark-muted); font-size:8px; line-height:1.45; }
+.fc-preview-pass-trigger { width:100%; min-height:40px; display:flex; align-items:center; justify-content:center; gap:7px; margin-top:11px; border-radius:14px; color:var(--fc-light); font-size:10px; }
+.fc-watch-primary-actions > .fc-preview-pass-trigger { margin-top:11px; }
+.fc-event-pass-dialog { width:min(350px,calc(100vw - 28px)); max-height:90dvh; overflow-y:auto; gap:15px; padding:22px; border:1px solid var(--fc-dark-line); border-radius:27px; color:var(--fc-light); background:radial-gradient(circle at 100% 0,oklch(.57 .235 27 / .18),transparent 42%),var(--fc-dark-canvas); box-shadow:0 30px 80px oklch(0 0 0 / .65),inset 0 1px oklch(1 0 0 / .1); }
+.fc-event-pass-dialog [data-radix-dialog-title] { padding-right:20px; font:800 22px/1.15 var(--font-display); letter-spacing:-.7px; }
+.fc-event-pass-dialog [data-radix-dialog-description] { color:var(--fc-gold); font-size:10px; }
+.fc-event-pass-paper { padding:17px; border-radius:22px; color:var(--fc-dark-surface); background:var(--fc-light); box-shadow:0 18px 35px oklch(0 0 0 / .25); }
+.fc-event-pass-qr { width:min(238px,100%); aspect-ratio:1; display:grid; place-items:center; margin:0 auto 15px; padding:8px; border:1px solid oklch(.16 0 0 / .1); border-radius:15px; overflow:hidden; }
+.fc-event-pass-qr img { display:block; width:100%; height:100%; object-fit:contain; }
+.fc-event-pass-qr > span { padding:25px; color:var(--fc-dark-muted); font-size:10px; line-height:1.5; text-align:center; }
+.fc-event-pass-details { display:flex; flex-direction:column; gap:8px; padding-top:13px; border-top:1px dashed oklch(.16 0 0 / .22); }
+.fc-event-pass-details > span { display:flex; align-items:flex-start; gap:7px; font-size:9px; line-height:1.5; }
+.fc-event-pass-details svg { flex:none; }
+.fc-event-pass-code { margin:13px 0 0; overflow-wrap:anywhere; color:var(--fc-dark-muted); font-size:7px; letter-spacing:.7px; }
+.fc-event-pass-disclaimer { margin:0; color:var(--fc-dark-muted); font-size:9px; line-height:1.55; }
+.fc-event-pass-dialog > a { display:flex; align-items:center; justify-content:center; gap:7px; }
+.fc-event-pass-dialog.fc-app { min-height:0; height:auto; align-content:start; }
+.fc-event-pass-dialog > button.absolute { position:absolute; top:14px; right:14px; width:32px; height:32px; margin:0; display:grid; place-items:center; }

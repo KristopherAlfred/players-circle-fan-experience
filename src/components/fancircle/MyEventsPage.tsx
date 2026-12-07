@@ -2,7 +2,9 @@ import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, CalendarCheck, Clock3, Compass, Info, TicketCheck, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { DISCOVERY_EVENTS, formatEventDate } from "@/lib/fancircle/eventDiscovery";
+import { DISCOVERY_EVENTS, formatEventDate, watchPartyDiscoveryEvent } from "@/lib/fancircle/eventDiscovery";
+import { anyWatchPartyById } from "@/lib/fancircle/teamMedia";
+import { PreviewEventPass } from "./PreviewEventPass";
 import { useFanCirclePreview } from "./PreviewContext";
 import { ReferenceEventCard } from "./ReferenceEventCard";
 import { EmptyState } from "./SocialControls";
@@ -11,7 +13,8 @@ export function MyEventsPage() {
   const p = useFanCirclePreview();
   const [tab, setTab] = useState<"going" | "waitlist">("going");
   const plans = Object.entries(p.eventRsvps).flatMap(([eventId, status]) => {
-    const event = DISCOVERY_EVENTS.find(item => item.id === eventId);
+    const party = anyWatchPartyById(eventId);
+    const event = DISCOVERY_EVENTS.find(item => item.id === eventId) ?? (party ? watchPartyDiscoveryEvent(party) : undefined);
     return event && status === tab ? [{ event, status }] : [];
   });
   const goingCount = Object.values(p.eventRsvps).filter(status => status === "going").length;
@@ -34,6 +37,7 @@ export function MyEventsPage() {
       {plans.map(({ event }) => <article className="fc-my-event-item" key={event.id}>
         <div className="fc-my-event-status"><span>{tab === "going" ? <TicketCheck size={13} /> : <Clock3 size={13} />}{tab === "going" ? "GOING · PREVIEW" : "WAITLIST · PREVIEW"}</span><small>{formatEventDate(event.date)}</small></div>
         <ReferenceEventCard event={event} />
+        {tab === "going" && <PreviewEventPass event={event} />}
         <Button variant="ghost" className="fc-my-event-cancel" onClick={() => { p.setEventRsvp(event.id, "none"); p.setNotice("Event plan removed from this preview session. No real RSVP was changed."); }}><X size={13} />Remove preview plan</Button>
       </article>)}
       {!plans.length && <EmptyState title={tab === "going" ? "No upcoming plans yet" : "Your waitlist is clear"} text={tab === "going" ? "Events you RSVP to in the preview will appear here for this session." : "Events you join a waitlist for in the preview will appear here."} />}

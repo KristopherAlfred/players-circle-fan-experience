@@ -21,7 +21,7 @@ import eaglesLogo from "@/assets/teams/team-philadelphia-eagles-logo.png.asset.j
 
 /**
  * Illustrative fan watch-party previews. Only the Cowboys entry uses the canonical
- * booking contract; the rest are display-only and never accept RSVPs or bookings.
+ * booking contract; other team entries support session-only registration previews without bookings.
  * Venue names are sample venues, not partners. Capacity numbers are illustrative.
  */
 export type WatchPartyPreview = { id: string; title: string; team: string; city: string; host: string; venue: string; image: string; logo: string; sound: string; reserved: number; rsvps: number; canonical: boolean };
