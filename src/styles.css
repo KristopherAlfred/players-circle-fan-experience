@@ -5079,3 +5079,38 @@ select option,
 .fc-reward-details p { margin:0 0 7px; }
 @media (hover:hover) { .fc-memory-card:hover,.fc-reward-card:hover { transform:translateY(-4px); border-color:rgba(255,255,255,.24); box-shadow:0 20px 36px rgba(0,0,0,.32),inset 0 1px rgba(255,255,255,.1); } .fc-memory-card:hover img { transform:scale(1.06); } }
 @media (prefers-reduced-motion:reduce) { .fc-memory-card,.fc-memory-photo img,.fc-reward-card { transition:none; } .fc-reward-details { animation:none; } }
+
+/* FanCircle My Events: shared going and waitlist preview plans */
+.fc-my-events-page { padding:18px 0 28px; }
+.fc-my-events-hero { position:relative; isolation:isolate; padding:24px 20px; border:1px solid var(--fc-glass-border-strong); border-radius:26px; background:radial-gradient(circle at 90% 0,rgba(199,31,50,.2),transparent 40%),linear-gradient(145deg,rgba(34,27,31,.94),rgba(8,8,10,.97)); box-shadow:0 22px 45px rgba(0,0,0,.3),inset 0 1px rgba(255,255,255,.09); overflow:hidden; }
+.fc-my-events-hero-icon { width:47px; height:47px; display:grid; place-items:center; margin-bottom:16px; border:1px solid rgba(255,255,255,.14); border-radius:16px; color:var(--fc-gold); background:linear-gradient(145deg,rgba(255,255,255,.09),rgba(255,255,255,.025)); box-shadow:inset 0 1px rgba(255,255,255,.09); }
+.fc-my-events-hero h1 { margin:6px 0 7px; font:800 31px/1 var(--font-display); letter-spacing:-1.3px; }
+.fc-my-events-hero > p:not(.fc-eyebrow) { margin:0; max-width:260px; color:var(--fc-muted); font-size:11px; line-height:1.55; }
+.fc-my-events-summary { display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-top:20px; }
+.fc-my-events-summary > span { display:flex; flex-direction:column; gap:4px; padding:11px 12px; border:1px solid rgba(255,255,255,.09); border-radius:15px; color:var(--fc-muted); background:rgba(255,255,255,.035); font-size:8px; }
+.fc-my-events-summary strong { color:var(--fc-ink); font:750 22px/1 var(--font-display); }
+.fc-my-events-notice { display:flex; align-items:flex-start; gap:7px; margin:13px 3px 17px; color:var(--fc-muted); font-size:9px; line-height:1.55; }
+.fc-my-events-notice svg { flex:none; margin-top:1px; color:var(--fc-gold); }
+.fc-my-events-tabs { display:grid; grid-template-columns:1fr 1fr; gap:7px; padding:5px; border:1px solid rgba(255,255,255,.09); border-radius:18px; background:rgba(255,255,255,.035); }
+.fc-my-events-tabs button { min-height:40px; display:flex; align-items:center; justify-content:center; gap:7px; border-radius:13px; color:var(--fc-muted); font-size:11px; }
+.fc-my-events-tabs button > span { min-width:18px; height:18px; display:grid; place-items:center; border-radius:99px; background:rgba(255,255,255,.07); font-size:8px; }
+.fc-my-events-tabs button.fc-active { color:var(--fc-ink); background:linear-gradient(145deg,rgba(255,255,255,.12),rgba(255,255,255,.055)); box-shadow:0 6px 16px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.1); }
+.fc-my-events-list { padding-top:18px; }
+.fc-my-event-item { position:relative; margin-bottom:18px; padding:12px; border:1px solid rgba(255,255,255,.11); border-radius:27px; background:rgba(255,255,255,.025); box-shadow:inset 0 1px rgba(255,255,255,.05); }
+.fc-my-event-item .fc-reference-grid { display:block; margin:0; padding:0; overflow:visible; }
+.fc-my-event-item .fc-reference-event { width:100%; min-width:0; }
+.fc-my-event-status { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:1px 3px 11px; }
+.fc-my-event-status > span { display:flex; align-items:center; gap:5px; color:var(--fc-gold); font-size:8px; letter-spacing:.7px; font-weight:700; }
+.fc-my-event-status > small { color:var(--fc-muted); font-size:8px; }
+.fc-my-event-cancel { width:100%; min-height:34px; display:flex; align-items:center; justify-content:center; gap:5px; color:var(--fc-muted); font-size:9px; }
+.fc-my-events-discover { width:100%; display:flex; justify-content:center; gap:7px; margin:14px 0; border-radius:15px; }
+.fc-my-events-history { display:flex; align-items:center; gap:11px; margin-top:18px; padding:14px; border:1px solid rgba(255,255,255,.1); border-radius:18px; color:var(--fc-gold); background:linear-gradient(145deg,rgba(255,255,255,.06),rgba(255,255,255,.02)); transition:transform .3s,border-color .3s,background .3s; }
+.fc-my-events-history > span { flex:1; display:flex; flex-direction:column; gap:4px; }
+.fc-my-events-history strong { color:var(--fc-ink); font-size:11px; }
+.fc-my-events-history small { color:var(--fc-muted); font-size:8px; line-height:1.4; }
+.fc-my-events-link { margin-top:9px; }
+.fc-my-events-link > span { flex:1; display:flex; flex-direction:column; gap:2px; }
+.fc-my-events-link small { color:var(--fc-muted); font-size:8px; font-weight:400; }
+.fc-watch-my-events { width:100%; display:flex; justify-content:center; gap:7px; margin-top:10px; border-radius:14px; }
+@media (hover:hover) { .fc-my-events-history:hover { transform:translateY(-3px); border-color:rgba(255,255,255,.22); background:rgba(255,255,255,.07); } }
+@media (prefers-reduced-motion:reduce) { .fc-my-events-history { transition:none; } }

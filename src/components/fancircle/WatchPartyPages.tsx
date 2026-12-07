@@ -142,13 +142,13 @@ export function WatchPartyOrganizerPage() {
 export function WatchPartyPage({ id }: { id: string }) {
   const p = useFanCirclePreview();
   const b = p.booking;
-  const [rsvp, setRsvp] = useState<"none" | "rsvp" | "waitlist">("none");
+  const rsvp: "going" | "waitlist" | "none" = Object.prototype.hasOwnProperty.call(p.eventRsvps, id) ? p.eventRsvps[id]! : "none";
   const [notified, setNotified] = useState(false);
   const [added, setAdded] = useState(false);
   const [following, setFollowing] = useState(false);
   const party = anyWatchPartyById(id);
   if (!party) return <EmptyState title="Watch party unavailable" text="No connected public event was found." />;
-  const base = party.canonical ? illustrativeCapacity(rsvp === "rsvp") : { reserved: party.reserved, rsvps: party.rsvps, available: party.reserved - party.rsvps };
+  const base = party.canonical ? illustrativeCapacity(rsvp === "going") : { reserved: party.reserved, rsvps: party.rsvps, available: party.reserved - party.rsvps };
   const capacity = base;
   const canRsvp = party.canonical && acceptsRsvp(b);
   const shareTitle = party.title;
@@ -186,8 +186,9 @@ export function WatchPartyPage({ id }: { id: string }) {
       </div>
       <div className="fc-watch-primary-actions">
         <Button className="fc-watch-notify" aria-pressed={notified} onClick={() => { setNotified(!notified); p.setNotice(notified ? "Confirmation notification preview turned off." : "Confirmation notification selected for this preview only. No subscription was created."); }}><Bell size={19} />{notified ? "Notification Selected · Preview" : "Notify Me When Confirmed"}</Button>
-        <Button className="fc-watch-rsvp" disabled={!canRsvp} onClick={() => { setRsvp("rsvp"); p.setNotice("RSVP design state only. No attendance or ticket was created."); }}><Check size={18} />{rsvp === "rsvp" ? "RSVP Preview Selected" : canRsvp ? "RSVP · Preview" : "RSVP (Available after confirmation)"}</Button>
-        {(canRsvp || rsvp !== "none") && <div className="fc-watch-rsvp-tools"><Button variant="ghost" disabled={!canRsvp} onClick={() => { setRsvp("waitlist"); p.setNotice("Waitlist design state only. No queue position was reserved."); }}>{rsvp === "waitlist" ? "Waitlist preview selected" : "Waitlist · preview"}</Button>{rsvp !== "none" && <Button variant="ghost" onClick={() => setRsvp("none")}><X size={14} />Cancel attendance preview</Button>}</div>}
+        <Button className="fc-watch-rsvp" disabled={!canRsvp} onClick={() => { p.setEventRsvp(id, "going"); p.setNotice("Added to My Events for this preview only. No attendance or ticket was created."); }}><Check size={18} />{rsvp === "going" ? "Going · Preview Selected" : canRsvp ? "RSVP · Preview" : "RSVP (Available after confirmation)"}</Button>
+        {(canRsvp || rsvp !== "none") && <div className="fc-watch-rsvp-tools"><Button variant="ghost" disabled={!canRsvp} onClick={() => { p.setEventRsvp(id, "waitlist"); p.setNotice("Waitlist design state only. No queue position was reserved."); }}>{rsvp === "waitlist" ? "Waitlist preview selected" : "Waitlist · preview"}</Button>{rsvp !== "none" && <Button variant="ghost" onClick={() => p.setEventRsvp(id, "none")}><X size={14} />Cancel attendance preview</Button>}</div>}
+        {rsvp !== "none" && <Button variant="outline" asChild className="fc-watch-my-events"><Link to="/my-events"><CalendarDays size={16} />View in My Events<ArrowRight size={15} /></Link></Button>}
       </div>
       <div className="fc-watch-event-actions">
         <ShareButton title={shareTitle} path={sharePath} label="Share Event" />

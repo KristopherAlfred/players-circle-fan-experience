@@ -3,6 +3,8 @@ import { PREVIEW_BOOKING, PREVIEW_FAN } from "@/lib/fancircle/previewFixtures";
 import type { MembershipState, PreviewBooking } from "@/lib/fancircle/contracts";
 import type { TeamCommunity } from "@/lib/fancircle/teamContent";
 
+export type EventRsvpStatus = "going" | "waitlist";
+
 function usePreviewState() {
   const [followed, setFollowed] = useState<string[]>([]);
   const [followedTeams, setFollowedTeams] = useState<string[]>([]);
@@ -13,8 +15,13 @@ function usePreviewState() {
   const [membership, setMembership] = useState<MembershipState>("visitor");
   const [notice, setNotice] = useState("");
   const [createdCircles, setCreatedCircles] = useState<TeamCommunity[]>([]);
+  const [eventRsvps, setEventRsvps] = useState<Record<string, EventRsvpStatus>>({});
   const toggle = (values: string[], id: string) => values.includes(id) ? values.filter(v => v !== id) : [...values, id];
-  return { followed, followedTeams, joined, profile, setProfile, watchPartyCity, setWatchPartyCity, booking, setBooking, membership, setMembership, notice, setNotice, createdCircles, setCreatedCircles,
+  const setEventRsvp = (id: string, status: EventRsvpStatus | "none") => setEventRsvps(current => {
+    if (status === "none") { const next = { ...current }; delete next[id]; return next; }
+    return { ...current, [id]: status };
+  });
+  return { followed, followedTeams, joined, profile, setProfile, watchPartyCity, setWatchPartyCity, booking, setBooking, membership, setMembership, notice, setNotice, createdCircles, setCreatedCircles, eventRsvps, setEventRsvp,
     toggleTeamFollow: (id: string) => setFollowedTeams(v => toggle(v, id)),
     toggleFollow: (id: string) => setFollowed(v => toggle(v, id)), toggleJoin: (id: string) => setJoined(v => toggle(v, id)) };
 }

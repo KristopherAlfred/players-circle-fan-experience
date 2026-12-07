@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { CalendarDays, Crown, MapPin, Search, SlidersHorizontal, Users, Utensils, ArrowUpRight } from "lucide-react";
+import { CalendarCheck, CalendarDays, Crown, MapPin, Search, SlidersHorizontal, Users, Utensils, ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { COMMUNITY_MEDIA } from "@/lib/playersTvCommunity";
 import { DISCOVERY_EVENTS, findDiscoveryEvents } from "@/lib/fancircle/eventDiscovery";
@@ -10,7 +10,7 @@ import { TEAM_PROFILES } from "@/lib/fancircle/teamCatalog";
 import { HomeSocialFeed } from "./HomeSocialFeed";
 import { useFanCirclePreview } from "./PreviewContext";
 export { ReferenceEventCard } from "./ReferenceEventCard";
-const shortcuts = [{ title: "Events", to: "/discover", icon: CalendarDays }, { title: "Communities", to: "/circles", icon: Users }, { title: "Restaurants", to: "/watch-parties/new", icon: Utensils }, { title: "Players Circle", to: "/player-circle", icon: Crown }] as const;
+const shortcuts = [{ title: "My Events", to: "/my-events", icon: CalendarCheck }, { title: "Communities", to: "/circles", icon: Users }, { title: "Restaurants", to: "/watch-parties/new", icon: Utensils }, { title: "Players Circle", to: "/player-circle", icon: Crown }] as const;
 const HOME_WATCH_PARTY_CITIES = [...new Set(DISCOVERY_EVENTS.filter(event => event.kind === "community").map(event => event.city))].sort();
 export function FanCircleHome() {
   const [query, setQuery] = useState("");

@@ -69,6 +69,12 @@ Connected Discover event discovery:
 - [x] Verify Calendar/Explore, premium unlock, sample-data labels, mobile/desktop layout and all 80 tests; frontend only, not published
 - [ ] Validate live Google Maps rendering on an authorized preview origin; sandbox Maps testing is unsupported
 
+My Events:
+- [x] Add dedicated Going and Waitlist destination linked from Home and Profile
+- [x] Share RSVP state between event details and My Events across navigation
+- [x] Keep registrations session-only previews; no tickets, attendance or reservations
+- [x] Test RSVP updates, empty states and mobile/desktop navigation; not published
+
 Profile event collection and rewards:
 - [x] Add past-event memory cards using canonical event IDs and premium destinations
 - [x] Add creative collectible milestones at 1, 3, 5 and 10 verified events

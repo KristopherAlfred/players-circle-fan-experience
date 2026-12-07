@@ -47,6 +47,20 @@ describe("Independent fan actions", () => {
     expect(result.current.membership).toBe("visitor");
     expect(result.current.booking.status).toBe("draft");
   });
+  it("keeps an RSVP in My Events across navigation without granting membership", () => {
+    const { result } = renderHook(useFanCirclePreview, { wrapper: FanCirclePreviewProvider });
+    act(() => result.current.setEventRsvp("preview-cowboys-watch-party", "going"));
+    expect(result.current.eventRsvps["preview-cowboys-watch-party"]).toBe("going");
+    expect(result.current.membership).toBe("visitor");
+    act(() => result.current.setEventRsvp("preview-cowboys-watch-party", "waitlist"));
+    expect(result.current.eventRsvps["preview-cowboys-watch-party"]).toBe("waitlist");
+  });
+  it("removes a cancelled preview plan from My Events", () => {
+    const { result } = renderHook(useFanCirclePreview, { wrapper: FanCirclePreviewProvider });
+    act(() => result.current.setEventRsvp("preview-cowboys-watch-party", "going"));
+    act(() => result.current.setEventRsvp("preview-cowboys-watch-party", "none"));
+    expect(result.current.eventRsvps).toEqual({});
+  });
   it("uses the same joined state when joining and leaving any circle", () => {
     const { result } = renderHook(useFanCirclePreview, { wrapper: FanCirclePreviewProvider });
     act(() => result.current.toggleJoin("fan-circle-team-new-orleans-pelicans"));
