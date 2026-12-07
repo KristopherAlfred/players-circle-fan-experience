@@ -76,7 +76,7 @@ export function HomeSocialFeed() {
     <div className="fc-rail-heading"><h2>For You</h2><button type="button" className="fc-feed-personalize" onClick={openInterests}><SlidersHorizontal size={12} />{picked.length ? "Edit interests" : "Personalize"}</button></div>
     {!!picked.length && <div className="fc-feed-picks" aria-label="Your sports">{picked.map(s => <span key={s.id}>{s.icon} {s.label}</span>)}<span className="fc-feed-picks-more">+ new finds</span></div>}
     {items.map(item => <div className="fc-feed-item" key={item.key}>{item.node}</div>)}
-    <p className="fc-demo-note">Sample posts, venues and event dates · scores and highlights are real · not real accounts or bookings</p>
+    <p className="fc-demo-note">Sample posts, venues, event dates, reaction counts and comments · scores and highlights are real · not real accounts or bookings</p>
   </section>;
 }
 

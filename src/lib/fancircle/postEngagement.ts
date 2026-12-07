@@ -1,5 +1,5 @@
 // Session-only likes, saves and comments for feed posts. Nothing is stored or sent anywhere until the company backend is connected,
-// so no totals from other fans are ever shown: only this fan's own reactions.
+// so this holds only this fan's own reactions; the totals shown beside them are labelled samples from sampleEngagement.ts (owner request).
 export type PostComment = { id: string; text: string };
 type State = { liked: Record<string, true>; saved: Record<string, true>; comments: Record<string, PostComment[]> };
 

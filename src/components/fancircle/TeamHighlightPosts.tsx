@@ -5,7 +5,7 @@ import { FeedVideo } from "./FeedVideo";
 import { PostActions } from "./PostEngagement";
 import { loadGame, type Highlight, type ScoreLeague } from "@/lib/fancircle/scores";
 import { loadLeagueHighlights, loadTopicClips, pickStandout, standoutClips } from "@/lib/fancircle/highlightFeed";
-import { viralFirst, type SportOption } from "@/lib/fancircle/fanInterests";
+import { freshViral, viralFirst, type SportOption } from "@/lib/fancircle/fanInterests";
 import { shuffled } from "@/lib/fancircle/shuffle";
 import { latestFinal, loadTeamSchedule, scheduleLeague } from "@/lib/fancircle/teamSchedule";
 import { TEAM_PROFILES, teamById, type TeamProfile } from "@/lib/fancircle/teamCatalog";
@@ -16,7 +16,7 @@ export type HighlightPost = { key: string; name: string; abbr: string; logo?: st
 type Choose = (clips: Highlight[]) => Highlight | undefined;
 /** A different one of a game's best clips on each visit. */
 const anyStandout: Choose = clips => { const best = standoutClips(clips, 3); return best[Math.floor(Math.random() * best.length)]; };
-const FRESH_POOL = 28, FRESH_SHOWN = 16;
+const FRESH_POOL = 44, FRESH_SHOWN = 28;
 
 async function standoutFor(team: TeamProfile, choose: Choose = pickStandout): Promise<HighlightPost | null> {
   const league = scheduleLeague(team.sourceUrl);
@@ -91,7 +91,7 @@ export function useFeedHighlights(teamIds: string[], mine: ScoreLeague[], extra:
       if (!alive) return;
       // The fan's teams lead; the rest is a fresh draw from the pool on every visit, shown most talked-about first.
       const teamPosts = team.filter((x): x is HighlightPost => x !== null);
-      const own = unique([...teamPosts, ...viralFirst(shuffled([...league, ...clips]).slice(0, FRESH_SHOWN + 4))]);
+      const own = unique([...teamPosts, ...viralFirst(freshViral([...league, ...clips], FRESH_SHOWN))]);
       const ownKeys = new Set(own.map(p => p.key));
       setPosts({ mine: own, extra: shuffled(unique(other).filter(p => !ownKeys.has(p.key))).slice(0, 6) });
     });

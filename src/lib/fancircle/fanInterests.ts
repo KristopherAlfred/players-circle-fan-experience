@@ -1,6 +1,7 @@
 // What a fan told FanCircle they like (sports, kinds of events, city). Kept on this device only until company accounts are connected;
 // it shapes the feed and never grants access to anything.
 import { useEffect, useState } from "react";
+import { shuffled } from "./shuffle";
 import type { DiscoveryEvent } from "./eventDiscovery";
 import { SCORE_FEEDS, type ScoreGame, type ScoreLeague } from "./scores";
 
@@ -59,6 +60,12 @@ export function eventFits(i: FanInterests, event: DiscoveryEvent): boolean {
 
 export const wantsRestaurants = (i: FanInterests) => !i.events.length || i.events.includes("restaurants") || i.events.includes("watch-parties");
 
+/** The posts for one visit: the most talked-about half is always in, the rest is a different draw each time (`pick` shuffles). */
+export function freshViral<T extends { buzz?: number }>(posts: T[], shown: number, pick: (list: T[]) => T[] = shuffled): T[] {
+  const ranked = [...posts].sort((a, b) => (b.buzz ?? -1) - (a.buzz ?? -1));
+  const sure = Math.ceil(shown / 2);
+  return [...ranked.slice(0, sure), ...pick(ranked.slice(sure)).slice(0, shown - sure)];
+}
 /** One card after every `every` videos; never two cards in a row, none after the last video, and no card repeats. */
 export function cardEvery<T>(videos: T[], cards: T[], every = 6): T[] {
   const out: T[] = [];

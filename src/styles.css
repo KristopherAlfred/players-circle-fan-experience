@@ -5610,3 +5610,5 @@ select option,
 /* Sponsored cards in the feed grow to show the whole card instead of cropping its last lines. */
 .fc-app .fc-feed-event > .fc-sponsored-reference { aspect-ratio: auto; height: auto; }
 .fc-app .fc-feed-event > .fc-sponsored-reference > .ce-poster { aspect-ratio: auto; height: auto; min-height: 199px; }
+.fc-comment-initial { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; font-size: 12px; font-weight: 700; color: #fff; background: linear-gradient(135deg, rgb(255 255 255 / .22), rgb(255 255 255 / .06)); border: 1px solid rgb(255 255 255 / .18); }
+.fc-app :is(.fc-post-engage, .fc-reel-actions) button span { font-variant-numeric: tabular-nums; }
