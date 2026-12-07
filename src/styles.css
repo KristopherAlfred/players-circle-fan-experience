@@ -5421,12 +5421,12 @@ select option,
 /* Comments sheet */
 .fc-comments { position: absolute; inset: 0; z-index: 210; display: flex; align-items: flex-end; }
 .fc-app .fc-comments > button.fc-comments-backdrop { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; border-radius: 0; background: rgb(0 0 0 / .5); background-image: none; box-shadow: none; backdrop-filter: blur(3px); cursor: default; animation: fc-comments-fade .25s ease both; }
-.fc-comments > section { position: relative; width: 100%; max-height: 68%; display: flex; flex-direction: column; gap: 10px; padding: 14px 16px calc(16px + env(safe-area-inset-bottom)); border-radius: 26px 26px 0 0; border: 1px solid oklch(1 0 0 / .16); border-bottom: 0; background: linear-gradient(170deg, oklch(.24 .01 20 / .92), oklch(.13 .005 20 / .96)); color: #fff; box-shadow: inset 0 1px 0 oklch(1 0 0 / .2), 0 -24px 60px -20px #000; backdrop-filter: blur(26px) saturate(150%); animation: fc-comments-up .34s cubic-bezier(.2,.8,.2,1) both; }
+.fc-comments > section { position: relative; width: 100%; max-height: 72%; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 14px 16px calc(16px + env(safe-area-inset-bottom)); border-radius: 26px 26px 0 0; border: 1px solid oklch(1 0 0 / .16); border-bottom: 0; background: linear-gradient(170deg, oklch(.24 .01 20 / .92), oklch(.13 .005 20 / .96)); color: #fff; box-shadow: inset 0 1px 0 oklch(1 0 0 / .2), 0 -24px 60px -20px #000; backdrop-filter: blur(26px) saturate(150%); animation: fc-comments-up .34s cubic-bezier(.2,.8,.2,1) both; }
 @keyframes fc-comments-up { from { transform: translateY(100%); } to { transform: none; } }
 @keyframes fc-comments-fade { from { opacity: 0; } to { opacity: 1; } }
 .fc-comments header { display: flex; align-items: center; justify-content: space-between; } .fc-comments header strong { font-size: 14px; }
 .fc-app .fc-comments header button { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border-radius: 50%; border: 1px solid oklch(1 0 0 / .18); background: oklch(1 0 0 / .08); color: #fff; box-shadow: none; cursor: pointer; }
-.fc-comments ul { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; overflow-y: auto; min-height: 0; }
+.fc-comments ul { flex: 1 1 auto; display: grid; align-content: start; gap: 12px; margin: 0; padding: 2px 4px 2px 0; list-style: none; overflow-y: auto; min-height: 0; overscroll-behavior: contain; touch-action: pan-y; scrollbar-width: thin; scrollbar-color: oklch(1 0 0 / .25) transparent; outline: none; }
 .fc-comments li { display: flex; gap: 10px; align-items: flex-start; animation: fc-comments-fade .3s ease both; }
 .fc-comments :is(li, form) > img { width: 30px; height: 30px; flex-shrink: 0; border-radius: 50%; object-fit: cover; }
 .fc-comments li strong { font-size: 11px; } .fc-comments li p { margin: 2px 0 0; font-size: 12px; line-height: 1.45; overflow-wrap: anywhere; color: rgb(255 255 255 / .88); }
@@ -5673,3 +5673,5 @@ select option,
   .fc-app .fc-pcx-follow:hover { transform: translateY(-2px); }
 }
 @media (prefers-reduced-motion: reduce) { .fc-pcx-events { animation: none; } .fc-pcx :is(a, button) { transition: none; } }
+/* The page behind an open comments sheet stays put, so a swipe on the sheet only moves the comments. */
+.fc-app:has(.fc-comments) .fc-layout { overflow: hidden; }

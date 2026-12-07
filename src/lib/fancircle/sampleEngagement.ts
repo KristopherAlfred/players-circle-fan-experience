@@ -31,13 +31,16 @@ const LINES = [
   "Best game of the season so far", "How did he even pull that off 😮", "We were there, the place was shaking", "Put this in the hall of fame",
   "Refs let them play and it was beautiful", "Watch party next week, who's in?", "I still can't believe that ending", "This is why I love this sport",
   "Rivals in the comments real quiet 👀", "Goosebumps every single time", "Running it back at our watch party", "Somebody check on the other team 😂",
+  "Watched this live and screamed so loud my neighbors knocked", "That's a grown man play right there", "Tell me you saw the replay angle 😳", "Sending this to my whole group chat",
+  "MVP talk starts now", "The broadcast call made it even better", "Been a fan since day one, this is the year", "Defense had no answer all night",
+  "Who else had this game on at the bar?", "Coaching staff deserves a raise", "I need this on a poster", "Unreal energy in that building", "We are so back 🙌", "Instant classic, no debate",
 ];
 /** A few sample comments for a post, the same ones on every visit. */
-export function sampleComments(postId: string, count = 5): SampleComment[] {
+export function sampleComments(postId: string, count = 18): SampleComment[] {
   const h = hash(postId);
   return Array.from({ length: Math.min(count, LINES.length) }, (_, i) => ({
     id: `sample-${postId}-${i}`,
     name: NAMES[(h + i * 5) % NAMES.length] ?? "Fan",
-    text: LINES[(h + i * 7) % LINES.length] ?? "",
+    text: LINES[(h + i * 7) % LINES.length] ?? "", // 7 shares no factor with the 30 lines, so none repeats
   }));
 }

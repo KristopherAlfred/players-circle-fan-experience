@@ -52,13 +52,15 @@ function CommentsSheet({ target, onClose }: { target: PostTarget; onClose: () =>
   const [text, setText] = useState("");
   const list = useRef<HTMLUListElement>(null);
   useEffect(() => { const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { e.stopPropagation(); onClose(); } }; window.addEventListener("keydown", onKey, true); return () => window.removeEventListener("keydown", onKey, true); }, [onClose]);
-  useEffect(() => { list.current?.scrollTo({ top: list.current.scrollHeight }); }, [comments.length]);
+  // Opens at the first comment so the fan can read down; only jumps to the end when they post their own.
+  const mineBefore = useRef(comments.length);
+  useEffect(() => { if (comments.length > mineBefore.current) list.current?.scrollTo({ top: list.current.scrollHeight, behavior: "smooth" }); mineBefore.current = comments.length; }, [comments.length]);
   const submit = (e: FormEvent) => { e.preventDefault(); if (addComment(target.id, text)) setText(""); };
   return <div className="fc-comments" role="dialog" aria-modal="true" aria-label="Comments">
     <button type="button" className="fc-comments-backdrop" aria-label="Close comments" onClick={onClose} />
     <section>
       <header><strong>Comments · {compactCount(total)}</strong><button type="button" aria-label="Close comments" onClick={onClose}><X size={16} /></button></header>
-      <ul ref={list}>
+      <ul ref={list} tabIndex={0} aria-label="Comments list">
         {samples.map(c => <li key={c.id}><span className="fc-comment-initial" aria-hidden="true">{c.name.charAt(0)}</span><div><strong>{c.name}</strong><p>{c.text}</p></div></li>)}
         {comments.map(c => <li key={c.id}><img src={p.profile.avatar} alt="" /><div><strong>{p.profile.name}</strong><p>{c.text}</p></div></li>)}
       </ul>

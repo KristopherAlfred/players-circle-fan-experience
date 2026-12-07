@@ -21,8 +21,8 @@ it("shortens large counts", () => {
 
 it("gives each post a few different sample comments", () => {
   const comments = sampleComments("post-1");
-  expect(comments).toHaveLength(5);
-  expect(new Set(comments.map(c => c.text)).size).toBe(5);
+  expect(comments).toHaveLength(18);
+  expect(new Set(comments.map(c => c.text)).size).toBe(18);
   expect(sampleComments("post-1")).toEqual(comments);
 });
 
