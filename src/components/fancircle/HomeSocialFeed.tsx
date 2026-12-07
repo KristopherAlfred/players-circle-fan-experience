@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { SAMPLE_FAN_POSTS, SAMPLE_RESTAURANTS } from "@/lib/fancircle/watchParties";
 import { postsForTeamIds, type SocialPostPreview } from "@/lib/fancircle/teamMedia";
 import { useFanCirclePreview } from "./PreviewContext";
+import { FeedVideo } from "./FeedVideo";
 import { HighlightPostCard, useHighlightPosts } from "./TeamHighlightPosts";
 
 /** Social-style home feed. All posts, restaurants and reactions are illustrative samples. */
@@ -32,7 +33,7 @@ export function SocialPost({ post }: { post: SocialPostPreview }) {
   return <article className="fc-social-post">
       <header><span className="fc-social-avatar">{post.author.charAt(0)}</span><div><strong>{post.author}</strong><small><MapPin size={10} />{post.place}</small></div></header>
       <div className="fc-social-media">{post.media.kind === "video"
-        ? <><video src={post.media.src} poster={post.media.poster} muted loop playsInline autoPlay preload="metadata" aria-label={post.caption} /><span className="fc-social-clip"><Play size={10} fill="currentColor" />Clip</span></>
+        ? <><FeedVideo src={post.media.src} poster={post.media.poster} label={post.caption} /><span className="fc-social-clip"><Play size={10} fill="currentColor" />Clip</span></>
         : <img src={post.media.src} alt={post.caption} loading="lazy" />}</div>
       <div className="fc-social-actions">
         <Button variant="ghost" size="icon" aria-pressed={!!liked[post.id]} aria-label="Like" onClick={() => setLiked(s => ({ ...s, [post.id]: !s[post.id] }))}><Heart fill={liked[post.id] ? "currentColor" : "none"} /></Button>

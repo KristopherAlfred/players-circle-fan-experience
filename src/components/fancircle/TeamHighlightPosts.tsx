@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, Play } from "lucide-react";
+import { FeedVideo } from "./FeedVideo";
 import { loadGame, type Highlight, type ScoreLeague } from "@/lib/fancircle/scores";
 import { loadLeagueHighlights } from "@/lib/fancircle/highlightFeed";
 import { latestFinal, loadTeamSchedule, scheduleLeague } from "@/lib/fancircle/teamSchedule";
@@ -55,41 +56,15 @@ export function TeamHighlightPosts({ teamIds }: { teamIds: string[] }) {
 
 export function HighlightPostCard({ post }: { post: HighlightPost }) {
   const { highlight } = post;
-  const [playing, setPlaying] = useState(false);
-  const media = useRef<HTMLDivElement>(null);
-  const place = useRef(0);
-  const full = useRef(false);
-  const video = useRef<HTMLVideoElement>(null);
-  const scroller = () => media.current?.closest<HTMLElement>(".fc-layout") ?? null;
-  // Hold the fan's place: starting, finishing or leaving full screen (phones leave it by themselves when a clip ends) must never move the feed.
-  const remember = () => { if (!full.current) place.current = scroller()?.scrollTop ?? 0; };
-  const restore = () => {
-    const el = scroller(); const top = place.current; if (!el) return;
-    const put = () => { if (Math.abs(el.scrollTop - top) > 1) el.scrollTop = top; };
-    put(); requestAnimationFrame(put); window.setTimeout(put, 350);
-  };
-  useEffect(() => {
-    if (!playing) return;
-    const el = scroller(); const v = video.current;
-    const enter = () => { full.current = true; };
-    const leave = () => { restore(); window.setTimeout(() => { full.current = false; }, 400); };
-    const onFullscreen = () => { if (document.fullscreenElement) enter(); else if (full.current) leave(); };
-    el?.addEventListener("scroll", remember, { passive: true });
-    document.addEventListener("fullscreenchange", onFullscreen);
-    v?.addEventListener("webkitbeginfullscreen", enter);
-    v?.addEventListener("webkitendfullscreen", leave);
-    return () => { el?.removeEventListener("scroll", remember); document.removeEventListener("fullscreenchange", onFullscreen); v?.removeEventListener("webkitbeginfullscreen", enter); v?.removeEventListener("webkitendfullscreen", leave); };
-  }, [playing]);
-  const play = () => { if (highlight.video) { remember(); setPlaying(true); } else if (highlight.link) window.open(highlight.link, "_blank", "noopener"); };
   const logo = post.logo ? <img src={post.logo} alt="" /> : <span>{post.abbr}</span>;
   return <article className="fc-social-post fc-highlight-post">
     <header>
       {post.teamId ? <Link to="/teams/$id" params={{ id: post.teamId }} className="fc-highlight-logo" aria-label={`${post.name} team page`}>{logo}</Link> : <span className="fc-highlight-logo">{logo}</span>}
       <div><strong>{post.name}</strong><small>Game highlight · {post.detail}</small></div>
     </header>
-    <div className="fc-highlight-media" ref={media}>{playing && highlight.video
-      ? <video ref={video} src={highlight.video} poster={highlight.thumb} controls autoPlay playsInline preload="metadata" onEnded={restore} />
-      : <button type="button" onClick={play} aria-label={`Play highlight: ${highlight.title}`}>{highlight.thumb && <img src={highlight.thumb} alt="" loading="lazy" />}<span className="fc-highlight-play"><Play size={20} fill="currentColor" /></span></button>}</div>
+    <div className="fc-highlight-media">{highlight.video
+      ? <FeedVideo src={highlight.video} {...(highlight.thumb ? { poster: highlight.thumb } : {})} label={highlight.title} />
+      : <button type="button" onClick={() => highlight.link && window.open(highlight.link, "_blank", "noopener")} aria-label={`Open highlight: ${highlight.title}`}>{highlight.thumb && <img src={highlight.thumb} alt="" loading="lazy" />}<span className="fc-highlight-play"><Play size={20} fill="currentColor" /></span></button>}</div>
     <p><strong>{post.name}</strong> {highlight.title}</p>
     <Link to="/games/$league/$id" params={{ league: post.league, id: post.gameId }} className="fc-social-cta">More highlights from this game <ArrowUpRight size={12} /></Link>
   </article>;

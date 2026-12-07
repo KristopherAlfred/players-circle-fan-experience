@@ -5366,3 +5366,10 @@ select option,
 .fc-app .fc-header .fc-header-back svg { width: 17px; height: 17px; color: inherit; }
 .fc-app .fc-header .fc-header-back:active { scale: .94; }
 @media (hover: hover) { .fc-app .fc-header .fc-header-back:hover { background: oklch(1 0 0 / .16); border-color: oklch(1 0 0 / .32); } }
+
+/* Feed videos play by themselves while on screen; tap toggles sound */
+.fc-feed-video { position: absolute; inset: 0; background: #000; }
+.fc-feed-video > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+.fc-feed-video > button { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.fc-feed-video-sound { position: absolute; right: 10px; bottom: 10px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 999px; color: #fff; background: rgb(0 0 0 / .5); border: 1px solid rgb(255 255 255 / .25); backdrop-filter: blur(12px); transition: scale .25s ease, background .25s ease; }
+@media (hover: hover) { .fc-feed-video > button:hover .fc-feed-video-sound { scale: 1.08; background: rgb(0 0 0 / .7); } }

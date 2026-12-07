@@ -66,3 +66,4 @@ use the editor.
 
 - The landing background player is a muted, looping, decorative sibling of the phone app, independent from the cinematic Enter intro; pause for hidden tabs/reduced motion and retain a poster fallback. Why: full-screen motion stays behind scrolling glass content without interfering with gesture-started intro playback.
 - FanCircleShell shows a header back button on every non-tab path in place of the profile avatar; it steps back through in-app history and falls back to /feed when the page was opened directly. Why: one shared back control instead of per-page ones.
+- Feed videos render through `FeedVideo`, whose shared in-view manager plays only the most centered on-screen video; never add autoPlay or native controls to a feed video. Why: one Instagram-style scroll-to-play behaviour with a single playing video and no scroll jumps.
