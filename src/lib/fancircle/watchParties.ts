@@ -111,8 +111,8 @@ export const SAMPLE_RESTAURANTS = [
 
 /** Sample social posts. Authors and captions are illustrative, not real users. */
 export const SAMPLE_FAN_POSTS = [
-  { id: "p1", author: "Cowboys Fans in Chicago", place: "Sample sports bar · Chicago", caption: "The whole room when that fourth-quarter touchdown hit 🔥", media: { kind: "video" as const, src: landingMotion.url, poster: landingPoster.url }, partyId: PREVIEW_BOOKING.eventId },
-  { id: "p2", author: "Bulls Nation Chicago", place: "Sample venue · The Loop", caption: "Buzzer beater energy. Last week's watch party was unreal.", media: { kind: "image" as const, src: bulls.url }, partyId: "preview-bulls-loop" },
+  { id: "p1", teamId: "team-dallas-cowboys", author: "Cowboys Fans in Chicago", place: "Sample sports bar · Chicago", caption: "The whole room when that fourth-quarter touchdown hit 🔥", media: { kind: "video" as const, src: landingMotion.url, poster: landingPoster.url }, partyId: PREVIEW_BOOKING.eventId },
+  { id: "p2", teamId: "team-chicago-bulls", author: "Bulls Nation Chicago", place: "Sample venue · The Loop", caption: "Buzzer beater energy. Last week's watch party was unreal.", media: { kind: "image" as const, src: bulls.url }, partyId: "preview-bulls-loop" },
   { id: "p3", author: "The Corner Tap", place: "Sample restaurant", caption: "Fans losing it in booth 4 during overtime 😂", media: { kind: "image" as const, src: reaction.url }, partyId: undefined },
-  { id: "p4", author: "Chiefs Kingdom KC", place: "Sample rooftop · Kansas City", caption: "Rooftop sunsets + Chiefs football. Next one is already filling up.", media: { kind: "image" as const, src: chiefs.url }, partyId: "preview-chiefs-rooftop" },
+  { id: "p4", teamId: "team-kansas-city-chiefs", author: "Chiefs Kingdom KC", place: "Sample rooftop · Kansas City", caption: "Rooftop sunsets + Chiefs football. Next one is already filling up.", media: { kind: "image" as const, src: chiefs.url }, partyId: "preview-chiefs-rooftop" },
 ];

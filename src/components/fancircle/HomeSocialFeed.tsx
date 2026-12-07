@@ -6,6 +6,7 @@ import { SAMPLE_FAN_POSTS, SAMPLE_RESTAURANTS } from "@/lib/fancircle/watchParti
 import { postsForTeamIds, type SocialPostPreview } from "@/lib/fancircle/teamMedia";
 import { useFanCirclePreview } from "./PreviewContext";
 import { FeedVideo } from "./FeedVideo";
+import { teamById } from "@/lib/fancircle/teamCatalog";
 import { HighlightPostCard, useHighlightPosts } from "./TeamHighlightPosts";
 
 /** Social-style home feed. All posts, restaurants and reactions are illustrative samples. */
@@ -30,8 +31,9 @@ export function SocialPost({ post }: { post: SocialPostPreview }) {
   const p = useFanCirclePreview();
   const [liked, setLiked] = useState<Record<string, boolean>>({});
   const [saved, setSaved] = useState<Record<string, boolean>>({});
+  const logo = post.teamId ? teamById(post.teamId)?.logo : undefined;
   return <article className="fc-social-post">
-      <header><span className="fc-social-avatar">{post.author.charAt(0)}</span><div><strong>{post.author}</strong><small><MapPin size={10} />{post.place}</small></div></header>
+      <header>{logo ? <span className="fc-social-avatar fc-social-avatar-logo"><img src={logo} alt="" loading="lazy" /></span> : <span className="fc-social-avatar">{post.author.charAt(0)}</span>}<div><strong>{post.author}</strong><small><MapPin size={10} />{post.place}</small></div></header>
       <div className="fc-social-media">{post.media.kind === "video"
         ? <><FeedVideo src={post.media.src} poster={post.media.poster} label={post.caption} /><span className="fc-social-clip"><Play size={10} fill="currentColor" />Clip</span></>
         : <img src={post.media.src} alt={post.caption} loading="lazy" />}</div>
