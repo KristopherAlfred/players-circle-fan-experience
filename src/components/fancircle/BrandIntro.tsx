@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { SkipForward } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import fanLogo from "@/assets/fancircle/fancircle-logo.png.asset.json";
@@ -15,16 +15,18 @@ const artwork = {
 /** Animate slices of the official raster, never recreate its type or red artwork. */
 export function BrandIntro({ brand = "fan", onComplete }: { brand?: "fan" | "players"; onComplete: () => void }) {
   const logo = artwork[brand];
+  const completeRef = useRef(onComplete);
+  completeRef.current = onComplete;
   const [ready, setReady] = useState(false);
   const [reduced, setReduced] = useState(false);
   useEffect(() => {
     const image = new Image();
     image.onload = () => setReady(true);
-    image.onerror = onComplete;
+    image.onerror = () => completeRef.current();
     image.src = logo.url;
     if (image.complete && image.naturalWidth > 0) setReady(true);
     return () => { image.onload = null; image.onerror = null; };
-  }, [logo.url, onComplete]);
+  }, [logo.url]);
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
     const sync = () => setReduced(media.matches);
@@ -33,12 +35,14 @@ export function BrandIntro({ brand = "fan", onComplete }: { brand?: "fan" | "pla
   }, []);
   useEffect(() => {
     if (!ready) return;
-    const timeout = window.setTimeout(onComplete, reduced ? 650 : 2800);
+    const timeout = window.setTimeout(() => completeRef.current(), reduced ? 650 : 2800);
     return () => window.clearTimeout(timeout);
-  }, [ready, reduced, onComplete]);
+  }, [ready, reduced]);
   return <div className={`brand-intro brand-intro-${brand}${ready ? " brand-intro-running" : ""}${reduced ? " brand-intro-reduced" : ""}`} role="region" aria-label={`${logo.name} intro`}>
     <div className="brand-intro-scene" aria-hidden="true">
-      <div className="brand-intro-trail"><i /><i /><i /></div>
+      <div className="brand-intro-trail"><i /></div>
+      <div className="brand-intro-ghost brand-intro-ghost-one"><img src={logo.symbol} alt="" /></div>
+      <div className="brand-intro-ghost brand-intro-ghost-two"><img src={logo.symbol} alt="" /></div>
       <div className="brand-intro-symbol"><div className="brand-intro-symbol-art">
         <img src={logo.symbol} alt="" className="brand-intro-c" />
         <img src={logo.symbol} alt="" className="brand-intro-complete-symbol" />
