@@ -24,7 +24,7 @@ export function GameCenterPage({ league, eventId }: { league: string; eventId: s
   useEffect(() => {
     if (!valid) return;
     let on = true;
-    const run = () => loadGame(league as ScoreLeague, eventId).then(d => { if (on) setData(d); }).catch(() => { if (on) setFailed(true); });
+    const run = () => loadGame(league as ScoreLeague, eventId, 30).then(d => { if (on) setData(d); }).catch(() => { if (on) setFailed(true); });
     run(); const t = setInterval(run, 30000);
     return () => { on = false; clearInterval(t); };
   }, [league, eventId, valid]);
