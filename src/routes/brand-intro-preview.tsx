@@ -4,7 +4,7 @@ import { VideoIntroSplash } from '@/components/fancircle/cinematic/VideoIntroSpl
 
 function FinalIntroPreview() {
   const navigate = useNavigate();
-  return <VideoIntroSplash onComplete={() => { void navigate({ to: '/feed', replace: true }); }} />;
+  return <div className="fc-device-stage"><div className="fan-iphone-frame fc-device-frame"><div className="fan-iphone-screen fc-device-screen"><div className="fan-iphone-island fc-device-island" aria-hidden="true" /><VideoIntroSplash onComplete={() => { void navigate({ to: '/feed', replace: true }); }} /><div className="fan-iphone-home-indicator fc-device-indicator" aria-hidden="true" /></div></div></div>;
 }
 
 export const Route = createFileRoute('/brand-intro-preview')({

@@ -1,6 +1,7 @@
 # FanCircle consumer platform — open items
 
 Final cinematic video splash (automatic opening approved):
+- [x] Keep the original video contained inside the same iPhone screen for app entry and direct intro preview; preserve aspect ratio without zoom or cropping
 - [x] Move intro after Enter FanCircle; verify landing → click → original video → feed on 372×760 mobile and 877×780 desktop, without tab replay; 11 focused tests pass
 - [x] Save the exact supplied MP4 as a project asset; replace the generated preview at /brand-intro-preview
 - [x] Full-screen aspect-preserving muted inline autoplay, session guard, skip, reduced-motion bypass and bounded failure/stall exit
