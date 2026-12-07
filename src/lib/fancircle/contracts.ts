@@ -3,6 +3,10 @@ export const MEMBERSHIP_LABELS: Record<MembershipState, string> = {
   visitor: "Not signed in", free: "Free FanCircle member", premium: "Player Circle member", inactive: "Inactive membership",
 };
 export const MEMBERSHIP_PRICE = "Coming Soon";
+/** Only the disconnected design preview skips onboarding; live entry stays unchanged. */
+export function playerCircleEntryPage(previewRequested: boolean, backendConnected: boolean): "home" | "landing" {
+  return previewRequested && !backendConnected ? "home" : "landing";
+}
 /** Presentation is not authorization. A verified entitlement must come from the backend. */
 export function canAccessPremium(state: MembershipState, entitlement: { verified: boolean; active: boolean } | null) {
   return state === "premium" && entitlement?.verified === true && entitlement.active === true;

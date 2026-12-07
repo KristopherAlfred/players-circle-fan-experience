@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { acceptsRsvp, bookingTransition, canAccessPremium, MEMBERSHIP_PRICE } from "@/lib/fancircle/contracts";
+import { acceptsRsvp, bookingTransition, canAccessPremium, MEMBERSHIP_PRICE, playerCircleEntryPage } from "@/lib/fancircle/contracts";
 import { PREVIEW_BOOKING } from "@/lib/fancircle/previewFixtures";
 
 describe("Premium access preparation", () => {
+  it("enters the disconnected Player Circle preview automatically", () => expect(playerCircleEntryPage(true, false)).toBe("home"));
+  it("never skips live onboarding using a preview flag", () => expect(playerCircleEntryPage(true, true)).toBe("landing"));
+  it("preserves normal experience entry", () => expect(playerCircleEntryPage(false, false)).toBe("landing"));
   it("keeps unapproved pricing Coming Soon", () => expect(MEMBERSHIP_PRICE).toBe("Coming Soon"));
   it("does not authorize a visual premium state without backend verification", () => expect(canAccessPremium("premium", null)).toBe(false));
   it("rejects unverified active entitlements", () => expect(canAccessPremium("premium", { verified: false, active: true })).toBe(false));

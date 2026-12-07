@@ -8,6 +8,8 @@ import { useFanLiveState } from "../components/experience/FanLiveExperience";
 import type { ExperienceConfig, ExperiencePageKeyName } from "../lib/experienceConfig";
 import { themeBackgroundCss } from "../lib/experienceConfig";
 import { fetchPublicFanApp, registerFanAppView } from "../lib/fanAppPublish";
+import { BACKEND_CONNECTED } from "@/lib/backend/connection";
+import { playerCircleEntryPage } from "@/lib/fancircle/contracts";
 
 /**
  * Public fan-app viewer: /app/:slug renders the exact experience the athlete
@@ -69,7 +71,7 @@ export function FanAppPublicPage() {
   return <FanAppRuntime experience={experience} athleteId={athleteId} appSlug={slug} />;
 }
 
-export function FanAppRuntime({ experience, athleteId, appSlug }: { experience: ExperienceConfig; athleteId: string | null; appSlug: string }) {
+export function FanAppRuntime({ experience, athleteId, appSlug, enterPreview = false }: { experience: ExperienceConfig; athleteId: string | null; appSlug: string; enterPreview?: boolean }) {
   // Mount the app once — phone layout or desktop frame — never both, so heavy media
   // (video, the 3D globe) loads a single time.
   const [isDesktop, setIsDesktop] = useState(false);
@@ -80,7 +82,7 @@ export function FanAppRuntime({ experience, athleteId, appSlug }: { experience: 
     mq.addEventListener("change", sync);
     return () => mq.removeEventListener("change", sync);
   }, []);
-  const [pageKey, setPageKey] = useState<ExperiencePageKeyName>("landing");
+  const [pageKey, setPageKey] = useState<ExperiencePageKeyName>(() => playerCircleEntryPage(enterPreview, BACKEND_CONNECTED));
   const [unlock, setUnlock] = useState(false);
   const page = experience.pages[pageKey];
   const backdrop = useMemo(() => themeBackgroundCss(experience.theme), [experience.theme]);
