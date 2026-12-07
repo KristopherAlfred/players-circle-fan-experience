@@ -590,8 +590,8 @@ function CommunityScreen({
   );
 }
 
-export function CommunityHub({ onNavigate }: { onNavigate: (key: ExperiencePageKeyName) => void }) {
-  const [tab, setTab] = useState<CommunityTab>("community");
+export function CommunityHub({ onNavigate, initialTab = "community" }: { onNavigate: (key: ExperiencePageKeyName) => void; initialTab?: CommunityTab }) {
+  const [tab, setTab] = useState<CommunityTab>(initialTab);
   const [mode, setMode] = useState<MapMode>("heatmap");
   const [selectedCityId, setSelectedCityId] = useState<string | null>(null);
   const [level, setLevel] = useState<ExploreLevel>("global");

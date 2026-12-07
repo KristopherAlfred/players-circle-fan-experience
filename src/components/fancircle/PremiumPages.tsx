@@ -1,5 +1,7 @@
-import { useMemo, useState } from "react";
-import { Link } from "@tanstack/react-router";
+import { useMemo } from "react";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { CommunityHub } from "@/components/experience/community/PlayersTvCommunity";
+import "@/components/experience/playerstv-experience.css";
 import { ArrowUpRight, Crown, LockKeyhole, Check, Ticket, Users, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CircleEventCard } from "@/components/circleEvents/CircleEventCard";
@@ -12,13 +14,13 @@ import { DEFAULT_EXPERIENCE_CONFIG } from "@/lib/experienceConfig";
 import { applyExperienceTemplate } from "@/lib/experienceTemplates";
 import { PLAYERSTV_TEMPLATE } from "@/lib/playersTvTemplate";
 import { useFanCirclePreview } from "./PreviewContext";
-import { EventShowcase } from "./EventShowcase";
 import { ExclusiveBadge, ExclusiveEventLink } from "./ExclusiveAccess";
 
 export function SponsoredPreviews() { return <div className="fc-premium-events"><div className="fc-section-title"><h2>Players Circle exclusives</h2><span>Original designs · not live events</span></div><div className="fc-premium-grid">{SPONSORED_EVENT_PREVIEWS.map(event => <ExclusiveEventLink className="fc-event-link fc-exclusive-card" key={event.id} id={event.id} label={`Preview ${event.title}`}><ExclusiveBadge small /><CircleEventCard ev={event} /></ExclusiveEventLink>)}</div></div>; }
 export function DiscoverPage() {
-  const [filter, setFilter] = useState("All Events");
-  return <><div className="fc-page-heading"><div><p className="fc-eyebrow">MAKE GAME DAY YOURS</p><h1>Discover</h1></div><CompassMark /></div><div className="fc-filter-tabs" role="tablist" aria-label="Discover filters">{["All Events", "Public", "Players Circle Exclusive"].map(t => <Button variant="outline" role="tab" aria-selected={filter === t} className={filter === t ? "fc-filter-selected" : ""} key={t} onClick={() => setFilter(t)}>{t}</Button>)}</div><EventShowcase kind={filter === "Public" ? "community" : filter === "Players Circle Exclusive" ? "premium" : "all"} /><Link className="fc-premium-banner" to="/player-circle/experience"><Crown /><div><p className="fc-eyebrow">PLAYER CIRCLE PREMIUM</p><h2>Get closer to the athletes.</h2><p>Membership Coming Soon.</p></div><ArrowUpRight /></Link>{filter !== "Public" && <SponsoredPreviews />}<section className="fc-section"><Button variant="outline" asChild><Link to="/watch-parties/new">Plan a watch party<ArrowUpRight /></Link></Button></section></>;
+  const navigate = useNavigate();
+  const go = (key: string) => { const to = key === "profile" ? "/profile" : key === "social" ? "/feed" : key === "foundation" || key === "events" ? "/discover" : "/player-circle"; void navigate({ to }); };
+  return <><div className="ptv-app fc-ptv-embed"><CommunityHub onNavigate={go} initialTab="events" /></div><section className="fc-section"><Button variant="outline" asChild><Link to="/watch-parties/new">Plan a watch party<ArrowUpRight /></Link></Button></section></>;
 }
 function CompassMark() { return <Sparkles className="fc-active" />; }
 export function PlayerCirclePage() { return <><section className="fc-premium-hero"><img className="fc-premium-photo" src={COMMUNITY_MEDIA.kelceEntrance} alt="Travis Kelce original experience preview" /><div className="fc-premium-hero-content"><img className="fc-premium-logo" src={logo.url} alt="Players Circle" /><p className="fc-eyebrow">PREMIUM · INSIDE FANCIRCLE</p><h1>Player Circle</h1><p>The athlete-led experience. Original event designs, exclusive moments and a closer connection to the game.</p><Button asChild><Link to="/player-circle/experience"><ArrowUpRight />Enter Player Circle</Link></Button><small>Membership {MEMBERSHIP_PRICE} · promotional design previews only</small></div></section><section className="fc-section"><h2>A different kind of access</h2><div className="fc-benefits">{[{ icon: Users, title: "Athlete-led experiences", text: "Explore the original meet-and-greet and athlete event designs." }, { icon: Sparkles, title: "Sponsored activations", text: "Preserved branded event previews from Player Circle." }, { icon: Ticket, title: "Premium event experience", text: "Original details, perks and ticket interfaces. Availability pending." }].map(b => <div key={b.title}><b.icon /><h3>{b.title}</h3><p>{b.text}</p></div>)}</div><p className="fc-muted">Final benefits, athlete participation, pricing and event availability require PlayersTV approval.</p></section><SponsoredPreviews /><section className="fc-section"><Button variant="outline" asChild><Link to="/player-circle/experience">View preserved experience design<ArrowUpRight /></Link></Button><p className="fc-fixture-label">Non-transactional design preview; not member access.</p></section></>; }

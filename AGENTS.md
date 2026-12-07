@@ -56,3 +56,4 @@ use the editor.
 - The global backend-pending banner is not rendered (owner request); pending status stays visible on individual unconnected screens.
 - Every exclusive Players Circle event tap goes through `ExclusiveEventLink`/`exclusiveEventAccess`: unlock screen for non-members, real `/e/$id` for members; once connected only a backend-verified entitlement opens it. Why: FanCircle is the one app and Players Circle is a membership inside it, without client-side paywall bypass.
 - FanCircle bottom nav has five tabs: Feed, Discover, Circles, Players Circle, Profile. Players Circle groups and team groups (source fixtures) are listed free on Circles without fake member counts. Why: owner request; Players Circle lives inside FanCircle.
+- FanCircle Discover embeds the preserved Players Circle CommunityHub (Community/Events/Circle/Groups) opening on Events, inside a .ptv-app wrapper. Why: owner wants the Players Circle events frontend unchanged inside FanCircle.
