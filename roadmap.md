@@ -41,6 +41,6 @@ Current FanCircle presentation update:
 - [x] Cinematic event rails, Instagram-style profile grid and consistent glass navigation/controls
 - [x] Desktop/mobile interaction checks and focused event-filter tests
 
-Official logo intro:
+Official logo intro (updated to supplied six-stage storyboards):
 - [x] Reusable frontend intro for both official logos: C-only fast orbit, late pointed extension, exact final artwork
 - [x] Skip, replay and reduced-motion behavior; desktop/mobile preview checks

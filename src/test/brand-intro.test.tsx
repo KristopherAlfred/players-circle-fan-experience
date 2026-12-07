@@ -14,7 +14,7 @@ describe("official logo intro controls", () => {
     const image = container.querySelector(".brand-intro-final");
     if (!image) throw new Error("Intro artwork unavailable");
     fireEvent.load(image);
-    act(() => vi.advanceTimersByTime(2799)); expect(complete).not.toHaveBeenCalled();
+    act(() => vi.advanceTimersByTime(2499)); expect(complete).not.toHaveBeenCalled();
     act(() => vi.advanceTimersByTime(1)); expect(complete).toHaveBeenCalledTimes(1);
   });
   it("lets fans skip immediately", () => {
