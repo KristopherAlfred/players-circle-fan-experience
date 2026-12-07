@@ -25,8 +25,8 @@ export function VideoIntroSplash({ onComplete }: { onComplete: () => void }) {
       finish.current();
       return;
     }
-    // Claim this session immediately, so navigating away cannot replay the intro.
-    markVideoIntroSeen();
+    // Navigation may remount this before video playback starts; do not consume
+    // the session until the browser actually plays it (or a terminal exit).
     setActive(true);
     const reduceMotion = () => { if (preference.matches) finish.current(); };
     preference.addEventListener('change', reduceMotion);
@@ -42,7 +42,8 @@ export function VideoIntroSplash({ onComplete }: { onComplete: () => void }) {
       watchdog = window.setTimeout(() => finish.current(), VIDEO_STALL_TIMEOUT_MS);
     };
     element.addEventListener('timeupdate', resetWatchdog);
-    element.addEventListener('playing', resetWatchdog);
+    const playing = () => { markVideoIntroSeen(); resetWatchdog(); };
+    element.addEventListener('playing', playing);
     const exit = () => finish.current();
     element.addEventListener('error', exit);
     element.addEventListener('ended', exit);
@@ -52,7 +53,7 @@ export function VideoIntroSplash({ onComplete }: { onComplete: () => void }) {
     return () => {
       window.clearTimeout(watchdog);
       element.removeEventListener('timeupdate', resetWatchdog);
-      element.removeEventListener('playing', resetWatchdog);
+      element.removeEventListener('playing', playing);
       element.removeEventListener('error', exit);
       element.removeEventListener('ended', exit);
       element.pause();

@@ -1,6 +1,6 @@
 # FanCircle final video splash — automatic opening
 
-The owner approved automatic opening playback. FanCircle opens with the final user-supplied Krea MP4 once per session on its normal pages, including `/` and `/feed`. `/brand-intro-preview` remains an optional direct entry to the same video. Player Circle's intro remains independent. No backend, authentication, migration, application data or publishing changes.
+The landing at `/` appears first without consuming the intro session. Clicking Enter FanCircle opens `/feed` with the final user-supplied Krea MP4 playing once per session before revealing the feed. Direct entry to the feed also plays it in a fresh session. `/brand-intro-preview` remains an optional direct entry to the same video. Player Circle's intro remains independent. No backend, authentication, migration, application data or publishing changes.
 
 ## Original media
 - Project pointer: `src/assets/cinematic-intro/fancircle-final-intro.mp4.asset.json`.
@@ -10,7 +10,7 @@ The owner approved automatic opening playback. FanCircle opens with the final us
 ## Behavior
 - Full-screen pure black, centered original video with `object-fit: contain`, muted inline autoplay and `preload="auto"`.
 - Only added control is subtle Skip Intro; playback ending or skip reveals the already-loaded FanCircle page. The optional direct preview enters `/feed`.
-- Session-only guard is claimed on first playback attempt. Re-entering the preview, refreshing it or switching tabs does not replay it. A fresh browser session can view it again. When browser session storage is unavailable, an in-memory guard protects same-page navigation.
+- Session-only guard is claimed when playback starts or is skipped/bypassed, not during a navigation remount before playback. Re-entering the preview, refreshing it or switching tabs does not replay it. A fresh browser session can view it again. When browser session storage is unavailable, an in-memory guard protects same-page navigation.
 - Reduced-motion preference bypasses playback. Load errors and autoplay rejection bypass immediately; initial loading is bounded to six seconds, stalled progress to five seconds.
 - FanCircle's generated opening and globe preview are removed from its opening flow; obsolete Three.js scene/timeline components and the globe button were deleted.
 

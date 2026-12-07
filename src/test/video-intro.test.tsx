@@ -21,8 +21,10 @@ describe('final FanCircle video splash', () => {
   it('claims the session and completes exactly once when playback ends', () => {
     const complete = vi.fn();
     const { container } = render(<VideoIntroSplash onComplete={complete} />);
-    expect(markVideoIntroSeen).toHaveBeenCalledTimes(1);
+    expect(markVideoIntroSeen).not.toHaveBeenCalled();
     const video = getVideo(container);
+    fireEvent.playing(video);
+    expect(markVideoIntroSeen).toHaveBeenCalledTimes(1);
     fireEvent.ended(video); fireEvent.error(video);
     expect(complete).toHaveBeenCalledTimes(1);
   });

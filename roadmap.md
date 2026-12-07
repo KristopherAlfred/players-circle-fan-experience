@@ -1,6 +1,7 @@
 # FanCircle consumer platform — open items
 
 Final cinematic video splash (automatic opening approved):
+- [x] Move intro after Enter FanCircle; verify landing → click → original video → feed on 372×760 mobile and 877×780 desktop, without tab replay; 11 focused tests pass
 - [x] Save the exact supplied MP4 as a project asset; replace the generated preview at /brand-intro-preview
 - [x] Full-screen aspect-preserving muted inline autoplay, session guard, skip, reduced-motion bypass and bounded failure/stall exit
 - [x] Verify exact 372×760 mobile playback, automatic feed entry, tab navigation, session bypass, skip, reduced motion and failed-video exit; 13 focused tests pass

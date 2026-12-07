@@ -4,13 +4,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FanCircleShell } from '@/components/fancircle/FanCircleShell';
 import { hasSeenVideoIntro } from '@/lib/fancircle/videoIntroSession';
 
+const routeState = vi.hoisted(() => ({ landing: false }));
+
 vi.mock('@/lib/fancircle/videoIntroSession', () => ({ hasSeenVideoIntro: vi.fn(), markVideoIntroSeen: vi.fn() }));
 vi.mock('@/components/fancircle/PreviewContext', () => ({ useFanCirclePreview: () => ({ notice: '', setNotice: vi.fn() }) }));
 vi.mock('@tanstack/react-router', () => ({
-  useRouterState: () => false,
+  useRouterState: () => routeState.landing,
   Link: ({ children, to }: { children: ReactNode; to: string }) => <a href={to}>{children}</a>,
 }));
 beforeEach(() => {
+  routeState.landing = false;
   vi.mocked(hasSeenVideoIntro).mockReturnValue(false);
   vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
   vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
@@ -18,6 +21,19 @@ beforeEach(() => {
 });
 afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.clearAllMocks(); vi.unstubAllGlobals(); });
 describe('FanCircle automatic opening', () => {
+  it('waits on the landing page and starts the video when Enter FanCircle opens the feed', () => {
+    routeState.landing = true;
+    const { container, rerender } = render(<FanCircleShell><p>Landing page</p></FanCircleShell>);
+    expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled();
+    expect(hasSeenVideoIntro).not.toHaveBeenCalled();
+    routeState.landing = false;
+    rerender(<FanCircleShell><p>Fan feed</p></FanCircleShell>);
+    expect(HTMLMediaElement.prototype.play).toHaveBeenCalledTimes(1);
+    const video = container.querySelector('video');
+    if (!video) throw new Error('Enter FanCircle did not start the intro');
+    fireEvent.ended(video);
+    expect(container.querySelector('video')).toBeNull();
+  });
   it('plays the supplied video on initial app entry and does not replay when page content changes', () => {
     const { container, rerender, getByText } = render(<FanCircleShell><p>Fan page</p></FanCircleShell>);
     const video = container.querySelector('video');
