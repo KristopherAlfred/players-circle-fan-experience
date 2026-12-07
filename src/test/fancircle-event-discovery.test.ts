@@ -23,6 +23,31 @@ describe("local event discovery", () => {
   });
 });
 
+describe("Home watch-party and local-event rails", () => {
+  const homeSplit = (city: string) => {
+    const community = findDiscoveryEvents("", city, "community");
+    return {
+      watchParties: community.filter(event => event.isWatchParty),
+      localEvents: community.filter(event => !event.isWatchParty),
+    };
+  };
+
+  it("splits Chicago's community previews into watch parties and local events", () => {
+    const { watchParties, localEvents } = homeSplit("Chicago");
+    expect(watchParties.map(event => event.id)).toContain("preview-cowboys-watch-party");
+    expect(localEvents.map(event => event.id)).toContain("preview-chicago-sunrise-5k");
+    expect(localEvents.every(event => !event.isWatchParty)).toBe(true);
+    expect(watchParties.every(event => event.isWatchParty)).toBe(true);
+  });
+
+  it("keeps the two Home rails disjoint and inside the selected city", () => {
+    const { watchParties, localEvents } = homeSplit("Chicago");
+    const watchPartyIds = new Set(watchParties.map(event => event.id));
+    expect(localEvents.every(event => !watchPartyIds.has(event.id))).toBe(true);
+    expect([...watchParties, ...localEvents].every(event => event.city === "Chicago" && event.kind === "community")).toBe(true);
+  });
+});
+
 describe("connected Calendar, Explore and Map filters", () => {
   it("keeps every catalog ID unique across all three views", () => {
     expect(new Set(DISCOVERY_EVENTS.map(event => event.id)).size).toBe(DISCOVERY_EVENTS.length);
