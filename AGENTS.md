@@ -72,3 +72,4 @@ use the editor.
 - Any clear tap layer over media must out-rank the global `.fc-app button` glass rule (use a `parent > button.class` selector) and reset `backdrop-filter` and `background-image`. Why: the global button glass otherwise blurs the picture underneath.
 - The Home feed passes `fresh` to `useHighlightPosts` and shuffles sample posts with a seed drawn in a browser effect; other feeds keep their fixed order. Why: every visit shows a new mix without a server/browser mismatch.
 - Schedule win chances come only from the scores feed projection via `teamWinChance`; a game without one shows no chance. Why: never invent a probability.
+- Tab and filter changes never push history entries (`replace: true`, `resetScroll: false` for URL tabs), and FanCircleShell's `holdPlace` click-capture keeps `.fc-main` tall enough that a tapped tab row stays put when its section shrinks. Why: one shared fix for jolts on every tab row instead of per-page min-heights.
