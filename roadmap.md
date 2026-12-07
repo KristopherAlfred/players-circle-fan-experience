@@ -5,7 +5,7 @@ Frontend-only redesign (approved uploaded brief):
 - [x] Premium entry, typed membership presentation and preserved athlete/event/ticket design previews
 - [x] Watch-party organizer and role-specific restaurant workflow previews (no real bookings)
 - [x] Mobile/desktop flow checks, 26 rule/routing/safeguard tests and integration summary in docs/fancircle/frontend-redesign-delivery.md
-- [x] FanCircle iPhone app frame with internal scrolling and bottom navigation; phones stay full-screen
+- [x] Larger, taller FanCircle and Player Circle iPhone frames; pink preview strip removed; phones stay full-screen
 - No backend, authentication-provider, internal-app or staging-package changes in this workstream
 
 Leadership review preparation:
