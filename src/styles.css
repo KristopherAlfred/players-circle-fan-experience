@@ -5399,8 +5399,7 @@ select option,
 @keyframes fc-reel-in { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: none; } }
 .fc-reel-scroller { height: 100%; overflow-y: auto; scroll-snap-type: y mandatory; overscroll-behavior: contain; scrollbar-width: none; }
 .fc-reel-slide { position: relative; height: 100%; scroll-snap-align: start; scroll-snap-stop: always; overflow: hidden; }
-.fc-reel-slide > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #000; }
-.fc-reel-whole .fc-reel-slide > video { object-fit: contain; }
+.fc-reel-slide > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
 .fc-reel-slide::after { content: ""; position: absolute; inset: auto 0 0; height: 45%; background: linear-gradient(transparent, rgb(0 0 0 / .78)); pointer-events: none; }
 .fc-app .fc-reel-slide > button.fc-reel-tap { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; border-radius: 0; background: transparent; background-image: none; box-shadow: none; backdrop-filter: none; cursor: pointer; }
 .fc-reel-info { position: absolute; z-index: 2; left: 16px; right: 76px; bottom: calc(26px + env(safe-area-inset-bottom)); display: grid; gap: 8px; pointer-events: none; }
@@ -5415,9 +5414,9 @@ select option,
 .fc-app .fc-reel-actions button:active { scale: .88; }
 .fc-app .fc-reel-actions button[aria-pressed="true"] { color: oklch(.68 .23 25); }
 @media (hover: hover) { .fc-app .fc-reel-actions button:hover svg { background: rgb(255 255 255 / .2); } }
-.fc-app :is(.fc-reel-close, .fc-reel-sound, .fc-reel-fit) { position: absolute; z-index: 3; top: calc(52px + env(safe-area-inset-top)); display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border-radius: 50%; color: #fff; background: rgb(0 0 0 / .45); border: 1px solid rgb(255 255 255 / .25); box-shadow: none; backdrop-filter: blur(14px); cursor: pointer; transition: background .25s ease, scale .2s ease; }
-.fc-app .fc-reel-close { left: 14px; } .fc-app .fc-reel-sound { right: 14px; } .fc-app .fc-reel-fit { right: 58px; }
-@media (hover: hover) { .fc-app :is(.fc-reel-close, .fc-reel-sound, .fc-reel-fit):hover { background: rgb(255 255 255 / .2); } }
+.fc-app :is(.fc-reel-close, .fc-reel-sound) { position: absolute; z-index: 3; top: calc(52px + env(safe-area-inset-top)); display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border-radius: 50%; color: #fff; background: rgb(0 0 0 / .45); border: 1px solid rgb(255 255 255 / .25); box-shadow: none; backdrop-filter: blur(14px); cursor: pointer; transition: background .25s ease, scale .2s ease; }
+.fc-app .fc-reel-close { left: 14px; } .fc-app .fc-reel-sound { right: 14px; }
+@media (hover: hover) { .fc-app :is(.fc-reel-close, .fc-reel-sound):hover { background: rgb(255 255 255 / .2); } }
 
 /* Comments sheet */
 .fc-comments { position: absolute; inset: 0; z-index: 210; display: flex; align-items: flex-end; }

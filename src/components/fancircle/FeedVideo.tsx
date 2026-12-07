@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "@tanstack/react-router";
-import { Maximize2, Minimize2, Play, Volume2, VolumeX, X } from "lucide-react";
+import { Play, Volume2, VolumeX, X } from "lucide-react";
 import { PostActions, phoneScreenOf } from "./PostEngagement";
 
 /** What the full-screen viewer shows beside a video. */
@@ -81,7 +81,6 @@ function ReelViewer({ items, start: first, onClose }: { items: ReelItem[]; start
   const sound = useSound();
   const [active, setActive] = useState(first);
   const [paused, setPaused] = useState(false);
-  const [whole, setWhole] = useState(false); // false: the video fills the screen; true: the whole wide picture is shown
   useLayoutEffect(() => { const el = scroller.current; if (el) el.scrollTop = first * el.clientHeight; closeButton.current?.focus(); }, [first]);
   useEffect(() => {
     const el = scroller.current; if (!el || typeof IntersectionObserver === "undefined") return;
@@ -97,7 +96,7 @@ function ReelViewer({ items, start: first, onClose }: { items: ReelItem[]; start
   }, [active]);
   useEffect(() => { const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); }; window.addEventListener("keydown", onKey); return () => window.removeEventListener("keydown", onKey); }, [onClose]);
   const toggle = (v: HTMLVideoElement | null) => { if (!v) return; if (v.paused) { start(v); setPaused(false); } else { v.pause(); setPaused(true); } };
-  return <div className={`fc-reel${whole ? " fc-reel-whole" : ""}`} role="dialog" aria-modal="true" aria-label="Video viewer">
+  return <div className="fc-reel" role="dialog" aria-modal="true" aria-label="Video viewer">
     <div className="fc-reel-scroller" ref={scroller}>{items.map((item, i) => <article key={item.id} className="fc-reel-slide" data-index={i}>
       {/* Only the video on screen and its neighbours load, so a long feed stays light. */}
       <video data-reel-video data-index={i} {...(Math.abs(i - active) <= 1 ? { src: item.src } : {})} {...(item.poster ? { poster: item.poster } : {})} muted={!sound} loop playsInline preload="metadata" aria-label={item.caption} />
@@ -110,7 +109,6 @@ function ReelViewer({ items, start: first, onClose }: { items: ReelItem[]; start
       <PostActions reel target={{ id: item.id, title: item.caption, sharePath: item.sharePath }} />
     </article>)}</div>
     <button ref={closeButton} type="button" className="fc-reel-close" aria-label="Close video" onClick={onClose}><X size={18} /></button>
-    <button type="button" className="fc-reel-fit" aria-pressed={whole} aria-label={whole ? "Fill the screen" : "Show the whole video"} onClick={() => setWhole(w => !w)}>{whole ? <Maximize2 size={15} /> : <Minimize2 size={15} />}</button>
     <button type="button" className="fc-reel-sound" aria-label={sound ? "Turn sound off" : "Turn sound on"} onClick={() => setSound(!soundOn)}>{sound ? <Volume2 size={16} /> : <VolumeX size={16} />}</button>
   </div>;
 }
