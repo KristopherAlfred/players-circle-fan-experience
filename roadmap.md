@@ -1,6 +1,7 @@
 # FanCircle consumer platform — open items
 
 Frontend-only redesign (approved uploaded brief):
+- [x] Restore Player Circle landing; matching FanCircle landing and dark glossy theme; desktop/mobile entry and social navigation verified
 - [x] FanCircle shell, Feed, Profiles, Communities, Discover and invitations (isolated session previews)
 - [x] Premium entry, typed membership presentation and preserved athlete/event/ticket design previews
 - [x] Watch-party organizer and role-specific restaurant workflow previews (no real bookings)

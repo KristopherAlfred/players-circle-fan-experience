@@ -3,6 +3,7 @@ import { acceptsRsvp, bookingTransition, canAccessPremium, MEMBERSHIP_PRICE, pla
 import { PREVIEW_BOOKING } from "@/lib/fancircle/previewFixtures";
 
 describe("Premium access preparation", () => {
+  it("restores the original landing before disconnected preview entry", () => expect(playerCircleEntryPage(true, false, true)).toBe("landing"));
   it("enters the disconnected Player Circle preview automatically", () => expect(playerCircleEntryPage(true, false)).toBe("home"));
   it("never skips live onboarding using a preview flag", () => expect(playerCircleEntryPage(true, true)).toBe("landing"));
   it("preserves normal experience entry", () => expect(playerCircleEntryPage(false, false)).toBe("landing"));

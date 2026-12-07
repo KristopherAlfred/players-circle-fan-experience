@@ -71,7 +71,7 @@ export function FanAppPublicPage() {
   return <FanAppRuntime experience={experience} athleteId={athleteId} appSlug={slug} />;
 }
 
-export function FanAppRuntime({ experience, athleteId, appSlug, enterPreview = false }: { experience: ExperienceConfig; athleteId: string | null; appSlug: string; enterPreview?: boolean }) {
+export function FanAppRuntime({ experience, athleteId, appSlug, enterPreview = false, previewLanding = false }: { experience: ExperienceConfig; athleteId: string | null; appSlug: string; enterPreview?: boolean; previewLanding?: boolean }) {
   // Mount the app once — phone layout or desktop frame — never both, so heavy media
   // (video, the 3D globe) loads a single time.
   const [isDesktop, setIsDesktop] = useState(false);
@@ -82,7 +82,7 @@ export function FanAppRuntime({ experience, athleteId, appSlug, enterPreview = f
     mq.addEventListener("change", sync);
     return () => mq.removeEventListener("change", sync);
   }, []);
-  const [pageKey, setPageKey] = useState<ExperiencePageKeyName>(() => playerCircleEntryPage(enterPreview, BACKEND_CONNECTED));
+  const [pageKey, setPageKey] = useState<ExperiencePageKeyName>(() => playerCircleEntryPage(enterPreview, BACKEND_CONNECTED, previewLanding));
   const [unlock, setUnlock] = useState(false);
   const page = experience.pages[pageKey];
   const backdrop = useMemo(() => themeBackgroundCss(experience.theme), [experience.theme]);
@@ -98,6 +98,10 @@ export function FanAppRuntime({ experience, athleteId, appSlug, enterPreview = f
 
   const onCta = () => {
     if (pageKey === "landing") {
+      if (enterPreview && !BACKEND_CONNECTED) {
+        setPageKey("home");
+        return;
+      }
       setUnlock(true);
       return;
     }

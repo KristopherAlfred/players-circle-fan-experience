@@ -4,7 +4,8 @@ export const MEMBERSHIP_LABELS: Record<MembershipState, string> = {
 };
 export const MEMBERSHIP_PRICE = "Coming Soon";
 /** Only the disconnected design preview skips onboarding; live entry stays unchanged. */
-export function playerCircleEntryPage(previewRequested: boolean, backendConnected: boolean): "home" | "landing" {
+export function playerCircleEntryPage(previewRequested: boolean, backendConnected: boolean, showLanding = false): "home" | "landing" {
+  if (showLanding) return "landing";
   return previewRequested && !backendConnected ? "home" : "landing";
 }
 /** Presentation is not authorization. A verified entitlement must come from the backend. */
