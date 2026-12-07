@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CirclesRouteImport } from './routes/circles'
 import { Route as DiscoverRouteImport } from './routes/discover'
+import { Route as FeedRouteImport } from './routes/feed'
 import { Route as MembershipRouteImport } from './routes/membership'
 import { Route as PlayerCircleRouteImport } from './routes/player-circle'
 import { Route as ProfileRouteImport } from './routes/profile'
@@ -46,6 +47,11 @@ const CirclesRoute = CirclesRouteImport.update({
 const DiscoverRoute = DiscoverRouteImport.update({
   id: '/discover',
   path: '/discover',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FeedRoute = FeedRouteImport.update({
+  id: '/feed',
+  path: '/feed',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MembershipRoute = MembershipRouteImport.update({
@@ -124,6 +130,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/circles': typeof CirclesRouteWithChildren
   '/discover': typeof DiscoverRoute
+  '/feed': typeof FeedRoute
   '/membership': typeof MembershipRoute
   '/player-circle': typeof PlayerCircleRoute
   '/profile': typeof ProfileRoute
@@ -143,6 +150,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/discover': typeof DiscoverRoute
+  '/feed': typeof FeedRoute
   '/membership': typeof MembershipRoute
   '/player-circle': typeof PlayerCircleRoute
   '/profile': typeof ProfileRoute
@@ -164,6 +172,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/circles': typeof CirclesRouteWithChildren
   '/discover': typeof DiscoverRoute
+  '/feed': typeof FeedRoute
   '/membership': typeof MembershipRoute
   '/player-circle': typeof PlayerCircleRoute
   '/profile': typeof ProfileRoute
@@ -186,6 +195,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/circles'
     | '/discover'
+    | '/feed'
     | '/membership'
     | '/player-circle'
     | '/profile'
@@ -205,6 +215,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/discover'
+    | '/feed'
     | '/membership'
     | '/player-circle'
     | '/profile'
@@ -225,6 +236,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/circles'
     | '/discover'
+    | '/feed'
     | '/membership'
     | '/player-circle'
     | '/profile'
@@ -246,6 +258,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   CirclesRoute: typeof CirclesRouteWithChildren
   DiscoverRoute: typeof DiscoverRoute
+  FeedRoute: typeof FeedRoute
   MembershipRoute: typeof MembershipRoute
   PlayerCircleRoute: typeof PlayerCircleRoute
   ProfileRoute: typeof ProfileRoute
@@ -288,6 +301,13 @@ declare module '@tanstack/react-router' {
       path: '/discover'
       fullPath: '/discover'
       preLoaderRoute: typeof DiscoverRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/feed': {
+      id: '/feed'
+      path: '/feed'
+      fullPath: '/feed'
+      preLoaderRoute: typeof FeedRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/membership': {
@@ -409,6 +429,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   CirclesRoute: CirclesRouteWithChildren,
   DiscoverRoute: DiscoverRoute,
+  FeedRoute: FeedRoute,
   MembershipRoute: MembershipRoute,
   PlayerCircleRoute: PlayerCircleRoute,
   ProfileRoute: ProfileRoute,
