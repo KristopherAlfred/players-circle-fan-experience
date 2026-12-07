@@ -5441,3 +5441,7 @@ select option,
 /* Overlays keep the phone screen's rounded corners */
 .fc-device-screen .fc-app { border-radius: inherit; }
 .fc-reel, .fc-comments { border-radius: inherit; overflow: hidden; }
+/* The name and logo in the full-screen viewer open that profile */
+.fc-app a.fc-reel-author { pointer-events: auto; width: fit-content; max-width: 100%; padding: 4px 12px 4px 4px; margin: -4px; border-radius: 999px; color: #fff; text-decoration: none; transition: background .25s ease, scale .2s ease; }
+.fc-app a.fc-reel-author:active { scale: .96; }
+@media (hover: hover) { .fc-app a.fc-reel-author:hover { background: rgb(255 255 255 / .14); } }

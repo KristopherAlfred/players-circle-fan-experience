@@ -1,10 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
+import { Link } from "@tanstack/react-router";
 import { Play, Volume2, VolumeX, X } from "lucide-react";
 import { PostActions, phoneScreenOf } from "./PostEngagement";
 
 /** What the full-screen viewer shows beside a video. */
-export type ReelInfo = { id: string; author: string; sub?: string; logo?: string; caption: string; sharePath: string };
+export type ReelInfo = { id: string; author: string; sub?: string; logo?: string; caption: string; sharePath: string; /** Team page the name and logo open. */ teamId?: string };
 type ReelItem = ReelInfo & { src: string; poster?: string };
 
 // One shared "now playing" slot: the on-screen video nearest the middle of the feed plays, every other one pauses.
@@ -101,7 +102,8 @@ function ReelViewer({ items, start: first, onClose }: { items: ReelItem[]; start
       <video data-reel-video data-index={i} {...(Math.abs(i - active) <= 1 ? { src: item.src } : {})} {...(item.poster ? { poster: item.poster } : {})} muted={!sound} loop playsInline preload="metadata" aria-label={item.caption} />
       <button type="button" className="fc-reel-tap" aria-label={i === active && paused ? "Play video" : "Pause video"} onClick={e => toggle(e.currentTarget.previousElementSibling as HTMLVideoElement | null)}>{i === active && paused && <span className="fc-highlight-play"><Play size={22} fill="currentColor" /></span>}</button>
       <div className="fc-reel-info">
-        <div className="fc-reel-author"><span>{item.logo ? <img src={item.logo} alt="" /> : item.author.charAt(0)}</span><div><strong>{item.author}</strong>{item.sub && <small>{item.sub}</small>}</div></div>
+        {(() => { const who = <><span>{item.logo ? <img src={item.logo} alt="" /> : item.author.charAt(0)}</span><div><strong>{item.author}</strong>{item.sub && <small>{item.sub}</small>}</div></>;
+          return item.teamId ? <Link to="/teams/$id" params={{ id: item.teamId }} className="fc-reel-author" aria-label={`Open ${item.author} profile`} onClick={onClose}>{who}</Link> : <div className="fc-reel-author">{who}</div>; })()}
         <p>{item.caption}</p>
       </div>
       <PostActions reel target={{ id: item.id, title: item.caption, sharePath: item.sharePath }} />

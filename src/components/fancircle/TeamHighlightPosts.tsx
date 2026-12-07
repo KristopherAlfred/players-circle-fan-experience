@@ -73,7 +73,7 @@ export function HighlightPostCard({ post }: { post: HighlightPost }) {
       <div><strong>{post.name}</strong><small>Game highlight · {post.detail}</small></div>
     </header>
     <div className="fc-highlight-media">{highlight.video
-      ? <FeedVideo src={highlight.video} {...(highlight.thumb ? { poster: highlight.thumb } : {})} label={highlight.title} reel={{ id, author: post.name, sub: `Game highlight · ${post.detail}`, caption: highlight.title, sharePath, ...(post.logo ? { logo: post.logo } : {}) }} />
+      ? <FeedVideo src={highlight.video} {...(highlight.thumb ? { poster: highlight.thumb } : {})} label={highlight.title} reel={{ id, author: post.name, sub: `Game highlight · ${post.detail}`, caption: highlight.title, sharePath, ...(post.logo ? { logo: post.logo } : {}), ...(post.teamId ? { teamId: post.teamId } : {}) }} />
       : <button type="button" onClick={() => highlight.link && window.open(highlight.link, "_blank", "noopener")} aria-label={`Open highlight: ${highlight.title}`}>{highlight.thumb && <img src={highlight.thumb} alt="" loading="lazy" />}<span className="fc-highlight-play"><Play size={20} fill="currentColor" /></span></button>}</div>
     <PostActions target={{ id, title: highlight.title, sharePath }} />
     <p><strong>{post.name}</strong> {highlight.title}</p>
