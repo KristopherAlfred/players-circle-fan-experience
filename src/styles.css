@@ -2763,7 +2763,7 @@ select option,
 .fc-preserved-bar a { text-decoration: underline; }
 .backend-pending-banner { position: sticky; top: 0; z-index: 100; padding: 7px 12px; background: var(--fc-warning); color: var(--fc-warning-ink); text-align: center; font: 600 10px/1.5 'Work Sans',sans-serif; letter-spacing: 0; }
 @media(max-width:1200px) { .fc-layout { grid-template-columns: 190px minmax(0,650px); justify-content: center; gap: 22px; padding: 24px 22px 70px; } .fc-right { display: none; } }
-@container fancircle (max-width:760px) { .fc-header { height: 65px; padding: 0 20px; } .fc-header img { width: 158px; height: 44px; } .fc-header>a>span { display: none; } .fc-header>div { gap: 3px; } .fc-layout { display: block; padding: 0 0 85px; } .fc-left { display: none; } .fc-app { background: var(--fc-paper); } .fc-page-heading { padding: 24px 18px 18px; } .fc-page-heading .fc-eyebrow { font-size: 9px; } :where(.fc-app) h1 { font-size: 28px; } .fc-segment { margin-inline: 18px; } .fc-bottom-nav { display: flex; position: fixed; bottom: 0; left: 0; right: 0; z-index: 90; background: var(--fc-paper); border-top: 1px solid var(--fc-line); padding: 9px 8px calc(9px + env(safe-area-inset-bottom)); } .fc-bottom-nav>a { width: 25%; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px; font-size: 10px; background: transparent; } .fc-bottom-nav svg { width: 22px; height: 22px; } .fc-bottom-nav .fc-nav-active { font-weight: 750; } .fc-post, .fc-section, .fc-composer, .fc-circle-intro { padding-inline: 18px; } .fc-post>p { font-size: 15px; } .fc-post-header>button { padding-inline: 12px; } .fc-person strong { font-size: 13px; } .fc-person small { font-size: 10px; } .fc-composer-footer { margin-left: 0; } .fc-cover { height: 190px; } .fc-notice { bottom: 84px; } .fc-benefits { gap: 12px; } .fc-benefits h3 { font-size: 12px; } .fc-benefits p { font-size: 10px; } .fc-premium-grid { grid-template-columns: 1fr; justify-items: center; } .fc-event-link { width: 290px; max-width: 100%; } .fc-watch-card { gap: 10px; padding: 10px; } .fc-watch-card>img { width: 80px; } .fc-filter-tabs { padding-inline: 18px; } .fc-premium-banner { gap: 12px; padding: 24px 18px; } .fc-premium-banner h2 { font-size: 18px; } .fc-profile { padding-inline: 18px; } .fc-booking-facts>div { grid-template-columns: 110px minmax(0,1fr); gap: 10px; } }
+@container fancircle (max-width:760px) { .fc-header { height: 65px; padding: 0 20px; } .fc-header img { width: 158px; height: 44px; } .fc-header>a:first-child>span { display: none; } .fc-header>div { gap: 3px; } .fc-layout { display: block; padding: 0 0 85px; } .fc-left { display: none; } .fc-app { background: var(--fc-paper); } .fc-page-heading { padding: 24px 18px 18px; } .fc-page-heading .fc-eyebrow { font-size: 9px; } :where(.fc-app) h1 { font-size: 28px; } .fc-segment { margin-inline: 18px; } .fc-bottom-nav { display: flex; position: fixed; bottom: 0; left: 0; right: 0; z-index: 90; background: var(--fc-paper); border-top: 1px solid var(--fc-line); padding: 9px 8px calc(9px + env(safe-area-inset-bottom)); } .fc-bottom-nav>a { width: 25%; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px; font-size: 10px; background: transparent; } .fc-bottom-nav svg { width: 22px; height: 22px; } .fc-bottom-nav .fc-nav-active { font-weight: 750; } .fc-post, .fc-section, .fc-composer, .fc-circle-intro { padding-inline: 18px; } .fc-post>p { font-size: 15px; } .fc-post-header>button { padding-inline: 12px; } .fc-person strong { font-size: 13px; } .fc-person small { font-size: 10px; } .fc-composer-footer { margin-left: 0; } .fc-cover { height: 190px; } .fc-notice { bottom: 84px; } .fc-benefits { gap: 12px; } .fc-benefits h3 { font-size: 12px; } .fc-benefits p { font-size: 10px; } .fc-premium-grid { grid-template-columns: 1fr; justify-items: center; } .fc-event-link { width: 290px; max-width: 100%; } .fc-watch-card { gap: 10px; padding: 10px; } .fc-watch-card>img { width: 80px; } .fc-filter-tabs { padding-inline: 18px; } .fc-premium-banner { gap: 12px; padding: 24px 18px; } .fc-premium-banner h2 { font-size: 18px; } .fc-profile { padding-inline: 18px; } .fc-booking-facts>div { grid-template-columns: 110px minmax(0,1fr); gap: 10px; } }
 @media(prefers-reduced-motion: reduce) { .fc-loading>div { animation: none; } }
 
 /* FanCircle runs as a phone-sized app on desktop, not a desktop dashboard. */
@@ -5318,3 +5318,19 @@ select option,
 .fc-schedule b { font-size: 11px; color: rgb(255 255 255 / .6); }
 .fc-schedule b.is-win { color: #fff; }
 .fc-schedule-empty { font-size: 12px; color: rgb(255 255 255 / .55); margin: 0; }
+
+/* Fill the space above the header with solid black. */
+.fc-device-screen .fc-header {
+  top: 0;
+  height: 72px;
+  padding-top: 26px;
+  background: var(--fc-black);
+  backdrop-filter: none;
+}
+.fc-device-screen .fc-header>div,
+.fc-device-screen .fc-header-profile { top: 49px; }
+@media(max-width:760px) {
+  .fc-device-screen .fc-header { height: calc(52px + env(safe-area-inset-top)); padding-top: env(safe-area-inset-top); }
+  .fc-device-screen .fc-header>div,
+  .fc-device-screen .fc-header-profile { top: calc(env(safe-area-inset-top) + 26px); }
+}
