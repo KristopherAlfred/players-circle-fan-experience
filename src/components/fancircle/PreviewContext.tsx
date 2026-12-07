@@ -22,7 +22,12 @@ function usePreviewState() {
     return { ...current, [id]: status };
   });
   return { followed, followedTeams, joined, profile, setProfile, watchPartyCity, setWatchPartyCity, booking, setBooking, membership, setMembership, notice, setNotice, createdCircles, setCreatedCircles, eventRsvps, setEventRsvp,
-    toggleTeamFollow: (id: string) => setFollowedTeams(v => toggle(v, id)),
+    toggleTeamFollow: (id: string) => {
+      const mainCircleId = `fan-circle-${id}`;
+      const following = followedTeams.includes(id);
+      setFollowedTeams(current => toggle(current, id));
+      setJoined(current => following ? current.filter(circleId => circleId !== mainCircleId) : current.includes(mainCircleId) ? current : [...current, mainCircleId]);
+    },
     toggleFollow: (id: string) => setFollowed(v => toggle(v, id)), toggleJoin: (id: string) => setJoined(v => toggle(v, id)) };
 }
 const PreviewContext = createContext<ReturnType<typeof usePreviewState> | null>(null);

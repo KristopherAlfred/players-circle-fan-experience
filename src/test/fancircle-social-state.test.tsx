@@ -2,11 +2,15 @@ import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { FanCirclePreviewProvider, useFanCirclePreview } from "@/components/fancircle/PreviewContext";
 
-describe("Independent fan actions", () => {
-  it("following the Dallas Cowboys does not join Cowboys Fans in Chicago or grant Players Circle", () => {
+describe("Fan actions and canonical team circles", () => {
+  it.each([
+    { teamId: "team-dallas-cowboys", circleId: "fan-circle-team-dallas-cowboys" },
+    { teamId: "team-georgia-bulldogs", circleId: "fan-circle-team-georgia-bulldogs" },
+  ])("following $teamId automatically joins its main circle without granting Players Circle", ({ teamId, circleId }) => {
     const { result } = renderHook(useFanCirclePreview, { wrapper: FanCirclePreviewProvider });
-    act(() => result.current.toggleTeamFollow("team-dallas-cowboys"));
-    expect(result.current.followedTeams).toEqual(["team-dallas-cowboys"]);
+    act(() => result.current.toggleTeamFollow(teamId));
+    expect(result.current.followedTeams).toEqual([teamId]);
+    expect(result.current.joined).toEqual([circleId]);
     expect(result.current.joined).not.toContain("preview-cowboys-chicago");
     expect(result.current.followed).toEqual([]);
     expect(result.current.membership).toBe("visitor");
@@ -17,9 +21,10 @@ describe("Independent fan actions", () => {
     expect(result.current.joined).toEqual(["preview-cowboys-chicago"]);
     expect(result.current.followedTeams).toEqual([]);
   });
-  it("unfollowing a team leaves community membership intact", () => {
+  it("unfollowing leaves the main circle but keeps other community memberships", () => {
     const { result } = renderHook(useFanCirclePreview, { wrapper: FanCirclePreviewProvider });
     act(() => { result.current.toggleTeamFollow("team-dallas-cowboys"); result.current.toggleJoin("preview-cowboys-chicago"); });
+    expect(result.current.joined).toEqual(["fan-circle-team-dallas-cowboys", "preview-cowboys-chicago"]);
     act(() => result.current.toggleTeamFollow("team-dallas-cowboys"));
     expect(result.current.followedTeams).toEqual([]);
     expect(result.current.joined).toEqual(["preview-cowboys-chicago"]);

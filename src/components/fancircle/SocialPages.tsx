@@ -17,7 +17,7 @@ import { GROUP_LEAGUES, searchGroups } from "@/lib/playersTvLeagues";
 import { ProfileGallery } from "./ProfileGallery";
 import { FanCircleHome } from "./ReferenceScreens";
 import { TEAM_PROFILES, communityTeamsForLeague } from "@/lib/fancircle/teamCatalog";
-import { allPreviewCircles, COMMUNITY_TEAM_IDS, eventsForTeams, previewCircleById } from "@/lib/fancircle/teamContent";
+import { allPreviewCircles, COMMUNITY_TEAM_IDS, eventsForTeams, previewCircleById, teamFanCircle } from "@/lib/fancircle/teamContent";
 import { DISCOVERY_EVENTS } from "@/lib/fancircle/eventDiscovery";
 import { teamDiscoveryEvent, teamPosts } from "@/lib/fancircle/teamMedia";
 import { SocialPost } from "./HomeSocialFeed";
@@ -41,7 +41,8 @@ export function CirclesPage() {
   const [name, setName] = useState("");
   const [category, setCategory] = useState("Teams");
   const p = useFanCirclePreview();
-  const circles = [...PREVIEW_CIRCLES, ...p.createdCircles].filter(c => c.name.toLowerCase().includes(query.toLowerCase()) && (tab !== "My Circles" || p.joined.includes(c.id)));
+  const joinedTeamCircles = tab === "My Circles" ? TEAM_PROFILES.map(teamFanCircle).filter(circle => p.joined.includes(circle.id)) : [];
+  const circles = [...PREVIEW_CIRCLES, ...joinedTeamCircles, ...p.createdCircles].filter(c => c.name.toLowerCase().includes(query.toLowerCase()) && (tab !== "My Circles" || p.joined.includes(c.id)));
   return <section className="fc-communities-reference">
     <header className="fc-reference-title"><h1>Communities</h1><Button variant="ghost" size="icon" aria-label="Create community" onClick={() => setCreating(!creating)}><Plus /></Button></header>
     <div className="fc-community-search"><Search size={17} /><input className="fc-search-input" aria-label="Find a circle" placeholder="Search communities, teams and cities" value={query} onChange={e => setQuery(e.target.value)} /></div>
@@ -68,7 +69,7 @@ function PlayersCircleGroups({ query, onlyJoined = false, category = "Explore" }
       <div className="fc-group-list fc-community-team-list">{teams.slice(0, teamLimit).map(t => <TeamRow key={t.id} team={t} />)}{!teams.length && <p className="fc-muted">No teams match.</p>}</div>
       {teams.length > teamLimit && <Button variant="outline" className="fc-community-more" onClick={() => setTeamLimit(teamLimit + 30)}>Show more teams</Button>}
       <p className="fc-muted fc-community-count">Showing {Math.min(teamLimit, teams.length)} of {teams.length} · College included</p>
-      <Button variant="outline" asChild><Link to="/teams">Explore all team profiles<ArrowUpRight size={14} /></Link></Button><p className="fc-fixture-label">Team follows are separate from community joins · session-only preview.</p></section>}
+      <Button variant="outline" asChild><Link to="/teams">Explore all team profiles<ArrowUpRight size={14} /></Link></Button><p className="fc-fixture-label">Following a team joins its main Fan Circle · session-only preview.</p></section>}
   </>;
 }
 export function CirclePage({ id }: { id: string }) {
