@@ -67,7 +67,7 @@ use the editor.
 - The landing background player is a muted, looping, decorative sibling of the phone app, independent from the cinematic Enter intro; pause for hidden tabs/reduced motion and retain a poster fallback. Why: full-screen motion stays behind scrolling glass content without interfering with gesture-started intro playback.
 - FanCircleShell shows one header back button on every non-tab path in place of the avatar; `backStack` returns to the previous page in one step, falls back to client-side /feed, and the shell restores each page's scroll on return. Why: one shared back control, no reloads.
 - Feed videos render through `FeedVideo`, whose shared in-view manager plays only the most centered on-screen video; never add autoPlay or native controls to a feed video. Why: one Instagram-style scroll-to-play behaviour with a single playing video and no scroll jumps.
-- Feed post reactions live in the session-only `postEngagement` store; totals and sample comments come only from `sampleEngagement.ts` (owner request), labelled samples, never stored. Feed video taps open the reel viewer portaled into `.fc-app`.
+- Feed reaction totals and sample comments come only from `sampleEngagement.ts` (owner request), never stored; the reel viewer portals into `.fc-app`.
 - League highlight posts load the scores feed by season week (`dates=<year>&seasontype&week`), never a date range (it returns 400); rank games with `gameBuzz`, pick one clip with `pickStandout`.
 - Any clear tap layer over media must out-rank the global `.fc-app button` glass rule (use a `parent > button.class` selector) and reset `backdrop-filter` and `background-image`. Why: the global button glass otherwise blurs the picture underneath.
 - `HomeSocialFeed` builds the feed from `fanInterests.ts` (device-only): rivalry, then circle-team videos, then `viralFirst` highlights; videos only, an event per six (`cardEvery`). Daily leagues load one `dates=YYYYMMDD` day.
@@ -75,4 +75,4 @@ use the editor.
 - Tab and filter changes never push history (`replace: true`, `resetScroll: false`); FanCircleShell's `holdPlace` stops tab jolts.
 - Per-game event ideas come only from `gameDayIdeas`: labelled samples, session-only plan.
 - Rankings and playoff rounds come only from the scores feed.
-- The Players Circle tab (`PlayersCircleHome`) lists every preserved sponsored card via `playersCircleEvents`; athletes come only from `playersCircleAthletes.ts`, without follower totals.
+- Players Circle tab: every sponsored card via `playersCircleEvents`; athletes only from `playersCircleAthletes.ts`, no follower totals.
