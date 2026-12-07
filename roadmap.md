@@ -5,7 +5,9 @@ Completed preparation: read-only source inventory, canonical-history assessment,
 Open migration tasks:
 - Verify live backend inventory, identities, records, buckets, secret names, and schedules with authorized company access
 - Resolve source event-approval overlap, public privileged-handler authorization, athlete/auth UUID semantics, browser-bundled admin credential, and signed-media portability before real fan writes
-- Produce the live-verified canonical destination migration manifest and test an empty staging restore
+- Obtain the PlayersTV backend GitHub repository/access and move the prepared canonical baseline through its reviewed pull-request process
+- Complete the authorized live-source schema diff and resolve every difference before approving staging application
+- Dry-run and test the prepared canonical baseline on empty FanCircle Staging (`lzbqhvlrohxjujtnuyle`) only after restore-plan approval; no migration has been linked or applied
 - Implement FanCircle only as a later feature-flagged workstream; do not block core launch
 
 Waiting on the company-owned backend migration (Architecture v3 F01/F02, R01, Q01):

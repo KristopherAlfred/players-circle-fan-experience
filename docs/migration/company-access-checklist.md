@@ -17,8 +17,8 @@ This checklist separates work already possible from work that requires PlayersTV
 
 ### Create and protect the destination
 
-- [ ] In the PlayersTV-owned Supabase organization, create a **new empty staging project**. Choose the production-intended region and record its non-secret project reference, region, and PostgreSQL version.
-- [ ] Do not create tables through the dashboard. The canonical migration process must create the application schema.
+- [x] In the PlayersTV-owned Supabase organization, create a **new empty staging project**. FanCircle Staging is created with project ref `lzbqhvlrohxjujtnuyle`; region and PostgreSQL version still need recording by the authorized operator.
+- [x] Do not create tables through the dashboard. The owner reports no application migrations yet; the read-only preflight must confirm the target is empty before the canonical migration creates the application schema.
 - [ ] Give the migration engineer the minimum organization/project permissions needed for staging. Do not share your personal password.
 - [ ] Confirm billing, backups, database compute, storage limits, and the maintenance window with the company owner.
 - [ ] Keep the existing Lovable Cloud backend running and unchanged.
@@ -124,5 +124,5 @@ This checklist separates work already possible from work that requires PlayersTV
 
 1. **Live verification:** actual identities, live records, bucket contents, secret names, scheduled jobs, and provider settings require authorized source-backend access.
 2. **FanCircle implementation:** Deron's brief has been reviewed and the architecture is documented. Schema, UI, provider integration, and rollout remain separate and feature-flagged so they cannot block the core migration.
-3. **Staging restore and fan connection:** require a PlayersTV-owned staging project and approved company access.
+3. **Staging restore and fan connection:** FanCircle Staging is created, but linking/application still requires the PlayersTV backend GitHub repository, approved company access, live-source diff, and restore-plan approval. The prepared schema package has not been linked or applied.
 4. **Production cutover:** requires explicit approval, a tested rollback plan, and a controlled write pause; nothing in this preparation authorizes it.

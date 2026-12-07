@@ -54,6 +54,8 @@ A source-code checkout cannot verify live identities, actual records, uploaded o
 
 ## 2. Reconcile one canonical migration process
 
+**Prepared December 7, 2026:** the [FanCircle Staging schema restore package](staging-package/README.md) now contains the schema-only canonical candidate, exact source-history manifest/checksums, empty-target preflight, post-restore verifier, and secure connection steps for staging ref `lzbqhvlrohxjujtnuyle`. It is outside active migration folders in this fan app and has not been linked, dry-run, or applied. The company backend repository and live-source diff remain release gates.
+
 For the audited source, use the December 2 baseline as the **candidate** structural starting point in its documented order—`public_schema.sql`, `auth_triggers.sql`, the two private buckets, then `storage_policies.sql`—only after comparing it with the live backend. Preserve the four Supabase and 22 Drizzle historical migrations as audit evidence; do not replay them over the consolidated baseline. Resolve drift and the source security blockers through new reviewed additive migrations in the company backend repository.
 
 1. Read `drizzle/migrations/meta/_journal.json`, if present, and apply Drizzle entries only in that journal order. Drizzle files do **not** run through `supabase db push`.
@@ -71,12 +73,14 @@ For a canonical Supabase migration stream, an authorized engineer runs these com
 
 ```bash
 npx supabase link --project-ref "$STAGING_PROJECT_REF"
-npx supabase db push
-npx supabase db diff --linked
-npx supabase db lint --linked
+npx supabase db push --remote --dry-run --skip-vault
+# Apply only after the staging restore plan and verification checks are approved:
+npx supabase db push --remote --skip-vault
+npx supabase db diff --remote
+npx supabase db lint --remote
 ```
 
-`db diff --linked` requires the CLI's Docker-based shadow database. Do not run `db push` against the source project or production during preparation.
+`db diff --remote` requires the CLI's Docker-based shadow database. Do not run `db push` against the source project or production during preparation.
 
 ## 3. Create and restore staging
 

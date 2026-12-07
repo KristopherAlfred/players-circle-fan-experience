@@ -1,0 +1,175 @@
+{
+  "source_project_id": "a5182a8b-aa46-4023-98b9-bb9010a931b1",
+  "source_commit": "2a7a66bd829b93789bce966253441e6a3870964f",
+  "source_baseline_captured_on": "2026-12-02",
+  "source_live_verified": false,
+  "destination": {
+    "name": "FanCircle Staging",
+    "organization": "PlayersTV",
+    "project_ref": "lzbqhvlrohxjujtnuyle",
+    "migrations_applied": false
+  },
+  "canonical_migration": {
+    "file": "20261207000000_fancircle_source_schema_baseline.sql",
+    "mode": "schema_only",
+    "source_tables": 38,
+    "source_public_functions": 22,
+    "source_public_triggers": 18,
+    "source_public_policies": 94,
+    "source_auth_triggers": 2,
+    "source_storage_policies": 6,
+    "source_table_grant_statements": 112,
+    "transformations": [
+      "Remove pg_dump restrict/unrestrict psql meta-commands for Supabase CLI compatibility.",
+      "Change CREATE SCHEMA public to CREATE SCHEMA IF NOT EXISTS public for an initialized Supabase project.",
+      "Add pg_cron extension and postgres grants required by historical migration 0021.",
+      "Create circle-event-media and sponsor-logos as private buckets.",
+      "Append two auth.users triggers and six storage policies in source baseline order.",
+      "Exclude application data, auth records, object bytes, seed rows, and cron.schedule."
+    ]
+  },
+  "historical_migrations": {
+    "supabase": [
+      {
+        "file": "supabase/migrations/20260923164059_295c324f-55ba-4e35-a097-691c9acaaf4a.sql",
+        "sha256": "c7d5875a2dc0294c94087e745bc6e6db20fc6c319137ea75e4a6615a7e49f514",
+        "disposition": "audit_only_consolidated_in_december_2_baseline"
+      },
+      {
+        "file": "supabase/migrations/20260923164436_fa4e7eed-b123-40a6-a745-bf22d6bb1835.sql",
+        "sha256": "16c8b6920b4fe55247e9fab99e733467a6d02e9355fb928e4d52e908e5162b53",
+        "disposition": "audit_only_consolidated_in_december_2_baseline"
+      },
+      {
+        "file": "supabase/migrations/20260930163335_cd411f30-06f9-42ca-b26b-181f115bb849.sql",
+        "sha256": "46389c76e599ec5ce5f423a641d51cbf63f754a188a87aa122a6ae4127f02af0",
+        "disposition": "audit_only_consolidated_in_december_2_baseline"
+      },
+      {
+        "file": "supabase/migrations/20260930163346_a7d58e15-59d6-4914-8928-a4bda522389f.sql",
+        "sha256": "80e61ef2a49a88e5b295bb7aefb2072b191ec0ed7e96f876025ddc0df81bb336",
+        "disposition": "audit_only_consolidated_in_december_2_baseline"
+      }
+    ],
+    "drizzle": [
+      {
+        "file": "drizzle/migrations/0000_myron_circle_members.sql",
+        "sha256": "e2ce5ea9d18c24a0a08f93fdadd26154bdd421382528ea41a601ce79139a34a1",
+        "disposition": "audit_only_consolidated_in_december_2_baseline"
+      },
+      {
+        "file": "drizzle/migrations/0001_lock_onboarding_and_live_chat.sql",
+        "sha256": "edbf1dd17650fa372656da3302b31fa76a7d27ff19a5e1a38ae6d49034449203",
+        "disposition": "audit_only_consolidated_in_december_2_baseline"
+      },
+      {
+        "file": "drizzle/migrations/0002_live_sessions_owner_only_writes.sql",
+        "sha256": "2df41203862179cf748d7ca957cb85516cbe4810158c696d6ea59bdfb63856dc",
+        "disposition": "audit_only_consolidated_in_december_2_baseline"
+      },
+      {
+        "file": "drizzle/migrations/0003_circle_events_foundation.sql",
+        "sha256": "90b2d0ecd76f163b0674d12371d86846c956f4eba0b7c3a82fa9f1e66a3a9733",
+        "disposition": "audit_only_consolidated_in_december_2_baseline"
+      },
+      {
+        "file": "drizzle/migrations/0004_circle_events_status_log_after.sql",
+        "sha256": "6536fe4f29b6aae00a98cd53f7041ceeb21609f3be9e2ef3431a4f7f45d45f9a",
+        "disposition": "audit_only_consolidated_in_december_2_baseline"
+      },
+      {
+        "file": "drizzle/migrations/0005_bootstrap_first_admin.sql",
+        "sha256": "319fb48024dafeef62043783808a41b2ce069acb759bf54870a30768ecb7955e",
+        "disposition": "audit_only_consolidated_in_december_2_baseline",
+        "data_note": "Historical data/schedule statements are not copied into the schema-only canonical baseline."
+      },
+      {
+        "file": "drizzle/migrations/0006_circle_events_experience_fields.sql",
+        "sha256": "d2271c5633641989fce463f49e6e3af715e1e29e55b87f64cc881376d8419afa",
+        "disposition": "audit_only_consolidated_in_december_2_baseline"
+      },
+      {
+        "file": "drizzle/migrations/0007_circle_event_media_policies.sql",
+        "sha256": "8d55a2a26832b17b60d9d25e1fefb7a771c162b821d13fea32128732aed48b89",
+        "disposition": "audit_only_consolidated_in_december_2_baseline"
+      },
+      {
+        "file": "drizzle/migrations/0008_circle_event_rsvps.sql",
+        "sha256": "cd4270facd823e2734ff5ade5bf18ec5a4da33a132d420208a235b13c28e4b73",
+        "disposition": "audit_only_consolidated_in_december_2_baseline"
+      },
+      {
+        "file": "drizzle/migrations/0009_migration.sql",
+        "sha256": "7fa229cc8caf6e154d50dc149ad09ed4ad9fb10682f529948a65790ade6e130f",
+        "disposition": "audit_only_consolidated_in_december_2_baseline"
+      },
+      {
+        "file": "drizzle/migrations/0010_restrict_live_sessions_read.sql",
+        "sha256": "de22e866a841776d5c099b7bf1a0858757f288e13f7848e15a66eb03b791cf12",
+        "disposition": "audit_only_consolidated_in_december_2_baseline"
+      },
+      {
+        "file": "drizzle/migrations/0011_sponsor_asset_library.sql",
+        "sha256": "067612554cecaeb02757709cd1ce8ddd286e041499a31962d237f81b97d6e645",
+        "disposition": "audit_only_consolidated_in_december_2_baseline"
+      },
+      {
+        "file": "drizzle/migrations/0012_sponsor_approved_originals.sql",
+        "sha256": "ff2c5fe0e2c8ffea9385cd5d75641c778b37cec2cb31d93f9f0fce19bf71edf0",
+        "disposition": "audit_only_consolidated_in_december_2_baseline"
+      },
+      {
+        "file": "drizzle/migrations/0013_sponsor_logo_variants.sql",
+        "sha256": "b3d227397fc4f93174798a8ddb16c9f9f9df2553738e1b5b99a97179b213001e",
+        "disposition": "audit_only_consolidated_in_december_2_baseline"
+      },
+      {
+        "file": "drizzle/migrations/0014_sponsor_logo_variant_urls.sql",
+        "sha256": "d4b783d117e34738c7190e0d2c19140a137240e32dc50355c8211f1e0a4f03f0",
+        "disposition": "audit_only_consolidated_in_december_2_baseline"
+      },
+      {
+        "file": "drizzle/migrations/0015_sponsor_brand_library.sql",
+        "sha256": "f0e740bc8c1718be363fd9a8ce8f664db1655cf91964cbcc0fa5b01d360c593e",
+        "disposition": "audit_only_consolidated_in_december_2_baseline"
+      },
+      {
+        "file": "drizzle/migrations/0016_lock_athlete_writes_and_sponsor_storage.sql",
+        "sha256": "6d9d3e6e74d7882fd0e97c78541895f0e145a0bab7cd605ceaad3cc26c305379",
+        "disposition": "audit_only_consolidated_in_december_2_baseline"
+      },
+      {
+        "file": "drizzle/migrations/0017_brand_studio_portal.sql",
+        "sha256": "0b2a22ba3d3d54d87713eeab52f2b21e6e0b1f5aa71c4e533fc58abafd392974",
+        "disposition": "audit_only_consolidated_in_december_2_baseline"
+      },
+      {
+        "file": "drizzle/migrations/0018_brand_identity_and_athlete_registry.sql",
+        "sha256": "47cc2640065fcdb8f22b9104d8d7252d9ef5a98565f2c814ccb571ed8c1e9b02",
+        "disposition": "audit_only_consolidated_in_december_2_baseline"
+      },
+      {
+        "file": "drizzle/migrations/0019_restrict_athlete_registry_reads.sql",
+        "sha256": "7e259be7a1905b35efc075f01163426a4d16e56669bb072d97219c1ae1c54a74",
+        "disposition": "audit_only_consolidated_in_december_2_baseline"
+      },
+      {
+        "file": "drizzle/migrations/0020_brand_identity_provider_metadata.sql",
+        "sha256": "c958fa196d0e9e795e5716d9b316a110cc00c9cba45f34b5878186198af423a1",
+        "disposition": "audit_only_consolidated_in_december_2_baseline"
+      },
+      {
+        "file": "drizzle/migrations/0021_brandfetch_asset_cache.sql",
+        "sha256": "e7fac67c3eea2ba074da9f8e559d1e4a6c1c6ac0fd0770a3bd9ec67c2f53c5aa",
+        "disposition": "audit_only_consolidated_in_december_2_baseline",
+        "data_note": "Historical data/schedule statements are not copied into the schema-only canonical baseline."
+      }
+    ]
+  },
+  "release_gates": [
+    "Authorized live-source schema diff completed and every difference explained.",
+    "Restore plan, preflight, schema verifier, security review, and rollback plan approved.",
+    "FanCircle Staging project ref and empty target confirmed.",
+    "Canonical migration dry-run reviewed; no source or production connection selected."
+  ]
+}
