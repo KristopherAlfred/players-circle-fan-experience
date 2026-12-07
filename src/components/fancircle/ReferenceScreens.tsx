@@ -1,5 +1,6 @@
 import { LiveScores } from "./LiveScores";
 import { MyTeamsLive } from "./TeamLiveGame";
+import { CfpBracket } from "./CfpBracket";
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { CalendarCheck, CalendarDays, Crown, MapPin, Search, SlidersHorizontal, Users, Utensils, ArrowUpRight } from "lucide-react";
@@ -24,6 +25,7 @@ export function FanCircleHome() {
     <div className="fc-reference-body">
       <MyTeamsLive />
       <LiveScores />
+      <CfpBracket />
       <div className="fc-event-search"><Search size={17} /><input aria-label="Search FanCircle teams, events and restaurants" placeholder="Search teams, events, restaurants…" value={query} onChange={e => setQuery(e.target.value)} /><Link to="/discover" aria-label="Open event filters" className="fc-event-filter"><SlidersHorizontal size={15} /></Link></div>
       <div className="fc-quick-access">{shortcuts.map(item => <Button variant="outline" asChild key={item.title}><Link to={item.to}><item.icon /><span>{item.title}</span></Link></Button>)}</div>
       {query && TEAM_PROFILES.filter(team => `${team.name} ${team.place}`.toLowerCase().includes(query.toLowerCase())).slice(0, 5).map(team => <TeamRow key={team.id} team={team} />)}
