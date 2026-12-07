@@ -3,7 +3,15 @@ import { findDiscoveryEvents } from "@/lib/fancircle/eventDiscovery";
 
 describe("local event discovery", () => {
   it("shows Chicago's preview first without presenting Texas events as local", () => {
-    expect(findDiscoveryEvents("", "Chicago").map(event => event.id)).toEqual(["preview-cowboys-watch-party"]);
+    const chicago = findDiscoveryEvents("", "Chicago").map(event => event.id);
+    expect(chicago).toEqual([
+      "preview-cowboys-watch-party",
+      "preview-bulls-loop",
+      "preview-cubs-terrace",
+      "preview-hawks-pub",
+    ]);
+    expect(chicago).not.toContain("kyrie-irving-shoe-giveaway");
+    expect(chicago).not.toContain("travis-kelce-meet-and-greet");
   });
   it("searches event titles within the selected city", () => {
     expect(findDiscoveryEvents("kyrie", "Dallas").map(event => event.id)).toEqual(["kyrie-irving-shoe-giveaway"]);
