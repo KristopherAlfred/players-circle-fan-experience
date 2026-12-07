@@ -1,5 +1,13 @@
 # Players Circle fan app — open items
 
+Completed preparation: read-only source inventory, canonical-history assessment, staging/cutover/rollback runbook, company-access checklist, live inventory script, and separate FanCircle architecture.
+
+Open migration tasks:
+- Verify live backend inventory, identities, records, buckets, secret names, and schedules with authorized company access
+- Resolve source event-approval overlap, public privileged-handler authorization, athlete/auth UUID semantics, browser-bundled admin credential, and signed-media portability before real fan writes
+- Produce the live-verified canonical destination migration manifest and test an empty staging restore
+- Implement FanCircle only as a later feature-flagged workstream; do not block core launch
+
 Waiting on the company-owned backend migration (Architecture v3 F01/F02, R01, Q01):
 - Connect published events + discovery (`/e/:id`) to company staging backend
 - Atomic RSVP / waitlist and signed QR tickets via server operations

@@ -6,6 +6,10 @@ This is the fan-facing application; PlayersTV Admin, Athlete Creator and Brand S
 
 Do not create a separate database, duplicate event records, change the original project or publish. First inspect the source and prepare the extraction; connect real data only through our controlled company-owned backend migration. Clearly identify anything awaiting that connection @project:a5182a8b-aa46-4023-98b9-bb9010a931b1:"Homecoming Gathering Guide" follow this
 
+## Company backend migration
+
+The preparation pack is in [`docs/migration/`](docs/migration/README.md). It includes the source inventory, staging/cutover/rollback runbook, company-access checklist, and the separate [FanCircle watch-party architecture](docs/fancircle/watch-party-architecture.md). No backend has been connected or modified.
+
 This project was built with [Lovable](https://lovable.dev).
 
 ## Build with Lovable

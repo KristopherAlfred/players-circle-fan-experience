@@ -1,0 +1,11 @@
+# Players Circle migration preparation
+
+Prepared without production access or changes to the original project.
+
+- [Source backend inventory](source-backend-inventory.md) — checked-in schema, migration histories, permissions, functions, integrations, and live-verification gaps.
+- [Read-only live inventory script](live-inventory.sql) — authorized aggregate/metadata verification without user rows, object paths, secret values, function bodies, or job commands.
+- [Migration runbook](migration-runbook.md) — staging restore, auth/storage/functions, fan connection, synchronization tests, production cutover, and rollback.
+- [Company-access checklist](company-access-checklist.md) — exact owner tasks across Supabase, GitHub, Lovable, Cursor, and Vercel.
+- [FanCircle watch-party architecture](../fancircle/watch-party-architecture.md) — a separate feature-flagged design based on Deron's brief; not part of the launch-critical migration.
+
+The first safe implementation is the read-only source inventory and canonical migration-history reconciliation. No database has been created, no existing backend has been removed or replaced, no live users or records have been modified, and no app has been published.
