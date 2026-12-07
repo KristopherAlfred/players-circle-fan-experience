@@ -14,10 +14,10 @@ import { DEFAULT_EXPERIENCE_CONFIG } from "@/lib/experienceConfig";
 import { applyExperienceTemplate } from "@/lib/experienceTemplates";
 import { PLAYERSTV_TEMPLATE } from "@/lib/playersTvTemplate";
 import { useFanCirclePreview } from "./PreviewContext";
-import { ExclusiveBadge, ExclusiveEventLink } from "./ExclusiveAccess";
+import { ExclusiveEventLink } from "./ExclusiveAccess";
 import { UnifiedDiscover } from "./ReferenceScreens";
 
-export function SponsoredPreviews() { return <div className="fc-premium-events"><div className="fc-section-title"><h2>Players Circle exclusives</h2><span>Original designs · not live events</span></div><div className="fc-premium-grid">{SPONSORED_EVENT_PREVIEWS.map(event => <ExclusiveEventLink className="fc-event-link fc-exclusive-card" key={event.id} id={event.id} label={`Preview ${event.title}`}><ExclusiveBadge small /><CircleEventCard ev={event} /></ExclusiveEventLink>)}</div></div>; }
+export function SponsoredPreviews() { return <div className="fc-premium-events"><div className="fc-section-title"><h2>Players Circle exclusives</h2><span>Original designs · not live events</span></div><div className="fc-premium-grid">{SPONSORED_EVENT_PREVIEWS.map(event => <ExclusiveEventLink className="fc-event-link fc-exclusive-card" key={event.id} id={event.id} label={`Preview ${event.title}`}><CircleEventCard ev={event} /></ExclusiveEventLink>)}</div></div>; }
 export function DiscoverPage() {
   return <UnifiedDiscover />;
 }

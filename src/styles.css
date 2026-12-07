@@ -3880,3 +3880,30 @@ select option,
 @media(prefers-reduced-motion:reduce) {
   .fc-app .fc-form :is(input, select, textarea) { transition: none; }
 }
+
+/* Original Players Circle sponsor artwork and source 16:10 rail proportions. */
+.fc-app .fc-reference-event,
+.fc-app .fc-reference-featured,
+.fc-app .fc-landing-exclusives .fc-reference-event { height: auto; aspect-ratio: 16 / 10; border-radius: 20px; }
+.fc-app .fc-reference-grid > .fc-reference-event { flex-basis: 86%; height: auto; scroll-snap-align: start; }
+.fc-app .fc-sponsored-reference { overflow: visible; border: 0; background: transparent; box-shadow: none; backdrop-filter: none; }
+.fc-app .fc-sponsored-reference::before,
+.fc-app .fc-sponsored-reference::after { display: none; }
+.fc-app .fc-sponsored-reference > .ce-poster { width: 100%; height: 100%; border-radius: 20px; }
+.fc-app .fc-sponsored-reference:active,
+.fc-app .fc-sponsored-reference:hover { transform: none; border: 0; background: transparent; box-shadow: none; }
+.fc-app .fc-sponsored-reference:focus-visible { border-radius: 20px; }
+.fc-app .fc-reference-event:not(.fc-sponsored-reference) .fc-reference-event-media { height: 100%; }
+.fc-app .fc-reference-event:not(.fc-sponsored-reference) .fc-reference-event-media::after { inset: 0; background: linear-gradient(180deg, oklch(.06 0 0 / .08) 20%, oklch(.06 0 0 / .36) 48%, var(--fc-event-glass-deep) 100%); }
+.fc-app .fc-reference-event:not(.fc-sponsored-reference) .fc-reference-event-copy,
+.fc-app .fc-reference-featured:not(.fc-sponsored-reference) .fc-reference-event-copy { min-height: 0; padding: 12px 46px 12px 13px; border: 0; background: linear-gradient(180deg, transparent, var(--fc-event-glass-deep)); backdrop-filter: none; }
+.fc-app .fc-reference-event:not(.fc-sponsored-reference) .fc-reference-event-copy h3 { font-size: 14px; line-height: 1.15; }
+.fc-app .fc-reference-featured:not(.fc-sponsored-reference) .fc-reference-event-copy h3 { font-size: 18px; }
+.fc-app .fc-reference-event:not(.fc-sponsored-reference) .fc-reference-event-action { right: 12px; bottom: 13px; width: 32px; height: 32px; }
+.fc-app .fc-reference-event:not(.fc-sponsored-reference) > :is(.fc-exclusive-badge, .fc-public-badge) { top: 10px; left: 10px; }
+.fc-app .fc-premium-grid { display: flex; gap: 12px; margin: 20px 0 0; padding: 2px 0 10px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.fc-app .fc-premium-grid::-webkit-scrollbar { display: none; }
+.fc-app .fc-premium-grid .fc-event-link { flex: 0 0 86%; width: auto; max-width: none; border-radius: 20px; scroll-snap-align: start; }
+.fc-app .fc-premium-grid .ce-poster { width: 100%; }
+.fc-app .fc-premium-events { padding-inline: 16px; }
+@media(prefers-reduced-motion:reduce) { .fc-app .fc-premium-grid { scroll-behavior: auto; } }
