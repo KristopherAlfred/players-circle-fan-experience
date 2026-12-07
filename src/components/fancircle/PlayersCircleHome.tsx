@@ -6,6 +6,7 @@ import { COMMUNITY_MEDIA } from "@/lib/playersTvCommunity";
 import { athleteEvents, PC_FILTERS, PLAYERS_CIRCLE_ATHLETES, playersCircleEvents, type PlayersCircleAthlete, type PlayersCircleFilter } from "@/lib/fancircle/playersCircleAthletes";
 import { ExclusiveEventLink } from "./ExclusiveAccess";
 import { useFanCirclePreview } from "./PreviewContext";
+import { ShareButton } from "./SocialControls";
 
 const jump = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
 
@@ -54,6 +55,7 @@ export function PlayersCircleAthletePage({ athlete }: { athlete: PlayersCircleAt
       <img src={athlete.photo} alt="" />
       <h1>{athlete.name}</h1>
       <p><Crown />Players Circle Athlete · {athlete.sport}</p>
+      <ShareButton title={`${athlete.name} · Players Circle`} path={`/player-circle/athletes/${athlete.id}`} />
     </div>
     <div className="fc-pcx-stats"><span><strong>{events.length}</strong>{events.length === 1 ? "Event" : "Events"}</span><span><strong>{events.length}</strong>Exclusive</span></div>
     <button type="button" className="fc-pcx-follow" aria-pressed={following} onClick={() => p.toggleFollow(followId)}>{following ? "Following" : "Follow"}</button>

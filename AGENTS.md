@@ -76,3 +76,4 @@ use the editor.
 - Per-game event ideas come only from `gameDayIdeas`: labelled samples, session-only plan.
 - Rankings and playoff rounds come only from the scores feed.
 - Players Circle tab: every sponsored card via `playersCircleEvents`; athletes only from `playersCircleAthletes.ts`, no follower totals.
+- All sharing opens `ShareSheet` (`useShareSheet`); app links come from `shareTargets.ts`, never a publishing API.

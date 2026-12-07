@@ -4,12 +4,12 @@ import { Check, Heart, ImagePlus, MessageCircle, Send, Share2, Users, X } from "
 import { Button } from "@/components/ui/button";
 import { PREVIEW_FAN, PREVIEW_CIRCLES, PREVIEW_POSTS } from "@/lib/fancircle/previewFixtures";
 import { useFanCirclePreview } from "./PreviewContext";
+import { useShareSheet } from "./ShareSheet";
 
 export function Avatar({ src = PREVIEW_FAN.avatar, large = false }: { src?: string; large?: boolean }) { return <img className={large ? "fc-avatar fc-avatar-large" : "fc-avatar"} src={src} alt="Sample fan portrait" />; }
 export function ShareButton({ title, path, label }: { title: string; path: string; label?: string }) {
-  const { setNotice } = useFanCirclePreview();
-  const share = async () => { const url = new URL(path, window.location.origin).href; try { if (navigator.share) { await navigator.share({ title, url }); } else { await navigator.clipboard.writeText(url); setNotice("Invitation link copied. This links to a design preview."); } } catch { setNotice("Sharing wasn’t completed. You can copy the link instead."); } };
-  return <Button variant="ghost" size={label ? "default" : "icon"} title={label || "Share"} aria-label={label || `Share ${title}`} onClick={share}><Share2 />{label}</Button>;
+  const share = useShareSheet(title, path);
+  return <><Button variant="ghost" size={label ? "default" : "icon"} title={label || "Share"} aria-label={label || `Share ${title}`} onClick={e => share.open(e.currentTarget)}><Share2 />{label}</Button>{share.sheet}</>;
 }
 export function InviteControls({ title, path }: { title: string; path: string }) { const { setNotice } = useFanCirclePreview(); return <div className="fc-actions"><ShareButton title={title} path={path} label="Invite friends" /><Button variant="outline" onClick={async () => { try { await navigator.clipboard.writeText(new URL(path, window.location.origin).href); setNotice("Invitation link copied. Preview only."); } catch { setNotice("Copy unavailable in this browser."); } }}><Share2 />Copy invitation link</Button></div>; }
 export function FollowButton({ id }: { id: string }) { const p = useFanCirclePreview(); const following = p.followed.includes(id); return <Button variant={following ? "outline" : "default"} onClick={() => p.toggleFollow(id)}>{following && <Check />}{following ? "Following" : "Follow"}</Button>; }

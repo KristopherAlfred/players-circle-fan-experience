@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } fro
 import { createPortal } from "react-dom";
 import { Bookmark, Heart, MessageCircle, Send, X } from "lucide-react";
 import { useFanCirclePreview } from "./PreviewContext";
+import { useShareSheet } from "./ShareSheet";
 import { compactCount, sampleComments, sampleEngagement } from "@/lib/fancircle/sampleEngagement";
 import { addComment, engagementState, MAX_COMMENT_LENGTH, subscribeEngagement, toggleLike, toggleSave } from "@/lib/fancircle/postEngagement";
 
@@ -10,18 +11,6 @@ export type PostTarget = { id: string; title: string; sharePath: string };
 const useEngagement = () => useSyncExternalStore(subscribeEngagement, engagementState, engagementState);
 /** The phone screen the element sits in, so sheets and the full-screen viewer stay inside the phone frame. */
 export const phoneScreenOf = (el: Element | null): Element => el?.closest(".fc-app") ?? document.body;
-
-async function sharePost(target: PostTarget, notify: (text: string) => void) {
-  const url = new URL(target.sharePath, window.location.origin).href;
-  try {
-    if (typeof navigator.share === "function") { await navigator.share({ title: target.title, url }); return; }
-    await navigator.clipboard.writeText(url);
-    notify("Link copied. Paste it anywhere to share.");
-  } catch (error) {
-    if (error instanceof DOMException && error.name === "AbortError") return;
-    notify("Sharing isn't available in this browser.");
-  }
-}
 
 /** Like, comment, share and save for a feed post. `reel` stacks them down the side of the full-screen viewer. */
 export function PostActions({ target, reel = false }: { target: PostTarget; reel?: boolean }) {
@@ -34,13 +23,15 @@ export function PostActions({ target, reel = false }: { target: PostTarget; reel
   // Sample totals plus this fan's own like, comments and shares.
   const sample = sampleEngagement(target.id);
   const [shared, setShared] = useState(0);
+  const share = useShareSheet(target.title, target.sharePath, () => setShared(1));
   const likes = compactCount(sample.likes + (liked ? 1 : 0)), comments = compactCount(sample.comments + mine), shares = compactCount(sample.shares + shared);
   return <div ref={root} className={reel ? "fc-reel-actions" : "fc-social-actions fc-post-engage"}>
     <button type="button" aria-pressed={liked} aria-label={`${liked ? "Unlike" : "Like"}, ${likes} likes`} onClick={() => toggleLike(target.id)}><Heart fill={liked ? "currentColor" : "none"} /><span>{likes}</span></button>
     <button type="button" aria-label={`Comments, ${comments}`} onClick={() => setHost(phoneScreenOf(root.current))}><MessageCircle /><span>{comments}</span></button>
-    <button type="button" aria-label={`Share, ${shares} shares`} onClick={() => { setShared(1); void sharePost(target, p.setNotice); }}><Send /><span>{shares}</span></button>
+    <button type="button" aria-label={`Share, ${shares} shares`} onClick={e => share.open(e.currentTarget)}><Send /><span>{shares}</span></button>
     <button type="button" className="fc-social-save" aria-pressed={saved} aria-label={saved ? "Remove from saved" : "Save"} onClick={() => toggleSave(target.id)}><Bookmark fill={saved ? "currentColor" : "none"} />{reel && <span>{saved ? "Saved" : "Save"}</span>}</button>
     {host && createPortal(<CommentsSheet target={target} onClose={() => setHost(null)} />, host)}
+    {share.sheet}
   </div>;
 }
 
