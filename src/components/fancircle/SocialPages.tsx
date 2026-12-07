@@ -4,7 +4,7 @@ import { CircleChat } from "./CircleChat";
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ThemeSettings } from "./ThemeSettings";
-import { Globe, MapPin, Settings2, Users, Plus, ArrowUpRight, Check, Crown, Search, ArrowLeft, CalendarCheck } from "lucide-react";
+import { Globe, MapPin, Settings2, Users, Plus, ArrowUpRight, Check, Crown, Search, CalendarCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PREVIEW_CIRCLES, PREVIEW_POSTS, PREVIEW_FAN } from "@/lib/fancircle/previewFixtures";
 import { MEMBERSHIP_LABELS } from "@/lib/fancircle/contracts";
@@ -97,7 +97,7 @@ export function CirclePage({ id }: { id: string }) {
   const fanPosts = teams.flatMap(team => teamPosts(team));
   const standardPosts = PREVIEW_POSTS.filter(post => post.circleId === id);
   return <section className="fc-circle-page">
-    <div className="fc-cover fc-circle-cover"><img src={circle.image} alt={`${circle.name} community`} /><Link className="fc-circle-back" to="/circles" aria-label="Back to communities"><ArrowLeft size={17} /></Link></div>
+    <div className="fc-cover fc-circle-cover"><img src={circle.image} alt={`${circle.name} community`} /></div>
     <section className="fc-circle-intro"><p className="fc-eyebrow">FREE FANCIRCLE COMMUNITY</p><h1>{circle.name}</h1><TeamLogoMarquee names={teams.map(team => team.name)} label="Teams in this circle" /><p className="fc-meta"><Globe size={16} />Public circle <span>·</span> Members pending</p><p>{circle.description}</p><div className="fc-actions"><JoinButton id={id} /><ShareButton title={circle.name} path={`/circles/${id}`} label="Share circle" /></div><small className="fc-fixture-label">Sample community · joining is session-only · organizer and moderators pending connection</small></section>
     <TeamLiveGame teamNames={teams.map(t => t.name)} />
     {teams.slice(0, 2).map(t => <TeamSchedule key={t.id} team={t} />)}
