@@ -36,6 +36,38 @@ function loadGoogleMaps() {
   return mapsPromise;
 }
 
+const bubbleCache = new Map<string, string>();
+/** Draws a glass "bubble" pin: round event photo, glossy ring and a pointer tail. */
+function bubbleIcon(image: string, selected: boolean): Promise<string> {
+  const key = `${image}|${selected}`;
+  const cached = bubbleCache.get(key);
+  if (cached) return Promise.resolve(cached);
+  return new Promise(resolve => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      const scale = 2, d = 56, tail = 12, w = d * scale, h = (d + tail) * scale;
+      const canvas = document.createElement("canvas"); canvas.width = w; canvas.height = h;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return resolve(image);
+      const r = w / 2, ring = 4 * scale;
+      ctx.shadowColor = selected ? "rgba(229,30,42,.75)" : "rgba(0,0,0,.6)"; ctx.shadowBlur = 10 * scale;
+      ctx.fillStyle = selected ? "#e51e2a" : "rgba(255,255,255,.85)";
+      ctx.beginPath(); ctx.arc(r, r, r - 2 * scale, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(r - 8 * scale, w - 8 * scale); ctx.lineTo(r, h - 1); ctx.lineTo(r + 8 * scale, w - 8 * scale); ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.save(); ctx.beginPath(); ctx.arc(r, r, r - 2 * scale - ring, 0, Math.PI * 2); ctx.clip();
+      const side = Math.min(img.width, img.height);
+      ctx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, w, w);
+      const gloss = ctx.createLinearGradient(0, 0, 0, w); gloss.addColorStop(0, "rgba(255,255,255,.35)"); gloss.addColorStop(.45, "rgba(255,255,255,0)");
+      ctx.fillStyle = gloss; ctx.fillRect(0, 0, w, w); ctx.restore();
+      const url = canvas.toDataURL("image/png"); bubbleCache.set(key, url); resolve(url);
+    };
+    img.onerror = () => resolve(image);
+    img.src = image;
+  });
+}
+
 const DARK_MAP_STYLES: google.maps.MapTypeStyle[] = [
   { elementType: "geometry", stylers: [{ color: "#101114" }] },
   { elementType: "labels.text.stroke", stylers: [{ color: "#101114" }] },
@@ -48,6 +80,12 @@ const DARK_MAP_STYLES: google.maps.MapTypeStyle[] = [
   { featureType: "transit", stylers: [{ visibility: "off" }] },
   { featureType: "water", elementType: "geometry", stylers: [{ color: "#090b10" }] },
 ];
+
+async function applyBubble(marker: google.maps.Marker, image: string, selected: boolean) {
+  const url = await bubbleIcon(image, selected);
+  const size = selected ? 58 : 46;
+  marker.setIcon({ url, scaledSize: new google.maps.Size(size, size * 68 / 56), anchor: new google.maps.Point(size / 2, size * 68 / 56) });
+}
 
 export function EventDiscoveryMap({ events, selectedId, onSelect }: { events: DiscoveryEvent[]; selectedId: string | null; onSelect: (id: string) => void }) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -95,12 +133,9 @@ export function EventDiscoveryMap({ events, selectedId, onSelect }: { events: Di
           position,
           title: `${event.title} · ${event.city} · sample location`,
           zIndex: event.id === selectedId ? 20 : 10,
-          icon: {
-            url: event.image,
-            scaledSize: new google.maps.Size(event.id === selectedId ? 52 : 43, event.id === selectedId ? 52 : 43),
-            anchor: new google.maps.Point(event.id === selectedId ? 26 : 21.5, event.id === selectedId ? 26 : 21.5),
-          },
         });
+        marker.set("fcEventId", event.id);
+        void applyBubble(marker, event.image, event.id === selectedId);
         marker.addListener("click", () => {
           selectRef.current(event.id);
           map.panTo(position);
@@ -123,6 +158,7 @@ export function EventDiscoveryMap({ events, selectedId, onSelect }: { events: Di
   }, [eventKey]);
 
   useEffect(() => {
+    markersRef.current.forEach(marker => { const id = marker.get("fcEventId") as string; const ev = eventsRef.current.find(e => e.id === id); if (ev) { void applyBubble(marker, ev.image, id === selectedId); marker.setZIndex(id === selectedId ? 20 : 10); } });
     const selected = eventsRef.current.find(event => event.id === selectedId);
     if (selected?.location && mapRef.current) mapRef.current.panTo(selected.location);
   }, [selectedId]);

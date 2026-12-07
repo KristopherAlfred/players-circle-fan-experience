@@ -1,8 +1,9 @@
 import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, CalendarDays, ChevronLeft, ChevronRight, Compass, Crown, Info, List, LockKeyhole, Map as MapIcon, MapPin, Search, SlidersHorizontal, Utensils } from "lucide-react";
+import { ArrowUpRight, CalendarDays, ChevronLeft, ChevronRight, Compass, Crown, Info, List, LockKeyhole, Map as MapIcon, MapPin, Navigation, Search, SlidersHorizontal, Utensils } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
+  DISCOVERY_EVENTS,
   DEFAULT_DISCOVERY_DATE,
   DISCOVERY_CITIES,
   DISCOVERY_DATE_OPTIONS,
@@ -89,7 +90,8 @@ export function EventDiscoveryExperience() {
           const value = new Date(`${date}T12:00:00Z`);
           const weekday = new Intl.DateTimeFormat("en-US", { weekday: "short", timeZone: "UTC" }).format(value);
           const month = new Intl.DateTimeFormat("en-US", { month: "short", timeZone: "UTC" }).format(value);
-          return <button type="button" key={date} className={selectedDate === date ? "fc-active" : ""} aria-pressed={selectedDate === date} onClick={() => setSelectedDate(date)}><small>{weekday}</small><strong>{value.getUTCDate()}</strong><span>{month}</span></button>;
+          const count = DISCOVERY_EVENTS.filter(event => event.date === date).length;
+          return <button type="button" key={date} className={selectedDate === date ? "fc-active" : ""} aria-pressed={selectedDate === date} onClick={() => setSelectedDate(date)}><small>{weekday}</small><strong>{value.getUTCDate()}</strong><span>{month}</span><i aria-label={`${count} events`}>{count}</i></button>;
         })}</div>
         <div className="fc-calendar-day-heading"><Button variant="ghost" size="icon" aria-label="Previous event date" disabled={selectedDateIndex === 0} onClick={() => moveDate(-1)}><ChevronLeft /></Button><div><p>SELECTED DAY</p><h2>{formatEventDate(selectedDate, true)}</h2></div><Button variant="ghost" size="icon" aria-label="Next event date" disabled={selectedDateIndex === DISCOVERY_DATE_OPTIONS.length - 1} onClick={() => moveDate(1)}><ChevronRight /></Button></div>
         <div className="fc-discovery-list">{calendarResults.map(event => <DiscoveryRow event={event} key={event.id} />)}</div>
@@ -118,7 +120,7 @@ export function EventDiscoveryExperience() {
         <div className="fc-map-toolbar"><label><MapPin size={13} /><select aria-label="Map city" value={filters.city} onChange={event => updateFilter("city", event.target.value)}><option>All cities</option>{DISCOVERY_CITIES.map(city => <option key={city}>{city}</option>)}</select></label><div className="fc-map-list-toggle" aria-label="Map or list display"><Button variant="ghost" className={mapMode === "Map" ? "fc-active" : ""} aria-pressed={mapMode === "Map"} onClick={() => setMapMode("Map")}><MapIcon size={13} />Map</Button><Button variant="ghost" className={mapMode === "List" ? "fc-active" : ""} aria-pressed={mapMode === "List"} onClick={() => setMapMode("List")}><List size={13} />List</Button></div></div>
         {mapMode === "Map" && mappable.length > 0 && <div className="fc-map-experience">
           <EventDiscoveryMap events={mappable} selectedId={selectedMapEvent?.id ?? null} onSelect={setSelectedEventId} />
-          {selectedMapEvent && <div className="fc-map-preview-wrap" key={selectedMapEvent.id}><DiscoveryRow event={selectedMapEvent} /></div>}
+          {selectedMapEvent && <div className="fc-map-preview-wrap" key={selectedMapEvent.id}><DiscoveryRow event={selectedMapEvent} />{selectedMapEvent.location && <a className="fc-map-directions" href={`https://www.google.com/maps/dir/?api=1&destination=${selectedMapEvent.location.lat},${selectedMapEvent.location.lng}`} target="_blank" rel="noopener noreferrer"><Navigation size={14} />Directions<small>to {selectedMapEvent.city} · approximate</small></a>}</div>}
         </div>}
         {(mapMode === "List" || !mappable.length) && <div className="fc-discovery-list fc-map-list">{results.map(event => <DiscoveryRow event={event} key={event.id} />)}</div>}
         {!results.length && <EmptyState title="No nearby previews" text="Try a different city or reset the event filters." />}
