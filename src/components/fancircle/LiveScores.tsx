@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Pause, Play } from "lucide-react";
 import { loadScores, type ScoreGame } from "@/lib/fancircle/scores";
 
 export function LiveScores() {
@@ -15,7 +14,7 @@ export function LiveScores() {
   }, []);
   const liveCount = games?.filter(g => g.state === "in").length ?? 0;
   return <section className="fc-live-scores" aria-label="Game scores">
-    <div className="fc-live-head"><h2>{liveCount ? <><span className="fc-live-dot" />Live · {liveCount} playing</> : "Scores"}</h2><small>Updates every 30 secs</small><button type="button" className="fc-ticker-toggle" onClick={() => setPlaying(p => !p)} aria-label={playing ? "Pause scores" : "Play scores"}>{playing ? <Pause size={11} /> : <Play size={11} />}</button></div>
+    <div className="fc-live-head"><h2>{liveCount ? <><span className="fc-live-dot" />Live · {liveCount} playing</> : "Scores"}</h2><small>Updates every 30 secs</small></div>
     {games === null ? <p className="fc-muted">Loading scores…</p> : !games.length ? <p className="fc-muted">No games today.</p> :
       <div className="fc-ticker-window"><div className={`fc-ticker-track${playing ? "" : " is-paused"}`} style={{ ["--fc-ticker-duration" as string]: `${Math.max(20, games.length * 4)}s` }}>{[...games, ...games].map((g, idx) => <Link to="/games/$league/$id" params={{ league: g.league, id: g.eventId }} key={`${g.id}-${idx}`} aria-hidden={idx >= games.length ? true : undefined} tabIndex={idx >= games.length ? -1 : undefined} className={`fc-ticker-chip${g.state === "in" ? " is-live" : ""}`}>
         <span className="fc-ticker-league">{g.league}</span>
