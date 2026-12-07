@@ -10,7 +10,10 @@ import { COMMUNITY_MEDIA as M } from "@/lib/playersTvCommunity";
 /** Design previews of the previous sponsored cards. Not real events: no RSVP, removed once the company backend is connected. */
 const PREVIEW_CARDS = [
   { title: "Travis Kelce Meet & Greet", city: "Austin, TX", venue: "Moody Center", capacity: 400, starts_at: "2027-01-24T19:00:00", hero_image_url: M.kelcePortrait, page: { sponsors: [{ name: "State Farm" }] } },
-  { title: "Kyrie Signature Shoe Experience", city: "Dallas, TX", venue: "DICK'S House of Sport", capacity: 250, starts_at: "2027-01-31T18:00:00", hero_image_url: M.kyrieHoodie, page: { sponsors: [{ name: "DICK'S Sporting Goods" }] } },
+  { title: "Kyrie Irving Shoe Giveaway Experience", city: "Dallas, TX", venue: null, capacity: null, starts_at: "2027-01-10T18:00:00", hero_image_url: M.kyrieHoodie, page: { sponsors: [{ name: "DICK'S Sporting Goods" }] } },
+  { title: "Damian Lillard 3-Point Contest", city: "Frisco, TX", venue: null, capacity: null, starts_at: "2026-12-20T18:00:00", hero_image_url: M.dameRed, page: { sponsors: [{ name: "DICK'S Sporting Goods" }] } },
+  { title: "Baylor Watch Party", city: "Waco, TX", venue: null, capacity: null, starts_at: "2026-11-29T18:00:00", hero_image_url: M.fans, page: { sponsors: [{ name: "Dr Pepper" }] } },
+  { title: "Sloane Stephens Tennis Clinic", city: "Houston, TX", venue: null, capacity: null, starts_at: "2026-12-06T10:00:00", hero_image_url: M.sloaneCourt, page: { sponsors: [{ name: "Wilson" }] } },
 ];
 
 /** Real published events in the Players Circle Events tab: distinct Featured / Live / Upcoming swipe rails. */
