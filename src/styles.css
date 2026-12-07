@@ -3993,3 +3993,35 @@ select option,
 .fc-social-post > p { padding: 2px 14px 6px; font-size: 11px; line-height: 1.45; }
 .fc-social-cta { display: inline-flex; gap: 4px; align-items: center; margin: 0 14px 14px; font-size: 10px; color: var(--fc-muted); }
 .fc-social-cta:hover { color: var(--fc-light); }
+
+/* ===== Living glass: ambient motion & depth across FanCircle pages ===== */
+@keyframes fc-rise { from { opacity: 0; transform: translateY(14px) scale(.985); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes fc-drift { from { transform: scale(1.04) translate3d(0,0,0); } to { transform: scale(1.14) translate3d(-2%, -1.5%, 0); } }
+@keyframes fc-sheen { 0%, 70% { transform: translateX(-130%) skewX(-18deg); } 100% { transform: translateX(230%) skewX(-18deg); } }
+@keyframes fc-glow-pulse { 0%, 100% { opacity: .45; } 50% { opacity: .85; } }
+
+.fc-app :is(.fc-team-cover, .fc-watch-hero, .fc-home-cover) img { animation: fc-drift 18s ease-in-out infinite alternate; will-change: transform; }
+.fc-app .fc-team-intro { position: relative; margin: -34px 12px 0; padding: 18px 16px; border-radius: 26px; border: 1px solid color-mix(in oklab, white 14%, transparent); background: linear-gradient(160deg, color-mix(in oklab, white 9%, transparent), color-mix(in oklab, black 55%, transparent)); backdrop-filter: blur(26px) saturate(170%); box-shadow: inset 0 1px 0 color-mix(in oklab, white 22%, transparent), 0 24px 50px -24px black; z-index: 2; }
+.fc-app .fc-team-tabs { margin: 14px 12px; padding: 5px; gap: 4px; border-radius: 999px; border: 1px solid color-mix(in oklab, white 12%, transparent); background: color-mix(in oklab, white 5%, transparent); backdrop-filter: blur(20px); }
+.fc-app .fc-team-tabs > button { flex: 1; border-radius: 999px; border: 0; background: transparent; box-shadow: none; transition: background .35s ease, color .35s ease, box-shadow .35s ease; }
+.fc-app .fc-team-tabs > button.fc-active { color: white; background: linear-gradient(180deg, color-mix(in oklab, var(--primary) 85%, white 10%), var(--primary)); box-shadow: 0 8px 22px -8px var(--primary), inset 0 1px 0 color-mix(in oklab, white 35%, transparent); }
+
+.fc-app :is(.fc-social-post, .fc-reference-event, .fc-restaurant-card, .fc-team-tile, .fc-capacity-card, .fc-watch-booking, .fc-watch-detail-grid > div, .fc-team-row, .fc-circle-row, .fc-group-row) { animation: fc-rise .7s cubic-bezier(.2,.8,.2,1) both; }
+.fc-app :is(.fc-home-social, .fc-reference-grid, .fc-team-rail, .fc-restaurant-rail, .fc-watch-detail-grid) > :nth-child(2) { animation-delay: .08s; }
+.fc-app :is(.fc-home-social, .fc-reference-grid, .fc-team-rail, .fc-restaurant-rail, .fc-watch-detail-grid) > :nth-child(3) { animation-delay: .16s; }
+.fc-app :is(.fc-home-social, .fc-reference-grid, .fc-team-rail, .fc-restaurant-rail, .fc-watch-detail-grid) > :nth-child(n+4) { animation-delay: .24s; }
+
+.fc-app :is(.fc-social-post, .fc-restaurant-card, .fc-team-tile, .fc-capacity-card, .fc-watch-booking) { position: relative; overflow: hidden; transition: transform .45s cubic-bezier(.2,.8,.2,1), box-shadow .45s ease, border-color .45s ease; }
+.fc-app :is(.fc-social-post, .fc-restaurant-card, .fc-team-tile, .fc-capacity-card, .fc-watch-booking)::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 40%; pointer-events: none; background: linear-gradient(90deg, transparent, color-mix(in oklab, white 16%, transparent), transparent); animation: fc-sheen 7s ease-in-out infinite; }
+.fc-app .fc-social-post { background: linear-gradient(165deg, color-mix(in oklab, white 8%, transparent), color-mix(in oklab, black 60%, transparent)); box-shadow: inset 0 1px 0 color-mix(in oklab, white 18%, transparent), 0 26px 50px -28px black; }
+@media (hover: hover) {
+  .fc-app :is(.fc-social-post, .fc-restaurant-card, .fc-team-tile, .fc-capacity-card, .fc-watch-booking):hover { transform: translateY(-3px); border-color: color-mix(in oklab, var(--primary) 55%, white 10%); box-shadow: 0 22px 46px -22px color-mix(in oklab, var(--primary) 70%, transparent), inset 0 1px 0 color-mix(in oklab, white 25%, transparent); }
+}
+.fc-app .fc-social-actions button { transition: transform .25s ease, color .25s ease; }
+.fc-app .fc-social-actions button:active { transform: scale(.85); }
+.fc-app .fc-social-avatar { background: linear-gradient(135deg, var(--primary), color-mix(in oklab, var(--primary) 50%, black)); animation: fc-glow-pulse 3.5s ease-in-out infinite; }
+.fc-app .fc-capacity-meter { box-shadow: 0 0 18px -2px var(--primary); }
+
+@media (prefers-reduced-motion: reduce) {
+  .fc-app *, .fc-app *::after { animation: none !important; transition: none !important; }
+}
