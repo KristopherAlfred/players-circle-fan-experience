@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
 import { CalendarPlus, Wallet } from "lucide-react";
 import { clearPendingRsvp, readPendingRsvp, savePendingRsvp } from "@/lib/circleEvents/pendingRsvp";
+import { sponsoredEventPreviewById } from "@/lib/circleEvents/sponsoredEventPreviews";
 
 function calendarFile(e: CircleEvent, code: string) {
   const d = e.starts_at ? new Date(e.starts_at) : new Date();
@@ -79,6 +80,17 @@ export function FanEventContent({ id }: { id: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [uid, ev.data, mine.isLoading, mine.data, id]);
 
+  const preview = sponsoredEventPreviewById(id);
+  if (!BACKEND_CONNECTED && preview) return (
+    <EventExperience
+      ev={preview}
+      hostName="Athlete"
+      cta={<div className="space-y-2">
+        <Button type="button" className="ce-cta w-full" onClick={() => setErr("Design preview only. RSVPs and tickets open when the company backend is connected.")}>Continue with Google to RSVP</Button>
+        {err && <p role="status" className="text-center text-xs text-dt-muted">{err}</p>}
+      </div>}
+    />
+  );
   if (ev.isLoading) return <><p className="p-8 text-center text-dt-muted">Loading…</p></>;
   if (!BACKEND_CONNECTED) return <><p className="p-8 text-center text-dt-muted" data-testid="event-backend-pending">This event will appear here once Players Circle is connected to the company backend. RSVPs and tickets open then.</p></>;
   if (!ev.data) return <><p className="p-8 text-center text-dt-muted">This event isn't available.</p></>;

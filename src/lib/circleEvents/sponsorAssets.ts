@@ -3,6 +3,7 @@ import dicksClean from "@/assets/sponsor-clean/dicks-full.svg.asset.json";
 import stateFarmClean from "@/assets/sponsor-clean/state-farm-white.svg.asset.json";
 import drPepperClean from "@/assets/sponsor-clean/dr-pepper-white.svg.asset.json";
 import wilsonClean from "@/assets/sponsor-clean/wilson-white.svg.asset.json";
+import adidasClean from "@/assets/sponsor-clean/adidas-original-public.png.asset.json";
 
 export type SponsorIdentity = {
   id: string; name: string; primary_color: string; text_color: string; accent_color: string;
@@ -125,6 +126,7 @@ export function demoWordmark(name: string): { url: string; ratio: number } | nul
     "state-farm": { url: stateFarmClean.url, ratio: 200 / 27.769 },
     "dr-pepper": { url: drPepperClean.url, ratio: 353.787 / 229.379 },
     wilson: { url: wilsonClean.url, ratio: 768.571 / 191.429 },
+    adidas: { url: adidasClean.url, ratio: 1 },
   };
   return marks[sponsorKey(name)] ?? null;
 }

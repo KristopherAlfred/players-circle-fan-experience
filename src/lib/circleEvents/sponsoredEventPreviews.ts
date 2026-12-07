@@ -1,0 +1,143 @@
+import type { CircleEvent } from "@/lib/circleEvents/model";
+import { COMMUNITY_MEDIA as M } from "@/lib/playersTvCommunity";
+
+/**
+ * Design-only replicas of the six sponsored event experiences from the original
+ * Players Circle fan app. They are not company-backend records and never create
+ * RSVPs or tickets. Real published events replace them when the backend connects.
+ */
+const preview = (
+  id: string,
+  title: string,
+  eventType: string,
+  description: string,
+  venue: string,
+  city: string,
+  startsAt: string | null,
+  capacity: number,
+  heroImageUrl: string,
+  sponsor: string,
+  giveaways: string[],
+  page: Partial<CircleEvent["page"]> = {},
+  quantity: number | null = null,
+): CircleEvent => ({
+  id,
+  athlete_id: `preview-${id}`,
+  title,
+  event_type: eventType,
+  description,
+  venue,
+  city,
+  starts_at: startsAt,
+  capacity,
+  min_age: null,
+  sponsorship_available: false,
+  status: "design_preview",
+  hero_image_url: heroImageUrl,
+  hero_video_url: null,
+  ticket_tiers: [{ name: "General admission", price: 0, quantity }],
+  giveaways: giveaways.map(gift => ({ title: gift, detail: "" })),
+  cohost_athlete_ids: [],
+  rsvp_required: true,
+  page: { sponsors: [{ name: sponsor, confirmed: false }], ...page },
+  review_note: "Original Players Circle design preview; not a published event or confirmed sponsorship.",
+});
+
+export const SPONSORED_EVENT_PREVIEWS: CircleEvent[] = [
+  preview(
+    "travis-kelce-meet-and-greet",
+    "Travis Kelce Meet & Greet",
+    "Meet & Greet",
+    "A special meet & greet with Travis Kelce presented by State Farm featuring a live conversation, fan Q&A and exclusive giveaways.",
+    "Moody Center",
+    "Austin, TX",
+    "2027-01-24T23:00:00Z",
+    400,
+    M.kelcePortrait,
+    "State Farm",
+    ["Meet Travis Kelce", "Autograph Signing", "State Farm Giveaways"],
+  ),
+  preview(
+    "kyrie-irving-shoe-giveaway",
+    "Kyrie Irving Shoe Giveaway Experience",
+    "Launch Event",
+    "Join Kyrie Irving for an exclusive fan experience presented by DICK'S Sporting Goods. Meet Kyrie, get in on a limited shoe drop and enjoy Players Circle access.",
+    "The Factory",
+    "Dallas, TX",
+    "2027-01-11T01:00:00Z",
+    300,
+    M.kyrieCourt,
+    "DICK'S Sporting Goods",
+    ["Meet Kyrie Irving", "Limited Shoe Drop", "Players Circle Access"],
+  ),
+  preview(
+    "baylor-watch-party",
+    "Baylor Watch Party",
+    "Watch Party",
+    "Join the Players Circle for an official Baylor game watch party presented by Dr Pepper with special guests, giveaways and exclusive fan access.",
+    "Downtown Waco",
+    "Waco, TX",
+    "2026-11-30T01:00:00Z",
+    500,
+    M.fans,
+    "Dr Pepper",
+    ["Live Game Viewing", "Exclusive Dr Pepper Giveaways", "Players Circle Access"],
+  ),
+  preview(
+    "sloane-stephens-tennis-clinic",
+    "Sloane Stephens Tennis Clinic",
+    "Pop-Up",
+    "Learn from Grand Slam champion Sloane Stephens at a hands-on tennis clinic presented by Wilson.",
+    "Memorial Park Tennis Center",
+    "Houston, TX",
+    "2026-12-06T16:00:00Z",
+    120,
+    M.sloaneField,
+    "Wilson",
+    ["On-Court Clinic", "Wilson Racquet Giveaways", "Photo with Sloane"],
+  ),
+  preview(
+    "damian-lillard-three-point-contest",
+    "Damian Lillard 3-Point Contest",
+    "Pop-Up",
+    "Step on the court with Damian Lillard for a 3-point shootout presented by Adidas, with prizes and fan giveaways.",
+    "Comerica Center",
+    "Frisco, TX",
+    "2026-12-21T00:00:00Z",
+    250,
+    M.dameRed,
+    "adidas",
+    ["Shoot with Dame", "Adidas Gear Giveaways", "Autograph Signing"],
+  ),
+  preview(
+    "damian-lillard-dallas-meet-and-greet",
+    "Damian Lillard Fan Meet & Greet in Dallas",
+    "Meet & Greet",
+    "Connect with Damian Lillard at a free meet & greet for 100 fans in Dallas, featuring fan questions and photo opportunities. The date and venue are still to be determined. Wilson is a proposed brand partner; sponsorship has been requested but is not confirmed.",
+    "",
+    "Dallas",
+    null,
+    100,
+    M.dameStudio,
+    "adidas",
+    [],
+    {
+      schedule: [
+        { time: "Suggested · Arrival", label: "Fan check-in" },
+        { time: "Suggested · Opening", label: "Welcome and introductions with Damian Lillard" },
+        { time: "Suggested · Next", label: "Fan questions" },
+        { time: "Suggested · Closing", label: "Meet & greet and photo opportunities" },
+      ],
+      faq: [
+        { q: "Are tickets free?", a: "Yes—all tickets are free. The planned capacity is 100 fans; registration details are to be determined." },
+        { q: "When and where will the event take place?", a: "The event is planned for Dallas. The date, time and venue have not been decided." },
+        { q: "What activities are planned?", a: "The draft includes fan questions and photo opportunities with Damian Lillard. The final format is to be confirmed." },
+      ],
+    },
+    100,
+  ),
+];
+
+export function sponsoredEventPreviewById(id: string): CircleEvent | undefined {
+  return SPONSORED_EVENT_PREVIEWS.find(event => event.id === id);
+}
