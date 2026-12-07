@@ -3221,3 +3221,32 @@ select option,
 }
 .fc-video-splash-media { pointer-events: none; }
 .fc-video-splash-media::-webkit-media-controls, .fc-video-splash-media::-webkit-media-controls-enclosure { display: none !important; }
+
+/* Players Circle exclusive access (inside FanCircle) */
+.fc-exclusive-badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px 6px 9px; border-radius: 999px; font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: oklch(.97 0 0); background: linear-gradient(135deg, oklch(.12 0 0 / .82), oklch(.42 .2 27 / .78)); border: 1px solid oklch(.63 .23 27 / .7); box-shadow: inset 0 1px 0 oklch(1 0 0 / .22), 0 0 18px -4px oklch(.6 .24 27 / .75); backdrop-filter: blur(14px) saturate(1.4); white-space: nowrap; }
+.fc-exclusive-badge svg { width: 13px; height: 13px; color: oklch(.85 .15 85); filter: drop-shadow(0 0 4px oklch(.8 .15 85 / .6)); }
+.fc-exclusive-badge-sm { font-size: 8.5px; padding: 4px 8px 4px 7px; gap: 4px; }
+.fc-exclusive-badge-sm svg { width: 11px; height: 11px; }
+.fc-event-badge-slot { position: absolute; top: 14px; left: 14px; z-index: 3; }
+.fc-poster-copy .fc-exclusive-badge { margin-bottom: 6px; }
+.fc-exclusive-card { position: relative; display: block; }
+.fc-exclusive-card > .fc-exclusive-badge { position: absolute; top: 10px; left: 10px; z-index: 5; }
+.fc-unlock { position: absolute; inset: 0; z-index: 200; display: grid; place-items: center; padding: 22px; background: oklch(0 0 0 / .72); backdrop-filter: blur(10px); animation: fc-unlock-in .35s ease-out; }
+.fc-unlock-glow { position: absolute; width: 320px; height: 320px; border-radius: 50%; background: radial-gradient(circle, oklch(.6 .24 27 / .55), transparent 65%); filter: blur(30px); animation: fc-unlock-pulse 4s ease-in-out infinite; }
+.fc-unlock-card { position: relative; width: 100%; max-width: 340px; padding: 30px 22px 20px; border-radius: 28px; text-align: center; color: oklch(.97 0 0); background: linear-gradient(165deg, oklch(.2 .02 27 / .9), oklch(.08 0 0 / .94) 60%); border: 1px solid oklch(.63 .23 27 / .45); box-shadow: inset 0 1px 0 oklch(1 0 0 / .18), 0 30px 60px -20px oklch(0 0 0 / .9), 0 0 50px -15px oklch(.6 .24 27 / .6); animation: fc-unlock-rise .45s cubic-bezier(.2,.9,.3,1.1); }
+.fc-unlock-close { position: absolute; top: 10px; right: 10px; color: oklch(.8 0 0); }
+.fc-unlock-crown { width: 64px; height: 64px; margin: 0 auto 14px; display: grid; place-items: center; border-radius: 50%; background: linear-gradient(135deg, oklch(.15 0 0), oklch(.45 .2 27)); border: 1px solid oklch(.7 .2 27 / .7); box-shadow: 0 0 30px -4px oklch(.6 .24 27 / .9); }
+.fc-unlock-crown svg { width: 30px; height: 30px; color: oklch(.86 .15 85); }
+.fc-unlock-card h2 { font-size: 26px; font-weight: 850; font-style: italic; letter-spacing: -.02em; margin: 0; }
+.fc-unlock-tagline { margin: 6px 0 18px; font-size: 14px; color: oklch(.8 0 0); }
+.fc-unlock-card ul { list-style: none; padding: 0; margin: 0 0 20px; display: grid; gap: 8px; text-align: left; }
+.fc-unlock-card li { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; font-size: 13px; background: oklch(1 0 0 / .05); border: 1px solid oklch(1 0 0 / .08); }
+.fc-unlock-card li svg { width: 16px; height: 16px; color: oklch(.68 .22 27); flex-shrink: 0; }
+.fc-unlock-primary { width: 100%; height: 46px; border-radius: 999px; font-weight: 800; background: linear-gradient(135deg, oklch(.6 .24 27), oklch(.45 .2 27)); color: oklch(.98 0 0); box-shadow: inset 0 1px 0 oklch(1 0 0 / .3), 0 10px 25px -10px oklch(.6 .24 27); }
+.fc-unlock-primary:hover { filter: brightness(1.12); }
+.fc-unlock-secondary { width: 100%; margin-top: 6px; color: oklch(.8 0 0); }
+.fc-unlock-card small { display: block; margin-top: 8px; font-size: 10px; color: oklch(.6 0 0); }
+@keyframes fc-unlock-in { from { opacity: 0; } }
+@keyframes fc-unlock-rise { from { opacity: 0; transform: translateY(24px) scale(.96); } }
+@keyframes fc-unlock-pulse { 50% { transform: scale(1.15); opacity: .7; } }
+@media (prefers-reduced-motion: reduce) { .fc-unlock, .fc-unlock-card, .fc-unlock-glow { animation: none; } }

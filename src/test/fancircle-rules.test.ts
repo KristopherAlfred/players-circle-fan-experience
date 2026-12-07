@@ -25,3 +25,12 @@ describe("Frontend watch-party sequencing", () => {
   it("retains one event ID throughout request, confirmation, publication and cancellation", () => { let b = PREVIEW_BOOKING; for (const action of ["request", "confirm", "publish", "cancel"] as const) { b = bookingTransition(b, action); expect(b.eventId).toBe("preview-cowboys-watch-party"); } });
   it("does not create attendance by confirming a room", () => { const b = bookingTransition(bookingTransition(PREVIEW_BOOKING, "request"), "confirm"); expect(b).not.toHaveProperty("rsvp"); expect(b).not.toHaveProperty("members"); });
 });
+import { exclusiveEventAccess } from "@/lib/fancircle/contracts";
+describe("exclusive Players Circle events", () => {
+  it("free members get the unlock screen", () => { expect(exclusiveEventAccess("free", null, false)).toBe("unlock"); });
+  it("members open the event in preview", () => { expect(exclusiveEventAccess("premium", null, false)).toBe("event"); });
+  it("once connected, only a verified active entitlement opens the event", () => {
+    expect(exclusiveEventAccess("premium", null, true)).toBe("unlock");
+    expect(exclusiveEventAccess("premium", { verified: true, active: true }, true)).toBe("event");
+  });
+});

@@ -28,4 +28,12 @@ export function bookingTransition(booking: PreviewBooking, action: "request" | "
   if (action === "confirm" && booking.status === "pending_venue" && booking.acceptedVersion === booking.termsVersion) return { ...booking, status: "venue_confirmed", venueConfirmed: true };
   if (action === "publish" && booking.status === "venue_confirmed" && booking.venueConfirmed) return { ...booking, status: "published" };
   return booking;
+}/**
+ * Where an exclusive Players Circle event tap goes. Once the backend is connected, only a
+ * backend-verified active entitlement opens the event. While disconnected, the "premium"
+ * presentation state previews the member path; it grants nothing real.
+ */
+export function exclusiveEventAccess(state: MembershipState, entitlement: { verified: boolean; active: boolean } | null, backendConnected: boolean): "event" | "unlock" {
+  if (backendConnected) return canAccessPremium(state, entitlement) ? "event" : "unlock";
+  return state === "premium" ? "event" : "unlock";
 }

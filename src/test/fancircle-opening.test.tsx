@@ -10,6 +10,7 @@ vi.mock('@/lib/fancircle/videoIntroSession', () => ({ hasSeenVideoIntro: vi.fn()
 vi.mock('@/components/fancircle/PreviewContext', () => ({ useFanCirclePreview: () => ({ notice: '', setNotice: vi.fn() }) }));
 vi.mock('@tanstack/react-router', () => ({
   useRouterState: () => routeState.landing,
+  useNavigate: () => vi.fn(),
   Link: ({ children, to }: { children: ReactNode; to: string }) => <a href={to}>{children}</a>,
 }));
 beforeEach(() => {
