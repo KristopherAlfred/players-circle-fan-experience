@@ -3965,3 +3965,31 @@ select option,
 .fc-app:has(.fc-watch-detail) .fc-bottom-nav > a[href="/discover"] { color: var(--fc-light); background: var(--fc-glass-highlight); }
 .fc-app:has(.fc-watch-detail) .fc-bottom-nav > a[href="/discover"] > svg { color: var(--fc-red); filter: drop-shadow(0 0 6px var(--fc-red)); }
 @media(prefers-reduced-motion:reduce) { .fc-watch-booking { transition: none; } }
+
+/* Search: no red focus outline, keep a subtle glass focus. */
+.fc-app :is(.fc-event-search, .fc-community-search, .fc-search) input,
+.fc-app :is(.fc-event-search, .fc-community-search, .fc-search) input:focus,
+.fc-app :is(.fc-event-search, .fc-community-search, .fc-search) input:focus-visible { outline: 0; box-shadow: none; border: 0; }
+.fc-app :is(.fc-search, .fc-event-search, .fc-community-search):focus-within { border-color: color-mix(in oklab, var(--fc-light) 22%, transparent); box-shadow: inset 0 1px 0 var(--fc-event-highlight), 0 10px 28px -18px color-mix(in oklab, var(--fc-light) 30%, transparent); }
+
+/* Social home feed. */
+.fc-home-social { display: grid; gap: 14px; margin-top: 10px; }
+.fc-restaurant-rail { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: 4px; }
+.fc-restaurant-card { position: relative; flex: 0 0 62%; aspect-ratio: 4 / 5; border-radius: 24px; overflow: hidden; scroll-snap-align: start; border: 1px solid var(--fc-event-edge); box-shadow: var(--fc-glass-shadow); }
+.fc-restaurant-card img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--fc-event-ease); }
+.fc-restaurant-card:hover img { transform: scale(1.05); }
+.fc-restaurant-card > div { position: absolute; inset: auto 8px 8px; display: grid; gap: 3px; padding: 10px 12px; border-radius: 16px; background: color-mix(in oklab, black 50%, transparent); backdrop-filter: blur(18px) saturate(150%); border: 1px solid var(--fc-event-edge); color: var(--fc-light); }
+.fc-restaurant-card strong { font-size: 12px; } .fc-restaurant-card small { display: flex; gap: 5px; align-items: center; font-size: 9px; color: var(--fc-muted); }
+.fc-feed-live { font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: var(--fc-muted); }
+.fc-social-post { border-radius: 24px; overflow: hidden; border: 1px solid var(--fc-event-edge); background: var(--fc-event-glass, var(--fc-glass)); box-shadow: var(--fc-glass-shadow); backdrop-filter: blur(22px) saturate(150%); color: var(--fc-light); }
+.fc-social-post header { display: flex; align-items: center; gap: 10px; padding: 12px 14px; }
+.fc-social-post header div { display: grid; min-width: 0; } .fc-social-post header strong { font-size: 12px; } .fc-social-post header small { display: flex; gap: 4px; align-items: center; font-size: 9px; color: var(--fc-muted); }
+.fc-social-avatar { display: grid; place-items: center; width: 32px; height: 32px; flex-shrink: 0; border-radius: 50%; font-weight: 700; font-size: 13px; background: var(--fc-red, var(--primary)); color: var(--fc-light); box-shadow: 0 0 0 2px color-mix(in oklab, var(--fc-light) 25%, transparent); }
+.fc-social-media { position: relative; aspect-ratio: 4 / 5; }
+.fc-social-media :is(img, video) { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+.fc-social-clip { position: absolute; top: 10px; right: 10px; display: flex; gap: 4px; align-items: center; padding: 4px 9px; border-radius: 999px; font-size: 9px; background: color-mix(in oklab, black 45%, transparent); backdrop-filter: blur(12px); }
+.fc-social-actions { display: flex; padding: 6px 6px 0; } .fc-social-save { margin-left: auto; }
+.fc-social-actions button[aria-pressed="true"] { color: var(--fc-red, var(--primary)); }
+.fc-social-post > p { padding: 2px 14px 6px; font-size: 11px; line-height: 1.45; }
+.fc-social-cta { display: inline-flex; gap: 4px; align-items: center; margin: 0 14px 14px; font-size: 10px; color: var(--fc-muted); }
+.fc-social-cta:hover { color: var(--fc-light); }

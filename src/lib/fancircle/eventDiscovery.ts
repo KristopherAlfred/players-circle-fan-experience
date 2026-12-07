@@ -1,10 +1,10 @@
 import { SPONSORED_EVENT_PREVIEWS } from "@/lib/circleEvents/sponsoredEventPreviews";
 import { PREVIEW_BOOKING, PREVIEW_CIRCLES } from "./previewFixtures";
-import sportsBar from "@/assets/fancircle/sports-bar.png.asset.json";
+import { WATCH_PARTIES } from "./watchParties";
 
 /** Presentation references only: original IDs and destinations remain canonical. */
 export const DISCOVERY_EVENTS = [
-  { id: PREVIEW_BOOKING.eventId, title: "Cowboys Watch Party", city: "Chicago", category: "Watch Party", image: sportsBar.url, kind: "community" as const, status: "Draft · venue pending" },
+  ...WATCH_PARTIES.map(party => ({ id: party.id, title: party.title, city: party.city.split(",")[0] ?? party.city, category: "Watch Party", image: party.image, kind: "community" as const, status: party.canonical ? "Draft · venue pending" : "Illustrative preview" })),
   ...SPONSORED_EVENT_PREVIEWS.map(event => ({ id: event.id, title: event.title, city: event.city || "Location pending", category: event.event_type, image: event.hero_image_url || "", kind: "premium" as const, status: "Original design preview" })),
 ];
 
