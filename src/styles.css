@@ -5519,3 +5519,60 @@ select option,
 .fc-interest-summary { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 10px; }
 .fc-interest-summary span { padding: 6px 11px; border-radius: 999px; font-size: 11px; border: 1px solid oklch(1 0 0 / .14); background: oklch(1 0 0 / .06); }
 .fc-app button.fc-interest-edit { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px; color: inherit; font-size: 13px; }
+
+/* Game day guide: events around one game */
+.fc-schedule li.is-plan { display: block; padding: 0; }
+.fc-schedule-row { display: grid; grid-template-columns: 92px minmax(0,1fr) auto; align-items: center; gap: 8px; padding: 8px 10px 6px; }
+.fc-schedule-find { display: flex; align-items: center; gap: 6px; padding: 7px 10px; font-size: 11px; font-weight: 600; color: #fff; border-top: 1px solid rgb(255 255 255 / .08); border-radius: 0 0 14px 14px; background: linear-gradient(90deg, rgb(255 77 94 / .16), rgb(255 255 255 / .03)); transition: background .3s ease; }
+.fc-schedule-find svg:first-child { color: #ff6b78; }
+.fc-schedule-find svg:last-child { margin-left: auto; opacity: .7; transition: transform .3s ease; }
+.fc-schedule-find:hover { background: linear-gradient(90deg, rgb(255 77 94 / .3), rgb(255 255 255 / .07)); }
+.fc-schedule-find:hover svg:last-child { transform: translateX(3px); }
+.fc-gameday-cta { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 22px; color: #fff; background: linear-gradient(135deg, rgb(255 60 80 / .34), rgb(255 255 255 / .06)); border: 1px solid rgb(255 255 255 / .18); box-shadow: inset 0 1px 0 rgb(255 255 255 / .22), 0 12px 30px rgb(255 30 60 / .18); backdrop-filter: blur(18px); transition: transform .3s ease, box-shadow .3s ease; }
+.fc-gameday-cta:hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 rgb(255 255 255 / .3), 0 16px 36px rgb(255 30 60 / .3); }
+.fc-gameday-cta strong { display: block; font-size: 14px; }
+.fc-gameday-cta small { display: block; font-size: 11px; color: rgb(255 255 255 / .7); }
+.fc-gameday { padding: 16px 16px 110px; display: grid; gap: 14px; color: #fff; }
+.fc-gameday-hero { position: relative; overflow: hidden; border-radius: 26px; min-height: 190px; display: flex; align-items: flex-end; border: 1px solid rgb(255 255 255 / .14); background: linear-gradient(160deg, rgb(255 255 255 / .1), rgb(0 0 0 / .4)); }
+.fc-gameday-hero > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.fc-gameday-hero > div { position: relative; width: 100%; padding: 60px 16px 16px; background: linear-gradient(180deg, transparent, rgb(0 0 0 / .88) 62%); }
+.fc-gameday-hero h1 { display: flex; align-items: center; gap: 8px; margin: 4px 0; font-size: 26px; font-weight: 800; }
+.fc-gameday-hero h1 img { width: 30px; height: 30px; object-fit: contain; }
+.fc-gameday-hero h1 span { font-size: 13px; font-weight: 500; opacity: .7; }
+.fc-gameday-when { margin: 0; font-size: 13px; font-weight: 600; }
+.fc-gameday-where { display: flex; align-items: center; gap: 5px; margin: 3px 0 0; font-size: 12px; color: rgb(255 255 255 / .75); }
+.fc-gameday-mode { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 999px; background: rgb(255 255 255 / .07); border: 1px solid rgb(255 255 255 / .12); }
+.fc-app .fc-gameday-mode > button { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 8px; border-radius: 999px; border: 0; background: transparent; backdrop-filter: none; box-shadow: none; color: rgb(255 255 255 / .7); font-size: 12px; font-weight: 600; transition: background .3s ease, color .3s ease; }
+.fc-app .fc-gameday-mode > button.is-active { color: #fff; background: linear-gradient(135deg, #ff4d5e, #c8102e); box-shadow: inset 0 1px 0 rgb(255 255 255 / .35), 0 6px 16px rgb(255 30 60 / .35); }
+.fc-gameday-quick { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; }
+.fc-gameday-quick > a, .fc-app .fc-gameday-quick > button { display: flex; align-items: center; gap: 9px; padding: 10px 12px; border-radius: 18px; text-align: left; color: #fff; background: rgb(255 255 255 / .07); border: 1px solid rgb(255 255 255 / .13); box-shadow: inset 0 1px 0 rgb(255 255 255 / .14); transition: transform .3s ease, background .3s ease; min-width: 0; }
+.fc-gameday-quick > a:hover, .fc-app .fc-gameday-quick > button:hover { transform: translateY(-2px); background: rgb(255 255 255 / .12); }
+.fc-app .fc-gameday-quick > button.is-on { border-color: rgb(255 77 94 / .6); background: rgb(255 77 94 / .16); }
+.fc-gameday-quick svg { color: #ff6b78; flex-shrink: 0; }
+.fc-gameday-quick span { min-width: 0; font-size: 12px; font-weight: 700; }
+.fc-gameday-quick small { display: block; font-size: 10px; font-weight: 400; color: rgb(255 255 255 / .6); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fc-gameday-plan { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 12px; font-weight: 600; color: #ff8a94; }
+.fc-gameday-list { display: grid; gap: 16px; animation: fc-gameday-in .35s ease both; }
+@keyframes fc-gameday-in { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) { .fc-gameday-list { animation: none; } }
+.fc-gameday-phase { display: grid; gap: 8px; }
+.fc-gameday-phase h2 { margin: 0; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: rgb(255 255 255 / .6); }
+.fc-gameday-card { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: 11px; padding: 12px; border-radius: 20px; background: linear-gradient(160deg, rgb(255 255 255 / .09), rgb(255 255 255 / .03)); border: 1px solid rgb(255 255 255 / .12); box-shadow: inset 0 1px 0 rgb(255 255 255 / .14); backdrop-filter: blur(16px); transition: transform .3s ease, border-color .3s ease; }
+.fc-gameday-card:hover { transform: translateY(-2px); border-color: rgb(255 255 255 / .26); }
+.fc-gameday-card.is-premium { background: linear-gradient(150deg, rgb(255 200 90 / .16), rgb(255 255 255 / .03)); border-color: rgb(255 210 120 / .3); }
+.fc-gameday-icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: rgb(255 77 94 / .18); color: #ff6b78; }
+.fc-gameday-card.is-premium .fc-gameday-icon { background: rgb(255 210 120 / .2); color: #ffd27a; }
+.fc-gameday-card strong { font-size: 13px; }
+.fc-gameday-card p { margin: 2px 0 3px; font-size: 11px; line-height: 1.35; color: rgb(255 255 255 / .75); }
+.fc-gameday-card small { font-size: 9px; color: rgb(255 255 255 / .5); }
+.fc-gameday-act, .fc-app .fc-gameday-card > button.fc-gameday-act { display: inline-flex; align-items: center; gap: 4px; padding: 7px 11px; border-radius: 999px; font-size: 11px; font-weight: 700; color: #fff; background: rgb(255 255 255 / .1); border: 1px solid rgb(255 255 255 / .18); transition: background .3s ease; }
+.fc-app .fc-gameday-card > button.fc-gameday-act.is-on { background: linear-gradient(135deg, #ff4d5e, #c8102e); border-color: transparent; }
+.fc-gameday-card.is-premium .fc-gameday-act { color: #ffd27a; border-color: rgb(255 210 120 / .4); }
+.fc-gameday-party { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: 11px; padding: 8px 12px 8px 8px; border-radius: 20px; color: #fff; background: rgb(255 255 255 / .06); border: 1px solid rgb(255 255 255 / .12); transition: transform .3s ease, background .3s ease; }
+.fc-gameday-party:hover { transform: translateY(-2px); background: rgb(255 255 255 / .11); }
+.fc-gameday-party img { width: 52px; height: 52px; border-radius: 14px; object-fit: cover; }
+.fc-gameday-party img.is-logo { object-fit: contain; padding: 6px; background: rgb(255 255 255 / .08); }
+.fc-gameday-party strong { display: block; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fc-gameday-party small { font-size: 10px; color: rgb(255 255 255 / .6); }
+.fc-gameday-host { border-radius: 999px; }
+.fc-gameday-note { margin: 0; font-size: 10px; line-height: 1.4; color: rgb(255 255 255 / .5); }

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ExternalLink, MessageCircle, PlayCircle, Send, Swords, Users, Zap } from "lucide-react";
+import { ChevronRight, ExternalLink, MessageCircle, PlayCircle, Send, Sparkles, Swords, Users, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { loadGame, SCORE_FEEDS, type Highlight, type ScoreGame, type ScoreLeague, type ScoreSide } from "@/lib/fancircle/scores";
 import { TEAM_PROFILES } from "@/lib/fancircle/teamCatalog";
@@ -48,6 +48,8 @@ export function GameCenterPage({ league, eventId }: { league: string; eventId: s
       <WinProbability game={game} homeWin={data.homeWin} />
       <small className="fc-muted">Updates every 30 secs</small>
     </div>
+
+    {game.state !== "post" && <Link className="fc-gameday-cta" to="/games/$league/$id/events" params={{ league, id: eventId }}><Sparkles size={18} /><span><strong>Find watch parties &amp; events</strong><small>Tailgates, specials, player meetups and parties for this game</small></span><ChevronRight size={18} /></Link>}
 
     <div className="fc-rail-heading"><h2><PlayCircle size={16} /> Highlights</h2></div>
     {playingVideo?.video && <video className="fc-game-video" src={playingVideo.video} poster={playingVideo.thumb} controls autoPlay playsInline />}

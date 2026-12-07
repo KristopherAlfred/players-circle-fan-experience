@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { CalendarDays, PlayCircle, TrendingUp } from "lucide-react";
+import { CalendarDays, ChevronRight, PlayCircle, Sparkles, TrendingUp } from "lucide-react";
 import { loadTeamSchedule, scheduleLeague, scheduleSource, scheduleWindow, teamWinChance, type ScheduleGame } from "@/lib/fancircle/teamSchedule";
 import { loadGame } from "@/lib/fancircle/scores";
 
@@ -44,6 +44,7 @@ export function TeamSchedule({ team }: { team: { name: string; sourceUrl?: strin
         {g.state === "pre" && chances[g.id] !== undefined && <span className="fc-schedule-chance" aria-label={`${team.name} win chance ${chances[g.id]}%`}><strong>{chances[g.id]}%</strong><small>to win</small><i><i style={{ width: `${chances[g.id]}%` }} /></i></span>}
       </>;
       const open = league && g.state !== "pre";
+      if (league && g.state === "pre") return <li key={g.id} className="is-pre is-plan"><div className="fc-schedule-row">{row}</div><Link className="fc-schedule-find" to="/games/$league/$id/events" params={{ league, id: g.id }} aria-label={`Find watch parties and events for ${g.home ? "vs" : "at"} ${g.opponent}`}><Sparkles size={12} />Find watch parties &amp; events<ChevronRight size={13} /></Link></li>;
       return <li key={g.id} className={`is-${g.state}${open ? " is-link" : ""}`}>{open
         ? <Link to="/games/$league/$id" params={{ league, id: g.id }} aria-label={`${g.home ? "vs" : "at"} ${g.opponent} — ${g.state === "post" ? "watch highlights" : "open live game"}`}>{row}<PlayCircle className="fc-schedule-play" size={16} /></Link>
         : row}</li>;

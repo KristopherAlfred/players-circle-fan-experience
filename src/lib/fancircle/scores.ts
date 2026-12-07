@@ -23,6 +23,8 @@ export async function loadScores(): Promise<ScoreGame[]> {
   return all.flat().sort((a, b) => (ORDER[a.state] ?? 3) - (ORDER[b.state] ?? 3));
 }
 
+/** Where a game is played, as the scores feed reports it. */
+export type GameVenue = { name: string; city: string; image?: string };
 export type Highlight = { id: string; title: string; thumb?: string; video?: string; link?: string };
 /** Home-team win chance (0–100) from the live win-probability feed, or the pregame projection. */
 export function homeWinChance(d: any): number | null {
@@ -38,7 +40,7 @@ export function gameForTeam(games: ScoreGame[], teamName: string): ScoreGame | u
   return games.find(g => g.home.name.toLowerCase() === n || g.away.name.toLowerCase() === n);
 }
 
-export async function loadGame(league: ScoreLeague, eventId: string, maxHighlights = 8): Promise<{ game: ScoreGame | null; highlights: Highlight[]; link: string; homeWin?: number | null }> {
+export async function loadGame(league: ScoreLeague, eventId: string, maxHighlights = 8): Promise<{ game: ScoreGame | null; highlights: Highlight[]; link: string; homeWin?: number | null; date?: string; venue?: GameVenue }> {
   const path = SCORE_FEEDS[league];
   const link = `https://www.espn.com/${path.split("/")[1] === "college-football" ? "college-football" : path.split("/")[1] === "mens-college-basketball" ? "mens-college-basketball" : path.split("/")[1] === "usa.1" ? "soccer" : path.split("/")[1]}/game/_/gameId/${eventId}`;
   const r = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${path}/summary?event=${encodeURIComponent(eventId)}`);
@@ -47,5 +49,7 @@ export async function loadGame(league: ScoreLeague, eventId: string, maxHighligh
   const comp = d.header?.competitions?.[0];
   const game = comp ? toGame(league, { id: eventId, competitions: [comp], status: comp.status }) : null;
   const highlights: Highlight[] = (d.videos ?? []).slice(0, maxHighlights).map((v: any) => ({ id: String(v.id), title: v.headline ?? "Highlight", thumb: v.thumbnail, video: v.links?.source?.HD?.href ?? v.links?.source?.href, link: v.links?.web?.href }));
-  return { game, highlights, link, homeWin: homeWinChance(d) };
+  const v = d.gameInfo?.venue;
+  const venue: GameVenue | undefined = v?.fullName ? { name: v.fullName, city: [v.address?.city, v.address?.state].filter(Boolean).join(", "), image: v.images?.[0]?.href } : undefined;
+  return { game, highlights, link, homeWin: homeWinChance(d), date: comp?.date, venue };
 }
