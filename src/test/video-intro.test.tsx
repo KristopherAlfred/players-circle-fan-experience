@@ -1,0 +1,78 @@
+import { act, cleanup, fireEvent, render } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { VideoIntroSplash, VIDEO_START_TIMEOUT_MS, VIDEO_STALL_TIMEOUT_MS } from '@/components/fancircle/cinematic/VideoIntroSplash';
+import { hasSeenVideoIntro, markVideoIntroSeen } from '@/lib/fancircle/videoIntroSession';
+
+vi.mock('@/lib/fancircle/videoIntroSession', () => ({ hasSeenVideoIntro: vi.fn(), markVideoIntroSeen: vi.fn() }));
+beforeEach(() => {
+  vi.useFakeTimers();
+  vi.mocked(hasSeenVideoIntro).mockReturnValue(false);
+  vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+  vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
+  vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
+});
+afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.clearAllMocks(); vi.unstubAllGlobals(); vi.useRealTimers(); });
+function getVideo(container: HTMLElement) {
+  const video = container.querySelector('video');
+  if (!video) throw new Error('Expected playable intro');
+  return video;
+}
+describe('final FanCircle video splash', () => {
+  it('claims the session and completes exactly once when playback ends', () => {
+    const complete = vi.fn();
+    const { container } = render(<VideoIntroSplash onComplete={complete} />);
+    expect(markVideoIntroSeen).toHaveBeenCalledTimes(1);
+    const video = getVideo(container);
+    fireEvent.ended(video); fireEvent.error(video);
+    expect(complete).toHaveBeenCalledTimes(1);
+  });
+  it('does not replay in an already claimed session', () => {
+    vi.mocked(hasSeenVideoIntro).mockReturnValue(true);
+    const complete = vi.fn();
+    render(<VideoIntroSplash onComplete={complete} />);
+    expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled();
+    expect(complete).toHaveBeenCalledTimes(1);
+  });
+  it('bypasses animation for reduced motion', () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    const complete = vi.fn();
+    render(<VideoIntroSplash onComplete={complete} />);
+    expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled();
+    expect(complete).toHaveBeenCalledTimes(1);
+  });
+  it('skips immediately', () => {
+    const complete = vi.fn();
+    const { getByRole } = render(<VideoIntroSplash onComplete={complete} />);
+    fireEvent.click(getByRole('button', { name: 'Skip Intro' }));
+    expect(complete).toHaveBeenCalledTimes(1);
+  });
+  it('exits immediately on a media load failure', () => {
+    const complete = vi.fn();
+    const { container } = render(<VideoIntroSplash onComplete={complete} />);
+    fireEvent.error(getVideo(container));
+    expect(complete).toHaveBeenCalledTimes(1);
+  });
+  it('exits when autoplay is rejected', async () => {
+    vi.mocked(HTMLMediaElement.prototype.play).mockRejectedValue(new Error('Autoplay blocked'));
+    const complete = vi.fn();
+    await act(async () => { render(<VideoIntroSplash onComplete={complete} />); });
+    expect(complete).toHaveBeenCalledTimes(1);
+  });
+  it('bounds loading to six seconds', () => {
+    const complete = vi.fn();
+    render(<VideoIntroSplash onComplete={complete} />);
+    act(() => vi.advanceTimersByTime(VIDEO_START_TIMEOUT_MS - 1));
+    expect(complete).not.toHaveBeenCalled();
+    act(() => vi.advanceTimersByTime(1));
+    expect(complete).toHaveBeenCalledTimes(1);
+  });
+  it('exits after five seconds without playback progress', () => {
+    const complete = vi.fn();
+    const { container } = render(<VideoIntroSplash onComplete={complete} />);
+    fireEvent.playing(getVideo(container));
+    act(() => vi.advanceTimersByTime(VIDEO_STALL_TIMEOUT_MS - 1));
+    expect(complete).not.toHaveBeenCalled();
+    act(() => vi.advanceTimersByTime(1));
+    expect(complete).toHaveBeenCalledTimes(1);
+  });
+});

@@ -50,4 +50,4 @@ use the editor.
 
 - Brand intro animation crops the existing official logo image into motion layers and resolves to that untouched image; never rebuild logo typography or symbols. Why: reusable launch motion must preserve exact brand artwork.
 - Keep both brand intros on the same four-second timeline with tightly delayed official-symbol layers for the trailing wake. Why: the trail must follow the entire C silhouette rather than disconnected wide rings.
-- Keep the longer cinematic FanCircle sequence isolated at /brand-intro-preview, with a browser-lazy Three.js scene and one seekable timeline driving visuals/audio; do not replace launch intros before approval. Why: review must not affect existing entry flows or SSR.
+- Keep the final video splash isolated at /brand-intro-preview until rollout approval; reuse VideoIntroSplash for future activation, with session-only playback tracking and bounded loading/stall fallbacks. Why: mobile review must not activate a new opening for everyone or delay app access.

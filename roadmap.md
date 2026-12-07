@@ -1,10 +1,11 @@
 # FanCircle consumer platform — open items
 
-Cinematic intro preview (isolated, not activated):
-- [x] Continuous animated Earth/connections/stadium/orbit/official-logo/liquid welcome draft at /brand-intro-preview
-- [x] Play/replay/pause/mute/skip, reduced-motion/lightweight fallback, desktop/mobile playback checks
-- Stadium uses stylized animated 3D silhouettes and sound uses synthesized crowd texture; photoreal crowd/audio finishing and launch activation await review
-- Existing brand intros and all backend work remain unchanged
+Final cinematic video splash (mobile preview only):
+- [x] Save the exact supplied MP4 as a project asset; replace the generated preview at /brand-intro-preview
+- [x] Full-screen aspect-preserving muted inline autoplay, session guard, skip, reduced-motion bypass and bounded failure/stall exit
+- [x] Verify exact 372×760 mobile playback, automatic feed entry, tab navigation, session bypass, skip, reduced motion and failed-video exit; 13 focused tests pass
+- [ ] Enable the final splash for all FanCircle users — waiting on owner approval after mobile review
+- Existing default launch intros and all backend work remain unchanged; preview completion bypasses the old FanCircle intro
 
 Frontend-only redesign (approved uploaded brief):
 - [x] Restore Player Circle landing; matching FanCircle landing and dark glossy theme; desktop/mobile entry and social navigation verified

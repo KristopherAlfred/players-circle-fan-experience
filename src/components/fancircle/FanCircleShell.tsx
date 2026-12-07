@@ -1,4 +1,4 @@
-import { useState, useCallback, type ReactNode } from "react";
+import { useState, useCallback, useEffect, type ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { Bell, Compass, Home, Search, UserRound, Users, Crown, X, ArrowUpRight, Globe2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -7,11 +7,13 @@ import { PREVIEW_CIRCLES } from "@/lib/fancircle/previewFixtures";
 import { useFanCirclePreview } from "./PreviewContext";
 
 import { BrandIntro } from "./BrandIntro";
+import { hasSeenVideoIntro } from '@/lib/fancircle/videoIntroSession';
 
 const nav = [{ label: "Feed", to: "/feed", icon: Home }, { label: "Discover", to: "/discover", icon: Compass }, { label: "Circles", to: "/circles", icon: Users }, { label: "Profile", to: "/profile", icon: UserRound }] as const;
 function Nav({ bottom = false }: { bottom?: boolean }) { return <nav className={bottom ? "fc-bottom-nav" : "fc-side-nav"} aria-label={bottom ? "Mobile navigation" : "Main navigation"}>{nav.map(item => <Link key={item.to} to={item.to} activeOptions={{ exact: item.to === "/feed" }} activeProps={{ className: "fc-nav-active" }}><item.icon /><span>{item.label}</span></Link>)}</nav>; }
 export function FanCircleShell({ children }: { children: ReactNode }) {
-  const [intro, setIntro] = useState(true);
+  const [intro, setIntro] = useState(false);
+  useEffect(() => { setIntro(!hasSeenVideoIntro()); }, []);
   const finishIntro = useCallback(() => setIntro(false), []);
   const [search, setSearch] = useState(false); const [query, setQuery] = useState(""); const p = useFanCirclePreview();
   const landing = useRouterState({ select: state => state.location.pathname === "/" });
