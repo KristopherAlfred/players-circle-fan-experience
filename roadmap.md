@@ -68,6 +68,13 @@ Connected Discover event discovery:
 - [ ] Preserve sponsor cards, community journeys, restaurant booking and Players Circle unlock gates
 - [ ] Verify mobile/desktop workflows, sample-data labels and tests; frontend only, not published
 
+Joined circles and team profiles:
+- [ ] Make every joined/followed circle open its feed, events, chat and member experience
+- [ ] Unify circle join/follow language and state without merging team follows with community memberships
+- [ ] Ensure team community links expose every associated circle
+- [ ] Elevate all team profiles with premium glass surfaces, hover effects and team-tailored imagery
+- [ ] Verify circle entry/navigation and team profiles on mobile/desktop; no backend changes
+
 Current FanCircle presentation update:
 - [x] Event-first feed and Discover with city selection and event search using canonical previews
 - [x] Cinematic event rails, Instagram-style profile grid and consistent glass navigation/controls
