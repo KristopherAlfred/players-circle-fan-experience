@@ -4318,3 +4318,376 @@ select option,
   font-size: 11px;
   text-align: center;
 }
+
+/* Host Studio: one cinematic, step-by-step preview workflow. */
+.fc-app .fc-host-page {
+  min-height: 100%;
+  padding: 0 0 112px;
+  background:
+    radial-gradient(ellipse at 5% 5%, var(--fc-red-soft), transparent 34%),
+    radial-gradient(ellipse at 95% 40%, var(--fc-red-faint), transparent 30%),
+    var(--fc-paper);
+}
+.fc-app .fc-host-cover {
+  height: 300px;
+  margin: 0 12px;
+  align-items: end;
+  overflow: hidden;
+  border: 1px solid var(--fc-event-highlight);
+  border-radius: 0 0 30px 30px;
+  background: var(--fc-paper);
+  box-shadow: var(--fc-event-shadow);
+  isolation: isolate;
+}
+.fc-app .fc-host-cover > img {
+  filter: saturate(.9) brightness(.82);
+  animation: fc-host-cover-drift 20s ease-in-out infinite alternate;
+}
+.fc-app .fc-host-cover::after {
+  background: linear-gradient(180deg, oklch(0 0 0 / .04) 10%, oklch(0 0 0 / .5) 48%, var(--fc-paper) 100%);
+}
+.fc-app .fc-host-cover > .fc-host-cover-content {
+  width: 100%;
+  padding: 24px 20px;
+}
+.fc-host-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 12px;
+  padding: 7px 10px;
+  border: 1px solid var(--fc-event-highlight);
+  border-radius: 999px;
+  color: var(--fc-light);
+  background: var(--fc-glass);
+  box-shadow: inset 0 1px 0 var(--fc-event-highlight);
+  backdrop-filter: blur(18px) saturate(150%);
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .13em;
+}
+.fc-host-kicker > svg { color: var(--fc-red); }
+.fc-app .fc-host-cover h1 {
+  max-width: 290px;
+  font-size: 35px;
+  line-height: 1.02;
+  letter-spacing: -.045em;
+  text-wrap: balance;
+}
+.fc-app .fc-host-cover p {
+  max-width: 300px;
+  margin-top: 10px;
+  color: var(--fc-light);
+  font-size: 11px;
+  line-height: 1.55;
+}
+.fc-app .fc-host-intro,
+.fc-app .fc-host-workflow {
+  position: relative;
+  margin: 14px 12px 0;
+  overflow: clip;
+  border: 1px solid var(--fc-event-highlight);
+  border-radius: 24px;
+  background: linear-gradient(145deg, var(--fc-glass), var(--fc-glass-soft));
+  box-shadow: var(--fc-event-shadow);
+  backdrop-filter: blur(28px) saturate(150%);
+  animation: fc-host-panel-in .55s cubic-bezier(.2, .8, .2, 1) both;
+}
+.fc-app .fc-host-intro { padding: 17px; }
+.fc-app .fc-host-intro::before,
+.fc-app .fc-host-workflow::before {
+  content: '';
+  position: absolute;
+  width: 170px;
+  height: 100px;
+  right: -70px;
+  top: -55px;
+  border-radius: 50%;
+  background: var(--fc-red-soft);
+  filter: blur(35px);
+  pointer-events: none;
+}
+.fc-app .fc-host-membership {
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 12px;
+  margin: 0 0 16px;
+  padding: 0;
+  border: 0;
+}
+.fc-app .fc-host-membership > svg {
+  box-sizing: border-box;
+  width: 40px;
+  height: 40px;
+  padding: 10px;
+  border: 1px solid var(--fc-event-highlight);
+  border-radius: 13px;
+  background: var(--fc-glass);
+  box-shadow: inset 0 1px 0 var(--fc-event-highlight);
+}
+.fc-app .fc-host-membership h2 { font-size: 14px; letter-spacing: -.02em; }
+.fc-app .fc-host-membership p { font-size: 10px; line-height: 1.45; }
+.fc-app .fc-host-membership small { font-size: 8px; line-height: 1.4; }
+.fc-app .fc-host-intro .fc-host-link {
+  width: 100%;
+  min-height: 48px;
+  border: 1px solid var(--fc-red-soft);
+  border-radius: 16px;
+  background: linear-gradient(110deg, var(--fc-red), color-mix(in oklab, var(--fc-red) 70%, var(--fc-paper)));
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / .24), var(--fc-event-shadow);
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: .02em;
+  transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+.fc-host-demo {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: 13px 2px 0;
+  color: var(--fc-muted);
+  font-size: 8px;
+  line-height: 1.45;
+}
+.fc-host-demo > svg { flex-shrink: 0; margin-top: 1px; color: var(--fc-muted); }
+.fc-app .fc-host-workflow { padding: 18px 14px 14px; scroll-margin-top: 12px; }
+.fc-host-workflow-heading {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.fc-host-workflow-heading .fc-eyebrow { margin-bottom: 5px; font-size: 8px; }
+.fc-app .fc-host-workflow-heading h2 { margin: 0; font-size: 21px; letter-spacing: -.035em; }
+.fc-host-status {
+  max-width: 125px;
+  padding: 6px 9px;
+  border: 1px solid var(--fc-event-highlight);
+  border-radius: 999px;
+  color: var(--fc-muted);
+  background: var(--fc-glass);
+  font-size: 7px;
+  font-weight: 750;
+  line-height: 1.25;
+  text-align: center;
+}
+.fc-host-status-published,
+.fc-host-status-venue_confirmed { color: var(--fc-light); border-color: var(--fc-red-soft); }
+.fc-host-stepper {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2px;
+  margin: 20px 0 18px;
+}
+.fc-host-stepper::before {
+  content: '';
+  position: absolute;
+  top: 17px;
+  left: 12%;
+  right: 12%;
+  height: 1px;
+  background: var(--fc-community-edge);
+}
+.fc-app .fc-host-stepper button {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  color: var(--fc-muted);
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  font-size: 8px;
+  transition: color .25s ease, transform .25s ease;
+}
+.fc-app .fc-host-stepper button > span {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--fc-community-edge);
+  border-radius: 50%;
+  color: var(--fc-muted);
+  background: var(--fc-paper);
+  box-shadow: inset 0 1px 0 var(--fc-event-highlight);
+  transition: color .25s ease, background .25s ease, border-color .25s ease, box-shadow .25s ease;
+}
+.fc-app .fc-host-stepper button small { font-size: 8px; }
+.fc-app .fc-host-stepper button.fc-current { color: var(--fc-light); }
+.fc-app .fc-host-stepper button.fc-current > span {
+  border-color: var(--fc-red);
+  color: var(--fc-light);
+  background: var(--fc-red);
+  box-shadow: 0 0 20px var(--fc-red-soft), inset 0 1px 0 oklch(1 0 0 / .24);
+}
+.fc-app .fc-host-stepper button.fc-complete > span { border-color: var(--fc-red-soft); color: var(--fc-red); }
+.fc-app .fc-host-stepper button:disabled { opacity: .45; cursor: default; }
+.fc-app .fc-host-stepper button.fc-current:disabled,
+.fc-app .fc-host-stepper button.fc-complete:disabled { opacity: 1; }
+.fc-host-form,
+.fc-host-step-panel,
+.fc-host-form-grid > label { min-width: 0; }
+.fc-host-step-panel { animation: fc-host-step-in .35s cubic-bezier(.2, .8, .2, 1) both; }
+.fc-host-step-heading {
+  display: grid;
+  grid-template-columns: 43px minmax(0, 1fr);
+  align-items: center;
+  gap: 11px;
+  margin-bottom: 18px;
+}
+.fc-host-step-heading > span {
+  display: grid;
+  place-items: center;
+  width: 43px;
+  height: 43px;
+  border: 1px solid var(--fc-red-soft);
+  border-radius: 15px;
+  color: var(--fc-red);
+  background: var(--fc-glass);
+  box-shadow: inset 0 1px 0 var(--fc-event-highlight), 0 10px 24px -18px var(--fc-red);
+}
+.fc-host-step-heading > span > svg { width: 20px; }
+.fc-host-step-heading p { margin: 0 0 3px; color: var(--fc-red); font-size: 7px; font-weight: 800; letter-spacing: .13em; }
+.fc-host-step-heading h3 { margin: 0; font-size: 18px; letter-spacing: -.025em; }
+.fc-host-step-heading small { display: block; margin-top: 4px; color: var(--fc-muted); font-size: 9px; line-height: 1.4; }
+.fc-app .fc-host-form label {
+  display: grid;
+  gap: 7px;
+  margin: 0 0 12px;
+  color: var(--fc-light);
+  font-size: 10px;
+  font-weight: 650;
+}
+.fc-app .fc-host-form input,
+.fc-app .fc-host-form select {
+  width: 100%;
+  min-width: 0;
+  min-height: 45px;
+  padding: 11px 12px;
+  border: 1px solid var(--fc-community-edge);
+  border-radius: 14px;
+  color: var(--fc-light);
+  background: var(--fc-glass);
+  box-shadow: inset 0 1px 0 var(--fc-event-highlight);
+  backdrop-filter: blur(18px) saturate(140%);
+  color-scheme: dark;
+  font-size: 11px;
+  transition: border-color .25s ease, background .25s ease, box-shadow .25s ease;
+}
+.fc-app .fc-host-form input::placeholder { color: var(--fc-muted); opacity: .65; }
+.fc-app .fc-host-form input:disabled,
+.fc-app .fc-host-form select:disabled { opacity: .65; cursor: not-allowed; }
+.fc-host-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.fc-host-panel-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 18px; }
+.fc-app .fc-host-panel-actions .ui-button,
+.fc-app .fc-host-panel-actions > button {
+  min-height: 43px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  font-size: 10px;
+}
+.fc-app .fc-host-panel-actions > button:last-child:not(:first-child) { margin-left: auto; }
+.fc-host-field-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: 5px 1px 0;
+  color: var(--fc-muted);
+  font-size: 8px;
+  line-height: 1.5;
+}
+.fc-host-field-note > svg { flex-shrink: 0; margin-top: 1px; }
+.fc-app .fc-host-workflow .fc-booking-facts {
+  margin: 14px 0;
+  padding: 5px 12px;
+  border: 1px solid var(--fc-community-edge);
+  border-radius: 16px;
+  background: var(--fc-glass-soft);
+}
+.fc-app .fc-host-workflow .fc-booking-facts > div { grid-template-columns: 105px minmax(0, 1fr); gap: 9px; padding: 8px 0; font-size: 9px; }
+.fc-app .fc-host-workflow .fc-booking-facts dd { min-width: 0; margin: 0; }
+.fc-host-review-schedule { display: grid; gap: 8px; }
+.fc-host-review-schedule > div {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 11px 12px;
+  border: 1px solid var(--fc-community-edge);
+  border-radius: 15px;
+  background: var(--fc-glass);
+}
+.fc-host-review-schedule > div > svg { width: 18px; color: var(--fc-red); }
+.fc-host-review-schedule span { min-width: 0; }
+.fc-host-review-schedule small { display: block; margin-bottom: 4px; color: var(--fc-muted); font-size: 7px; letter-spacing: .1em; }
+.fc-host-review-schedule strong { display: block; overflow-wrap: anywhere; font-size: 10px; }
+.fc-app .fc-host-form .fc-checkbox {
+  display: flex;
+  grid-template-columns: none;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 0 0 12px;
+  padding: 12px;
+  border: 1px solid var(--fc-community-edge);
+  border-radius: 14px;
+  color: var(--fc-muted);
+  background: var(--fc-glass-soft);
+  font-size: 9px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+.fc-app .fc-host-form .fc-checkbox input { flex-shrink: 0; width: 15px; min-height: 15px; height: 15px; margin: 0; padding: 0; accent-color: var(--fc-red); }
+.fc-host-state { padding: 9px 5px 4px; text-align: center; animation: fc-host-step-in .4s ease both; }
+.fc-host-state > span {
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  margin: 0 auto 16px;
+  border: 1px solid var(--fc-red-soft);
+  border-radius: 22px;
+  color: var(--fc-red);
+  background: var(--fc-glass);
+  box-shadow: inset 0 1px 0 var(--fc-event-highlight), 0 16px 35px -24px var(--fc-red);
+}
+.fc-host-state > span > svg { width: 28px; height: 28px; }
+.fc-host-state h3 { margin: 0; font-size: 21px; letter-spacing: -.03em; }
+.fc-host-state p:not(.fc-eyebrow) { max-width: 280px; margin: 9px auto 17px; color: var(--fc-muted); font-size: 10px; line-height: 1.55; }
+.fc-host-state .fc-eyebrow { margin-bottom: 7px; }
+.fc-app .fc-host-state > a,
+.fc-app .fc-host-state > button { min-height: 44px; padding: 11px 15px; border-radius: 14px; font-size: 10px; }
+.fc-host-inline-state { display: flex; gap: 9px; margin-bottom: 14px; padding: 11px; border: 1px solid var(--fc-community-edge); border-radius: 14px; color: var(--fc-muted); background: var(--fc-glass-soft); }
+.fc-host-inline-state > svg { flex-shrink: 0; width: 16px; }
+.fc-host-inline-state p { margin: 0; font-size: 9px; line-height: 1.45; }
+.fc-host-secondary-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 17px; padding-top: 14px; border-top: 1px solid var(--fc-community-edge); }
+.fc-app .fc-host-secondary-actions > a,
+.fc-app .fc-host-secondary-actions > button { min-width: 0; min-height: 38px; padding: 9px 10px; border-radius: 13px; font-size: 8px; }
+.fc-app .fc-host-secondary-actions > a:first-child:not(:nth-last-child(2)) { grid-column: 1 / -1; }
+@media (hover: hover) {
+  .fc-app .fc-host-intro .fc-host-link:hover { transform: translateY(-2px); border-color: var(--fc-event-highlight); box-shadow: inset 0 1px 0 oklch(1 0 0 / .3), 0 16px 30px -16px var(--fc-red); }
+  .fc-app .fc-host-stepper button:not(:disabled):hover { color: var(--fc-light); transform: translateY(-2px); }
+  .fc-app .fc-host-stepper button:not(:disabled):hover > span { border-color: var(--fc-red-soft); }
+  .fc-app .fc-host-form input:hover:not(:disabled),
+  .fc-app .fc-host-form select:hover:not(:disabled) { border-color: var(--fc-event-highlight); background: var(--fc-glass-soft); }
+}
+@keyframes fc-host-cover-drift { from { transform: scale(1.02); } to { transform: scale(1.1) translate3d(-1%, -1%, 0); } }
+@keyframes fc-host-panel-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes fc-host-step-in { from { opacity: 0; transform: translateX(10px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .fc-app .fc-host-cover > img,
+  .fc-app .fc-host-intro,
+  .fc-app .fc-host-workflow,
+  .fc-host-step-panel,
+  .fc-host-state { animation: none; }
+  .fc-app .fc-host-intro .fc-host-link,
+  .fc-app .fc-host-stepper button,
+  .fc-app .fc-host-stepper button > span,
+  .fc-app .fc-host-form input,
+  .fc-app .fc-host-form select { transition: none; }
+}

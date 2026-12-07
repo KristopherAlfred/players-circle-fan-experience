@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowLeft, ArrowRight, Bell, CalendarDays, Check, ChevronRight, Info, MapPin, Monitor, MoreHorizontal, ShieldCheck, Star, X, Crown, Utensils, Users, Volume2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Bell, CalendarDays, Check, CheckCircle2, ChevronRight, Info, MapPin, Monitor, MoreHorizontal, ShieldCheck, Sparkles, Star, X, Crown, Utensils, Users, Volume2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { acceptsRsvp, bookingTransition } from "@/lib/fancircle/contracts";
 import { PREVIEW_BOOKING, PREVIEW_CIRCLES } from "@/lib/fancircle/previewFixtures";
@@ -13,9 +13,131 @@ import { anyWatchPartyById } from "@/lib/fancircle/teamMedia";
 
 const labels = { draft: "Draft", pending_venue: "Pending manager approval", changes_proposed: "New terms proposed", venue_confirmed: "Venue confirmation preview", published: "Published preview", cancelled: "Cancelled preview", declined: "Declined preview" };
 function BookingFacts() { const { booking: b } = useFanCirclePreview(); return <dl className="fc-booking-facts"><div><dt>Game</dt><dd>{b.game}</dd></div><div><dt>Venue / room</dt><dd>{b.venue} / {b.room}</dd></div><div><dt>Requested allocation</dt><dd>{b.seats || "Not specified"} {b.seats > 0 && "sample seats"}</dd></div><div><dt>Sound</dt><dd>{b.sound}</dd></div><div><dt>Minimum spend</dt><dd>{b.minimum}</dd></div><div><dt>Deposit</dt><dd>{b.deposit}</dd></div><div><dt>Terms</dt><dd>Version {b.termsVersion} · {b.acceptedVersion === b.termsVersion ? "accepted in preview" : "acceptance pending"}</dd></div></dl>; }
+function initialHostStep(status: typeof PREVIEW_BOOKING.status) {
+  if (status === "venue_confirmed" || status === "published") return 3;
+  if (status === "pending_venue") return 2;
+  return 0;
+}
+
 export function WatchPartyOrganizerPage() {
-  const p = useFanCirclePreview(); const [accepted, setAccepted] = useState(false); const b = p.booking; const editable = b.status === "draft" || b.status === "changes_proposed";
-  return <><section className="fc-host-cover"><img src={sportsBar.url} alt="Illustrative sports-bar interior" /><div><h1>Host a Watch Party</h1><p>Bring your community together at a restaurant or sports bar.</p></div></section><section className="fc-reference-body"><div className="fc-host-steps">{[{ icon: CalendarDays, title: "1. Create Your Event", text: "Choose a game, date and headcount." }, { icon: Utensils, title: "2. Find a Restaurant", text: "Browse venues and request approval." }, { icon: ShieldCheck, title: "3. Get Confirmed", text: "Review the venue, seating and terms." }, { icon: Users, title: "4. Publish & Invite", text: "Bring your circle together." }].map((step, index) => <div className={index === (b.status === "draft" ? 0 : b.status === "pending_venue" ? 1 : b.status === "venue_confirmed" ? 2 : b.status === "published" ? 3 : 0) ? "fc-host-step-current" : ""} key={step.title}><step.icon /><div><strong>{step.title}</strong><small>{step.text}</small></div></div>)}</div><div className="fc-host-membership"><Crown /><div><h2>FanCircle Host Membership</h2><p>Organizer membership concept · separate from Players Circle.</p><small>Eligibility and enrollment coming soon. No subscription is active.</small></div></div><Button className="fc-host-link" onClick={() => document.getElementById("fc-host-form")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start" })}>Start Hosting<ArrowRight size={16} /></Button></section><section className="fc-section"><p className="fc-muted">Preview only. Requests aren’t sent to restaurants and confirmations aren’t real bookings.</p><div className="fc-progress"><span className="fc-active">1. Game</span><ArrowRight size={14} /><span>2. Venue</span><ArrowRight size={14} /><span>3. Confirm</span><ArrowRight size={14} /><span>4. Publish</span></div><form id="fc-host-form" className="fc-form" onSubmit={e => { e.preventDefault(); p.setBooking(bookingTransition(b, "request")); p.setNotice("Preview request is pending manager approval. No restaurant was contacted."); }}><label>Event date<input type="date" required disabled={!editable} /></label><label>Event time<input type="time" required disabled={!editable} /></label><label>Hosting community<select disabled={!editable}>{PREVIEW_CIRCLES.map(circle => <option key={circle.id}>{circle.name}</option>)}</select></label><label>Team / game<input required value={b.game} onChange={e => p.setBooking({ ...b, game: e.target.value })} disabled={b.status !== "draft" && b.status !== "changes_proposed"} /></label><label>Search or choose venue<input required value={b.venue} onChange={e => p.setBooking({ ...b, venue: e.target.value })} disabled={b.status !== "draft" && b.status !== "changes_proposed"} /></label><label>Room<input disabled={!editable} required value={b.room} onChange={e => p.setBooking({ ...b, room: e.target.value })} /></label><label>Requested seats<input disabled={!editable} required type="number" min="1" value={b.seats || ""} onChange={e => p.setBooking({ ...b, seats: Number(e.target.value) })} /></label><label>Sound preference<select disabled={!editable} value={b.sound} onChange={e => p.setBooking({ ...b, sound: e.target.value })}><option>To be agreed</option><option>Game audio requested</option><option>Shared room audio</option></select></label><BookingFacts /><p>Venue capacity, minimum spend and deposit must be provided and confirmed by the restaurant.</p><label className="fc-checkbox"><input type="checkbox" checked={accepted} onChange={e => setAccepted(e.target.checked)} />I have reviewed the sample terms, version {b.termsVersion}.</label><Button type="submit" disabled={!accepted || !b.seats || !["draft", "changes_proposed"].includes(b.status)}>Request room · preview<ArrowRight /></Button></form><div className="fc-booking-status"><ShieldCheck /><strong>{labels[b.status]}</strong></div><div className="fc-actions"><Button variant="outline" asChild><Link to="/restaurant-preview">Restaurant approval preview</Link></Button><Button variant="outline" asChild><Link to="/watch-parties/$id" params={{ id: b.eventId }}>Event preview</Link></Button>{b.status === "venue_confirmed" && <Button onClick={() => { p.setBooking(bookingTransition(b, "publish")); p.setNotice("Published in the design preview only. No real event or RSVP was created."); }}>Publish event · preview</Button>}<Button variant="ghost" onClick={() => { p.setBooking(PREVIEW_BOOKING); setAccepted(false); }}>Reset preview</Button></div></section></>;
+  const p = useFanCirclePreview();
+  const b = p.booking;
+  const [accepted, setAccepted] = useState(false);
+  const [date, setDate] = useState("");
+  const [time, setTime] = useState("");
+  const [community, setCommunity] = useState(PREVIEW_CIRCLES[0]?.name ?? "");
+  const [step, setStep] = useState(() => initialHostStep(b.status));
+  const [highestStep, setHighestStep] = useState(() => initialHostStep(b.status));
+  const workflowRef = useRef<HTMLElement>(null);
+  const editable = b.status === "draft" || b.status === "changes_proposed";
+  const steps = [
+    { icon: CalendarDays, title: "Game" },
+    { icon: Utensils, title: "Venue" },
+    { icon: ShieldCheck, title: "Review" },
+    { icon: Users, title: "Publish" },
+  ];
+  const gameReady = Boolean(date && time && community && b.game.trim());
+  const venueReady = Boolean(b.venue.trim() && b.room.trim() && b.seats > 0);
+  const canRequest = editable && gameReady && venueReady && accepted;
+
+  const scrollToWorkflow = () => {
+    const workflow = workflowRef.current;
+    if (!workflow) return;
+    const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
+    const headerOffset = window.matchMedia("(max-width: 760px)").matches ? 76 : 100;
+    const scroller = workflow.closest<HTMLElement>(".fc-layout");
+    if (scroller && scroller.scrollHeight > scroller.clientHeight) {
+      const top = workflow.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop - headerOffset;
+      scroller.scrollTo({ top, behavior });
+      return;
+    }
+    window.scrollTo({ top: window.scrollY + workflow.getBoundingClientRect().top - headerOffset, behavior });
+  };
+  const goToStep = (next: number) => {
+    setStep(next);
+    setHighestStep(current => Math.max(current, next));
+    window.requestAnimationFrame(scrollToWorkflow);
+  };
+  const resetPreview = () => {
+    p.setBooking(PREVIEW_BOOKING);
+    setAccepted(false);
+    setDate("");
+    setTime("");
+    setCommunity(PREVIEW_CIRCLES[0]?.name ?? "");
+    setStep(0);
+    setHighestStep(0);
+    p.setNotice("Host preview reset. No booking or event record was changed.");
+  };
+
+  return <div className="fc-host-page">
+    <section className="fc-host-cover">
+      <img src={sportsBar.url} alt="Illustrative sports-bar interior" />
+      <div className="fc-host-cover-content">
+        <span className="fc-host-kicker"><Sparkles size={13} />HOST STUDIO · PREVIEW</span>
+        <h1>Host a Watch Party</h1>
+        <p>Turn game day into a shared moment. Plan the details, preview venue approval, then invite your circle.</p>
+      </div>
+    </section>
+
+    <section className="fc-host-intro">
+      <div className="fc-host-membership"><Crown /><div><h2>Made for your community</h2><p>One guided flow from game selection to publication.</p><small>Host membership is a separate concept. No subscription is active.</small></div></div>
+      <Button className="fc-host-link" onClick={scrollToWorkflow}>{b.status === "draft" ? "Start building" : "Continue hosting"}<ArrowRight size={17} /></Button>
+      <p className="fc-host-demo"><Info size={13} />Interactive preview only. No restaurant is contacted and no real booking is created.</p>
+    </section>
+
+    <section className="fc-host-workflow" id="fc-host-form" ref={workflowRef}>
+      <div className="fc-host-workflow-heading"><div><p className="fc-eyebrow">EVENT BUILDER</p><h2>Plan your game day</h2></div><span className={`fc-host-status fc-host-status-${b.status}`}>{labels[b.status]}</span></div>
+      <div className="fc-host-stepper" aria-label="Hosting progress">
+        {steps.map((item, index) => <button type="button" key={item.title} className={`${step === index ? "fc-current" : ""} ${index < step ? "fc-complete" : ""}`} aria-current={step === index ? "step" : undefined} disabled={index > highestStep || (index === 3 && b.status !== "venue_confirmed" && b.status !== "published")} onClick={() => goToStep(index)}><span>{index < step ? <Check size={15} /> : <item.icon size={16} />}</span><small>{item.title}</small></button>)}
+      </div>
+
+      <form className="fc-host-form" onSubmit={event => {
+        event.preventDefault();
+        if (!canRequest) return;
+        p.setBooking(bookingTransition(b, "request"));
+        p.setNotice("Preview request is pending manager approval. No restaurant was contacted.");
+      }}>
+        <div className="fc-host-step-panel" key={`${step}-${b.status}`}>
+          {step === 0 && <>
+            <div className="fc-host-step-heading"><span><CalendarDays /></span><div><p>STEP 1 OF 4</p><h3>Game day details</h3><small>Choose the moment your community is coming together for.</small></div></div>
+            {(b.status === "cancelled" || b.status === "declined") && <div className="fc-host-inline-state"><Info /><p>This request is {b.status === "cancelled" ? "cancelled" : "declined"} in the preview. Reset to begin again.</p></div>}
+            <label>Hosting community<select disabled={!editable} value={community} onChange={event => setCommunity(event.target.value)}>{PREVIEW_CIRCLES.map(circle => <option key={circle.id} value={circle.name}>{circle.name}</option>)}</select></label>
+            <label>Team / game<input required disabled={!editable} value={b.game} onChange={event => p.setBooking({ ...b, game: event.target.value })} placeholder="e.g. Cowboys game" /></label>
+            <div className="fc-host-form-grid"><label>Event date<input type="date" required disabled={!editable} value={date} onChange={event => setDate(event.target.value)} /></label><label>Event time<input type="time" required disabled={!editable} value={time} onChange={event => setTime(event.target.value)} /></label></div>
+            <div className="fc-host-panel-actions"><span /><Button type="button" disabled={!gameReady || !editable} onClick={() => goToStep(1)}>Choose a venue<ArrowRight size={16} /></Button></div>
+          </>}
+
+          {step === 1 && <>
+            <div className="fc-host-step-heading"><span><Utensils /></span><div><p>STEP 2 OF 4</p><h3>Shape the experience</h3><small>Request a room and the atmosphere your fans want.</small></div></div>
+            <label>Search or choose venue<input required disabled={!editable} value={b.venue} onChange={event => p.setBooking({ ...b, venue: event.target.value })} placeholder="Restaurant or sports bar" /></label>
+            <label>Room or area<input required disabled={!editable} value={b.room} onChange={event => p.setBooking({ ...b, room: event.target.value })} placeholder="e.g. Private game-day room" /></label>
+            <div className="fc-host-form-grid"><label>Requested seats<input required disabled={!editable} type="number" min="1" value={b.seats || ""} onChange={event => p.setBooking({ ...b, seats: Number(event.target.value) })} placeholder="0" /></label><label>Sound preference<select disabled={!editable} value={b.sound} onChange={event => p.setBooking({ ...b, sound: event.target.value })}><option>To be agreed</option><option>Game audio requested</option><option>Shared room audio</option></select></label></div>
+            <p className="fc-host-field-note"><ShieldCheck size={14} />Capacity, spend and deposit remain subject to venue confirmation.</p>
+            <div className="fc-host-panel-actions"><Button type="button" variant="ghost" disabled={!editable} onClick={() => goToStep(0)}><ArrowLeft size={16} />Back</Button><Button type="button" disabled={!venueReady || !editable} onClick={() => goToStep(2)}>Review request<ArrowRight size={16} /></Button></div>
+          </>}
+
+          {step === 2 && <>
+            <div className="fc-host-step-heading"><span><ShieldCheck /></span><div><p>STEP 3 OF 4</p><h3>{b.status === "pending_venue" ? "Manager review" : "Review your request"}</h3><small>{b.status === "pending_venue" ? "Your preview request is waiting at the approval gate." : "Check every detail before sending the preview request."}</small></div></div>
+            {b.status === "pending_venue" ? <div className="fc-host-state"><span><ShieldCheck /></span><h3>Request sent for review</h3><p>Open the restaurant preview to confirm the room or propose revised sample terms. Nothing has been sent to a real venue.</p><Button asChild><Link to="/restaurant-preview">Open approval preview<ArrowRight size={16} /></Link></Button></div> : <>
+              <div className="fc-host-review-schedule"><div><CalendarDays /><span><small>DATE & TIME</small><strong>{date} · {time}</strong></span></div><div><Users /><span><small>HOSTING COMMUNITY</small><strong>{community}</strong></span></div></div>
+              <BookingFacts />
+              <label className="fc-checkbox"><input type="checkbox" checked={accepted} onChange={event => setAccepted(event.target.checked)} />I have reviewed the sample terms, version {b.termsVersion}.</label>
+              <p className="fc-host-field-note"><Info size={14} />The restaurant must confirm capacity, minimum spend and deposit before publication.</p>
+              <div className="fc-host-panel-actions"><Button type="button" variant="ghost" disabled={!editable} onClick={() => goToStep(1)}><ArrowLeft size={16} />Back</Button><Button type="submit" disabled={!canRequest}>Request room · preview<ArrowRight size={16} /></Button></div>
+            </>}
+          </>}
+
+          {step === 3 && (b.status === "published" ? <div className="fc-host-state fc-host-state-success"><span><CheckCircle2 /></span><p className="fc-eyebrow">PUBLISHED PREVIEW</p><h3>Your watch party is ready</h3><p>The preview now uses the confirmed venue terms. Open the event to preview sharing and RSVP.</p><Button asChild><Link to="/watch-parties/$id" params={{ id: b.eventId }}>View event preview<ArrowRight size={16} /></Link></Button></div> : <div className="fc-host-state fc-host-state-success"><span><CheckCircle2 /></span><p className="fc-eyebrow">VENUE CONFIRMED</p><h3>Ready for the final step</h3><p>The room is confirmed in this preview. Publish to unlock the event’s RSVP presentation.</p><Button type="button" onClick={() => { p.setBooking(bookingTransition(b, "publish")); p.setNotice("Published in the design preview only. No real event or RSVP was created."); }}>Publish event · preview<Users size={16} /></Button></div>)}
+        </div>
+      </form>
+
+      <div className="fc-host-secondary-actions">
+        {b.status !== "draft" && <Button variant="outline" asChild><Link to="/restaurant-preview"><ShieldCheck size={15} />Restaurant approval preview</Link></Button>}
+        <Button variant="ghost" asChild><Link to="/watch-parties/$id" params={{ id: b.eventId }}>Event preview<ArrowRight size={14} /></Link></Button>
+        <Button variant="ghost" onClick={resetPreview}>Reset preview</Button>
+      </div>
+    </section>
+  </div>;
 }
 export function WatchPartyPage({ id }: { id: string }) {
   const p = useFanCirclePreview();
