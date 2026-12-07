@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DISCOVERY_EVENTS } from "@/lib/fancircle/eventDiscovery";
-import { NO_INTERESTS, countdownLabel, eventFits, feedClipSports, feedLeagues, likesSport, mixFeed, pickRivalry, readInterests, type FanInterests } from "@/lib/fancircle/fanInterests";
+import { NO_INTERESTS, countdownLabel, eventFits, feedClipSports, circleTeamIds, feedLeagues, likesSport, mixFeed, viralFirst, pickRivalry, readInterests, type FanInterests } from "@/lib/fancircle/fanInterests";
 import type { ScoreGame, ScoreLeague } from "@/lib/fancircle/scores";
 
 const fan = (sports: string[], events: string[] = []): FanInterests => ({ sports, events, city: "Chicago", done: true });
@@ -67,5 +67,14 @@ describe("feed interests", () => {
     expect(readInterests(null)).toEqual(NO_INTERESTS);
     expect(readInterests("not json")).toEqual(NO_INTERESTS);
     expect(readInterests(JSON.stringify({ sports: ["nba", "curling", 4], events: ["tailgates"], city: "Dallas", done: true }))).toEqual({ sports: ["nba"], events: ["tailgates"], city: "Dallas", done: true });
+  });
+
+  it("counts followed teams and joined team circles as the fan's circle teams", () => {
+    expect(circleTeamIds(["team-byu-cougars"], ["fan-circle-team-georgia-bulldogs", "preview-chicago-hoops", "fan-circle-team-byu-cougars"])).toEqual(["team-byu-cougars", "team-georgia-bulldogs"]);
+  });
+
+  it("puts the most talked-about highlights first", () => {
+    const posts = [{ id: "a", buzz: 3 }, { id: "clip" }, { id: "b", buzz: 9 }, { id: "c", buzz: 5 }, { id: "d", buzz: 1 }];
+    expect(viralFirst(posts).map(p => p.id)).toEqual(["b", "c", "a", "clip", "d"]);
   });
 });

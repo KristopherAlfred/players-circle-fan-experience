@@ -59,6 +59,17 @@ export function eventFits(i: FanInterests, event: DiscoveryEvent): boolean {
 
 export const wantsRestaurants = (i: FanInterests) => !i.events.length || i.events.includes("restaurants") || i.events.includes("watch-parties");
 
+/** Teams in the fan's circles: the teams they follow plus the teams whose main Fan Circle they joined. */
+export function circleTeamIds(followedTeams: string[], joinedCircles: string[]): string[] {
+  const prefix = "fan-circle-";
+  return [...new Set([...followedTeams, ...joinedCircles.filter(id => id.startsWith(prefix)).map(id => id.slice(prefix.length))])];
+}
+/** Most talked-about first: posts with a buzz score in descending order, with one unscored post (a clip with no game) after every three. */
+export function viralFirst<T extends { buzz?: number }>(posts: T[]): T[] {
+  const scored = posts.filter(p => typeof p.buzz === "number").sort((a, b) => (b.buzz ?? 0) - (a.buzz ?? 0));
+  return mixFeed(scored, posts.filter(p => typeof p.buzz !== "number"));
+}
+
 /** The feed order: everything the fan asked for, with one discovery item after every `every - 1` of theirs. Nothing of theirs is dropped;
  * discovery items left over are only shown when the fan's own picks have nothing to show at all. */
 export function mixFeed<T>(mine: T[], extra: T[], every = 4): T[] {

@@ -5,13 +5,13 @@ import { FeedVideo } from "./FeedVideo";
 import { PostActions } from "./PostEngagement";
 import { loadGame, type Highlight, type ScoreLeague } from "@/lib/fancircle/scores";
 import { loadLeagueHighlights, loadTopicClips, pickStandout, standoutClips } from "@/lib/fancircle/highlightFeed";
-import type { SportOption } from "@/lib/fancircle/fanInterests";
+import { viralFirst, type SportOption } from "@/lib/fancircle/fanInterests";
 import { shuffled } from "@/lib/fancircle/shuffle";
 import { latestFinal, loadTeamSchedule, scheduleLeague } from "@/lib/fancircle/teamSchedule";
 import { TEAM_PROFILES, teamById, type TeamProfile } from "@/lib/fancircle/teamCatalog";
 
 /** A highlight post. `game` is set for game highlights; clip posts for sports without game pages carry a `tag` instead. */
-export type HighlightPost = { key: string; name: string; abbr: string; logo?: string; teamId?: string; game?: { league: ScoreLeague; id: string }; tag?: string; detail: string; highlight: Highlight };
+export type HighlightPost = { key: string; name: string; abbr: string; logo?: string; teamId?: string; game?: { league: ScoreLeague; id: string }; tag?: string; detail: string; highlight: Highlight; buzz?: number };
 
 type Choose = (clips: Highlight[]) => Highlight | undefined;
 /** A different one of a game's best clips on each visit. */
@@ -33,7 +33,7 @@ async function standoutFor(team: TeamProfile, choose: Choose = pickStandout): Pr
 async function leaguePosts(league: ScoreLeague, fresh: boolean, pool = FRESH_POOL): Promise<HighlightPost[]> {
   return (await (fresh ? loadLeagueHighlights(league, pool, 3, anyStandout) : loadLeagueHighlights(league))).map(h => {
     const team = TEAM_PROFILES.find(t => t.name.toLowerCase() === h.teamName.toLowerCase());
-    const post: HighlightPost = { key: `${h.league}-${h.gameId}`, name: h.teamName, abbr: h.teamAbbr, game: { league: h.league, id: h.gameId }, detail: `${h.home ? "vs" : "@"} ${h.opponent} · ${h.result}`, highlight: h.highlight };
+    const post: HighlightPost = { key: `${h.league}-${h.gameId}`, name: h.teamName, abbr: h.teamAbbr, game: { league: h.league, id: h.gameId }, detail: `${h.home ? "vs" : "@"} ${h.opponent} · ${h.result}`, highlight: h.highlight, buzz: h.buzz };
     const logo = team?.logo ?? h.teamLogo;
     if (logo) post.logo = logo;
     if (team) post.teamId = team.id;
@@ -70,7 +70,7 @@ const unique = (posts: HighlightPost[]) => { const seen = new Set<string>(); ret
  * Every visit draws a new mix; the more leagues a fan picks, the fewer games are read from each. */
 export function useFeedHighlights(teamIds: string[], mine: ScoreLeague[], extra: ScoreLeague[], clipSports: SportOption[], enabled = true): { mine: HighlightPost[]; extra: HighlightPost[] } | null {
   const [posts, setPosts] = useState<{ mine: HighlightPost[]; extra: HighlightPost[] } | null>(null);
-  const key = [teamIds.slice(0, 4).join(","), mine.join(","), extra.join(","), clipSports.map(s => s.id).join(",")].join("|");
+  const key = [teamIds.slice(0, 8).join(","), mine.join(","), extra.join(","), clipSports.map(s => s.id).join(",")].join("|");
   useEffect(() => {
     let alive = true;
     // Posts loaded for earlier picks must not linger while the new picks load.
@@ -89,7 +89,9 @@ export function useFeedHighlights(teamIds: string[], mine: ScoreLeague[], extra:
       settle(shuffled(leagues(extraKey)).slice(0, 3).map(l => leaguePosts(l, true, 4))),
     ]).then(([team, league, clips, other]) => {
       if (!alive) return;
-      const own = unique([...team.filter((x): x is HighlightPost => x !== null), ...shuffled([...league, ...clips])]).slice(0, FRESH_SHOWN + 4);
+      // The fan's teams lead; the rest is a fresh draw from the pool on every visit, shown most talked-about first.
+      const teamPosts = team.filter((x): x is HighlightPost => x !== null);
+      const own = unique([...teamPosts, ...viralFirst(shuffled([...league, ...clips]).slice(0, FRESH_SHOWN + 4))]);
       const ownKeys = new Set(own.map(p => p.key));
       setPosts({ mine: own, extra: shuffled(unique(other).filter(p => !ownKeys.has(p.key))).slice(0, 6) });
     });
