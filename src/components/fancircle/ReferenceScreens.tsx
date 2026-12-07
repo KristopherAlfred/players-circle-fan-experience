@@ -3,17 +3,36 @@ import { Link } from "@tanstack/react-router";
 import { CalendarDays, Crown, MapPin, Search, SlidersHorizontal, Users, Utensils, ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { COMMUNITY_MEDIA } from "@/lib/playersTvCommunity";
-import { DISCOVERY_EVENTS } from "@/lib/fancircle/eventDiscovery";
+import { DISCOVERY_EVENTS, findDiscoveryEvents } from "@/lib/fancircle/eventDiscovery";
 import { ReferenceEventCard } from "./ReferenceEventCard";
 import { PersonalizedTeamFeed, TeamRail, TeamRow } from "./TeamProfiles";
 import { TEAM_PROFILES } from "@/lib/fancircle/teamCatalog";
 import { HomeSocialFeed } from "./HomeSocialFeed";
+import { useFanCirclePreview } from "./PreviewContext";
 export { ReferenceEventCard } from "./ReferenceEventCard";
 const shortcuts = [{ title: "Events", to: "/discover", icon: CalendarDays }, { title: "Communities", to: "/circles", icon: Users }, { title: "Restaurants", to: "/watch-parties/new", icon: Utensils }, { title: "Players Circle", to: "/player-circle", icon: Crown }] as const;
+const HOME_WATCH_PARTY_CITIES = [...new Set(DISCOVERY_EVENTS.filter(event => event.kind === "community").map(event => event.city))].sort();
 export function FanCircleHome() {
   const [query, setQuery] = useState("");
-  const results = DISCOVERY_EVENTS.filter(event => `${event.title} ${event.city} ${event.category}`.toLowerCase().includes(query.toLowerCase()));
-  return <section className="fc-reference-home"><div className="fc-home-cover"><img src={COMMUNITY_MEDIA.arena} alt="Red-lit stadium" /><div className="fc-home-cover-copy"><h1>Find Your People.</h1><p>Discover events, join communities,<br />and experience the game together.</p></div></div><div className="fc-reference-body"><div className="fc-event-search"><Search size={17} /><input aria-label="Search FanCircle teams, events and restaurants" placeholder="Search teams, events, restaurants…" value={query} onChange={e => setQuery(e.target.value)} /><Link to="/discover" aria-label="Open event filters" className="fc-event-filter"><SlidersHorizontal size={15} /></Link></div><div className="fc-quick-access">{shortcuts.map(item => <Button variant="outline" asChild key={item.title}><Link to={item.to}><item.icon /><span>{item.title}</span></Link></Button>)}</div>{query && TEAM_PROFILES.filter(team => `${team.name} ${team.place}`.toLowerCase().includes(query.toLowerCase())).slice(0, 5).map(team => <TeamRow key={team.id} team={team} />)}{query && <Button variant="ghost" asChild><Link to="/circles">Find “{query}” in communities<ArrowUpRight size={14} /></Link></Button>}<div className="fc-rail-heading"><h2>Trending Now</h2><Link to="/discover">See all <ArrowUpRight size={12} /></Link></div><div className="fc-reference-grid">{results.slice(0, 10).map(event => <ReferenceEventCard key={event.id} event={event} />)}</div>{!results.length && <p className="fc-muted">No matching event previews. Try a team or athlete name.</p>}<p className="fc-demo-note">Illustrative previews · events and availability not confirmed</p><PersonalizedTeamFeed /><TeamRail /><Button variant="outline" asChild className="fc-host-link"><Link to="/watch-parties/new"><Users size={18} />Host a watch party<ArrowUpRight size={15} /></Link></Button><HomeSocialFeed /></div></section>;
+  const p = useFanCirclePreview();
+  const results = findDiscoveryEvents(query, p.watchPartyCity, "community");
+  return <section className="fc-reference-home">
+    <div className="fc-home-cover"><img src={COMMUNITY_MEDIA.arena} alt="Red-lit stadium" /><div className="fc-home-cover-copy"><h1>Find Your People.</h1><p>Discover events, join communities,<br />and experience the game together.</p></div></div>
+    <div className="fc-reference-body">
+      <div className="fc-event-search"><Search size={17} /><input aria-label="Search FanCircle teams, events and restaurants" placeholder="Search teams, events, restaurants…" value={query} onChange={e => setQuery(e.target.value)} /><Link to="/discover" aria-label="Open event filters" className="fc-event-filter"><SlidersHorizontal size={15} /></Link></div>
+      <div className="fc-home-location"><MapPin size={15} /><span>Your area</span><select aria-label="Choose your watch party location" value={p.watchPartyCity} onChange={e => { p.setWatchPartyCity(e.target.value); setQuery(""); }}>{HOME_WATCH_PARTY_CITIES.map(city => <option key={city} value={city}>{city}</option>)}</select></div>
+      <div className="fc-quick-access">{shortcuts.map(item => <Button variant="outline" asChild key={item.title}><Link to={item.to}><item.icon /><span>{item.title}</span></Link></Button>)}</div>
+      {query && TEAM_PROFILES.filter(team => `${team.name} ${team.place}`.toLowerCase().includes(query.toLowerCase())).slice(0, 5).map(team => <TeamRow key={team.id} team={team} />)}
+      {query && <Button variant="ghost" asChild><Link to="/circles">Find “{query}” in communities<ArrowUpRight size={14} /></Link></Button>}
+      <div className="fc-rail-heading"><h2>Watch Parties in {p.watchPartyCity}</h2><Link to="/discover">See all <ArrowUpRight size={12} /></Link></div>
+      <div className="fc-reference-grid">{results.slice(0, 10).map(event => <ReferenceEventCard key={event.id} event={event} />)}</div>
+      {!results.length && <p className="fc-muted fc-local-empty">{query ? `No matching watch-party previews in ${p.watchPartyCity}.` : `No watch-party previews in ${p.watchPartyCity} yet.`}</p>}
+      <p className="fc-demo-note">Illustrative local previews · selected city only · availability not confirmed</p>
+      <PersonalizedTeamFeed /><TeamRail />
+      <Button variant="outline" asChild className="fc-host-link"><Link to="/watch-parties/new"><Users size={18} />Host a watch party<ArrowUpRight size={15} /></Link></Button>
+      <HomeSocialFeed />
+    </div>
+  </section>;
 }
 export function UnifiedDiscover() {
   const [filter, setFilter] = useState("All"); const [query, setQuery] = useState(""); const [search, setSearch] = useState(false);

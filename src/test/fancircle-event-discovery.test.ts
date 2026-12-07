@@ -17,6 +17,11 @@ describe("local event discovery", () => {
     expect(findDiscoveryEvents("kyrie", "Dallas").map(event => event.id)).toEqual(["kyrie-irving-shoe-giveaway"]);
     expect(findDiscoveryEvents("kyrie", "Chicago")).toEqual([]);
   });
+  it("shows only Los Angeles watch parties when that home location is selected", () => {
+    const losAngeles = findDiscoveryEvents("", "Los Angeles", "community");
+    expect(losAngeles.map(event => event.id)).toEqual(["preview-lakers-lounge"]);
+    expect(losAngeles.every(event => event.city === "Los Angeles" && event.kind === "community")).toBe(true);
+  });
   it("retains canonical event IDs when browsing every city", () => {
     expect(findDiscoveryEvents("travis", "All cities").map(event => event.id)).toEqual(["travis-kelce-meet-and-greet"]);
   });
