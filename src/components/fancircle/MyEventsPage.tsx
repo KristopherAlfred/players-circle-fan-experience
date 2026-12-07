@@ -33,7 +33,7 @@ export function MyEventsPage() {
       <Button variant="ghost" role="tab" aria-selected={tab === "going"} className={tab === "going" ? "fc-active" : ""} onClick={() => setTab("going")}><TicketCheck size={16} />Going<span>{goingCount}</span></Button>
       <Button variant="ghost" role="tab" aria-selected={tab === "waitlist"} className={tab === "waitlist" ? "fc-active" : ""} onClick={() => setTab("waitlist")}><Clock3 size={16} />Waitlist<span>{waitlistCount}</span></Button>
     </div>
-    <div className="fc-my-events-list" role="tabpanel" aria-label={tab === "going" ? "Going events" : "Waitlisted events"}>
+    <div className="fc-my-events-list" key={tab} role="tabpanel" aria-label={tab === "going" ? "Going events" : "Waitlisted events"}>
       {plans.map(({ event }) => <article className="fc-my-event-item" key={event.id}>
         <div className="fc-my-event-status"><span>{tab === "going" ? <TicketCheck size={13} /> : <Clock3 size={13} />}{tab === "going" ? "GOING · PREVIEW" : "WAITLIST · PREVIEW"}</span><small>{formatEventDate(event.date)}</small></div>
         <ReferenceEventCard event={event} />

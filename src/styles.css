@@ -5452,3 +5452,9 @@ select option,
 .fc-schedule-chance > i { grid-column: 1 / -1; display: block; height: 3px; border-radius: 999px; overflow: hidden; background: rgb(255 255 255 / .16); }
 .fc-schedule-chance > i > i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #ff4d5e, #ff8a5c); transition: width .8s cubic-bezier(.2,.8,.2,1); }
 .fc-team-themed .fc-schedule-chance > i > i { background: var(--team-accent, #ff4d5e); }
+
+/* Tab changes: the new section fades in and keeps a full-screen height, so switching from a long tab to a short one never jolts the page upward. */
+.fc-app :is(.fc-team-content, .fc-circle-content, .fc-my-events-list)[role="tabpanel"] { min-height: min(620px, 78dvh); }
+.fc-app :is(.fc-team-content, .fc-my-events-list)[role="tabpanel"] { animation: fc-tab-flow .28s ease both; }
+@keyframes fc-tab-flow { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .fc-app [role="tabpanel"], .fc-app .fc-main { animation: none; } }

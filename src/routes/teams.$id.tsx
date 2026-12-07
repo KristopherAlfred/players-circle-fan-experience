@@ -10,5 +10,5 @@ export const Route = createFileRoute("/teams/$id")({
 });
 function TeamPage() {
   const { id } = Route.useParams(); const { tab } = Route.useSearch(); const navigate = Route.useNavigate();
-  return <TeamProfilePage key={id} id={id} tab={tab ?? "Posts"} onTabChange={value => { void navigate({ search: { tab: value }, resetScroll: false }); }} />;
+  return <TeamProfilePage key={id} id={id} tab={tab ?? "Posts"} onTabChange={value => { void navigate({ search: { tab: value }, resetScroll: false, replace: true }); }} />;
 }

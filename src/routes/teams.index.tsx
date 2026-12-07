@@ -9,5 +9,5 @@ export const Route = createFileRoute("/teams/")({
 });
 function TeamsPage() {
   const search = Route.useSearch(); const navigate = Route.useNavigate();
-  return <TeamDirectory query={search.q ?? ""} league={search.league ?? "All"} following={search.following ?? false} onChange={values => { void navigate({ search: values }); }} />;
+  return <TeamDirectory query={search.q ?? ""} league={search.league ?? "All"} following={search.following ?? false} onChange={values => { void navigate({ search: values, resetScroll: false, replace: true }); }} />;
 }
