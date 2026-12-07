@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Pause, Play } from "lucide-react";
 
 type Side = { abbr: string; score: string; logo?: string };
 type Game = { id: string; league: string; state: string; detail: string; away: Side; home: Side };
@@ -31,13 +32,16 @@ export function LiveScores() {
     run(); const t = setInterval(run, 30000);
     return () => { on = false; clearInterval(t); };
   }, []);
+  const [playing, setPlaying] = useState(false);
+  useEffect(() => { setPlaying(!window.matchMedia("(prefers-reduced-motion: reduce)").matches); }, []);
   const live = games?.some(g => g.state === "in");
   return <section className="fc-live-scores" aria-label="Game scores">
-    <div className="fc-live-head"><h2>{live ? <><span className="fc-live-dot" />Live Scores</> : "Scores"}</h2><small>Data from ESPN · updates every 30s</small></div>
+    <div className="fc-live-head"><h2>{live ? <><span className="fc-live-dot" />Live Scores</> : "Scores"}</h2><small>ESPN · every 30s</small><button type="button" className="fc-ticker-toggle" onClick={() => setPlaying(p => !p)} aria-label={playing ? "Pause scores" : "Play scores"}>{playing ? <Pause size={11} /> : <Play size={11} />}</button></div>
     {games === null ? <p className="fc-muted">Loading scores…</p> : !games.length ? <p className="fc-muted">No games today.</p> :
-      <div className="fc-live-rail">{games.map(g => <article key={g.id} className={`fc-score-card${g.state === "in" ? " is-live" : ""}`}>
-        <header><span>{g.league}</span><em>{g.state === "in" ? "LIVE · " : ""}{g.detail}</em></header>
-        {[g.away, g.home].map((s, i) => <div key={i} className="fc-score-row">{s.logo ? <img src={s.logo} alt="" /> : <i />}<strong>{s.abbr}</strong><b>{g.state === "pre" ? "" : s.score}</b></div>)}
-      </article>)}</div>}
+      <div className="fc-ticker-window"><div className={`fc-ticker-track${playing ? "" : " is-paused"}`} style={{ ["--fc-ticker-duration" as string]: `${games.length * 4}s` }}>{[...games, ...games].map((g, idx) => <article key={`${g.id}-${idx}`} aria-hidden={idx >= games.length ? true : undefined} className={`fc-ticker-chip${g.state === "in" ? " is-live" : ""}`}>
+        <span className="fc-ticker-league">{g.league}</span>
+        {[g.away, g.home].map((s, i) => <span key={i} className="fc-ticker-team">{s.logo && <img src={s.logo} alt="" />}<strong>{s.abbr}</strong>{g.state !== "pre" && <b>{s.score}</b>}</span>)}
+        <em>{g.state === "in" ? "LIVE · " : ""}{g.detail}</em>
+      </article>)}</div></div>}
   </section>;
 }

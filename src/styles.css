@@ -5183,3 +5183,20 @@ select option,
 .fc-map-directions { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 6px; height: 40px; border-radius: 999px; font-size: 12px; font-weight: 750; color: oklch(.99 0 0); background: radial-gradient(120% 140% at 30% 0%, oklch(.7 .2 25), oklch(.52 .21 27)); box-shadow: inset 0 1px 0 oklch(1 0 0 / .4), 0 10px 22px -12px oklch(.55 .22 27 / .8); transition: filter .2s, transform .2s; }
 .fc-map-directions:hover { filter: brightness(1.12); transform: translateY(-1px); }
 .fc-map-directions small { font-size: 9px; font-weight: 500; opacity: .8; }
+
+/* Compact horizontal score ticker */
+.fc-live-head { display: flex; align-items: center; gap: 8px; }
+.fc-live-head h2 { margin-right: auto; }
+.fc-ticker-toggle { width: 22px; height: 22px; border-radius: 999px; display: grid; place-items: center; background: oklch(1 0 0 / .08); border: 1px solid oklch(1 0 0 / .14); color: inherit; }
+.fc-ticker-window { overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); }
+.fc-ticker-track { display: flex; gap: 8px; width: max-content; animation: fc-marquee-left var(--fc-ticker-duration, 40s) linear infinite; }
+.fc-ticker-track.is-paused { animation-play-state: paused; }
+.fc-ticker-chip { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border-radius: 999px; white-space: nowrap; font-size: 11px; background: oklch(1 0 0 / .06); border: 1px solid oklch(1 0 0 / .12); backdrop-filter: blur(16px); }
+.fc-ticker-chip.is-live { border-color: oklch(.62 .24 27 / .6); box-shadow: 0 0 14px oklch(.62 .24 27 / .25); }
+.fc-ticker-league { font-size: 9px; font-weight: 800; opacity: .6; }
+.fc-ticker-team { display: inline-flex; align-items: center; gap: 4px; }
+.fc-ticker-team img { width: 16px; height: 16px; object-fit: contain; }
+.fc-ticker-team b { font-variant-numeric: tabular-nums; }
+.fc-ticker-chip em { font-style: normal; font-size: 9px; opacity: .7; }
+.fc-ticker-chip.is-live em { color: var(--fc-red); opacity: 1; font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { .fc-ticker-track { animation: none; } .fc-ticker-window { overflow-x: auto; } }
