@@ -353,6 +353,7 @@ import logo231 from "@/assets/teams/team-howard-bison-logo.png.asset.json";
 import logo232 from "@/assets/teams/team-jackson-state-tigers-logo.png.asset.json";
 import logo233 from "@/assets/teams/team-famu-rattlers-logo.png.asset.json";
 import logo234 from "@/assets/teams/team-prairie-view-aandm-panthers-logo.png.asset.json";
+import logo235 from "@/assets/teams/team-baylor-bears-logo.png.asset.json";
 
 /** Public ESPN identity/venue snapshot, verified 2026-12-07. Not official accounts or activity records. */
 export const TEAM_PROFILES = [
@@ -523,6 +524,7 @@ export const TEAM_PROFILES = [
 {id: "team-st-louis-city-sc", name: "St. Louis CITY SC", league: "MLS", place: "St. Louis, MO", abbr: "SLC", verified: true, sourceUrl: "https://www.espn.com/soccer/club/_/id/21812/st-louis-city-sc", logo: logo164.url, cover: "", venue: "", color: "ec1458"},
 {id: "team-toronto-fc", name: "Toronto FC", league: "MLS", place: "Toronto, ON", abbr: "TF", verified: true, sourceUrl: "https://www.espn.com/soccer/club/_/id/7318/toronto-fc", logo: logo165.url, cover: "", venue: "", color: "aa182c"},
 {id: "team-vancouver-whitecaps", name: "Vancouver Whitecaps", league: "MLS", place: "Vancouver, BC", abbr: "VW", verified: true, sourceUrl: "https://www.espn.com/soccer/club/_/id/9727/vancouver-whitecaps", logo: logo166.url, cover: "", venue: "", color: "ffffff"},
+{id: "team-baylor-bears", name: "Baylor Bears", league: "College", place: "Waco, TX", abbr: "BU", verified: true, sourceUrl: "https://www.espn.com/college-football/team/_/id/239/baylor-bears", logo: logo235.url, cover: "", venue: "", color: "154734"},
 {id: "team-lsu-tigers", name: "LSU Tigers", league: "College", place: "Baton Rouge, LA", abbr: "LT", verified: true, sourceUrl: "https://www.espn.com/college-football/team/_/id/99/lsu-tigers", logo: logo167.url, cover: "", venue: "", color: "461d76"},
 {id: "team-texas-longhorns", name: "Texas Longhorns", league: "College", place: "Austin, TX", abbr: "TL", verified: true, sourceUrl: "https://www.espn.com/college-football/team/_/id/251/texas-longhorns", logo: logo168.url, cover: "", venue: "", color: "af5c37"},
 {id: "team-alabama-crimson-tide", name: "Alabama Crimson Tide", league: "College", place: "Tuscaloosa, AL", abbr: "ACT", verified: true, sourceUrl: "https://www.espn.com/college-football/team/_/id/333/alabama-crimson-tide", logo: logo169.url, cover: "", venue: "", color: "9e1b32"},
@@ -594,3 +596,12 @@ export const TEAM_PROFILES = [
 ];
 export type TeamProfile = typeof TEAM_PROFILES[number];
 export function teamById(id: string) { return TEAM_PROFILES.find(team => team.id === id); }
+
+const COMMUNITY_TEAM_PRIORITY = ["team-dallas-cowboys", "team-los-angeles-lakers", "team-baylor-bears", "team-lsu-tigers", "team-texas-longhorns", "team-alabama-crimson-tide", "team-georgia-bulldogs", "team-duke-blue-devils", "team-gonzaga-bulldogs"];
+/** Keep colleges visible in the mixed community list instead of beyond its display limit. */
+export function communityTeamsForLeague(league = "All") {
+  const matches = TEAM_PROFILES.filter(team => league === "All" || team.league === league);
+  if (league !== "All") return matches;
+  const priority = new Map(COMMUNITY_TEAM_PRIORITY.map((id, index) => [id, index]));
+  return [...matches].sort((a, b) => (priority.get(a.id) ?? COMMUNITY_TEAM_PRIORITY.length) - (priority.get(b.id) ?? COMMUNITY_TEAM_PRIORITY.length));
+}

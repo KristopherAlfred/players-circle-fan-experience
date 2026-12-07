@@ -3646,6 +3646,7 @@ select option,
 .fc-app [data-team="team-jackson-state-tigers"] { --fc-team-accent: #123297; }
 .fc-app [data-team="team-famu-rattlers"] { --fc-team-accent: #F89728; }
 .fc-app [data-team="team-prairie-view-aandm-panthers"] { --fc-team-accent: #582c83; }
+.fc-app [data-team="team-baylor-bears"] { --fc-team-accent: #154734; }
 .fc-team-profile { min-width: 0; }
 .fc-team-cover { position: relative; height: 210px; overflow: hidden; }
 .fc-team-cover>img { width: 100%; height: 100%; object-fit: cover; }
@@ -3730,3 +3731,48 @@ select option,
 .fc-app :is(button,a.inline-flex):focus-visible { outline: 2px solid var(--fc-red); outline-offset: 3px; }
 @media(max-width:360px) { .fc-landing-copy, .fc-landing-exclusives { padding-inline: 16px; --fc-rail-bleed: 16px; } .fc-landing-perks strong { font-size: 11px; } }
 @media(prefers-reduced-motion: reduce) { .fc-app :is(.fc-reference-event,.fc-team-tile,.fc-team-row,.fc-circle-row,.fc-group-row,.fc-post,.fc-landing-community) { transition: none; } .fc-app .fc-landing-enter:hover { transform: none; } }
+
+/* Communities reference: rounded black glass, red edge light and compact fan actions. */
+:root {
+  --fc-community-glass: linear-gradient(155deg, oklch(1 0 0 / .15), oklch(.18 0 0 / .72) 42%, oklch(.1 .015 27 / .9));
+  --fc-community-control: linear-gradient(180deg, oklch(1 0 0 / .12), oklch(.12 0 0 / .76));
+  --fc-community-edge: oklch(1 0 0 / .2);
+  --fc-community-aura: radial-gradient(ellipse at 100% 0, oklch(.5 .2 27 / .22), transparent 30%), radial-gradient(ellipse at 0 72%, oklch(.5 .2 27 / .12), transparent 34%);
+}
+.fc-communities-reference { padding: 18px 14px 24px; background: var(--fc-community-aura); }
+.fc-communities-reference .fc-reference-title { margin-bottom: 14px; }
+.fc-app .fc-communities-reference .fc-reference-title h1 { font-size: 29px; letter-spacing: -.04em; }
+.fc-app .fc-communities-reference .fc-reference-title>button { width: 36px; height: 36px; border-radius: 50%; color: var(--fc-light); background: var(--fc-community-control); border-color: var(--fc-community-edge); }
+.fc-community-search { display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 14px; border: 1px solid var(--fc-community-edge); border-radius: 999px; background: var(--fc-community-control); box-shadow: var(--fc-glass-shadow); backdrop-filter: blur(22px) saturate(150%); }
+.fc-community-search>svg { flex-shrink: 0; color: var(--fc-muted); }
+.fc-app .fc-communities-reference .fc-community-search .fc-search-input { width: 100%; min-width: 0; height: 100%; margin: 0; padding: 0; border: 0; background: transparent; box-shadow: none; font-size: 11px; outline: 0; }
+.fc-communities-reference .fc-reference-filters { gap: 7px; padding: 12px 0 4px; }
+.fc-app .fc-communities-reference .fc-reference-filters>button { height: 33px; min-height: 33px; padding: 0 12px; border-radius: 999px; font-size: 10px; color: var(--fc-light); background: var(--fc-community-control); border-color: var(--fc-community-edge); }
+.fc-app .fc-communities-reference .fc-reference-filters>.fc-filter-selected { background: var(--fc-reference-red); box-shadow: var(--fc-reference-glow); }
+.fc-communities-reference .fc-section { padding-top: 18px; }
+.fc-communities-reference .fc-section-title { margin-bottom: 10px; }
+.fc-communities-reference .fc-section-title h2 { font-size: 16px; margin: 0; }
+.fc-communities-reference .fc-group-list { gap: 10px; }
+.fc-app .fc-communities-reference :is(.fc-group-row,.fc-team-row) { position: relative; overflow: hidden; min-height: 70px; padding: 8px; border: 1px solid var(--fc-community-edge); border-radius: 18px; background: var(--fc-community-glass); box-shadow: var(--fc-bubble-shadow); backdrop-filter: blur(22px) saturate(150%); }
+.fc-communities-reference :is(.fc-group-row,.fc-team-row)::before { content: ''; position: absolute; inset: 0; background: var(--fc-glass-highlight); pointer-events: none; }
+.fc-communities-reference :is(.fc-group-row,.fc-team-row)>* { position: relative; z-index: 1; }
+.fc-communities-reference .fc-group-row>a { grid-template-columns: 54px minmax(0,1fr); gap: 11px; }
+.fc-communities-reference .fc-group-row img { width: 54px; height: 54px; border-radius: 12px; }
+.fc-communities-reference .fc-group-row h3 { font-size: 13px; }
+.fc-communities-reference .fc-group-row p { margin-top: 5px; font-size: 10px; -webkit-line-clamp: 1; }
+.fc-app .fc-communities-reference :is(.fc-group-row,.fc-team-row)>button { min-width: 64px; height: 31px; padding: 0 10px; border-radius: 999px; background: var(--fc-community-control); color: var(--fc-light); font-size: 10px; }
+.fc-app .fc-communities-reference :is(.fc-group-row,.fc-team-row)>button svg { width: 13px; height: 13px; }
+.fc-communities-reference .fc-team-row { gap: 8px; }
+.fc-communities-reference .fc-team-row>a { gap: 11px; }
+.fc-communities-reference .fc-team-row :is(.fc-team-identity-logo,.fc-team-identity-mono) { width: 54px; height: 54px; padding: 6px; border: 1px solid var(--fc-community-edge); border-radius: 12px; background: color-mix(in oklab, var(--fc-team-accent) 16%, var(--fc-dark-surface)); }
+.fc-communities-reference .fc-team-row strong { font-size: 13px; }
+.fc-communities-reference .fc-team-row small { font-size: 10px; }
+.fc-app .fc-communities-reference .fc-league-tabs { gap: 6px; padding: 0 0 12px; }
+.fc-app .fc-communities-reference .fc-league-tabs>button { flex-shrink: 0; min-height: 30px; height: 30px; padding: 0 11px; border-radius: 999px; background: var(--fc-community-control); color: var(--fc-light); font-size: 10px; }
+.fc-app .fc-communities-reference .fc-league-tabs>.fc-filter-selected { background: var(--fc-reference-red); box-shadow: var(--fc-reference-glow); }
+.fc-app .fc-communities-reference .fc-community-more, .fc-app .fc-communities-reference .fc-community-teams>a { width: 100%; min-height: 38px; border-radius: 999px; background: var(--fc-community-control); color: var(--fc-light); }
+.fc-communities-reference .fc-community-more { margin-top: 12px; }
+.fc-communities-reference .fc-community-count { margin: 8px 0 12px; text-align: center; font-size: 9px; }
+.fc-communities-reference .fc-form { padding: 14px; margin-bottom: 12px; border: 1px solid var(--fc-community-edge); border-radius: 18px; background: var(--fc-community-glass); box-shadow: var(--fc-bubble-shadow); }
+.fc-communities-reference .fc-demo-note { text-align: center; }
+@media(max-width:360px) { .fc-communities-reference { padding-inline: 10px; } .fc-app .fc-communities-reference .fc-reference-filters>button { padding-inline: 10px; } }
