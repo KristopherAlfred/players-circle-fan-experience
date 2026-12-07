@@ -65,13 +65,15 @@ describe('final FanCircle video splash', () => {
     fireEvent.error(getVideo(container));
     expect(complete).toHaveBeenCalledTimes(1);
   });
-  it('exits when autoplay is rejected', async () => {
+  it('waits for a tap when all autoplay is blocked, then still bounds loading', async () => {
     vi.mocked(HTMLMediaElement.prototype.play).mockRejectedValue(new Error('Autoplay blocked'));
     const complete = vi.fn();
     await act(async () => { render(<VideoIntroSplash onComplete={complete} />); });
+    expect(complete).not.toHaveBeenCalled();
+    act(() => vi.advanceTimersByTime(VIDEO_START_TIMEOUT_MS));
     expect(complete).toHaveBeenCalledTimes(1);
   });
-  it('bounds loading to six seconds', () => {
+  it('bounds loading time', () => {
     const complete = vi.fn();
     render(<VideoIntroSplash onComplete={complete} />);
     act(() => vi.advanceTimersByTime(VIDEO_START_TIMEOUT_MS - 1));

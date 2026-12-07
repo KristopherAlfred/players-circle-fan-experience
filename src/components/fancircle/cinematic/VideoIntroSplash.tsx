@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import videoAsset from '@/assets/cinematic-intro/fancircle-final-intro.mp4.asset.json';
 import { hasSeenVideoIntro, markVideoIntroSeen } from '@/lib/fancircle/videoIntroSession';
 
-export const VIDEO_START_TIMEOUT_MS = 6000;
+export const VIDEO_START_TIMEOUT_MS = 15000;
 export const VIDEO_STALL_TIMEOUT_MS = 5000;
 
 export function VideoIntroSplash({ onComplete }: { onComplete: () => void }) {
@@ -55,7 +55,12 @@ export function VideoIntroSplash({ onComplete }: { onComplete: () => void }) {
       // Browsers may reject sound on direct entry or after navigation.
       // Keep the intro moving when browser policy prevents audio autoplay.
       element.muted = true;
-      element.play()?.catch(() => { if (!disposed) exit(); });
+      element.play()?.catch(() => {
+        if (disposed) return;
+        // Some phones (e.g. low-power mode) block all autoplay: start on the first tap.
+        const tapToPlay = () => { element.muted = false; element.play()?.catch(() => { element.muted = true; element.play()?.catch(exit); }); };
+        element.parentElement?.addEventListener('pointerdown', tapToPlay, { once: true });
+      });
     });
     return () => {
       disposed = true;
@@ -69,6 +74,6 @@ export function VideoIntroSplash({ onComplete }: { onComplete: () => void }) {
   }, [active]);
 
   return <section className="fc-video-splash" aria-label="FanCircle opening intro">
-    {active && <video ref={video} className="fc-video-splash-media" src={videoAsset.url} playsInline preload="auto" disablePictureInPicture disableRemotePlayback controlsList="nodownload nofullscreen noremoteplayback noplaybackrate" onContextMenu={(e) => e.preventDefault()} aria-label="Official FanCircle intro" />}
+    {active && <video ref={video} className="fc-video-splash-media" src={videoAsset.url} playsInline webkit-playsinline="true" preload="auto" disablePictureInPicture disableRemotePlayback controlsList="nodownload nofullscreen noremoteplayback noplaybackrate" onContextMenu={(e) => e.preventDefault()} aria-label="Official FanCircle intro" />}
   </section>;
 }
