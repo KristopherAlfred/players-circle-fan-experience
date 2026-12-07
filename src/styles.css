@@ -3698,6 +3698,19 @@ select option,
 .fc-team-tile:hover { border-color: var(--fc-red); }
 .fc-reference-filters select { min-width: 0; width: 96px; background: var(--fc-glass); border: 1px solid var(--fc-line); border-radius: 8px; color: var(--fc-ink); font-size: 11px; padding: 6px; }
 .fc-team-tags a { display: inline-flex; align-items: center; gap: 4px; padding: 6px 9px; border: 1px solid var(--fc-line); border-radius: 6px; background: var(--fc-glass); font-size: 11px; }
+.fc-team-tags.fc-team-logo-rail { display: block; margin: 14px 0; padding: 4px 0; overflow: hidden; }
+.fc-team-logo-track { display: flex; width: max-content; gap: 10px; }
+.fc-team-logo-group { display: flex; flex-shrink: 0; gap: 10px; }
+.fc-team-tags .fc-team-logo-link { display: grid; place-items: center; flex: 0 0 52px; width: 52px; height: 52px; padding: 0; border: 1px solid var(--fc-reference-edge); border-radius: 50%; background: var(--fc-reference-glass); box-shadow: inset 0 1px 0 var(--fc-event-highlight), 0 8px 20px oklch(0 0 0 / .2); transition: transform .25s var(--fc-event-ease), border-color .25s, box-shadow .25s; }
+.fc-team-tags .fc-team-logo-link:hover { transform: translateY(-2px) scale(1.04); border-color: var(--fc-reference-edge); box-shadow: var(--fc-reference-glow); }
+.fc-team-logo-link .fc-team-identity-logo { width: 36px; height: 36px; object-fit: contain; filter: drop-shadow(0 3px 7px oklch(0 0 0 / .35)); }
+.fc-team-logo-link .fc-team-identity-mono, .fc-team-logo-fallback { display: grid; place-items: center; width: 36px; height: 36px; font-size: 11px; font-weight: 800; color: var(--fc-light); }
+.fc-team-logo-track.is-moving { animation: fc-team-logo-slide var(--fc-team-logo-duration) linear infinite; will-change: transform; }
+@keyframes fc-team-logo-slide { to { transform: translate3d(calc(-50% - 5px), 0, 0); } }
+@media (prefers-reduced-motion: reduce) {
+  .fc-team-logo-rail { overflow-x: auto; scrollbar-width: none; }
+  .fc-team-logo-track.is-moving { animation: none; will-change: auto; }
+}
 
 /* Landing-only motion layer, pinned to the phone rather than its scrolling content. */
 :root { --fc-landing-scrim: linear-gradient(180deg, oklch(.04 0 0 / .16), oklch(.04 0 0 / .38) 38%, oklch(.04 0 0 / .8)); }
