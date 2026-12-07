@@ -69,6 +69,6 @@ export function VideoIntroSplash({ onComplete }: { onComplete: () => void }) {
   }, [active]);
 
   return <section className="fc-video-splash" aria-label="FanCircle opening intro">
-    {active && <video ref={video} className="fc-video-splash-media" src={videoAsset.url} playsInline preload="auto" aria-label="Official FanCircle intro" />}
+    {active && <video ref={video} className="fc-video-splash-media" src={videoAsset.url} playsInline preload="auto" disablePictureInPicture disableRemotePlayback controlsList="nodownload nofullscreen noremoteplayback noplaybackrate" onContextMenu={(e) => e.preventDefault()} aria-label="Official FanCircle intro" />}
   </section>;
 }

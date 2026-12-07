@@ -3219,3 +3219,5 @@ select option,
 78%,81% { opacity: 1; transform: translate(var(--brand-land-x),.16px) scale(var(--brand-land-scale)); }
 82%,100% { opacity: 0; transform: translate(var(--brand-land-x),.16px) scale(var(--brand-land-scale)); }
 }
+.fc-video-splash-media { pointer-events: none; }
+.fc-video-splash-media::-webkit-media-controls, .fc-video-splash-media::-webkit-media-controls-enclosure { display: none !important; }
