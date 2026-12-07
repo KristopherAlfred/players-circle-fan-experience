@@ -3276,7 +3276,7 @@ select option,
   --fc-event-glass: oklch(.145 .024 27 / .88);
   --fc-event-glass-deep: oklch(.085 .018 27 / .97);
   --fc-event-glass-strong: oklch(1 0 0 / .12);
-  --fc-event-edge: oklch(.78 .09 27 / .4);
+  --fc-event-edge: oklch(1 0 0 / .18);
   --fc-event-glow: oklch(.57 .235 27 / .3);
   --fc-event-sheen: oklch(1 0 0 / .14);
   --fc-event-highlight: oklch(1 0 0 / .16);
