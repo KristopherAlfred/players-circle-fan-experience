@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { seededRandom, shuffled } from "@/lib/fancircle/shuffle";
 import { Link } from "@tanstack/react-router";
-import { MapPin, Play, Utensils, ArrowUpRight, SlidersHorizontal, Swords } from "lucide-react";
+import { MapPin, Play, Utensils, ArrowUpRight, CalendarDays, Crown, SlidersHorizontal, Swords } from "lucide-react";
 import { SAMPLE_FAN_POSTS, SAMPLE_RESTAURANTS } from "@/lib/fancircle/watchParties";
 import { postsForTeamIds, type SocialPostPreview } from "@/lib/fancircle/teamMedia";
-import { DISCOVERY_EVENTS } from "@/lib/fancircle/eventDiscovery";
-import { NO_INTERESTS, SPORT_OPTIONS, backSide, countdownLabel, eventFits, eventStart, feedClipSports, circleTeamIds, feedLeagues, likesSport, mixFeed, openInterests, pickRivalry, rivalrySides, subscribeRivalry, useFanInterests } from "@/lib/fancircle/fanInterests";
+import { DISCOVERY_EVENTS, type DiscoveryEvent } from "@/lib/fancircle/eventDiscovery";
+import { NO_INTERESTS, SPORT_OPTIONS, backSide, countdownLabel, eventFits, eventStart, feedClipSports, cardEvery, circleTeamIds, feedLeagues, likesSport, mixFeed, openInterests, pickRivalry, rivalrySides, subscribeRivalry, takeTurns, useFanInterests } from "@/lib/fancircle/fanInterests";
 import { dayKey } from "@/lib/fancircle/highlightFeed";
 import type { ScoreGame } from "@/lib/fancircle/scores";
 import { useFanCirclePreview } from "./PreviewContext";
@@ -19,7 +19,7 @@ import { ReferenceEventCard } from "./ReferenceEventCard";
 type FeedItem = { key: string; node: ReactNode };
 const SAMPLE_TEAMS = ["team-baylor-bears", "team-dallas-cowboys"];
 
-/** Video-first home feed (owner request: rivalry of the day on top, then videos only; events sit in their own row above). Built around the fan's interests, with a little outside them for discovery. Posts, venues and event dates are illustrative samples; scores and highlights are real. */
+/** Video-first home feed (owner request: rivalry of the day on top, then videos only with one event card after every six; events also sit in their own row above). Built around the fan's interests, with a little outside them for discovery. Posts, venues and event dates are illustrative samples; scores and highlights are real. */
 export function HomeSocialFeed() {
   const p = useFanCirclePreview();
   const saved = useFanInterests();
@@ -55,11 +55,15 @@ export function HomeSocialFeed() {
       ...(highlights?.extra ?? []).map(h => ({ key: h.key, node: <Fresh><HighlightPostCard post={h} /></Fresh> })),
       ...mixUp(videos.filter(post => !fits(post))).map(post => ({ key: post.id, node: <Fresh><SocialPost post={post} /></Fresh> })),
     ];
-    const feed = [...first, ...mixFeed(rest, extra)];
+    // After every six videos, one event: sponsored and recommended take turns.
+    const asEvent = (event: DiscoveryEvent, sponsored: boolean): FeedItem => ({ key: `event-${event.id}`, node: <EventPost event={event} sponsored={sponsored} /> });
+    const sponsored = mixUp(DISCOVERY_EVENTS.filter(event => event.kind === "premium")).map(event => asEvent(event, true));
+    const recommended = upcoming.filter(event => event.kind !== "premium").map(event => asEvent(event, false));
+    const feed = cardEvery([...first, ...mixFeed(rest, extra)], takeTurns(sponsored, recommended));
     const rivalry = games && now ? pickRivalry(games, myLeagues, dayKey(now)) : undefined;
     if (rivalry) feed.unshift({ key: `rivalry-${rivalry.id}`, node: <RivalryPost game={rivalry} /> });
     return feed;
-  }, [seed, now, interests, highlights, games, myLeagues, feedTeams.join("|"), circleTeams.join("|")]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [seed, now, interests, highlights, games, upcoming, myLeagues, feedTeams.join("|"), circleTeams.join("|")]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const picked = SPORT_OPTIONS.filter(s => interests.sports.includes(s.id));
   return <section className="fc-home-social" aria-label="Fan feed">
@@ -72,6 +76,13 @@ export function HomeSocialFeed() {
     {items.map(item => <div className="fc-feed-item" key={item.key}>{item.node}</div>)}
     <p className="fc-demo-note">Sample posts, venues and event dates · scores and highlights are real · not real accounts or bookings</p>
   </section>;
+}
+
+function EventPost({ event, sponsored }: { event: DiscoveryEvent; sponsored: boolean }) {
+  return <article className="fc-social-post fc-feed-event">
+    <header><span className="fc-social-avatar">{sponsored ? <Crown size={15} /> : <CalendarDays size={15} />}</span><div><strong>{sponsored ? "Sponsored event" : "Recommended for you"}</strong><small>{event.category} · {event.city}</small></div></header>
+    <ReferenceEventCard event={event} featured />
+  </article>;
 }
 
 /** Marks a post from outside the fan's picks, added to help them find something new. */

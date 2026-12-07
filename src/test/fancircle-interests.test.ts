@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DISCOVERY_EVENTS } from "@/lib/fancircle/eventDiscovery";
-import { NO_INTERESTS, countdownLabel, eventFits, feedClipSports, circleTeamIds, feedLeagues, likesSport, mixFeed, viralFirst, pickRivalry, readInterests, type FanInterests } from "@/lib/fancircle/fanInterests";
+import { NO_INTERESTS, countdownLabel, eventFits, feedClipSports, cardEvery, circleTeamIds, feedLeagues, likesSport, mixFeed, takeTurns, viralFirst, pickRivalry, readInterests, type FanInterests } from "@/lib/fancircle/fanInterests";
 import type { ScoreGame, ScoreLeague } from "@/lib/fancircle/scores";
 
 const fan = (sports: string[], events: string[] = []): FanInterests => ({ sports, events, city: "Chicago", done: true });
@@ -76,5 +76,14 @@ describe("feed interests", () => {
   it("puts the most talked-about highlights first", () => {
     const posts = [{ id: "a", buzz: 3 }, { id: "clip" }, { id: "b", buzz: 9 }, { id: "c", buzz: 5 }, { id: "d", buzz: 1 }];
     expect(viralFirst(posts).map(p => p.id)).toEqual(["b", "c", "a", "clip", "d"]);
+  });
+
+  it("adds one event after every six videos, sponsored and recommended taking turns", () => {
+    const videos = Array.from({ length: 14 }, (_, i) => `v${i + 1}`);
+    const cards = takeTurns(["s1", "s2"], ["r1"]);
+    expect(cards).toEqual(["s1", "r1", "s2"]);
+    expect(cardEvery(videos, cards)).toEqual(["v1", "v2", "v3", "v4", "v5", "v6", "s1", "v7", "v8", "v9", "v10", "v11", "v12", "r1", "v13", "v14"]);
+    expect(cardEvery(videos.slice(0, 6), cards)).toEqual(videos.slice(0, 6));
+    expect(cardEvery(videos, [])).toEqual(videos);
   });
 });

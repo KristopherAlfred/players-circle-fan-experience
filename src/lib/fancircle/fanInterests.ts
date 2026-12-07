@@ -59,6 +59,21 @@ export function eventFits(i: FanInterests, event: DiscoveryEvent): boolean {
 
 export const wantsRestaurants = (i: FanInterests) => !i.events.length || i.events.includes("restaurants") || i.events.includes("watch-parties");
 
+/** One card after every `every` videos; never two cards in a row, none after the last video, and no card repeats. */
+export function cardEvery<T>(videos: T[], cards: T[], every = 6): T[] {
+  const out: T[] = [];
+  videos.forEach((video, i) => {
+    out.push(video);
+    const card = cards[Math.floor(i / every)];
+    if ((i + 1) % every === 0 && i < videos.length - 1 && card !== undefined) out.push(card);
+  });
+  return out;
+}
+/** Sponsored and recommended events taking turns, sponsored first. */
+export function takeTurns<T>(first: T[], second: T[]): T[] {
+  return Array.from({ length: Math.max(first.length, second.length) }, (_, i) => [first[i], second[i]]).flat().filter((x): x is T => x !== undefined);
+}
+
 /** Teams in the fan's circles: the teams they follow plus the teams whose main Fan Circle they joined. */
 export function circleTeamIds(followedTeams: string[], joinedCircles: string[]): string[] {
   const prefix = "fan-circle-";
