@@ -10,7 +10,7 @@ import { ExclusiveAccessProvider } from "./ExclusiveAccess";
 import { VideoIntroSplash } from "./cinematic/VideoIntroSplash";
 import { isIntroEntryActive, subscribeIntroEntry } from "@/lib/fancircle/introVideoPlayer";
 
-const nav = [{ label: "Feed", to: "/feed", icon: Home }, { label: "Discover", to: "/discover", icon: Compass }, { label: "Circles", to: "/circles", icon: Users }, { label: "Profile", to: "/profile", icon: UserRound }] as const;
+const nav = [{ label: "Feed", to: "/feed", icon: Home }, { label: "Discover", to: "/discover", icon: Compass }, { label: "Circles", to: "/circles", icon: Users }, { label: "Players Circle", to: "/player-circle", icon: Crown }, { label: "Profile", to: "/profile", icon: UserRound }] as const;
 function Nav({ bottom = false }: { bottom?: boolean }) { return <nav className={bottom ? "fc-bottom-nav" : "fc-side-nav"} aria-label={bottom ? "Mobile navigation" : "Main navigation"}>{nav.map(item => <Link key={item.to} to={item.to} activeOptions={{ exact: item.to === "/feed" }} activeProps={{ className: "fc-nav-active" }}><item.icon /><span>{item.label}</span></Link>)}</nav>; }
 export function FanCircleShell({ children }: { children: ReactNode }) {
   const [intro, setIntro] = useState(true);
