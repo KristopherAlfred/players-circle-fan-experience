@@ -5111,3 +5111,12 @@ select option,
 .fc-event-pass-dialog > a { display:flex; align-items:center; justify-content:center; gap:7px; }
 .fc-event-pass-dialog.fc-app { min-height:0; height:auto; align-content:start; }
 .fc-event-pass-dialog > button.absolute { position:absolute; top:14px; right:14px; width:32px; height:32px; margin:0; display:grid; place-items:center; }
+
+/* FanCircle light mode: invert the dark glass UI, keep media natural */
+.fc-app.fc-theme-light { filter: invert(1) hue-rotate(180deg); }
+.fc-app.fc-theme-light :is(img, video, iframe, picture, canvas) { filter: invert(1) hue-rotate(180deg); }
+.fc-theme-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 6px; border-radius: 999px; background: oklch(1 0 0 / .06); border: 1px solid oklch(1 0 0 / .12); backdrop-filter: blur(18px); }
+.fc-theme-toggle button { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px; border-radius: 999px; color: inherit; transition: background .25s, box-shadow .25s; }
+.fc-theme-toggle button.is-active { background: var(--fc-red); color: oklch(1 0 0); box-shadow: 0 6px 20px oklch(.57 .235 27 / .4); }
+.fc-app.fc-theme-light .fc-header img { filter: none; }
+.fc-app.fc-theme-light .fc-theme-toggle button.is-active { filter: invert(1) hue-rotate(180deg); }
