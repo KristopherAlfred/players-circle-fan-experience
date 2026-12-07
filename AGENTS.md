@@ -70,7 +70,7 @@ use the editor.
 - Feed post likes, saves and comments live in the session-only `postEngagement` store and show only this fan's own reactions, never totals; a feed video tap opens the in-phone reel viewer portaled into `.fc-app`. Why: reactions stay honest until the backend is connected and the viewer stays inside the phone frame.
 - League highlight posts load the scores feed by season week (`dates=<year>&seasontype&week`), never a date range (it returns 400); rank games with `gameBuzz`, pick one clip with `pickStandout`.
 - Any clear tap layer over media must out-rank the global `.fc-app button` glass rule (use a `parent > button.class` selector) and reset `backdrop-filter` and `background-image`. Why: the global button glass otherwise blurs the picture underneath.
-- `HomeSocialFeed` builds the feed from `fanInterests.ts` (device-only): rivalry, then circle-team videos, then `viralFirst` highlights; videos only, events in their own row. Daily leagues read scores one `dates=YYYYMMDD` day at a time (ranges are rejected).
+- `HomeSocialFeed` builds the feed from `fanInterests.ts` (device-only): rivalry, then circle-team videos, then `viralFirst` highlights; videos only, events in their own row. Daily leagues load one `dates=YYYYMMDD` day.
 - Schedule win chances come only from the scores feed via `teamWinChance`; never invent one.
 - Tab and filter changes never push history (`replace: true`, `resetScroll: false`); FanCircleShell's `holdPlace` stops tab jolts.
 - Per-game event ideas come only from `gameDayIdeas`: labelled samples, session-only plan.
