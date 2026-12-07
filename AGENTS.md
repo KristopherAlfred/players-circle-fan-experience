@@ -75,3 +75,4 @@ use the editor.
 - Tab and filter changes never push history (`replace: true`, `resetScroll: false`); FanCircleShell's `holdPlace` stops tab jolts.
 - Per-game event ideas come only from `gameDayIdeas`: labelled samples, session-only plan.
 - Rankings and playoff rounds come only from the scores feed.
+- The Players Circle tab (`PlayersCircleHome`) lists every preserved sponsored card via `playersCircleEvents`; athletes come only from `playersCircleAthletes.ts`, without follower totals.

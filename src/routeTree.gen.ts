@@ -34,6 +34,7 @@ import { Route as TeamsIdRouteImport } from './routes/teams.$id'
 import { Route as WatchPartiesIdRouteImport } from './routes/watch-parties.$id'
 import { Route as WatchPartiesNewRouteImport } from './routes/watch-parties.new'
 import { Route as GamesLeagueIdRouteImport } from './routes/games.$league.$id'
+import { Route as PlayerCircleAthletesIdRouteImport } from './routes/player-circle_.athletes.$id'
 import { Route as GamesLeagueIdEventsRouteImport } from './routes/games.$league.$id_.events'
 
 const IndexRoute = IndexRouteImport.update({
@@ -161,6 +162,11 @@ const GamesLeagueIdRoute = GamesLeagueIdRouteImport.update({
   path: '/games/$league/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PlayerCircleAthletesIdRoute = PlayerCircleAthletesIdRouteImport.update({
+  id: '/player-circle_/athletes/$id',
+  path: '/player-circle/athletes/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GamesLeagueIdEventsRoute = GamesLeagueIdEventsRouteImport.update({
   id: '/games/$league/$id_/events',
   path: '/games/$league/$id/events',
@@ -193,6 +199,7 @@ export interface FileRoutesByFullPath {
   '/circles/': typeof CirclesIndexRoute
   '/teams/': typeof TeamsIndexRoute
   '/games/$league/$id': typeof GamesLeagueIdRoute
+  '/player-circle/athletes/$id': typeof PlayerCircleAthletesIdRoute
   '/games/$league/$id/events': typeof GamesLeagueIdEventsRoute
 }
 export interface FileRoutesByTo {
@@ -219,6 +226,7 @@ export interface FileRoutesByTo {
   '/circles': typeof CirclesIndexRoute
   '/teams': typeof TeamsIndexRoute
   '/games/$league/$id': typeof GamesLeagueIdRoute
+  '/player-circle/athletes/$id': typeof PlayerCircleAthletesIdRoute
   '/games/$league/$id/events': typeof GamesLeagueIdEventsRoute
 }
 export interface FileRoutesById {
@@ -248,6 +256,7 @@ export interface FileRoutesById {
   '/circles/': typeof CirclesIndexRoute
   '/teams/': typeof TeamsIndexRoute
   '/games/$league/$id': typeof GamesLeagueIdRoute
+  '/player-circle_/athletes/$id': typeof PlayerCircleAthletesIdRoute
   '/games/$league/$id_/events': typeof GamesLeagueIdEventsRoute
 }
 export interface FileRouteTypes {
@@ -278,6 +287,7 @@ export interface FileRouteTypes {
     | '/circles/'
     | '/teams/'
     | '/games/$league/$id'
+    | '/player-circle/athletes/$id'
     | '/games/$league/$id/events'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -304,6 +314,7 @@ export interface FileRouteTypes {
     | '/circles'
     | '/teams'
     | '/games/$league/$id'
+    | '/player-circle/athletes/$id'
     | '/games/$league/$id/events'
   id:
     | '__root__'
@@ -332,6 +343,7 @@ export interface FileRouteTypes {
     | '/circles/'
     | '/teams/'
     | '/games/$league/$id'
+    | '/player-circle_/athletes/$id'
     | '/games/$league/$id_/events'
   fileRoutesById: FileRoutesById
 }
@@ -357,6 +369,7 @@ export interface RootRouteChildren {
   WatchPartiesIdRoute: typeof WatchPartiesIdRoute
   WatchPartiesNewRoute: typeof WatchPartiesNewRoute
   GamesLeagueIdRoute: typeof GamesLeagueIdRoute
+  PlayerCircleAthletesIdRoute: typeof PlayerCircleAthletesIdRoute
   GamesLeagueIdEventsRoute: typeof GamesLeagueIdEventsRoute
 }
 
@@ -537,6 +550,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GamesLeagueIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/player-circle_/athletes/$id': {
+      id: '/player-circle_/athletes/$id'
+      path: '/player-circle/athletes/$id'
+      fullPath: '/player-circle/athletes/$id'
+      preLoaderRoute: typeof PlayerCircleAthletesIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/games/$league/$id_/events': {
       id: '/games/$league/$id_/events'
       path: '/games/$league/$id/events'
@@ -594,6 +614,7 @@ const rootRouteChildren: RootRouteChildren = {
   WatchPartiesIdRoute: WatchPartiesIdRoute,
   WatchPartiesNewRoute: WatchPartiesNewRoute,
   GamesLeagueIdRoute: GamesLeagueIdRoute,
+  PlayerCircleAthletesIdRoute: PlayerCircleAthletesIdRoute,
   GamesLeagueIdEventsRoute: GamesLeagueIdEventsRoute,
 }
 export const routeTree = rootRouteImport
