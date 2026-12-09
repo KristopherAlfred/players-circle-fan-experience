@@ -1,4 +1,6 @@
-import { PREVIEW_FAN } from "./previewFixtures";
+import { PREVIEW_FAN, PREVIEW_PROFILE_MOMENTS } from "./previewFixtures";
+import { TEAM_PROFILES } from "./teamCatalog";
+import { teamCover, teamWatchParty } from "./teamMedia";
 
 /** A fan the username search can find. Sample people only until company accounts are connected. */
 export type DirectoryFan = { id: string; name: string; handle: string; bio: string; city: string; teams: string[]; avatar?: string };
@@ -43,4 +45,25 @@ export function searchFans(query: string, exclude = ""): DirectoryFan[] {
 
 export function fanInitials(name: string) {
   return name.split(/\s+/).map(part => part.charAt(0)).join("").slice(0, 2).toUpperCase();
+}
+
+/** A photo tile on a fan profile. */
+export type FanMoment = { id: string; image: string; text: string };
+
+/** Sample photo grid for a fan: pictures tailored to their favorite teams, then shared game-day photos up to nine. Never real uploads. */
+export function fanMoments(fan: DirectoryFan): FanMoment[] {
+  const mine = fan.teams.flatMap(name => {
+    const team = TEAM_PROFILES.find(t => t.name === name);
+    if (!team) return [];
+    const short = team.name.split(" ").slice(-1)[0] ?? team.name;
+    const party = teamWatchParty(team);
+    return [
+      { image: teamCover(team), text: `Game day at ${team.venue || team.place}.` },
+      { image: party.image, text: `${short} watch party night.` },
+    ];
+  });
+  const start = fan.handle.length % PREVIEW_PROFILE_MOMENTS.length;
+  const shared = PREVIEW_PROFILE_MOMENTS.map((_, i) => PREVIEW_PROFILE_MOMENTS[(start + i) % PREVIEW_PROFILE_MOMENTS.length]).filter(m => m !== undefined).map(m => ({ image: m.image, text: m.text.replace(" Sample collection photo.", "") }));
+  const seen = new Set<string>();
+  return [...mine, ...shared].filter(m => !seen.has(m.image) && seen.add(m.image)).slice(0, 9).map((m, i) => ({ ...m, id: `${fan.handle}-moment-${i}` }));
 }

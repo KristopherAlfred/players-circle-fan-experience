@@ -5728,3 +5728,61 @@ select option,
 .fc-location-compact strong { font-size: 13px; }
 .fc-app .fc-location-compact button.fc-location-button { height: 32px; font-size: 11px; justify-self: start; }
 .fc-welcome-bubbles[hidden] { display: none; }
+
+/* Instagram-style glass profiles: fan profiles (search results, own profile) and team profile headers. */
+.fc-app .fc-ig-cover { height: 190px; margin: 0 12px; overflow: hidden; border-radius: 0 0 32px 32px; border: 1px solid color-mix(in oklab, currentColor 12%, transparent); }
+.fc-app .fc-ig-cover > img { filter: saturate(1.1) brightness(.8); }
+.fc-app .fc-ig-cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 30%, color-mix(in oklab, var(--fc-red) 22%, transparent) 70%, var(--fc-canvas)); }
+.fc-app .fc-ig-profile { margin: -78px 12px 0; padding: 18px 16px 16px; border-radius: 28px; border: 1px solid color-mix(in oklab, currentColor 16%, transparent); background: linear-gradient(155deg, color-mix(in oklab, currentColor 10%, transparent), color-mix(in oklab, var(--fc-canvas) 62%, transparent)); backdrop-filter: blur(26px) saturate(170%); box-shadow: inset 0 1px 0 color-mix(in oklab, currentColor 24%, transparent), 0 30px 60px -34px var(--fc-red); }
+.fc-ig-head { display: grid; grid-template-columns: auto minmax(0,1fr); align-items: center; gap: 16px; margin-bottom: 14px; }
+.fc-ig-ring { display: grid; place-items: center; width: 92px; height: 92px; padding: 3px; border-radius: 50%; background: conic-gradient(from 210deg, oklch(.72 .2 45), var(--fc-red), oklch(.5 .22 15), oklch(.72 .2 45)); box-shadow: 0 14px 30px -14px var(--fc-red); transition: transform .35s ease; }
+.fc-app .fc-ig-profile .fc-ig-ring > .fc-avatar-large { position: static; margin: 0; width: 100%; height: 100%; border: 3px solid var(--fc-canvas); font-size: 26px; background-color: var(--fc-canvas); }
+.fc-ig-stats { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 6px; margin: 0; text-align: center; }
+.fc-ig-stats > div { padding: 9px 2px; border-radius: 16px; background: color-mix(in oklab, currentColor 6%, transparent); border: 1px solid color-mix(in oklab, currentColor 12%, transparent); box-shadow: inset 0 1px 0 color-mix(in oklab, currentColor 14%, transparent); transition: transform .25s ease, border-color .25s ease; }
+.fc-ig-stats dd { margin: 0; font-size: 18px; font-weight: 800; line-height: 1.1; }
+.fc-ig-stats dt { margin-top: 3px; font-size: 9px; letter-spacing: .04em; text-transform: uppercase; opacity: .68; }
+.fc-app .fc-ig-profile h1 { margin: 0; font-size: 23px; line-height: 1.15; letter-spacing: -.02em; }
+.fc-ig-handle { margin: 3px 0 0; font-size: 12px; opacity: .65; }
+.fc-app .fc-ig-profile > .fc-ig-bio { margin: 9px 0 0; font-size: 13px; line-height: 1.45; }
+.fc-ig-actions { display: flex; gap: 8px; margin: 14px 0 12px; }
+.fc-app .fc-ig-actions > button { flex: 1 1 0; min-width: 0; height: 40px; border-radius: 999px; font-size: 13px; font-weight: 700; }
+.fc-app .fc-ig-profile > .fc-fixture-label { margin-top: 12px; font-size: 9px; }
+.fc-app .fc-ig-profile .fc-form { margin-bottom: 12px; }
+
+.fc-ig-gallery { margin: 14px 12px 0; }
+.fc-ig-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 999px; background: color-mix(in oklab, currentColor 6%, transparent); border: 1px solid color-mix(in oklab, currentColor 14%, transparent); backdrop-filter: blur(18px); }
+.fc-app .fc-ig-tabs > button { display: grid; place-items: center; height: 36px; border-radius: 999px; border: 1px solid transparent; background: transparent; background-image: none; box-shadow: none; backdrop-filter: none; opacity: .6; transition: opacity .2s, background-color .2s; }
+.fc-app .fc-ig-tabs > button[aria-selected="true"] { opacity: 1; background: color-mix(in oklab, currentColor 14%, transparent); border-color: color-mix(in oklab, currentColor 22%, transparent); box-shadow: inset 0 1px 0 color-mix(in oklab, currentColor 26%, transparent); }
+.fc-ig-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 3px; margin-top: 10px; overflow: hidden; border-radius: 24px; border: 1px solid color-mix(in oklab, currentColor 14%, transparent); box-shadow: 0 30px 60px -40px var(--fc-red); animation: fc-ig-rise .45s cubic-bezier(.2,.8,.2,1) both; }
+.fc-app .fc-ig-grid > button.fc-ig-tile { position: relative; display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; padding: 0; border: 0; border-radius: 0; overflow: hidden; background: color-mix(in oklab, currentColor 8%, transparent); background-image: none; box-shadow: none; backdrop-filter: none; cursor: pointer; }
+.fc-ig-tile > img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s cubic-bezier(.2,.8,.2,1), filter .3s ease; }
+.fc-ig-tile::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(150deg, oklch(1 0 0 / .22), transparent 38%, transparent 70%, oklch(0 0 0 / .28)); opacity: .55; transition: opacity .3s ease; }
+.fc-app .fc-ig-grid > button.fc-ig-tile:focus-visible { outline: 2px solid oklch(1 0 0 / .7); outline-offset: -2px; }
+.fc-ig-list { display: grid; gap: 12px; margin-top: 10px; animation: fc-ig-rise .45s cubic-bezier(.2,.8,.2,1) both; }
+.fc-ig-moment { overflow: hidden; border-radius: 24px; border: 1px solid color-mix(in oklab, currentColor 14%, transparent); background: color-mix(in oklab, currentColor 6%, transparent); backdrop-filter: blur(20px); }
+.fc-ig-moment > header { display: grid; grid-template-columns: 36px minmax(0,1fr); align-items: center; gap: 10px; padding: 11px 13px; }
+.fc-ig-moment > header > img, .fc-ig-moment > header > .fc-fan-initials { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; font-size: 11px; }
+.fc-ig-moment strong { display: block; font-size: 13px; }
+.fc-ig-moment small { font-size: 10px; opacity: .65; }
+.fc-ig-moment-photo { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+.fc-ig-moment > p { margin: 0; padding: 11px 13px 14px; font-size: 13px; line-height: 1.4; }
+.fc-ig-gallery > .fc-fixture-label { margin: 10px 4px 16px; font-size: 9px; }
+.fc-app.fc-ig-dialog { width: min(350px, calc(100% - 24px)); max-height: min(640px, 85dvh); padding: 0; border-radius: 26px; overflow: hidden auto; }
+.fc-ig-dialog .fc-ig-moment { border: 0; border-radius: 0; }
+@keyframes fc-ig-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+/* Team profile header in the same layout, tinted with the team's colors. */
+.fc-app .fc-team-ig { padding: 16px; }
+.fc-team-ig-ring { display: grid; place-items: center; width: 92px; height: 92px; padding: 3px; border-radius: 50%; background: conic-gradient(from 210deg, var(--team-accent), var(--team), color-mix(in oklab, var(--team) 60%, black), var(--team-accent)); box-shadow: 0 16px 32px -14px var(--team); transition: transform .35s ease; }
+.fc-app .fc-team-themed .fc-team-ig-ring :is(.fc-team-identity-logo, .fc-team-identity-mono) { width: 100%; height: 100%; padding: 13px; border-radius: 50%; border: 3px solid var(--fc-canvas); background: color-mix(in oklab, white 94%, var(--team-accent)); box-shadow: none; object-fit: contain; }
+.fc-team-ig .fc-ig-stats > div { border-color: color-mix(in oklab, var(--team-accent) 26%, transparent); background: color-mix(in oklab, var(--team) 14%, transparent); }
+.fc-app .fc-team-ig h1 { font-size: 30px; }
+.fc-app .fc-team-ig .fc-ig-actions > button:not([aria-pressed="true"]):first-child { background: linear-gradient(135deg, color-mix(in oklab, var(--team) 80%, white), var(--team)); border: 1px solid color-mix(in oklab, var(--team-accent) 50%, transparent); color: white; box-shadow: inset 0 1px 0 oklch(1 0 0 / .35), 0 12px 28px -12px var(--team); }
+.fc-team-ig .fc-fixture-label { font-size: 9px; }
+@media (hover: hover) {
+  .fc-ig-tile:hover > img { transform: scale(1.07); filter: brightness(1.08); }
+  .fc-ig-tile:hover::after { opacity: 1; }
+  .fc-ig-stats > div:hover { transform: translateY(-2px); border-color: color-mix(in oklab, currentColor 30%, transparent); }
+  .fc-ig-ring:hover, .fc-team-ig-ring:hover { transform: scale(1.04) rotate(-3deg); }
+}
+@media (prefers-reduced-motion: reduce) { .fc-ig-grid, .fc-ig-list { animation: none; } .fc-ig-tile > img, .fc-ig-ring, .fc-team-ig-ring, .fc-ig-stats > div { transition: none; } }
