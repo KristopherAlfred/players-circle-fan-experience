@@ -72,11 +72,11 @@ use the editor.
 - Any clear tap layer over media must out-rank the global `.fc-app button` glass rule (use a `parent > button.class` selector) and reset `backdrop-filter` and `background-image`. Why: the global button glass otherwise blurs the picture underneath.
 - `HomeSocialFeed` builds the feed from `fanInterests.ts` (device-only): rivalry, then circle-team videos, then `viralFirst` highlights; videos only, an event per six (`cardEvery`). Daily leagues load one `dates=YYYYMMDD` day.
 - Schedule win chances come only from the scores feed via `teamWinChance`; never invent one.
-- Tab and filter changes never push history (`replace: true`, `resetScroll: false`); FanCircleShell's `holdPlace` stops tab jolts.
-- Per-game event ideas come only from `gameDayIdeas`: labelled samples, session-only plan.
+- Tab and filter changes never push history (`replace: true`, `resetScroll: false`); `holdPlace` stops tab jolts.
+- Per-game event ideas: `gameDayIdeas` samples only.
 - Rankings and playoff rounds come only from the scores feed.
-- Players Circle tab: all sponsored cards via `playersCircleEvents`; athletes from `playersCircleAthletes.ts`, no follower totals.
+- Players Circle tab: cards via `playersCircleEvents`, athletes via `playersCircleAthletes.ts`; no follower totals.
 - All sharing opens `ShareSheet`; app links only from `shareTargets.ts`.
-- Landing and unlock call `warmIntroVideo`; Enter plays that in-memory copy. Why: phones froze while it streamed.
+- Landing and unlock call `warmIntroVideo`; Enter plays that copy (phones froze streaming).
 - Fan search and profiles read only `fanDirectory.ts` samples.
-- Fan location only via `fanLocation.ts`/`LocationControl`: own profile only, device-only, rough area.
+- Fan location: `fanLocation.ts` only; own profile, device-only.
