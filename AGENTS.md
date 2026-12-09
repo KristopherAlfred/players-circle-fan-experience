@@ -77,4 +77,4 @@ use the editor.
 - Rankings and playoff rounds come only from the scores feed.
 - Players Circle tab: all sponsored cards via `playersCircleEvents`; athletes from `playersCircleAthletes.ts`, no follower totals.
 - All sharing opens `ShareSheet`; app links only from `shareTargets.ts`.
-- Landing and unlock call `warmIntroVideo`; Enter plays that in-memory copy, never swapping source mid-entry; feed videos wait. Why: phones froze while the file streamed.
+- Landing and unlock call `warmIntroVideo`; Enter plays that in-memory copy. Why: phones froze while it streamed.
