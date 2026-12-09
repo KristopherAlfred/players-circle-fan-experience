@@ -5705,3 +5705,9 @@ select option,
 .fc-pcx-identity > button { position: absolute; right: 0; bottom: 0; }
 @media (hover: hover) { .fc-app .fc-share-apps > :is(a, button):hover { transform: translateY(-3px); } .fc-app .fc-share-more button:hover { background: oklch(1 0 0 / .16); } }
 @media (prefers-reduced-motion: reduce) { .fc-share-apps > :is(a, button) { transition: none; } }
+
+/* Username search on Circles: round fan avatars and initials for sample fans without a photo. */
+.fc-fan-initials { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; flex-shrink: 0; font-size: 13px; font-weight: 700; letter-spacing: .04em; color: var(--fc-ink, currentColor); background: color-mix(in oklab, currentColor 12%, transparent); border: 1px solid color-mix(in oklab, currentColor 24%, transparent); }
+.fc-fan-row > a > img { border-radius: 50%; }
+.fc-avatar-large.fc-fan-initials { font-size: 28px; backdrop-filter: blur(14px); }
+.fc-fan-search .fc-fixture-label { display: block; margin-top: 10px; }
