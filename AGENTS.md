@@ -79,3 +79,4 @@ use the editor.
 - All sharing opens `ShareSheet`; app links only from `shareTargets.ts`.
 - Landing and unlock call `warmIntroVideo`; Enter plays that in-memory copy. Why: phones froze while it streamed.
 - Fan search and profiles read only `fanDirectory.ts` samples.
+- Fan location only via `fanLocation.ts`/`LocationControl`: own profile only, device-only, rough area.
