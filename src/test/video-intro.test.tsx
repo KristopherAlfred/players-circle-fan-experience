@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { VideoIntroSplash, VIDEO_START_TIMEOUT_MS, VIDEO_STALL_TIMEOUT_MS } from '@/components/fancircle/cinematic/VideoIntroSplash';
 import { hasSeenVideoIntro, markVideoIntroSeen } from '@/lib/fancircle/videoIntroSession';
-import { endIntroEntry, primeIntroVideo } from '@/lib/fancircle/introVideoPlayer';
+import { endIntroEntry, getIntroVideo, primeIntroVideo, warmIntroVideo } from '@/lib/fancircle/introVideoPlayer';
 
 vi.mock('@/lib/fancircle/videoIntroSession', () => ({ hasSeenVideoIntro: vi.fn(), markVideoIntroSeen: vi.fn() }));
 beforeEach(() => {
@@ -19,6 +19,28 @@ function getVideo(container: HTMLElement) {
   return video;
 }
 describe('final FanCircle video splash', () => {
+  it('plays the downloaded copy once ready, without restarting an entry already playing', async () => {
+    const video = getIntroVideo('/intro.mp4');
+    video.removeAttribute('src');
+    primeIntroVideo('/intro.mp4');
+    expect(video.getAttribute('src')).toBe('/intro.mp4');
+    Object.defineProperty(video, 'readyState', { configurable: true, value: 4 });
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, blob: () => Promise.resolve(new Blob(['x'], { type: 'video/mp4' })) }));
+    const createObjectURL = vi.fn(() => 'blob:intro');
+    Object.defineProperty(URL, 'createObjectURL', { configurable: true, value: createObjectURL });
+    vi.spyOn(HTMLMediaElement.prototype, 'load').mockImplementation(() => {});
+    warmIntroVideo('/intro.mp4');
+    await act(async () => { await Promise.resolve(); await Promise.resolve(); await Promise.resolve(); });
+    expect(createObjectURL).toHaveBeenCalledTimes(1);
+    expect(video.getAttribute('src')).toBe('/intro.mp4');
+    endIntroEntry();
+    Object.defineProperty(video, 'paused', { configurable: true, value: true });
+    primeIntroVideo('/intro.mp4');
+    expect(video.getAttribute('src')).toBe('blob:intro');
+    endIntroEntry();
+    delete (video as unknown as { paused?: boolean; readyState?: number }).paused;
+    delete (video as unknown as { readyState?: number }).readyState;
+  });
   it('connects the video to its visible phone splash before gesture playback', () => {
     const frame = document.createElement('div');
     frame.className = 'fc-device-screen';

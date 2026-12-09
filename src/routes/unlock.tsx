@@ -1,6 +1,8 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { useServerFn } from '@tanstack/react-start';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
+import { warmIntroVideo } from '@/lib/fancircle/introVideoPlayer';
+import introVideoAsset from '@/assets/cinematic-intro/fancircle-final-intro.mp4.asset.json';
 import { ArrowRight, Eye, EyeOff, LockKeyhole, LoaderCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -15,6 +17,8 @@ export const Route = createFileRoute('/unlock')({
 
 function UnlockPage() {
   const unlock = useServerFn(unlockSite);
+  // Visitors type the password here, which gives the intro a head start on slow phone connections.
+  useEffect(() => { warmIntroVideo(introVideoAsset.url); }, []);
   const [visible, setVisible] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');

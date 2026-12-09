@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, ChevronRight, Compass, MessageCircle, Users, Crown } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -6,11 +7,12 @@ import { EventMarquee } from "./EventMarquee";
 
 import { EventShowcase } from "./EventShowcase";
 import { resetVideoIntroForEntry } from '@/lib/fancircle/videoIntroSession';
-import { primeIntroVideo } from '@/lib/fancircle/introVideoPlayer';
+import { primeIntroVideo, warmIntroVideo } from '@/lib/fancircle/introVideoPlayer';
 import introVideoAsset from '@/assets/cinematic-intro/fancircle-final-intro.mp4.asset.json';
 import { DISCOVERY_EVENTS } from '@/lib/fancircle/eventDiscovery';
 
 export function FanCircleLanding({ tagline = '' }: { tagline?: string }) {
+  useEffect(() => { warmIntroVideo(introVideoAsset.url); }, []);
   return <div className="fc-landing">
     <section className="fc-landing-copy">
       <h1><img src={logo.url} alt="FanCircle" /></h1>

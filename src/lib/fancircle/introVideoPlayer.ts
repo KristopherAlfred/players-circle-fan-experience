@@ -6,6 +6,36 @@ let primed: Promise<void> | null = null;
 let entryActive = false;
 const listeners = new Set<() => void>();
 const notify = () => listeners.forEach(l => l());
+// The whole intro, downloaded ahead of the tap. Phones then play it from memory
+// instead of freezing on the first frame while a large file streams in.
+let localSrc: string | null = null;
+let warming: Promise<void> | null = null;
+
+function playWithFallback(video: HTMLVideoElement): Promise<void> | null {
+  const attempt = video.play();
+  return attempt ? attempt.catch(() => { video.muted = true; return video.play(); }) : null;
+}
+
+/** Call while the visitor is still on the landing or password screen. */
+export function warmIntroVideo(src: string): void {
+  if (warming || localSrc || typeof fetch !== 'function' || typeof URL.createObjectURL !== 'function') return;
+  warming = fetch(src)
+    .then(response => { if (!response.ok) throw new Error('intro unavailable'); return response.blob(); })
+    .then(blob => {
+      localSrc = URL.createObjectURL(blob.type.startsWith('video/') ? blob : new Blob([blob], { type: 'video/mp4' }));
+      const video = element;
+      if (!video) return;
+      if (!entryActive) { if (video.paused) { video.src = localSrc; video.load(); } return; }
+      // Entry already started from the network and is still waiting for data:
+      // continue the same playback from the downloaded copy.
+      if (video.readyState >= 3 || video.ended) return;
+      const resumeAt = video.currentTime;
+      video.src = localSrc;
+      video.addEventListener('loadedmetadata', () => { try { video.currentTime = resumeAt; } catch { /* starts from the top */ } }, { once: true });
+      void playWithFallback(video)?.catch(() => undefined);
+    })
+    .catch(() => { warming = null; });
+}
 
 /** True from the Enter tap until the intro finishes; survives route remounts. */
 export function isIntroEntryActive(): boolean { return entryActive; }
@@ -34,7 +64,10 @@ export function getIntroVideo(src: string): HTMLVideoElement {
     element.setAttribute('aria-label', 'Official FanCircle intro');
     element.addEventListener('contextmenu', e => e.preventDefault());
   }
-  if (element.getAttribute('src') !== src) element.src = src;
+  const current = element.getAttribute('src');
+  const wanted = localSrc ?? src;
+  // Never swap the source under a playing entry; that would restart the intro.
+  if (!current || (!entryActive && element.paused && current !== wanted)) element.src = wanted;
   return element;
 }
 
@@ -53,8 +86,7 @@ export function primeIntroVideo(src: string): void {
   try { video.currentTime = 0; } catch { /* not loaded yet */ }
   video.muted = false;
   video.volume = 1;
-  const attempt = video.play();
-  primed = attempt ? attempt.catch(() => { video.muted = true; return video.play(); }) : null;
+  primed = playWithFallback(video);
 }
 
 export function takePrimedPlayback(): Promise<void> | null {

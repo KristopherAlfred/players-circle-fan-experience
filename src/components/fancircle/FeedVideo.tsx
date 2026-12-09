@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { Link } from "@tanstack/react-router";
 import { Play, Volume2, VolumeX, X } from "lucide-react";
 import { PostActions, phoneScreenOf } from "./PostEngagement";
+import { isIntroEntryActive, subscribeIntroEntry } from "@/lib/fancircle/introVideoPlayer";
 
 /** What the full-screen viewer shows beside a video. */
 export type ReelInfo = { id: string; author: string; sub?: string; logo?: string; caption: string; sharePath: string; /** Team page the name and logo open. */ teamId?: string };
@@ -22,7 +23,8 @@ function start(v: HTMLVideoElement) {
 const feedVideos = () => document.querySelectorAll<HTMLVideoElement>("video[data-feed-video]");
 function syncPlayback() {
   let best: HTMLVideoElement | null = null; let bestGap = Infinity;
-  if (!viewerOpen) for (const v of onScreen) {
+  // Feed videos wait for the opening intro so they never compete with it for the phone's connection.
+  if (!viewerOpen && !isIntroEntryActive()) for (const v of onScreen) {
     const r = v.getBoundingClientRect(); const frame = v.closest(".fc-layout")?.getBoundingClientRect();
     const middle = frame ? frame.top + frame.height / 2 : window.innerHeight / 2;
     const gap = Math.abs(r.top + r.height / 2 - middle);
@@ -36,6 +38,7 @@ function setSound(on: boolean) {
   for (const v of document.querySelectorAll<HTMLVideoElement>("video[data-feed-video], video[data-reel-video]")) v.muted = !on;
   soundListeners.forEach(fn => fn());
 }
+subscribeIntroEntry(() => { if (typeof document !== 'undefined') syncPlayback(); });
 const subscribeSound = (fn: () => void) => { soundListeners.add(fn); return () => { soundListeners.delete(fn); }; };
 const useSound = () => useSyncExternalStore(subscribeSound, () => soundOn, () => false);
 

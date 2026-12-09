@@ -77,3 +77,4 @@ use the editor.
 - Rankings and playoff rounds come only from the scores feed.
 - Players Circle tab: all sponsored cards via `playersCircleEvents`; athletes from `playersCircleAthletes.ts`, no follower totals.
 - All sharing opens `ShareSheet`; app links only from `shareTargets.ts`.
+- Landing and unlock screens call `warmIntroVideo`; the Enter tap plays that in-memory copy and never swaps source under a playing entry. Feed videos wait while intro entry is active. Why: phones froze on the first frame while the large original file streamed.
