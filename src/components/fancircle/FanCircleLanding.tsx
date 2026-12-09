@@ -10,12 +10,12 @@ import { primeIntroVideo } from '@/lib/fancircle/introVideoPlayer';
 import introVideoAsset from '@/assets/cinematic-intro/fancircle-final-intro.mp4.asset.json';
 import { DISCOVERY_EVENTS } from '@/lib/fancircle/eventDiscovery';
 
-export function FanCircleLanding() {
+export function FanCircleLanding({ tagline = '' }: { tagline?: string }) {
   return <div className="fc-landing">
     <section className="fc-landing-copy">
       <h1><img src={logo.url} alt="FanCircle" /></h1>
       <p className="fc-landing-byline">BY PLAYERSTV</p>
-      <p className="fc-landing-tag">THE FANS. THE GAME. THE CONNECTION.</p>
+      <p className="fc-landing-tag">{tagline}</p>
       <Button asChild className="fc-landing-enter"><Link to="/feed" onClick={() => { resetVideoIntroForEntry(); primeIntroVideo(introVideoAsset.url); }}>Enter FanCircle<ChevronRight size={20} /></Link></Button>
       <small>Free fan community · design preview</small>
       <div className="fc-landing-perks">{([{Icon: Users, title: "Your People", text: "Fans like you", to: "/circles"}, {Icon: MessageCircle, title: "Conversation", text: "Talk the game", to: "/feed"}, {Icon: Compass, title: "Experiences", text: "Events & more", to: "/discover"}] as const).map(({Icon,title,text,to}) => <Button asChild variant="outline" key={title}><Link to={to}><Icon /><strong>{title}</strong><span>{text}</span></Link></Button>)}</div>

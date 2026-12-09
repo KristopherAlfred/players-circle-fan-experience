@@ -21,6 +21,7 @@ import { Route as PlayerCircleRouteImport } from './routes/player-circle'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as RestaurantPreviewRouteImport } from './routes/restaurant-preview'
 import { Route as TeamsRouteImport } from './routes/teams'
+import { Route as UnlockRouteImport } from './routes/unlock'
 import { Route as AppSlugRouteImport } from './routes/app.$slug'
 import { Route as BioLinkHandleRouteImport } from './routes/bio-link.$handle'
 import { Route as CirclesIndexRouteImport } from './routes/circles.index'
@@ -95,6 +96,11 @@ const RestaurantPreviewRoute = RestaurantPreviewRouteImport.update({
 const TeamsRoute = TeamsRouteImport.update({
   id: '/teams',
   path: '/teams',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UnlockRoute = UnlockRouteImport.update({
+  id: '/unlock',
+  path: '/unlock',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppSlugRoute = AppSlugRouteImport.update({
@@ -186,6 +192,7 @@ export interface FileRoutesByFullPath {
   '/profile': typeof ProfileRoute
   '/restaurant-preview': typeof RestaurantPreviewRoute
   '/teams': typeof TeamsRouteWithChildren
+  '/unlock': typeof UnlockRoute
   '/app/$slug': typeof AppSlugRoute
   '/bio-link/$handle': typeof BioLinkHandleRoute
   '/circles/$id': typeof CirclesIdRoute
@@ -213,6 +220,7 @@ export interface FileRoutesByTo {
   '/player-circle': typeof PlayerCircleRoute
   '/profile': typeof ProfileRoute
   '/restaurant-preview': typeof RestaurantPreviewRoute
+  '/unlock': typeof UnlockRoute
   '/app/$slug': typeof AppSlugRoute
   '/bio-link/$handle': typeof BioLinkHandleRoute
   '/circles/$id': typeof CirclesIdRoute
@@ -243,6 +251,7 @@ export interface FileRoutesById {
   '/profile': typeof ProfileRoute
   '/restaurant-preview': typeof RestaurantPreviewRoute
   '/teams': typeof TeamsRouteWithChildren
+  '/unlock': typeof UnlockRoute
   '/app/$slug': typeof AppSlugRoute
   '/bio-link/$handle': typeof BioLinkHandleRoute
   '/circles/$id': typeof CirclesIdRoute
@@ -274,6 +283,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/restaurant-preview'
     | '/teams'
+    | '/unlock'
     | '/app/$slug'
     | '/bio-link/$handle'
     | '/circles/$id'
@@ -301,6 +311,7 @@ export interface FileRouteTypes {
     | '/player-circle'
     | '/profile'
     | '/restaurant-preview'
+    | '/unlock'
     | '/app/$slug'
     | '/bio-link/$handle'
     | '/circles/$id'
@@ -330,6 +341,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/restaurant-preview'
     | '/teams'
+    | '/unlock'
     | '/app/$slug'
     | '/bio-link/$handle'
     | '/circles/$id'
@@ -360,6 +372,7 @@ export interface RootRouteChildren {
   ProfileRoute: typeof ProfileRoute
   RestaurantPreviewRoute: typeof RestaurantPreviewRoute
   TeamsRoute: typeof TeamsRouteWithChildren
+  UnlockRoute: typeof UnlockRoute
   AppSlugRoute: typeof AppSlugRoute
   BioLinkHandleRoute: typeof BioLinkHandleRoute
   EIdRoute: typeof EIdRoute
@@ -457,6 +470,13 @@ declare module '@tanstack/react-router' {
       path: '/teams'
       fullPath: '/teams'
       preLoaderRoute: typeof TeamsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/unlock': {
+      id: '/unlock'
+      path: '/unlock'
+      fullPath: '/unlock'
+      preLoaderRoute: typeof UnlockRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/app/$slug': {
@@ -605,6 +625,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProfileRoute: ProfileRoute,
   RestaurantPreviewRoute: RestaurantPreviewRoute,
   TeamsRoute: TeamsRouteWithChildren,
+  UnlockRoute: UnlockRoute,
   AppSlugRoute: AppSlugRoute,
   BioLinkHandleRoute: BioLinkHandleRoute,
   EIdRoute: EIdRoute,

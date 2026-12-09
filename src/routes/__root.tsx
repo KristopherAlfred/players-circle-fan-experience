@@ -7,6 +7,7 @@ import {
   HeadContent,
   Scripts,
   useRouterState,
+  redirect,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
@@ -17,6 +18,7 @@ import { AthleteProvider } from "../contexts/AthleteContext";
 import { ThemeProvider } from "../theme/ThemeContext";
 import { FanCircleShell } from "@/components/fancircle/FanCircleShell";
 import { FanCirclePreviewProvider } from "@/components/fancircle/PreviewContext";
+import { getSiteGateStatus } from '@/lib/site-gate.functions';
 
 function NotFoundComponent() {
   return (
@@ -79,6 +81,11 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  beforeLoad: async ({ location }) => {
+    if (location.pathname === '/unlock') return;
+    const { unlocked } = await getSiteGateStatus();
+    if (!unlocked) throw redirect({ to: '/unlock' });
+  },
   head: () => ({
     meta: [
       { charSet: "utf-8" },
@@ -131,6 +138,7 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const pathname = useRouterState({ select: s => s.location.pathname });
+  if (pathname === '/unlock') return <Outlet />;
   const preserved = /^\/(e|app|fan-app|bio-link)\//.test(pathname) || pathname === "/auth" || pathname === "/player-circle/experience" || pathname === "/brand-intro-preview";
 
   return (

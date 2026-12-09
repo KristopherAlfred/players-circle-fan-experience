@@ -1,5 +1,10 @@
 # FanCircle consumer platform — open items
 
+Website password gate:
+- [x] Securely collect the shared password and generate separate session encryption
+- [x] Add server-checked entry before landing and direct pages, without a database or company-backend changes
+- [x] Verify wrong password, successful landing entry, refresh and direct-page protection on desktop and phone; not published
+
 RSVP and Wallet presentation:
 - [x] Refine the RSVP confirmation and open a modern event-pass preview after registration
 - [x] Add an Apple Wallet-style preview without issuing unsigned or fake Wallet passes
