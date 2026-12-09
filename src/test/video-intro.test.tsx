@@ -132,4 +132,27 @@ describe('final FanCircle video splash', () => {
     act(() => vi.advanceTimersByTime(1));
     expect(complete).toHaveBeenCalledTimes(1);
   });
+  it('does not let repeated Safari timeupdate events hide a stalled intro', () => {
+    const complete = vi.fn();
+    const { container } = render(<VideoIntroSplash onComplete={complete} />);
+    const video = getVideo(container);
+    fireEvent.playing(video);
+    for (let second = 0; second < 5; second++) {
+      fireEvent.timeUpdate(video);
+      act(() => vi.advanceTimersByTime(1000));
+    }
+    expect(complete).toHaveBeenCalledTimes(1);
+  });
+  it('always releases entry within twenty seconds even with misleading progress', () => {
+    const complete = vi.fn();
+    const { container } = render(<VideoIntroSplash onComplete={complete} />);
+    const video = getVideo(container);
+    fireEvent.playing(video);
+    for (let second = 1; second <= 20; second++) {
+      video.currentTime = second / 10;
+      fireEvent.timeUpdate(video);
+      act(() => vi.advanceTimersByTime(1000));
+    }
+    expect(complete).toHaveBeenCalledTimes(1);
+  });
 });

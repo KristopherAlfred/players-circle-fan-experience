@@ -45,11 +45,20 @@ export function VideoIntroSplash({ onComplete, enabled = true }: { onComplete: (
     if (element.parentElement !== host.current) host.current.appendChild(element);
     let disposed = false;
     let watchdog = window.setTimeout(() => finish.current(), VIDEO_START_TIMEOUT_MS);
+    // Safari can keep firing timeupdate while playback is frozen. Only actual
+    // video progress may extend the stall deadline, not the event itself.
+    let lastProgress = element.currentTime;
     const resetWatchdog = () => {
       window.clearTimeout(watchdog);
       watchdog = window.setTimeout(() => finish.current(), VIDEO_STALL_TIMEOUT_MS);
     };
-    element.addEventListener('timeupdate', resetWatchdog);
+    const progress = () => {
+      if (element.currentTime <= lastProgress) return;
+      lastProgress = element.currentTime;
+      resetWatchdog();
+    };
+    const hardDeadline = window.setTimeout(() => finish.current(), VIDEO_START_TIMEOUT_MS + VIDEO_STALL_TIMEOUT_MS);
+    element.addEventListener('timeupdate', progress);
     const playing = () => { markVideoIntroSeen(); resetWatchdog(); };
     element.addEventListener('playing', playing);
     const exit = () => finish.current();
@@ -77,7 +86,8 @@ export function VideoIntroSplash({ onComplete, enabled = true }: { onComplete: (
     return () => {
       disposed = true;
       window.clearTimeout(watchdog);
-      element.removeEventListener('timeupdate', resetWatchdog);
+      window.clearTimeout(hardDeadline);
+      element.removeEventListener('timeupdate', progress);
       element.removeEventListener('playing', playing);
       element.removeEventListener('error', exit);
       element.removeEventListener('ended', exit);

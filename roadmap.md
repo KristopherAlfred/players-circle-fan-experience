@@ -1,6 +1,8 @@
 # FanCircle consumer platform — open items
 
 Mobile intro recovery:
+- [x] Reproduce repeated stalled playback events trapping entry; use actual progress and an absolute deadline
+- [x] Verify stalled entry releases into the feed and normal playback/re-entry at three screen sizes stays intact; 19 tests pass; not published
 - [x] Keep the splash mounted so Enter starts a connected, visible video without moving it during navigation
 - [x] Verify entry, completion, replay and tab navigation at 372×760, 390×844 and 877×780; 17 focused tests pass; physical phones not tested; not published
 
