@@ -53,6 +53,7 @@
 .fc-site-gate-footer { margin-top: 38px; font-size: 10px; color: var(--ptv-muted); }
 
 .fc-video-splash { position: absolute; inset: 0; z-index: 100; display: grid; place-items: center; background: var(--fc-splash-black); overflow: hidden; }
+.fc-video-splash[hidden] { display: none; }
 .fc-video-splash-media { display: block; width: 100%; height: 100%; object-fit: contain; }
 .fc-video-splash .fc-video-splash-sound { position: absolute; left: max(16px, env(safe-area-inset-left)); bottom: max(20px, env(safe-area-inset-bottom)); color: var(--cine-muted); background: transparent; }
 .fc-video-splash .fc-video-splash-sound:hover, .fc-video-splash .fc-video-splash-sound:focus-visible { color: var(--cine-light); background: transparent; }

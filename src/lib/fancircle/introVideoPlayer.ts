@@ -41,6 +41,13 @@ export function getIntroVideo(src: string): HTMLVideoElement {
 /** Call synchronously from the Enter tap. */
 export function primeIntroVideo(src: string): void {
   const video = getIntroVideo(src);
+  // Safari needs a visible, connected video in the actual tap, not a detached
+  // element that is moved into the splash after navigation.
+  const host = document.querySelector<HTMLElement>('.fc-device-screen > .fc-video-splash');
+  if (host) {
+    host.hidden = false;
+    if (video.parentElement !== host) host.appendChild(video);
+  }
   entryActive = true;
   notify();
   try { video.currentTime = 0; } catch { /* not loaded yet */ }

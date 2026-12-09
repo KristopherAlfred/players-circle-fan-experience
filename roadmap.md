@@ -1,5 +1,9 @@
 # FanCircle consumer platform — open items
 
+Mobile intro recovery:
+- [x] Keep the splash mounted so Enter starts a connected, visible video without moving it during navigation
+- [x] Verify entry, completion, replay and tab navigation at 372×760, 390×844 and 877×780; 17 focused tests pass; physical phones not tested; not published
+
 Website password gate:
 - [x] Securely collect the shared password and generate separate session encryption
 - [x] Add server-checked entry before landing and direct pages, without a database or company-backend changes

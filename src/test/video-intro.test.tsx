@@ -19,6 +19,38 @@ function getVideo(container: HTMLElement) {
   return video;
 }
 describe('final FanCircle video splash', () => {
+  it('connects the video to its visible phone splash before gesture playback', () => {
+    const frame = document.createElement('div');
+    frame.className = 'fc-device-screen';
+    document.body.appendChild(frame);
+    const view = render(<VideoIntroSplash enabled={false} onComplete={vi.fn()} />, { container: frame });
+    const play = vi.mocked(HTMLMediaElement.prototype.play);
+    play.mockImplementation(function (this: HTMLMediaElement) {
+      expect(this.isConnected).toBe(true);
+      expect(this.parentElement?.hidden).toBe(false);
+      expect(this.parentElement?.parentElement).toBe(frame);
+      return Promise.resolve();
+    });
+    primeIntroVideo('/intro.mp4');
+    const video = getVideo(view.container);
+    const host = video.parentElement;
+    view.rerender(<VideoIntroSplash enabled onComplete={vi.fn()} />);
+    expect(getVideo(view.container)).toBe(video);
+    expect(video.parentElement).toBe(host);
+    endIntroEntry();
+    view.unmount();
+    frame.remove();
+  });
+  it('resumes primed playback interrupted by a mobile navigation', async () => {
+    primeIntroVideo('/intro.mp4');
+    const view = render(<VideoIntroSplash onComplete={vi.fn()} />);
+    const video = getVideo(view.container);
+    Object.defineProperty(video, 'paused', { configurable: true, value: true });
+    await act(async () => {});
+    expect(HTMLMediaElement.prototype.play).toHaveBeenCalledTimes(2);
+    endIntroEntry();
+    delete (video as unknown as { paused?: boolean }).paused;
+  });
   it('plays the original intro with sound at full volume', () => {
     const { container } = render(<VideoIntroSplash onComplete={vi.fn()} />);
     const video = getVideo(container);

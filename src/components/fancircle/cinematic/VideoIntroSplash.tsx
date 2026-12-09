@@ -6,7 +6,7 @@ import { hasSeenVideoIntro, markVideoIntroSeen } from '@/lib/fancircle/videoIntr
 export const VIDEO_START_TIMEOUT_MS = 15000;
 export const VIDEO_STALL_TIMEOUT_MS = 5000;
 
-export function VideoIntroSplash({ onComplete }: { onComplete: () => void }) {
+export function VideoIntroSplash({ onComplete, enabled = true }: { onComplete: () => void; enabled?: boolean }) {
   const host = useRef<HTMLElement>(null);
   const completed = useRef(false);
   const completeCallback = useRef(onComplete);
@@ -21,6 +21,8 @@ export function VideoIntroSplash({ onComplete }: { onComplete: () => void }) {
   useEffect(() => { completeCallback.current = onComplete; }, [onComplete]);
 
   useEffect(() => {
+    if (!enabled) { setActive(false); return; }
+    completed.current = false;
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
     // An explicit Enter tap always plays the intro, even with the phone's
     // Reduce Motion setting on (common on iPhones); only automatic openings skip it.
@@ -35,12 +37,12 @@ export function VideoIntroSplash({ onComplete }: { onComplete: () => void }) {
     const reduceMotion = () => { if (preference.matches && !tapped) finish.current(); };
     preference.addEventListener('change', reduceMotion);
     return () => preference.removeEventListener('change', reduceMotion);
-  }, []);
+  }, [enabled]);
 
   useEffect(() => {
-    if (!active || !host.current) return;
+    if (!enabled || !active || !host.current) return;
     const element = getIntroVideo(videoAsset.url);
-    host.current.appendChild(element);
+    if (element.parentElement !== host.current) host.current.appendChild(element);
     let disposed = false;
     let watchdog = window.setTimeout(() => finish.current(), VIDEO_START_TIMEOUT_MS);
     const resetWatchdog = () => {
@@ -55,7 +57,10 @@ export function VideoIntroSplash({ onComplete }: { onComplete: () => void }) {
     element.addEventListener('ended', exit);
     const primed = takePrimedPlayback();
     let playback: Promise<void> | undefined;
-    if (primed) playback = primed;
+    if (primed) playback = primed.then(() => {
+      if (!disposed && !completed.current && element.paused) return element.play();
+      return undefined;
+    });
     else { element.muted = false; element.volume = 1; playback = element.play(); }
     playback?.catch(() => {
       if (disposed || completed.current) return;
@@ -79,7 +84,7 @@ export function VideoIntroSplash({ onComplete }: { onComplete: () => void }) {
       element.pause();
       element.remove();
     };
-  }, [active]);
+  }, [active, enabled]);
 
-  return <section ref={host} className="fc-video-splash" aria-label="FanCircle opening intro" />;
+  return <section ref={host} hidden={!enabled} className="fc-video-splash" aria-label="FanCircle opening intro" />;
 }
