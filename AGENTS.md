@@ -78,4 +78,4 @@ use the editor.
 - Players Circle tab: all sponsored cards via `playersCircleEvents`; athletes from `playersCircleAthletes.ts`, no follower totals.
 - All sharing opens `ShareSheet`; app links only from `shareTargets.ts`.
 - Landing and unlock call `warmIntroVideo`; Enter plays that in-memory copy. Why: phones froze while it streamed.
-- Fan search and fan profiles read only `fanDirectory.ts` (labelled samples) until company accounts connect.
+- Fan search and profiles read only `fanDirectory.ts` samples.
