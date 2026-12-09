@@ -1,4 +1,5 @@
 import { teamById, type TeamProfile } from "./teamCatalog";
+import { FAN_REACTION_LABEL } from "./feedMoments";
 import { WATCH_PARTIES, watchPartyById, type WatchPartyPreview } from "./watchParties";
 import { watchPartyDiscoveryEvent } from "./eventDiscovery";
 import baylorCover from "@/assets/fancircle/teams/baylor-cover.jpg.asset.json";
@@ -26,7 +27,7 @@ const LEAGUE_MEDIA: Record<string, { cover: string; party: string }> = {
 export function teamCover(team: TeamProfile) { return TAILORED[team.id]?.cover || team.cover || LEAGUE_MEDIA[team.league]?.cover || proStadium.url; }
 export function teamHasTailoredCover(team: TeamProfile) { return !!TAILORED[team.id] || !!team.cover; }
 
-export type SocialPostPreview = { id: string; author: string; place: string; caption: string; media: { kind: "image"; src: string } | { kind: "video"; src: string; poster: string }; partyId?: string; teamId?: string };
+export type SocialPostPreview = { id: string; author: string; place: string; caption: string; media: { kind: "image"; src: string } | { kind: "video"; src: string; poster: string }; partyId?: string; teamId?: string; tag?: string };
 
 /** One sample fan-hosted watch party per team; display-only, never bookable. */
 export function teamWatchParty(team: TeamProfile): WatchPartyPreview {
@@ -47,7 +48,7 @@ export function teamPosts(team: TeamProfile): SocialPostPreview[] {
   const host = party.host;
   return [
     { id: `${team.id}-p1`, teamId: team.id, author: host, place: `Last watch party · ${team.place}`, caption: `Throwback to our last ${short} watch party. The place was shaking 🔥`, media: { kind: "image", src: party.image }, partyId: party.id },
-    { id: `${team.id}-p2`, teamId: team.id, author: `${short} Fan Club`, place: `Fan reactions · ${team.place}`, caption: `Fans reacting to that final play. Who was there?`, media: { kind: "video", src: landingMotion.url, poster: landingPoster.url } },
+    { id: `${team.id}-p2`, teamId: team.id, author: `${short} Fan Club`, place: `Fan reactions · ${team.place}`, caption: `Fans reacting to that final play. Who was there?`, media: { kind: "video", src: landingMotion.url, poster: landingPoster.url }, tag: FAN_REACTION_LABEL },
     { id: `${team.id}-p3`, teamId: team.id, author: `${team.name} Fans`, place: team.venue || team.place, caption: TAILORED[team.id] ? `Tailgate season with the ${short} family 💚💛` : `Game day energy. Nothing like it.`, media: { kind: "image", src: TAILORED[team.id]?.extra || teamCover(team) } },
   ];
 }

@@ -92,20 +92,30 @@ export async function loadLeagueHighlights(league: ScoreLeague, max = 18, weeksB
 /** A calendar day as the scores feed expects it, for example 20261206. */
 export const dayKey = (day: Date) => `${day.getFullYear()}${String(day.getMonth() + 1).padStart(2, "0")}${String(day.getDate()).padStart(2, "0")}`;
 
-/** Recent video clips for a sport without game pages (tennis, golf, fights), best first. Empty when the feed has none right now. */
-export async function loadTopicClips(path: string, max = 3): Promise<Highlight[]> {
+type NewsMedia = { id: string; headline: string; href: string; image?: string };
+/** Video stories in a sport's news feed, newest first; `mediaClip` reads the video behind one. */
+export async function newsMedia(path: string): Promise<NewsMedia[]> {
   const r = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${path}/news?limit=50`);
   if (!r.ok) return [];
-  const media: any[] = ((await r.json())?.articles ?? []).filter((a: any) => a?.type === "Media" && a?.links?.api?.self?.href).slice(0, 8);
-  const clips = await Promise.all(media.map(async a => {
-    try {
-      const v = (await (await fetch(String(a.links.api.self.href).replace(/^http:/, "https:"))).json())?.videos?.[0];
-      const video = v?.links?.source?.HD?.href ?? v?.links?.source?.href;
-      if (!video) return null;
-      const clip: Highlight = { id: String(a.id ?? v.id), title: a.headline ?? v.headline ?? "Clip", video };
-      const thumb = v.thumbnail ?? a.images?.[0]?.url; if (thumb) clip.thumb = thumb;
-      return clip;
-    } catch { return null; }
-  }));
+  return ((await r.json())?.articles ?? []).filter((a: any) => a?.type === "Media" && a?.links?.api?.self?.href && a?.headline).map((a: any) => {
+    const item: NewsMedia = { id: String(a.id ?? a.links.api.self.href), headline: String(a.headline), href: String(a.links.api.self.href).replace(/^http:/, "https:") };
+    const image = a.images?.[0]?.url; if (image) item.image = image;
+    return item;
+  });
+}
+export async function mediaClip(item: NewsMedia): Promise<Highlight | null> {
+  try {
+    const v = (await (await fetch(item.href)).json())?.videos?.[0];
+    const video = v?.links?.source?.HD?.href ?? v?.links?.source?.href;
+    if (!video) return null;
+    const clip: Highlight = { id: item.id, title: item.headline, video };
+    const thumb = v.thumbnail ?? item.image; if (thumb) clip.thumb = thumb;
+    return clip;
+  } catch { return null; }
+}
+
+/** Recent video clips for a sport without game pages (tennis, golf, fights), best first. Empty when the feed has none right now. */
+export async function loadTopicClips(path: string, max = 3): Promise<Highlight[]> {
+  const clips = await Promise.all((await newsMedia(path)).slice(0, 8).map(mediaClip));
   return standoutClips(clips.filter((c): c is Highlight => c !== null), max);
 }

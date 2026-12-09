@@ -7,6 +7,7 @@ import { loadGame, type Highlight, type ScoreLeague } from "@/lib/fancircle/scor
 import { loadLeagueHighlights, loadTopicClips, pickStandout, standoutClips } from "@/lib/fancircle/highlightFeed";
 import { freshViral, viralFirst, type SportOption } from "@/lib/fancircle/fanInterests";
 import { shuffled } from "@/lib/fancircle/shuffle";
+import { loadMoments, MOMENT_LABELS } from "@/lib/fancircle/feedMoments";
 import { latestFinal, loadTeamSchedule, scheduleLeague } from "@/lib/fancircle/teamSchedule";
 import { TEAM_PROFILES, teamById, type TeamProfile } from "@/lib/fancircle/teamCatalog";
 
@@ -64,12 +65,17 @@ async function clipPosts(sport: SportOption): Promise<HighlightPost[]> {
   const clips = (await Promise.all(sport.clips.map(path => loadTopicClips(path).catch(() => [])))).flat();
   return clips.map(highlight => ({ key: `clip-${sport.id}-${highlight.id}`, name: sport.label, abbr: sport.icon, tag: `${sport.label} clip`, detail: "Latest", highlight }));
 }
+/** Debates, athlete videos, fan reactions, behind-the-scenes and trending stories from a league's news videos. */
+async function momentPosts(league: ScoreLeague): Promise<HighlightPost[]> {
+  return (await loadMoments(league)).map(m => ({ key: `moment-${m.clip.id}`, name: MOMENT_LABELS[m.kind], abbr: league, tag: league, detail: "Latest", highlight: m.clip }));
+}
+const MOMENT_LEAGUES = 5;
 const unique = (posts: HighlightPost[]) => { const seen = new Set<string>(); return posts.filter(p => !seen.has(p.key) && Boolean(seen.add(p.key))); };
 
 /** The Home feed's highlights: `mine` from the fan's teams, leagues and clip sports, `extra` a few from other leagues for discovery.
  * Every visit draws a new mix; the more leagues a fan picks, the fewer games are read from each. */
-export function useFeedHighlights(teamIds: string[], mine: ScoreLeague[], extra: ScoreLeague[], clipSports: SportOption[], enabled = true): { mine: HighlightPost[]; extra: HighlightPost[] } | null {
-  const [posts, setPosts] = useState<{ mine: HighlightPost[]; extra: HighlightPost[] } | null>(null);
+export function useFeedHighlights(teamIds: string[], mine: ScoreLeague[], extra: ScoreLeague[], clipSports: SportOption[], enabled = true): { mine: HighlightPost[]; extra: HighlightPost[]; moments: HighlightPost[] } | null {
+  const [posts, setPosts] = useState<{ mine: HighlightPost[]; extra: HighlightPost[]; moments: HighlightPost[] } | null>(null);
   const key = [teamIds.slice(0, 8).join(","), mine.join(","), extra.join(","), clipSports.map(s => s.id).join(",")].join("|");
   useEffect(() => {
     let alive = true;
@@ -87,13 +93,16 @@ export function useFeedHighlights(teamIds: string[], mine: ScoreLeague[], extra:
       settle(mineLeagues.map(l => leaguePosts(l, true, pool))),
       settle(clipKey.split(",").flatMap(id => { const s = clipSports.find(x => x.id === id); return s ? [clipPosts(s)] : []; })),
       settle(shuffled(leagues(extraKey)).slice(0, 3).map(l => leaguePosts(l, true, 4))),
-    ]).then(([team, league, clips, other]) => {
+      settle(shuffled(mineLeagues).slice(0, MOMENT_LEAGUES).map(momentPosts)),
+    ]).then(([team, leagueGames, clips, other, moments]) => {
+      // The most talked-about games are the feed's trending moments.
+      const league = leagueGames.map(p => ({ ...p, tag: MOMENT_LABELS.trending }));
       if (!alive) return;
       // The fan's teams lead; the rest is a fresh draw from the pool on every visit, shown most talked-about first.
       const teamPosts = team.filter((x): x is HighlightPost => x !== null);
       const own = unique([...teamPosts, ...viralFirst(freshViral([...league, ...clips], FRESH_SHOWN))]);
       const ownKeys = new Set(own.map(p => p.key));
-      setPosts({ mine: own, extra: shuffled(unique(other).filter(p => !ownKeys.has(p.key))).slice(0, 6) });
+      setPosts({ mine: own, extra: shuffled(unique(other).filter(p => !ownKeys.has(p.key))).slice(0, 6), moments: shuffled(unique(moments)) });
     });
     return () => { alive = false; };
   }, [key, enabled]); // eslint-disable-line react-hooks/exhaustive-deps

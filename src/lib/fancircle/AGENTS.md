@@ -1,0 +1,1 @@
+- Feed moment videos (debates, athlete, behind-the-scenes, reactions) are news-feed clips sorted by `momentKind` in `feedMoments.ts`; never hand-label a clip. Why: labels must follow the real headline.

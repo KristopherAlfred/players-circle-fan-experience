@@ -52,7 +52,9 @@ export function HomeSocialFeed() {
     const asHighlight = (h: HighlightPost): FeedItem => ({ key: h.key, node: <HighlightPostCard post={h} /> });
     const own = highlights?.mine ?? [];
     const first = [...own.filter(h => inCircle(h.teamId)).map(asHighlight), ...videos.filter(post => inCircle(post.teamId)).map(asPost)];
-    const rest = mixFeed(own.filter(h => !inCircle(h.teamId)).map(asHighlight), mixUp(videos.filter(post => fits(post) && !inCircle(post.teamId))).map(asPost), 4);
+    // Debates, athlete videos, fan reactions, behind-the-scenes clips and watch-party recaps: one after every two highlights.
+    const moments = mixUp([...(highlights?.moments ?? []).map(asHighlight), ...videos.filter(post => fits(post) && !inCircle(post.teamId)).map(asPost)]);
+    const rest = mixFeed(own.filter(h => !inCircle(h.teamId)).map(asHighlight), moments, 3);
     const extra = [
       ...(highlights?.extra ?? []).map(h => ({ key: h.key, node: <Fresh><HighlightPostCard post={h} /></Fresh> })),
       ...mixUp(videos.filter(post => !fits(post))).map(post => ({ key: post.id, node: <Fresh><SocialPost post={post} /></Fresh> })),
@@ -110,7 +112,7 @@ export function SocialPost({ post }: { post: SocialPostPreview }) {
   return <article className="fc-social-post">
       <header>{logo ? <span className="fc-social-avatar fc-social-avatar-logo"><img src={logo} alt="" loading="lazy" /></span> : <span className="fc-social-avatar">{post.author.charAt(0)}</span>}<div><strong>{post.author}</strong><small><MapPin size={10} />{post.place}</small></div></header>
       <div className="fc-social-media">{post.media.kind === "video"
-        ? <><FeedVideo src={post.media.src} poster={post.media.poster} label={post.caption} reel={{ id: post.id, author: post.author, sub: post.place, caption: post.caption, sharePath, ...(logo ? { logo } : {}), ...(post.teamId ? { teamId: post.teamId } : {}) }} /><span className="fc-social-clip"><Play size={10} fill="currentColor" />Clip</span></>
+        ? <><FeedVideo src={post.media.src} poster={post.media.poster} label={post.caption} reel={{ id: post.id, author: post.author, sub: post.place, caption: post.caption, sharePath, ...(logo ? { logo } : {}), ...(post.teamId ? { teamId: post.teamId } : {}) }} /><span className="fc-social-clip"><Play size={10} fill="currentColor" />{post.tag ?? "Clip"}</span></>
         : <img src={post.media.src} alt={post.caption} loading="lazy" />}</div>
       <PostActions target={{ id: post.id, title: post.caption, sharePath }} />
       <p><strong>{post.author}</strong> {post.caption}</p>
