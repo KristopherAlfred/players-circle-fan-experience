@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { circleAccessFor, homeCircleEvents, mainCircleId, teamAccessFor } from "@/lib/fancircle/homeCircle";
+import { circleAccessFor, homeCircleEvents, onlyHomeCircle, mainCircleId, teamAccessFor } from "@/lib/fancircle/homeCircle";
 import { EVENT_TEAM_IDS } from "@/lib/fancircle/teamContent";
 import { TEAM_PROFILES } from "@/lib/fancircle/teamCatalog";
 
@@ -29,5 +29,10 @@ describe("verified fans belong to one circle", () => {
     expect(events.slice(1).every(event => EVENT_TEAM_IDS[event.id]?.includes(BAYLOR))).toBe(true);
     const other = new Set(homeCircleEvents(lsu!.id).map(event => event.id));
     expect(events.some(event => other.has(event.id))).toBe(false);
+  });
+  it("drops every non-Baylor event from any list a Baylor fan sees", () => {
+    const mixed = [{ id: "baylor-watch-party" }, { id: "preview-cowboys-watch-party" }, { id: "travis-kelce-meet-and-greet" }, { id: "team-party-team-baylor-bears" }];
+    expect(onlyHomeCircle(BAYLOR, mixed).map(event => event.id)).toEqual(["baylor-watch-party", "team-party-team-baylor-bears"]);
+    expect(onlyHomeCircle(null, mixed)).toEqual(mixed);
   });
 });

@@ -4,6 +4,7 @@ import { ArrowUpRight, CalendarCheck, Clock3, Compass, Info, TicketCheck, X } fr
 import { Button } from "@/components/ui/button";
 import { DISCOVERY_EVENTS, formatEventDate, watchPartyDiscoveryEvent } from "@/lib/fancircle/eventDiscovery";
 import { anyWatchPartyById } from "@/lib/fancircle/teamMedia";
+import { onlyHomeCircle, useHomeCircle } from "@/lib/fancircle/homeCircle";
 import { PreviewEventPass } from "./PreviewEventPass";
 import { useFanCirclePreview } from "./PreviewContext";
 import { ReferenceEventCard } from "./ReferenceEventCard";
@@ -12,13 +13,16 @@ import { EmptyState } from "./SocialControls";
 export function MyEventsPage() {
   const p = useFanCirclePreview();
   const [tab, setTab] = useState<"going" | "waitlist">("going");
-  const plans = Object.entries(p.eventRsvps).flatMap(([eventId, status]) => {
+  const home = useHomeCircle();
+  // A verified fan's plans list their own circle's events only.
+  const all = onlyHomeCircle(home, Object.entries(p.eventRsvps).flatMap(([eventId, status]) => {
     const party = anyWatchPartyById(eventId);
     const event = DISCOVERY_EVENTS.find(item => item.id === eventId) ?? (party ? watchPartyDiscoveryEvent(party) : undefined);
-    return event && status === tab ? [{ event, status }] : [];
-  });
-  const goingCount = Object.values(p.eventRsvps).filter(status => status === "going").length;
-  const waitlistCount = Object.values(p.eventRsvps).filter(status => status === "waitlist").length;
+    return event ? [{ id: event.id, event, status }] : [];
+  }));
+  const plans = all.filter(plan => plan.status === tab);
+  const goingCount = all.filter(plan => plan.status === "going").length;
+  const waitlistCount = all.filter(plan => plan.status === "waitlist").length;
 
   return <section className="fc-my-events-page">
     <div className="fc-my-events-hero">

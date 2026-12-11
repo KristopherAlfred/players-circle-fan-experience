@@ -47,3 +47,9 @@ export function homeCircleEvents(home: string): DiscoveryEvent[] {
   const primary = teamDiscoveryEvent(team);
   return [primary, ...eventsForTeams([home]).filter(event => event.id !== primary.id)];
 }
+/** Narrows any list of events to the fan's own circle (owner request: a verified fan sees no other event anywhere); unchanged for a fan with no circle. */
+export function onlyHomeCircle<T extends { id: string }>(home: string | null, events: T[]): T[] {
+  if (!home) return events;
+  const ids = new Set(homeCircleEvents(home).map(event => event.id));
+  return events.filter(event => ids.has(event.id));
+}

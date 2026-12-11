@@ -109,9 +109,9 @@ export function EventDiscoveryExperience() {
       {view === "Explore" && <>
         <div className="fc-discovery-search"><Search size={17} /><input aria-label="Search all discovery events" placeholder="Search teams, sports, events or cities" value={filters.query ?? ""} onChange={event => updateFilter("query", event.target.value)} /><Button variant="ghost" size="icon" aria-label="Toggle advanced event filters" aria-expanded={filtersOpen} onClick={() => setFiltersOpen(!filtersOpen)}><SlidersHorizontal size={17} />{advancedCount > 0 && <span>{advancedCount}</span>}</Button></div>
         {filtersOpen && <div className="fc-discovery-advanced">
-          <label>City<select aria-label="Filter events by city" value={filters.city} onChange={event => updateFilter("city", event.target.value)}><option>All cities</option>{DISCOVERY_CITIES.map(city => <option key={city}>{city}</option>)}</select></label>
-          <label>Team<select aria-label="Filter events by team" value={filters.team} onChange={event => updateFilter("team", event.target.value)}><option>All teams</option>{DISCOVERY_TEAMS.map(team => <option key={team}>{team}</option>)}</select></label>
-          <label>Sport<select aria-label="Filter events by sport" value={filters.sport} onChange={event => updateFilter("sport", event.target.value)}><option>All sports</option>{DISCOVERY_SPORTS.map(sport => <option key={sport}>{sport}</option>)}</select></label>
+          {!homeTeam && <label>City<select aria-label="Filter events by city" value={filters.city} onChange={event => updateFilter("city", event.target.value)}><option>All cities</option>{DISCOVERY_CITIES.map(city => <option key={city}>{city}</option>)}</select></label>}
+          {!homeTeam && <label>Team<select aria-label="Filter events by team" value={filters.team} onChange={event => updateFilter("team", event.target.value)}><option>All teams</option>{DISCOVERY_TEAMS.map(team => <option key={team}>{team}</option>)}</select></label>}
+          {!homeTeam && <label>Sport<select aria-label="Filter events by sport" value={filters.sport} onChange={event => updateFilter("sport", event.target.value)}><option>All sports</option>{DISCOVERY_SPORTS.map(sport => <option key={sport}>{sport}</option>)}</select></label>}
           <label>Date<select aria-label="Filter events by date" value={filters.date} onChange={event => updateFilter("date", event.target.value)}><option value="">All dates</option>{DISCOVERY_DATE_OPTIONS.map(date => <option value={date} key={date}>{formatEventDate(date)}</option>)}</select></label>
           <Button variant="ghost" onClick={clearAll}>Clear all filters</Button>
         </div>}
@@ -119,12 +119,12 @@ export function EventDiscoveryExperience() {
         <div className="fc-discovery-results">{results.map(event => <ReferenceEventCard event={event} key={event.id} />)}</div>
         {!results.length && <EmptyState title="No matching experiences" text="Try another team, sport, city or date, or clear your filters." />}
         <p className="fc-demo-note">Original sponsor cards and canonical event destinations preserved · no live availability</p>
-        <TeamRail />
+        {!homeTeam && <TeamRail />}
         <Button variant="outline" asChild className="fc-host-link"><Link to="/watch-parties/new"><CalendarDays size={17} />Host a watch party<ArrowUpRight size={15} /></Link></Button>
       </>}
 
       {view === "Map" && <>
-        <div className="fc-map-toolbar"><label><MapPin size={13} /><select aria-label="Map city" value={filters.city} onChange={event => updateFilter("city", event.target.value)}><option>All cities</option>{DISCOVERY_CITIES.map(city => <option key={city}>{city}</option>)}</select></label><div className="fc-map-list-toggle" aria-label="Map or list display"><Button variant="ghost" className={mapMode === "Map" ? "fc-active" : ""} aria-pressed={mapMode === "Map"} onClick={() => setMapMode("Map")}><MapIcon size={13} />Map</Button><Button variant="ghost" className={mapMode === "List" ? "fc-active" : ""} aria-pressed={mapMode === "List"} onClick={() => setMapMode("List")}><List size={13} />List</Button></div></div>
+        <div className="fc-map-toolbar">{homeTeam ? <span /> : <label><MapPin size={13} /><select aria-label="Map city" value={filters.city} onChange={event => updateFilter("city", event.target.value)}><option>All cities</option>{DISCOVERY_CITIES.map(city => <option key={city}>{city}</option>)}</select></label>}<div className="fc-map-list-toggle" aria-label="Map or list display"><Button variant="ghost" className={mapMode === "Map" ? "fc-active" : ""} aria-pressed={mapMode === "Map"} onClick={() => setMapMode("Map")}><MapIcon size={13} />Map</Button><Button variant="ghost" className={mapMode === "List" ? "fc-active" : ""} aria-pressed={mapMode === "List"} onClick={() => setMapMode("List")}><List size={13} />List</Button></div></div>
         {mapMode === "Map" && mappable.length > 0 && <div className="fc-map-experience">
           <EventDiscoveryMap events={mappable} selectedId={selectedMapEvent?.id ?? null} onSelect={setSelectedEventId} />
           {selectedMapEvent && <div className="fc-map-preview-wrap" key={selectedMapEvent.id}><DiscoveryRow event={selectedMapEvent} />{selectedMapEvent.location && <a className="fc-map-directions" href={`https://www.google.com/maps/dir/?api=1&destination=${selectedMapEvent.location.lat},${selectedMapEvent.location.lng}`} target="_blank" rel="noopener noreferrer"><Navigation size={14} />Directions<small>to {selectedMapEvent.city} · approximate</small></a>}</div>}
