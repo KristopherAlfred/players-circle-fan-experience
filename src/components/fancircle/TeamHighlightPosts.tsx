@@ -109,6 +109,25 @@ export function useFeedHighlights(teamIds: string[], mine: ScoreLeague[], extra:
   return posts;
 }
 
+/** Several of the best clips from a team's most recent finished games, for a feed that shows one team only. Real clips from the scores feed. */
+export function useTeamClips(teamId: string | null, games = 4, perGame = 3): HighlightPost[] {
+  const [posts, setPosts] = useState<HighlightPost[]>([]);
+  useEffect(() => {
+    let alive = true;
+    setPosts([]);
+    const team = teamId ? teamById(teamId) : undefined; const league = team ? scheduleLeague(team.sourceUrl) : null;
+    if (!team || !league) return;
+    loadTeamSchedule(team.sourceUrl).then(schedule => Promise.all(schedule.filter(g => g.state === "post").sort((a, b) => b.date.localeCompare(a.date)).slice(0, games).map(game =>
+      loadGame(league, game.id, 40).then(({ highlights }) => standoutClips(highlights, perGame).map(highlight => {
+        const post: HighlightPost = { key: `${league}-${game.id}-${highlight.id}`, name: team.name, abbr: team.abbr, teamId: team.id, game: { league, id: game.id }, detail: `${game.home ? "vs" : "@"} ${game.opponent}${game.result ? ` · ${game.result}` : ""}`, highlight };
+        if (team.logo) post.logo = team.logo;
+        return post;
+      })).catch(() => [] as HighlightPost[])))).then(lists => { if (alive) setPosts(lists.flat()); }).catch(() => {});
+    return () => { alive = false; };
+  }, [teamId, games, perGame]);
+  return posts;
+}
+
 export function TeamHighlightPosts({ teamIds }: { teamIds: string[] }) {
   const posts = useHighlightPosts(teamIds);
   return <>{posts.map(post => <HighlightPostCard key={post.key} post={post} />)}</>;

@@ -143,10 +143,11 @@ export type DiscoveryFilters = {
   restaurantsOnly?: boolean;
 };
 
-export function filterDiscoveryEvents(filters: DiscoveryFilters) {
+/** `events` narrows the search to a set such as one circle's events; by default it is the whole catalog. */
+export function filterDiscoveryEvents(filters: DiscoveryFilters, events: DiscoveryEvent[] = DISCOVERY_EVENTS) {
   const normalizedQuery = filters.query?.trim().toLowerCase() ?? "";
   const normalizedCity = filters.city?.trim().toLowerCase() ?? "";
-  return DISCOVERY_EVENTS.filter(event => {
+  return events.filter(event => {
     const searchable = `${event.title} ${event.city} ${event.category} ${event.teams.join(" ")} ${event.sport}`.toLowerCase();
     return (!normalizedCity || normalizedCity === "all cities" || event.city.split(",")[0]?.trim().toLowerCase() === normalizedCity) &&
       (!filters.kind || filters.kind === "all" || event.kind === filters.kind) &&

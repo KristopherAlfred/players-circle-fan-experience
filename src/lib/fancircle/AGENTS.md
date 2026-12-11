@@ -1,1 +1,2 @@
 - Feed moment videos (debates, athlete, behind-the-scenes, reactions) are news-feed clips sorted by `momentKind` in `feedMoments.ts`; never hand-label a clip. Why: labels must follow the real headline.
+- The verified-fans-only preview is switched by `VERIFIED_CIRCLES_ONLY` in `homeCircle.ts`; every join, follow, feed and event filter reads access from there (`circleAccessFor`, `teamAccessFor`, `homeCircleEvents`). Why: one switch turns the trial off, and no screen decides access on its own.

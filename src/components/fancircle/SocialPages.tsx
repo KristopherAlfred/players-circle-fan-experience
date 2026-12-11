@@ -4,6 +4,8 @@ import { CircleChat } from "./CircleChat";
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ThemeSettings } from "./ThemeSettings";
+import { CircleLocked, HomeCircleSettings, YourCircleCard } from "./VerifiedCircle";
+import { VERIFIED_CIRCLES_ONLY } from "@/lib/fancircle/homeCircle";
 import { Globe, MapPin, Settings2, Users, Plus, ArrowUpRight, Check, Crown, Search, CalendarCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PREVIEW_CIRCLES, PREVIEW_POSTS, PREVIEW_FAN, PREVIEW_PROFILE_MOMENTS } from "@/lib/fancircle/previewFixtures";
@@ -46,7 +48,7 @@ export function ProfilePage({ handle }: { handle?: string }) {
     <TeamLogoMarquee names={person.teams} label="Favorite teams" />
     {own && <Link className="fc-membership-link" to="/membership"><Crown size={18} />{MEMBERSHIP_LABELS[p.membership]}<ArrowUpRight size={16} /></Link>}{own && <Link className="fc-membership-link fc-my-events-link" to="/my-events"><CalendarCheck size={18} /><span>My Events<small>Your going and waitlist previews</small></span><ArrowUpRight size={16} /></Link>}
     <span className="fc-fixture-label">{own ? "Your profile · design preview · follower counts pending" : "Sample fan profile · follower counts pending"}</span>
-  </section><ProfileGallery person={{ name: person.name, handle: person.handle, avatar: person.avatar }} moments={moments} own={own} />{own && <ProfileEventCollection />}{own && <ThemeSettings />}{own && <section className="fc-section"><TeamRail ids={p.followedTeams} title="Teams you follow" /></section>}<section className="fc-section"><h2>{own ? "Your circles" : "Fan circles"}</h2>{(own ? allPreviewCircles(p.createdCircles).filter(c => p.joined.includes(c.id)) : PREVIEW_CIRCLES).map(c => <div className="fc-circle-row" key={c.id}><Link to="/circles/$id" params={{ id: c.id }}><img src={c.image} alt="" /><div><strong>{c.name}</strong><small>Member count pending</small></div></Link><JoinButton id={c.id} /></div>)}{own && !p.joined.length && <EmptyState title="Find your circle" text="Your joined communities will appear here." />}</section></>;
+  </section><ProfileGallery person={{ name: person.name, handle: person.handle, avatar: person.avatar }} moments={moments} own={own} />{own && <ProfileEventCollection />}{own && <HomeCircleSettings />}{own && <ThemeSettings />}{own && <section className="fc-section"><TeamRail ids={p.followedTeams} title="Teams you follow" /></section>}<section className="fc-section"><h2>{own ? "Your circles" : "Fan circles"}</h2>{(own ? allPreviewCircles(p.createdCircles).filter(c => p.joined.includes(c.id)) : PREVIEW_CIRCLES).map(c => <div className="fc-circle-row" key={c.id}><Link to="/circles/$id" params={{ id: c.id }}><img src={c.image} alt="" /><div><strong>{c.name}</strong><small>Member count pending</small></div></Link><JoinButton id={c.id} /></div>)}{own && !p.joined.length && <EmptyState title="Find your circle" text="Your joined communities will appear here." />}</section></>;
 }
 export function CirclesPage() {
   const [query, setQuery] = useState("");
@@ -61,7 +63,8 @@ export function CirclesPage() {
   const fans = friendsTab || query.trim() ? searchFans(query, p.profile.handle) : [];
   const circles = [...PREVIEW_CIRCLES, ...joinedTeamCircles, ...p.createdCircles].filter(c => c.name.toLowerCase().includes(query.toLowerCase()) && (tab !== "My Circles" || p.joined.includes(c.id)));
   return <section className="fc-communities-reference">
-    <header className="fc-reference-title"><h1>Communities</h1><Button variant="ghost" size="icon" aria-label="Create community" onClick={() => setCreating(!creating)}><Plus /></Button></header>
+    <header className="fc-reference-title"><h1>Communities</h1>{!VERIFIED_CIRCLES_ONLY && <Button variant="ghost" size="icon" aria-label="Create community" onClick={() => setCreating(!creating)}><Plus /></Button>}</header>
+    <YourCircleCard />
     <div className="fc-community-search"><Search size={17} /><input className="fc-search-input" aria-label="Search circles and usernames" placeholder="Search circles, teams or @usernames" value={query} onChange={e => setQuery(e.target.value)} /></div>
     <div className="fc-reference-filters" role="tablist" aria-label="Community categories">{["Explore", "Friends", "My Circles", "Teams", "Athletes", "Cities"].map(label => <Button variant="outline" key={label} role="tab" aria-selected={tab === label} className={tab === label ? "fc-filter-selected" : ""} onClick={() => setTab(label)}>{label}</Button>)}</div>
     {creating && <form className="fc-form" onSubmit={e => { e.preventDefault(); const id = `preview-created-${p.createdCircles.length + 1}`; p.setCreatedCircles([...p.createdCircles, { id, name: name.trim(), category, description: "A new fan community · session-only preview", image: PREVIEW_CIRCLES[0]?.image ?? "" }]); p.toggleJoin(id); setName(""); setCreating(false); p.setNotice("Community created for this preview session only. No real group was created."); }}><h2>Create a community</h2><label>Community name<input required maxLength={60} value={name} onChange={e => setName(e.target.value)} /></label><label>Category<select value={category} onChange={e => setCategory(e.target.value)}>{["Teams", "Cities", "Athletes", "Shared interests"].map(value => <option key={value}>{value}</option>)}</select></label><Button type="submit" disabled={!name.trim()}><Plus size={16} />Create preview community</Button></form>}
@@ -72,7 +75,7 @@ export function CirclesPage() {
     {!fansOnly && tab !== "Teams" && <div className="fc-group-list">{circles.map(c => <article className="fc-group-row" key={c.id}><Link to="/circles/$id" params={{ id: c.id }}><img src={c.image} alt="" /><div><h3>{c.name}</h3><p>{c.category} · Free</p></div></Link><JoinButton id={c.id} short />{p.createdCircles.some(created => created.id === c.id) && <Button size="icon" variant="ghost" aria-label={`Delete preview community ${c.name}`} onClick={() => { p.setCreatedCircles(p.createdCircles.filter(created => created.id !== c.id)); if (p.joined.includes(c.id)) p.toggleJoin(c.id); }}>×</Button>}</article>)}</div>}
     {!fansOnly && tab === "My Circles" && !circles.length && <EmptyState title="Find your people" text="Your joined communities will appear here." />}
     {!fansOnly && <PlayersCircleGroups query={query} onlyJoined={tab === "My Circles"} category={tab} />}
-    <p className="fc-demo-note">All communities are free · joins and new circles are session-only previews</p>
+    <p className="fc-demo-note">{VERIFIED_CIRCLES_ONLY ? "Verified fans only · one circle per fan · sample verification, kept on this device" : "All communities are free · joins and new circles are session-only previews"}</p>
   </section>;
 }
 
@@ -124,6 +127,7 @@ export function CirclePage({ id }: { id: string }) {
   return <section className="fc-circle-page">
     <div className="fc-cover fc-circle-cover"><img src={circle.image} alt={`${circle.name} community`} /></div>
     <section className="fc-circle-intro"><p className="fc-eyebrow">FREE FANCIRCLE COMMUNITY</p><h1>{circle.name}</h1><TeamLogoMarquee names={teams.map(team => team.name)} label="Teams in this circle" /><p className="fc-meta"><Globe size={16} />Public circle <span>·</span> Members pending</p><p>{circle.description}</p><div className="fc-actions"><JoinButton id={id} /><ShareButton title={circle.name} path={`/circles/${id}`} label="Share circle" /></div><small className="fc-fixture-label">Sample community · joining is session-only · organizer and moderators pending connection</small></section>
+    {p.circleAccess(id) === "locked" ? <CircleLocked name={circle.name} /> : <>
     <TeamLiveGame teamNames={teams.map(t => t.name)} />
     {teams.slice(0, 2).map(t => <TeamSchedule key={t.id} team={t} />)}
     <div className="fc-line-tabs fc-circle-tabs" role="tablist" aria-label="Circle sections">{["Posts", "Chat", "Events", "Members"].map(t => <Button variant="ghost" role="tab" aria-selected={tab === t} className={tab === t ? "fc-active" : ""} onClick={() => setTab(t)} key={t}>{t}</Button>)}</div>
@@ -134,6 +138,7 @@ export function CirclePage({ id }: { id: string }) {
       {tab === "Members" && <>{joined && <article className="fc-circle-row fc-circle-member"><Link to="/profile"><img src={p.profile.avatar} alt="Your sample profile" /><div><strong>{p.profile.name}</strong><small>You · joined in this preview</small></div></Link><Check size={16} /></article>}<EmptyState title="Your community, together" text="Other members, real totals and moderator roles will appear after the company backend connects." /></>}
     </div>
     <section className="fc-section"><InviteControls title={circle.name} path={`/circles/${id}`} /></section>
+    </>}
   </section>;
 }
 export function WatchPartyCard() { return <article className="fc-watch-card"><img src={PREVIEW_CIRCLES[0]?.image} alt="Game-day fans" /><div><p className="fc-eyebrow">FAN-ORGANIZED · DESIGN PREVIEW</p><h3>Cowboys Watch Party</h3><p><MapPin size={14} />Chicago · venue not confirmed</p><small>Game time, capacity and booking terms pending</small><Button variant="outline" asChild><Link to="/watch-parties/$id" params={{ id: "preview-cowboys-watch-party" }}>View watch party<ArrowUpRight /></Link></Button></div></article>; }

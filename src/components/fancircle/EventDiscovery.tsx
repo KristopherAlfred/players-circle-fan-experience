@@ -1,3 +1,6 @@
+import { BadgeCheck } from "lucide-react";
+import { homeCircleEvents, useHomeCircle } from "@/lib/fancircle/homeCircle";
+import { teamById } from "@/lib/fancircle/teamCatalog";
 import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, CalendarDays, ChevronLeft, ChevronRight, Compass, Crown, Info, List, LockKeyhole, Map as MapIcon, MapPin, Navigation, Search, SlidersHorizontal, Utensils } from "lucide-react";
@@ -60,9 +63,12 @@ export function EventDiscoveryExperience() {
   const [selectedDate, setSelectedDate] = useState(DEFAULT_DISCOVERY_DATE);
   const [mapMode, setMapMode] = useState<"Map" | "List">("Map");
   const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
-  const results = useMemo(() => filterDiscoveryEvents(filters), [filters]);
-  const calendarResults = useMemo(() => filterDiscoveryEvents({ ...filters, date: selectedDate }), [filters, selectedDate]);
-  const pendingResults = useMemo(() => filterDiscoveryEvents({ ...filters, date: "" }).filter(event => !event.date), [filters]);
+  // Verified fans see their own circle's events only.
+  const home = useHomeCircle(); const homeTeam = home ? teamById(home) : undefined;
+  const circleEvents = useMemo(() => home ? homeCircleEvents(home) : undefined, [home]);
+  const results = useMemo(() => filterDiscoveryEvents(filters, circleEvents), [filters, circleEvents]);
+  const calendarResults = useMemo(() => filterDiscoveryEvents({ ...filters, date: selectedDate }, circleEvents), [filters, selectedDate, circleEvents]);
+  const pendingResults = useMemo(() => filterDiscoveryEvents({ ...filters, date: "" }, circleEvents).filter(event => !event.date), [filters, circleEvents]);
   const mappable = results.filter(event => event.location);
   const selectedMapEvent = mappable.find(event => event.id === selectedEventId) ?? mappable[0];
   const selectedDateIndex = Math.max(0, DISCOVERY_DATE_OPTIONS.indexOf(selectedDate));
@@ -81,6 +87,7 @@ export function EventDiscoveryExperience() {
     <div className="fc-discovery-view-tabs" role="tablist" aria-label="Event discovery views">
       {([{ label: "Calendar", icon: CalendarDays }, { label: "Explore", icon: Compass }, { label: "Map", icon: MapIcon }] as const).map(item => <Button key={item.label} variant="ghost" role="tab" aria-selected={view === item.label} className={view === item.label ? "fc-active" : ""} onClick={() => setView(item.label)}><item.icon size={16} />{item.label}</Button>)}
     </div>
+    {homeTeam && <p className="fc-verified-chip"><BadgeCheck size={13} />Verified fan · {homeTeam.name} circle events only</p>}
     <p className="fc-discovery-sample"><Info size={12} />Sample events and previews · dates, locations and availability are not live</p>
     <QuickFilters filters={filters} onChange={updateFilter} onReset={resetQuickFilters} />
 
@@ -90,7 +97,7 @@ export function EventDiscoveryExperience() {
           const value = new Date(`${date}T12:00:00Z`);
           const weekday = new Intl.DateTimeFormat("en-US", { weekday: "short", timeZone: "UTC" }).format(value);
           const month = new Intl.DateTimeFormat("en-US", { month: "short", timeZone: "UTC" }).format(value);
-          const count = DISCOVERY_EVENTS.filter(event => event.date === date).length;
+          const count = filterDiscoveryEvents({ ...filters, date }, circleEvents).length;
           return <button type="button" key={date} className={selectedDate === date ? "fc-active" : ""} aria-pressed={selectedDate === date} onClick={() => setSelectedDate(date)}><small>{weekday}</small><strong>{value.getUTCDate()}</strong><span>{month}</span><i aria-label={`${count} events`}>{count}</i></button>;
         })}</div>
         <div className="fc-calendar-day-heading"><Button variant="ghost" size="icon" aria-label="Previous event date" disabled={selectedDateIndex === 0} onClick={() => moveDate(-1)}><ChevronLeft /></Button><div><p>SELECTED DAY</p><h2>{formatEventDate(selectedDate, true)}</h2></div><Button variant="ghost" size="icon" aria-label="Next event date" disabled={selectedDateIndex === DISCOVERY_DATE_OPTIONS.length - 1} onClick={() => moveDate(1)}><ChevronRight /></Button></div>
