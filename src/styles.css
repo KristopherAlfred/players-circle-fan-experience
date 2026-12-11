@@ -5788,7 +5788,9 @@ select option,
 @media (prefers-reduced-motion: reduce) { .fc-ig-grid, .fc-ig-list { animation: none; } .fc-ig-tile > img, .fc-ig-ring, .fc-team-ig-ring, .fc-ig-stats > div { transition: none; } }
 
 /* Verified-fans-only preview: one circle per fan */
-.fc-verify { z-index: 190; }
+.fc-verify { z-index: 190; background: radial-gradient(120% 70% at 50% 100%, rgb(190 20 20 / .3), transparent 70%), rgb(0 0 0 / .72); }
+/* Readable over a busy page even where the glass blur is unavailable. */
+.fc-verify .fc-welcome-sheet { backdrop-filter: none; background: linear-gradient(160deg, rgb(62 22 24 / .95), rgb(22 14 15 / .96) 45%, rgb(8 6 7 / .97)); }
 .fc-verify-team { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 20px; border: 1px solid rgb(255 255 255 / .16); background: rgb(255 255 255 / .07); box-shadow: inset 0 1px 0 rgb(255 255 255 / .25); }
 .fc-verify-team img { width: 46px; height: 46px; object-fit: contain; flex: none; }
 .fc-verify-team span { display: grid; min-width: 0; }
