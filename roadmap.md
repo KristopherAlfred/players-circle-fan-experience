@@ -129,3 +129,7 @@ Official logo intro (updated to supplied six-stage storyboards):
 Verified circles preview (Dec 11):
 - [x] One circle per fan, locked other circles, own-circle feed, Home and Discover events; verified in preview; not published
 - [ ] Real fan verification method waits on the owner's decision and connected company accounts
+
+Home screen redesign (Dec 13 reference):
+- [ ] Use the owner-supplied Dak Prescott photo on the Game Tickets card — the file did not arrive with the answer; waiting on a re-upload
+- [x] Compare Home against both reference screenshots at phone size; Enter, carousel, feed card and Home tab checked

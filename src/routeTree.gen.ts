@@ -15,6 +15,7 @@ import { Route as BrandIntroPreviewRouteImport } from './routes/brand-intro-prev
 import { Route as CirclesRouteImport } from './routes/circles'
 import { Route as DiscoverRouteImport } from './routes/discover'
 import { Route as FeedRouteImport } from './routes/feed'
+import { Route as HomeRouteImport } from './routes/home'
 import { Route as MembershipRouteImport } from './routes/membership'
 import { Route as MyEventsRouteImport } from './routes/my-events'
 import { Route as PlayerCircleRouteImport } from './routes/player-circle'
@@ -66,6 +67,11 @@ const DiscoverRoute = DiscoverRouteImport.update({
 const FeedRoute = FeedRouteImport.update({
   id: '/feed',
   path: '/feed',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HomeRoute = HomeRouteImport.update({
+  id: '/home',
+  path: '/home',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MembershipRoute = MembershipRouteImport.update({
@@ -186,6 +192,7 @@ export interface FileRoutesByFullPath {
   '/circles': typeof CirclesRouteWithChildren
   '/discover': typeof DiscoverRoute
   '/feed': typeof FeedRoute
+  '/home': typeof HomeRoute
   '/membership': typeof MembershipRoute
   '/my-events': typeof MyEventsRoute
   '/player-circle': typeof PlayerCircleRoute
@@ -215,6 +222,7 @@ export interface FileRoutesByTo {
   '/brand-intro-preview': typeof BrandIntroPreviewRoute
   '/discover': typeof DiscoverRoute
   '/feed': typeof FeedRoute
+  '/home': typeof HomeRoute
   '/membership': typeof MembershipRoute
   '/my-events': typeof MyEventsRoute
   '/player-circle': typeof PlayerCircleRoute
@@ -245,6 +253,7 @@ export interface FileRoutesById {
   '/circles': typeof CirclesRouteWithChildren
   '/discover': typeof DiscoverRoute
   '/feed': typeof FeedRoute
+  '/home': typeof HomeRoute
   '/membership': typeof MembershipRoute
   '/my-events': typeof MyEventsRoute
   '/player-circle': typeof PlayerCircleRoute
@@ -277,6 +286,7 @@ export interface FileRouteTypes {
     | '/circles'
     | '/discover'
     | '/feed'
+    | '/home'
     | '/membership'
     | '/my-events'
     | '/player-circle'
@@ -306,6 +316,7 @@ export interface FileRouteTypes {
     | '/brand-intro-preview'
     | '/discover'
     | '/feed'
+    | '/home'
     | '/membership'
     | '/my-events'
     | '/player-circle'
@@ -335,6 +346,7 @@ export interface FileRouteTypes {
     | '/circles'
     | '/discover'
     | '/feed'
+    | '/home'
     | '/membership'
     | '/my-events'
     | '/player-circle'
@@ -366,6 +378,7 @@ export interface RootRouteChildren {
   CirclesRoute: typeof CirclesRouteWithChildren
   DiscoverRoute: typeof DiscoverRoute
   FeedRoute: typeof FeedRoute
+  HomeRoute: typeof HomeRoute
   MembershipRoute: typeof MembershipRoute
   MyEventsRoute: typeof MyEventsRoute
   PlayerCircleRoute: typeof PlayerCircleRoute
@@ -428,6 +441,13 @@ declare module '@tanstack/react-router' {
       path: '/feed'
       fullPath: '/feed'
       preLoaderRoute: typeof FeedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/home': {
+      id: '/home'
+      path: '/home'
+      fullPath: '/home'
+      preLoaderRoute: typeof HomeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/membership': {
@@ -619,6 +639,7 @@ const rootRouteChildren: RootRouteChildren = {
   CirclesRoute: CirclesRouteWithChildren,
   DiscoverRoute: DiscoverRoute,
   FeedRoute: FeedRoute,
+  HomeRoute: HomeRoute,
   MembershipRoute: MembershipRoute,
   MyEventsRoute: MyEventsRoute,
   PlayerCircleRoute: PlayerCircleRoute,
