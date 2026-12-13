@@ -1,1 +1,2 @@
 - Feed moment videos (debates, athlete, behind-the-scenes, reactions) are news-feed clips sorted by `momentKind` in `feedMoments.ts`; never hand-label a clip. Why: labels must follow the real headline.
+- Home top data comes only from `homeScreen.ts` (scores feed plus preview catalog); its styles are the `.fc-home`/`--fch-*` block, header overrides scoped by `.fc-app:has(.fc-home)`. Why: the approved reference must not leak into other pages or invent counts.

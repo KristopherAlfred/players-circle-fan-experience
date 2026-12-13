@@ -1,0 +1,248 @@
+import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type MouseEvent as ReactMouseEvent } from "react";
+import { Link } from "@tanstack/react-router";
+import { animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform, type MotionValue, type PanInfo } from "motion/react";
+import { ChevronRight, Layers, MapPin, Martini, Play, Ticket, Users, UsersRound, Utensils, type LucideIcon } from "lucide-react";
+import ticketPhoto from "@/assets/fancircle/home/tickets-bengals-player.png.asset.json";
+import watchPhoto from "@/assets/fancircle/events/reaction-watch-party.jpg.asset.json";
+import barPhoto from "@/assets/fancircle/events/steakhouse-watch-party.jpg.asset.json";
+import circlePhoto from "@/assets/fancircle/events/tailgate.jpg.asset.json";
+import { loadGame, loadScores, type ScoreGame, type ScoreLeague } from "@/lib/fancircle/scores";
+import { loadTeamSchedule, scheduleLeague } from "@/lib/fancircle/teamSchedule";
+import { teamById } from "@/lib/fancircle/teamCatalog";
+import { feedLeagues, useFanInterests, NO_INTERESTS } from "@/lib/fancircle/fanInterests";
+import { carouselOffset, gameWhen, liveNowGames, matchupCounts, nextScheduled, nickname, pickNextGame } from "@/lib/fancircle/homeScreen";
+import { useFanCirclePreview } from "./PreviewContext";
+
+type Card = { key: string; title: string; lines: [string, string]; text: string; Icon: LucideIcon; image: string; to: "/discover" | "/circles"; focus: string };
+// Circular order: the first card opens in the centre, the last sits on its left and the second on its right.
+const CARDS: Card[] = [
+  { key: "tickets", title: "Game Tickets", lines: ["Game", "Tickets"], text: "Buy tickets, go with your circle, and experience the game together.", Icon: Ticket, image: ticketPhoto.url, to: "/discover", focus: "58% 8%" },
+  { key: "restaurants", title: "Restaurants & Bars", lines: ["Restaurants", "& Bars"], text: "Find the best spots showing the game near you.", Icon: Utensils, image: barPhoto.url, to: "/discover", focus: "50% 40%" },
+  { key: "circles", title: "Fan Circles", lines: ["Fan", "Circles"], text: "Find your people for every team and every city.", Icon: Users, image: circlePhoto.url, to: "/circles", focus: "50% 40%" },
+  { key: "watch", title: "Watch Parties", lines: ["Watch", "Parties"], text: "Join fans near you and watch the game together.", Icon: UsersRound, image: watchPhoto.url, to: "/discover", focus: "50% 35%" },
+];
+const COUNT = CARDS.length;
+const STEP = 142; // finger travel, in px, that moves the carousel by one card
+const SPRING = { type: "spring", stiffness: 190, damping: 26, mass: .9 } as const;
+// Where a panel sits for each distance from the centre: -2 (hidden behind) … 0 (front) … 2 (hidden behind).
+const mix = (d: number, values: number[]) => { const at = Math.min(3, Math.max(0, Math.floor(d + 2))); const t = d + 2 - at; return (values[at] ?? 0) + ((values[at + 1] ?? 0) - (values[at] ?? 0)) * t; };
+
+function Panel({ card, index, position, front, onShow }: { card: Card; index: number; position: MotionValue<number>; front: boolean; onShow: () => void }) {
+  const d = useTransform(position, p => carouselOffset(index, p, COUNT));
+  const x = useTransform(d, v => mix(v, [0, -142, 0, 142, 0]));
+  const rotateY = useTransform(d, v => mix(v, [0, -46, 0, 46, 0]));
+  const width = useTransform(d, v => mix(v, [108, 138, 184, 138, 108]));
+  const height = useTransform(d, v => mix(v, [180, 198, 220, 198, 180]));
+  const y = useTransform(d, v => mix(v, [22, 13, 0, 13, 22]));
+  const opacity = useTransform(d, v => Math.min(1, Math.max(0, 2.4 - Math.abs(v) * 1.4)));
+  const zIndex = useTransform(d, v => Math.round(30 - Math.abs(v) * 10));
+  const [hidden, setHidden] = useState(() => Math.abs(carouselOffset(index, position.get(), COUNT)) > 1.5);
+  useMotionValueEvent(d, "change", v => setHidden(Math.abs(v) > 1.5));
+  return <motion.div className="fc-h3d-slot" style={{ zIndex }}>
+    <motion.div className={`fc-h3d-card ${front ? "is-center" : hidden ? "is-back" : "is-side"}`} style={{ x, y, rotateY, width, height, opacity }} aria-hidden={hidden ? true : undefined}>
+      <div className="fc-h3d-face">
+        <img src={card.image} alt="" draggable={false} style={{ objectPosition: card.focus }} loading={index === 0 ? "eager" : "lazy"} fetchPriority={index === 0 ? "high" : "auto"} />
+        <div className="fc-h3d-copy"><card.Icon aria-hidden="true" strokeWidth={1.7} /><strong>{card.lines[0]} <br />{card.lines[1]}</strong><p>{card.text}</p></div>
+        {front
+          ? <Link className="fc-h3d-hit" to={card.to} aria-label={`Open ${card.title}`} draggable={false} />
+          : <button type="button" className="fc-h3d-hit" tabIndex={hidden ? -1 : 0} aria-label={`Show ${card.title}`} onClick={onShow} />}
+      </div>
+      <div className="fc-h3d-reflect" aria-hidden="true"><img src={card.image} alt="" draggable={false} style={{ objectPosition: card.focus }} loading="lazy" /></div>
+    </motion.div>
+  </motion.div>;
+}
+
+function GlassCarousel() {
+  const position = useMotionValue(0); // keeps counting past the ends, so the loop never rewinds
+  const [active, setActive] = useState(0);
+  const still = useReducedMotion();
+  const from = useRef(0);
+  const swiped = useRef(false);
+  useMotionValueEvent(position, "change", p => setActive(((Math.round(p) % COUNT) + COUNT) % COUNT));
+  const settle = (target: number, velocity = 0) => { if (still) position.set(target); else animate(position, target, { ...SPRING, velocity }); };
+  const show = (index: number) => settle(position.get() + carouselOffset(index, position.get(), COUNT));
+  const onPanStart = () => { position.stop(); from.current = position.get(); swiped.current = true; };
+  const onPan = (_: unknown, info: PanInfo) => position.set(from.current - info.offset.x / STEP);
+  const onPanEnd = (_: unknown, info: PanInfo) => {
+    const speed = -info.velocity.x / STEP; // cards per second
+    const moved = position.get() - from.current;
+    let target = Math.round(position.get() + Math.max(-1.2, Math.min(1.2, speed * .22)));
+    if (target === Math.round(from.current) && Math.abs(moved) > .16) target += Math.sign(moved); // a short, deliberate swipe still turns one card
+    settle(target, speed);
+  };
+  const onClickCapture = (event: ReactMouseEvent) => { if (!swiped.current) return; swiped.current = false; event.preventDefault(); event.stopPropagation(); };
+  return <section className="fc-h3d" aria-roledescription="carousel" aria-label="What’s on FanCircle">
+    <motion.div className="fc-h3d-stage" onPointerDown={() => { swiped.current = false; }} onPanStart={onPanStart} onPan={onPan} onPanEnd={onPanEnd} onClickCapture={onClickCapture}>
+      {CARDS.map((card, index) => <Panel key={card.key} card={card} index={index} position={position} front={index === active} onShow={() => show(index)} />)}
+    </motion.div>
+    <div className="fc-h3d-dots">{CARDS.map((card, index) => <button type="button" key={card.key} className={index === active ? "is-active" : ""} aria-label={`Show ${card.title}`} aria-current={index === active ? "true" : undefined} onClick={() => show(index)} />)}</div>
+  </section>;
+}
+
+const LEAGUE_MARK: Partial<Record<ScoreLeague, string>> = { NFL: "nfl", NBA: "nba", NHL: "nhl", WNBA: "wnba", MLB: "mlb", MLS: "mls" };
+function LeagueMark({ league }: { league: ScoreLeague }) {
+  const [ok, setOk] = useState(true); const slug = LEAGUE_MARK[league];
+  return slug && ok ? <img className="fc-hlive-league" src={`https://a.espncdn.com/i/teamlogos/leagues/500/${slug}.png`} alt="" draggable={false} onError={() => setOk(false)} /> : null;
+}
+function ScoreCard({ game, copy }: { game: ScoreGame; copy: boolean }) {
+  const live = game.state === "in";
+  return <Link className="fc-hlive-card" to="/games/$league/$id" params={{ league: game.league, id: game.eventId }} draggable={false} aria-hidden={copy ? true : undefined} tabIndex={copy ? -1 : undefined} aria-label={`${game.away.name} at ${game.home.name}`}>
+    <div className="fc-hlive-top"><LeagueMark league={game.league} /><b>{game.league}</b><em className={live ? "is-live" : ""}>{live ? `LIVE • ${game.detail}` : game.detail}</em></div>
+    {[game.away, game.home].map((side, i) => <div className="fc-hlive-row" key={i}>{side.logo ? <img src={side.logo} alt="" draggable={false} /> : <span />}<strong>{side.abbr}</strong><b>{game.state === "pre" ? "–" : side.score}</b></div>)}
+    <span className="fc-hlive-play" aria-hidden="true"><Play /></span>
+  </Link>;
+}
+
+const DRIFT = 34; // px per second, right to left
+/** A row that slides left for ever. The position lives outside React, so new scores never restart it; a finger or mouse can take over and it eases back to its drift. */
+function ScoreMarquee({ games }: { games: ScoreGame[] }) {
+  const view = useRef<HTMLDivElement>(null);
+  const track = useRef<HTMLDivElement>(null);
+  const state = useRef({ offset: 0, speed: DRIFT, drift: DRIFT, held: false, moved: false, x: 0, y: 0, lastX: 0, lastT: 0, pointer: -1, loop: 0 });
+  // Enough copies that the row is always wider than the phone, then the whole set twice for a seamless loop.
+  const set = useMemo(() => Array.from({ length: Math.max(1, Math.ceil(5 / games.length)) }, () => games).flat(), [games]);
+  useEffect(() => {
+    const s = state.current; const el = track.current; if (!el) return;
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const setDrift = () => { s.drift = calm.matches ? 0 : DRIFT; if (!s.held) s.speed = s.drift; };
+    setDrift(); calm.addEventListener("change", setDrift);
+    let frame = 0; let last = performance.now();
+    const step = (now: number) => {
+      const dt = Math.min(64, now - last) / 1000; last = now;
+      s.loop = el.scrollWidth / 2;
+      if (!s.held) {
+        s.speed += (s.drift - s.speed) * Math.min(1, dt * 2.6); // a flick coasts, then eases back to the steady drift
+        s.offset += s.speed * dt;
+      }
+      if (s.loop > 0) s.offset = ((s.offset % s.loop) + s.loop) % s.loop;
+      el.style.transform = `translate3d(${-s.offset}px,0,0)`;
+      frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    return () => { cancelAnimationFrame(frame); calm.removeEventListener("change", setDrift); };
+  }, []);
+  const down = (e: ReactPointerEvent<HTMLDivElement>) => { const s = state.current; s.held = true; s.moved = false; s.pointer = e.pointerId; s.x = s.lastX = e.clientX; s.y = e.clientY; s.lastT = performance.now(); s.speed = 0; };
+  const move = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const s = state.current; if (!s.held || e.pointerId !== s.pointer) return;
+    if (!s.moved) {
+      if (Math.abs(e.clientX - s.x) < 6) return;
+      s.moved = true; s.lastX = e.clientX; s.lastT = performance.now();
+      try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* capture is optional */ }
+    }
+    const now = performance.now(); const dx = e.clientX - s.lastX;
+    s.offset -= dx;
+    if (now > s.lastT) s.speed = Math.max(-1600, Math.min(1600, .7 * (-dx / ((now - s.lastT) / 1000)) + .3 * s.speed));
+    s.lastX = e.clientX; s.lastT = now;
+  };
+  const up = () => { const s = state.current; if (!s.moved || performance.now() - s.lastT > 90) s.speed = s.moved ? 0 : s.drift; s.held = false; s.pointer = -1; };
+  const click = (e: ReactMouseEvent) => { const s = state.current; if (!s.moved) return; s.moved = false; e.preventDefault(); e.stopPropagation(); };
+  return <div className="fc-hlive-view" ref={view} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onClickCapture={click}>
+    <div className="fc-hlive-track" ref={track}>{[...set, ...set].map((game, i) => <ScoreCard key={`${game.id}-${i}`} game={game} copy={i >= games.length} />)}</div>
+  </div>;
+}
+
+type Side = { name: string; logo?: string; color?: string };
+type NextGame = { league: ScoreLeague; eventId: string; date?: string; home: Side; away: Side; names: string[] };
+const hex = (color?: string) => color ? `#${color.replace("#", "")}` : undefined;
+function TeamDisc({ side }: { side: Side }) {
+  const glow = hex(side.color);
+  return <span className="fc-hnext-disc" style={glow ? { ["--fch-team" as string]: glow } : undefined}>{side.logo && <img src={side.logo} alt={side.name} />}</span>;
+}
+
+/** The top of Home: heading, 3D carousel, Live Now and Your Next Game. The feed follows it. */
+export function FanHomeTop() {
+  const p = useFanCirclePreview();
+  const interests = useFanInterests() ?? NO_INTERESTS;
+  const [games, setGames] = useState<ScoreGame[] | null>(null);
+  const [all, setAll] = useState(false);
+  const [scheduled, setScheduled] = useState<NextGame | null>(null);
+  const [looked, setLooked] = useState(false);
+  const [venue, setVenue] = useState("");
+
+  useEffect(() => {
+    let on = true;
+    const run = () => loadScores().then(g => { if (on) setGames(g); }).catch(() => { if (on) setGames(current => current ?? []); });
+    void run(); const timer = setInterval(run, 30000);
+    return () => { on = false; clearInterval(timer); };
+  }, []);
+
+  const myTeams = useMemo(() => p.followedTeams.map(id => teamById(id)).filter(team => !!team), [p.followedTeams]);
+  const teamNames = useMemo(() => myTeams.map(team => team.name), [myTeams]);
+  const leagues = useMemo(() => feedLeagues(interests).mine, [interests]);
+  const mine = useMemo(() => games ? pickNextGame(games, teamNames, leagues, true) : undefined, [games, teamNames, leagues]);
+  const anyGame = useMemo(() => games ? pickNextGame(games, teamNames, leagues, false) : undefined, [games, teamNames, leagues]);
+  const hasGames = games !== null;
+
+  // When none of the fan's teams plays today, show the first followed team's next scheduled game.
+  const firstTeam = myTeams[0];
+  useEffect(() => {
+    setScheduled(null); setLooked(false);
+    if (!firstTeam || !hasGames || mine) return;
+    let on = true; const league = scheduleLeague(firstTeam.sourceUrl);
+    if (!league) { setLooked(true); return; }
+    loadTeamSchedule(firstTeam.sourceUrl).then(list => {
+      const g = nextScheduled(list); if (!on) return;
+      if (g) {
+        const own: Side = { name: firstTeam.name, logo: firstTeam.logo, color: firstTeam.color };
+        const opp: Side = g.opponentLogo ? { name: g.opponent, logo: g.opponentLogo } : { name: g.opponent };
+        setScheduled({ league, eventId: g.id, date: g.date, home: g.home ? own : opp, away: g.home ? opp : own, names: [firstTeam.name] });
+      }
+      setLooked(true);
+    }).catch(() => { if (on) setLooked(true); });
+    return () => { on = false; };
+  }, [firstTeam, hasGames, mine]);
+
+  const fromScores = mine ?? (!firstTeam || looked ? anyGame : undefined);
+  const next: NextGame | null = mine || !scheduled
+    ? fromScores ? { league: fromScores.league, eventId: fromScores.eventId, home: fromScores.home, away: fromScores.away, names: [fromScores.home.name, fromScores.away.name], ...(fromScores.date ? { date: fromScores.date } : {}) } : null
+    : scheduled;
+  const nextKey = next ? `${next.league}/${next.eventId}` : "";
+  useEffect(() => {
+    setVenue("");
+    if (!next) return;
+    let on = true;
+    loadGame(next.league, next.eventId, 0).then(d => { if (on && d.venue?.name) setVenue(d.venue.name); }).catch(() => undefined);
+    return () => { on = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [nextKey]);
+
+  const row = useMemo(() => games ? liveNowGames(games, null, all) : [], [games, all]);
+  const anyLive = row.some(g => g.state === "in");
+  const more = games ? games.length > liveNowGames(games, null).length : false;
+  const counts = next ? matchupCounts(next.names) : null;
+  const scheduleTeam = counts?.teamIds.find(id => p.followedTeams.includes(id)) ?? counts?.teamIds[0];
+  const short = (side: Side) => side.name.split(" ").length > 1 ? nickname(side.name) : side.name;
+  const waiting = games === null || (!!firstTeam && !mine && !looked);
+
+  return <div className="fc-home">
+    <header className="fc-home-intro"><h1>Here’s What’s on FanCircle</h1><p>Discover. Connect. Attend. Watch.</p></header>
+    <GlassCarousel />
+
+    <section className="fc-hsec" aria-label="Live scores">
+      <div className="fc-hsec-head"><h2>{(anyLive || !games) && <span className="fc-hlive-dot" aria-hidden="true" />}{anyLive || !games ? "Live Now" : "Today’s Games"}</h2>{(more || all) && <button type="button" className="fc-hsec-more" onClick={() => setAll(v => !v)}>{all ? "Live Only" : "See All"}<ChevronRight aria-hidden="true" /></button>}</div>
+      {games === null ? <div className="fc-hlive-view"><div className="fc-hlive-track"><div className="fc-hlive-card is-empty" /><div className="fc-hlive-card is-empty" /></div></div>
+        : row.length ? <ScoreMarquee games={row} />
+        : <p className="fc-hempty">No games today.</p>}
+    </section>
+
+    <section className="fc-hsec" aria-label="Your next game">
+      <div className="fc-hsec-head"><h2>Your Next Game</h2>{scheduleTeam ? <Link className="fc-hsec-more" to="/teams/$id" params={{ id: scheduleTeam }} search={{ tab: "Posts" }}>See All Games<ChevronRight aria-hidden="true" /></Link> : <Link className="fc-hsec-more" to="/teams" search={{ q: "", league: "All", following: false }}>See All Games<ChevronRight aria-hidden="true" /></Link>}</div>
+      {next && counts ? <article className="fc-hnext">
+        <div className="fc-hnext-top">
+          <TeamDisc side={next.home} />
+          <div className="fc-hnext-info"><span className="fc-hnext-league">{next.league}</span><h3>{short(next.home)} vs {short(next.away)}</h3><p>{gameWhen(next.date)}</p>{venue && <p className="fc-hnext-venue"><MapPin aria-hidden="true" />{venue}</p>}</div>
+          <TeamDisc side={next.away} />
+        </div>
+        <ul className="fc-hnext-stats">
+          <li title="Shown once fan accounts are connected"><Users aria-hidden="true" /><div><strong>{counts.fansGoing ?? "—"}</strong><small>Fans Going</small></div></li>
+          <li><Layers aria-hidden="true" /><div><strong>{counts.circles}</strong><small>Circles</small></div></li>
+          <li><Martini aria-hidden="true" /><div><strong>{counts.watchParties}</strong><small>Watch Parties</small></div></li>
+        </ul>
+        <div className="fc-hnext-actions">
+          <Link className="fc-hnext-buy" to="/games/$league/$id" params={{ league: next.league, id: next.eventId }}><Ticket aria-hidden="true" />Buy Tickets</Link>
+          <Link className="fc-hnext-circle" to="/games/$league/$id/events" params={{ league: next.league, id: next.eventId }}><UsersRound aria-hidden="true" />Go With My Circle</Link>
+        </div>
+      </article> : <p className="fc-hempty">{waiting ? "Loading your next game…" : "No upcoming game yet."}</p>}
+    </section>
+  </div>;
+}

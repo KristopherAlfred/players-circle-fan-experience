@@ -1,5 +1,9 @@
 # FanCircle consumer platform — open items
 
+Home top redesign (December 13):
+- [x] Header, finger-following 3D carousel, continuously sliding Live Now, Your Next Game and floating navigation above the unchanged feed; swipes, looping and navigation checked at phone size; not published
+- [ ] Real photos for the Watch Parties, Restaurants & Bars and Fan Circles cards wait on the owner; Fans Going totals and ticket sales wait on connected accounts
+
 Mobile intro recovery:
 - [x] Reproduce repeated stalled playback events trapping entry; use actual progress and an absolute deadline
 - [x] Verify stalled entry releases into the feed and normal playback/re-entry at three screen sizes stays intact; 19 tests pass; not published
