@@ -44,7 +44,7 @@ use the editor.
 - Use the source app’s exact 372×760px screen and 10px bezel for both desktop iPhone frames without viewport-height shrinking; use container-scoped FanCircle phone layout with internal scrolling and bottom navigation, and leave mobile full-screen. Why: match the original device dimensions; shorter desktop viewports scroll instead of shrinking the phone.
 - Keep watch-party booking transitions in a typed frontend contract with a single canonical preview event ID and versioned accepted terms. Why: organizer/restaurant previews can test the approval sequence without issuing real bookings or RSVP records.
 
-- Keep FanCircle landing at / and its social feed at /feed (opened from Home's fourth carousel card); theme only the scoped FanCircle shell and leave preserved athlete/event styles independent. Why: matching brand entry must not redesign the approved premium experience.
+- Keep FanCircle landing at / and its social feed at /feed; theme only the scoped FanCircle shell and leave preserved athlete/event styles independent. Why: matching brand entry must not redesign the approved premium experience.
 
 - FanCircle discovery references canonical preview event IDs through a shared browser-safe presentation selector; city filters never relabel national previews as local. Why: event-first layouts must preserve destinations and disconnected-data honesty.
 
@@ -55,7 +55,7 @@ use the editor.
 - FanCircle Enter starts the shared intro video synchronously inside its mounted, visible splash; preserve that host across navigation and resume interrupted playback. Why: mobile sound needs a gesture and Safari must not start a detached video.
 - The global backend-pending banner is not rendered (owner request); pending status stays visible on individual unconnected screens.
 - Every exclusive Players Circle event tap goes through `ExclusiveEventLink`/`exclusiveEventAccess`: unlock screen for non-members, real `/e/$id` for members; once connected only a backend-verified entitlement opens it. Why: FanCircle is the one app and Players Circle is a membership inside it, without client-side paywall bypass.
-- FanCircle bottom nav: Home (`/home`, `FanHome`), Discover, Circles, Players, Profile; back fallback and Enter go to `/home`. Players Circle and team groups list free on Circles without fake member counts. Why: approved Home reference.
+- FanCircle bottom nav has five tabs: Feed, Discover, Circles, Players Circle, Profile. Players Circle groups and team groups (source fixtures) are listed free on Circles without fake member counts. Why: owner request; Players Circle lives inside FanCircle.
 - FanCircle Home and Discover use scoped reference presentation cards pointing at canonical events through ExclusiveEventLink; preserve source CommunityHub and RSVP/ticket components independently. Why: unified public/premium discovery must match the approved six-screen reference without changing source experiences or bypassing membership.
 - Keep illustrative watch-party capacity separate from booking state and clearly marked in the UI. Why: reference counts must never become actual venue commitments or attendance records.
 - New communities remain in the scoped preview context; reset the phone's internal scroll only when the pathname changes, not when search-state tabs change; team tab navigation uses resetScroll: false. Why: new screens open at the top while profile tabs preserve the fan's place.

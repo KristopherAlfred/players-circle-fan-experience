@@ -18,7 +18,7 @@ export function FanCircleLanding({ tagline = '' }: { tagline?: string }) {
       <h1><img src={logo.url} alt="FanCircle" /></h1>
       <p className="fc-landing-byline">BY PLAYERSTV</p>
       <p className="fc-landing-tag">{tagline}</p>
-      <Button asChild className="fc-landing-enter"><Link to="/home" onClick={() => { resetVideoIntroForEntry(); primeIntroVideo(introVideoAsset.url); }}>Enter FanCircle<ChevronRight size={20} /></Link></Button>
+      <Button asChild className="fc-landing-enter"><Link to="/feed" onClick={() => { resetVideoIntroForEntry(); primeIntroVideo(introVideoAsset.url); }}>Enter FanCircle<ChevronRight size={20} /></Link></Button>
       <small>Free fan community · design preview</small>
       <div className="fc-landing-perks">{([{Icon: Users, title: "Your People", text: "Fans like you", to: "/circles"}, {Icon: MessageCircle, title: "Conversation", text: "Talk the game", to: "/feed"}, {Icon: Compass, title: "Experiences", text: "Events & more", to: "/discover"}] as const).map(({Icon,title,text,to}) => <Button asChild variant="outline" key={title}><Link to={to}><Icon /><strong>{title}</strong><span>{text}</span></Link></Button>)}</div>
       <section className="fc-landing-rail"><EventMarquee label="Fan events" direction="left" events={DISCOVERY_EVENTS.filter(event => event.kind === "community")} /></section><section className="fc-landing-rail"><EventMarquee label="Sponsored events" direction="right" events={DISCOVERY_EVENTS.filter(event => event.kind === "premium")} /></section><div className="fc-landing-community"><Link to="/circles" className="fc-landing-community-cta"><Users size={20} /><span><strong>Find your people.</strong><small>Your team. Your city. Your circle.</small></span><ArrowRight size={18} /></Link></div>

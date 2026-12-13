@@ -1,11 +1,9 @@
 import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { seededRandom, shuffled } from "@/lib/fancircle/shuffle";
 import { Link } from "@tanstack/react-router";
-import { BadgeCheck, MapPin, Play, Utensils, ArrowUpRight, CalendarDays, Crown, SlidersHorizontal, Swords } from "lucide-react";
+import { MapPin, Play, Utensils, ArrowUpRight, CalendarDays, Crown, SlidersHorizontal, Swords } from "lucide-react";
 import { SAMPLE_FAN_POSTS, SAMPLE_RESTAURANTS } from "@/lib/fancircle/watchParties";
-import { postsForTeamIds, teamPosts, type SocialPostPreview } from "@/lib/fancircle/teamMedia";
-import { homeCircleEvents, useHomeCircle } from "@/lib/fancircle/homeCircle";
-import { gameForTeam } from "@/lib/fancircle/scores";
+import { postsForTeamIds, type SocialPostPreview } from "@/lib/fancircle/teamMedia";
 import { DISCOVERY_EVENTS, type DiscoveryEvent, SPONSOR_LEAD } from "@/lib/fancircle/eventDiscovery";
 import { NO_INTERESTS, SPORT_OPTIONS, backSide, countdownLabel, eventFits, eventStart, feedClipSports, cardEvery, circleTeamIds, feedLeagues, likesSport, mixFeed, openInterests, pickRivalry, rivalrySides, subscribeRivalry, takeTurns, useFanInterests } from "@/lib/fancircle/fanInterests";
 import { dayKey } from "@/lib/fancircle/highlightFeed";
@@ -14,7 +12,7 @@ import { useFanCirclePreview } from "./PreviewContext";
 import { FeedVideo } from "./FeedVideo";
 import { PostActions } from "./PostEngagement";
 import { teamById } from "@/lib/fancircle/teamCatalog";
-import { HighlightPostCard, useFeedHighlights, useTeamClips, type HighlightPost } from "./TeamHighlightPosts";
+import { HighlightPostCard, useFeedHighlights, type HighlightPost } from "./TeamHighlightPosts";
 import { useScores } from "./TeamLiveGame";
 import { ReferenceEventCard } from "./ReferenceEventCard";
 
@@ -36,16 +34,12 @@ export function HomeSocialFeed() {
 
   // Teams in the fan's circles (followed or joined) lead the feed; the two sample teams only when their sport is one the fan picked.
   const circleTeams = circleTeamIds(p.followedTeams, p.joined);
-  // A verified fan (one-circle preview) sees their own circle only: its team's clips, posts and events.
-  const home = useHomeCircle(); const homeTeam = home ? teamById(home) : undefined;
-  const teamClips = useTeamClips(homeTeam?.id ?? null);
-  const feedTeams = homeTeam ? [homeTeam.id] : [...new Set([...circleTeams, ...SAMPLE_TEAMS.filter(id => likesSport(interests, teamById(id)?.league))])];
-  const highlights = useFeedHighlights(feedTeams, homeTeam ? [] : myLeagues, homeTeam ? [] : otherLeagues, homeTeam ? [] : feedClipSports(interests), saved !== null || !!homeTeam);
+  const feedTeams = [...new Set([...circleTeams, ...SAMPLE_TEAMS.filter(id => likesSport(interests, teamById(id)?.league))])];
+  const highlights = useFeedHighlights(feedTeams, myLeagues, otherLeagues, feedClipSports(interests), saved !== null);
   const games = useScores();
-  const upcoming = useMemo(() => (homeTeam ? homeCircleEvents(homeTeam.id) : DISCOVERY_EVENTS)
-    .filter(event => homeTeam || !now || countdownLabel(event.date, event.time, now) !== null)
-    .filter(event => homeTeam ? true : eventFits(interests, event))
-    .sort((a, b) => homeTeam ? 0 : (eventStart(a.date, a.time)?.getTime() ?? Infinity) - (eventStart(b.date, b.time)?.getTime() ?? Infinity)), [interests, now, homeTeam]);
+  const upcoming = useMemo(() => DISCOVERY_EVENTS
+    .filter(event => eventFits(interests, event) && (!now || countdownLabel(event.date, event.time, now) !== null))
+    .sort((a, b) => (eventStart(a.date, a.time)?.getTime() ?? Infinity) - (eventStart(b.date, b.time)?.getTime() ?? Infinity)), [interests, now]);
 
   // A video feed: the fan's circle teams first, then the most talked-about highlights, with fan videos and a few new finds between them.
   const items = useMemo(() => {
@@ -56,17 +50,6 @@ export function HomeSocialFeed() {
     const videos = [...SAMPLE_FAN_POSTS, ...postsForTeamIds([...new Set([...feedTeams, ...SAMPLE_TEAMS])])].filter((post, i, all) => post.media.kind === "video" && all.findIndex(x => x.id === post.id) === i);
     const asPost = (post: SocialPostPreview): FeedItem => ({ key: post.id, node: <SocialPost post={post} /> });
     const asHighlight = (h: HighlightPost): FeedItem => ({ key: h.key, node: <HighlightPostCard post={h} /> });
-    const asEvent = (event: DiscoveryEvent, sponsored: boolean): FeedItem => ({ key: `event-${event.id}`, node: <EventPost event={event} sponsored={sponsored} /> });
-    if (homeTeam) {
-      const seen = new Set<string>();
-      const clips = mixUp([...(highlights?.mine ?? []), ...teamClips].filter(h => h.teamId === homeTeam.id && !seen.has(h.highlight.id) && Boolean(seen.add(h.highlight.id)))).map(asHighlight);
-      const fanPosts: SocialPostPreview[] = SAMPLE_FAN_POSTS;
-      const posts = mixUp([...fanPosts.filter(post => post.teamId === homeTeam.id), ...teamPosts(homeTeam)].filter((post, i, all) => all.findIndex(x => x.id === post.id) === i)).map(asPost);
-      const feed = cardEvery(takeTurns(clips, posts), upcoming.map(event => asEvent(event, FEED_SPONSORED.includes(event.id))));
-      const game = games ? gameForTeam(games, homeTeam.name) : undefined;
-      if (game) feed.unshift({ key: `rivalry-${game.id}`, node: <RivalryPost game={game} /> });
-      return feed;
-    }
     const own = highlights?.mine ?? [];
     const first = [...own.filter(h => inCircle(h.teamId)).map(asHighlight), ...videos.filter(post => inCircle(post.teamId)).map(asPost)];
     // Debates, athlete videos, fan reactions, behind-the-scenes clips and watch-party recaps: one after every two highlights.
@@ -77,24 +60,23 @@ export function HomeSocialFeed() {
       ...mixUp(videos.filter(post => !fits(post))).map(post => ({ key: post.id, node: <Fresh><SocialPost post={post} /></Fresh> })),
     ];
     // After every six videos, one event: sponsored and recommended take turns.
+    const asEvent = (event: DiscoveryEvent, sponsored: boolean): FeedItem => ({ key: `event-${event.id}`, node: <EventPost event={event} sponsored={sponsored} /> });
     const sponsored = FEED_SPONSORED.flatMap(id => { const event = DISCOVERY_EVENTS.find(item => item.id === id); return event ? [asEvent(event, true)] : []; });
     const recommended = upcoming.filter(event => event.kind !== "premium").map(event => asEvent(event, false));
     const feed = cardEvery([...first, ...mixFeed(rest, extra)], takeTurns(sponsored, recommended));
     const rivalry = games && now ? pickRivalry(games, myLeagues, dayKey(now)) : undefined;
     if (rivalry) feed.unshift({ key: `rivalry-${rivalry.id}`, node: <RivalryPost game={rivalry} /> });
     return feed;
-  }, [seed, now, interests, highlights, games, upcoming, myLeagues, feedTeams.join("|"), circleTeams.join("|"), homeTeam, teamClips]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [seed, now, interests, highlights, games, upcoming, myLeagues, feedTeams.join("|"), circleTeams.join("|")]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const picked = SPORT_OPTIONS.filter(s => interests.sports.includes(s.id));
   return <section className="fc-home-social" aria-label="Fan feed">
-    {!homeTeam && <><div className="fc-rail-heading"><h2>Recommended Restaurants</h2><Link to="/watch-parties/new">Host <ArrowUpRight size={12} /></Link></div>
-    <div className="fc-restaurant-rail">{SAMPLE_RESTAURANTS.map(r => <Link key={r.name} to="/watch-parties/new" className="fc-restaurant-card"><img src={r.image} alt={r.name} loading="lazy" /><div><strong>{r.name}</strong><small><Utensils size={11} />{r.detail}</small></div></Link>)}</div></>}
-    {!!upcoming.length && <><div className="fc-rail-heading"><h2>{homeTeam ? `${homeTeam.name} events` : "Events for you"}</h2><Link to="/discover">See all <ArrowUpRight size={12} /></Link></div>
-    <div className="fc-reference-grid" aria-label={homeTeam ? "Your circle's events" : "Events for you"}>{upcoming.map(event => <ReferenceEventCard key={event.id} event={event} />)}</div></>}
-    <div className="fc-rail-heading"><h2>{homeTeam ? `${homeTeam.name} feed` : "For You"}</h2>{!homeTeam && <button type="button" className="fc-feed-personalize" onClick={openInterests}><SlidersHorizontal size={12} />{picked.length ? "Edit interests" : "Personalize"}</button>}</div>
-    {homeTeam && <p className="fc-verified-chip"><BadgeCheck size={13} />Verified fan · only {homeTeam.name} posts, videos and events</p>}
-    {homeTeam && !items.length && <p className="fc-muted">Loading the latest {homeTeam.name} videos…</p>}
-    {!homeTeam && !!picked.length && <div className="fc-feed-picks" aria-label="Your sports">{picked.map(s => <span key={s.id}>{s.icon} {s.label}</span>)}<span className="fc-feed-picks-more">+ new finds</span></div>}
+    <div className="fc-rail-heading"><h2>Recommended Restaurants</h2><Link to="/watch-parties/new">Host <ArrowUpRight size={12} /></Link></div>
+    <div className="fc-restaurant-rail">{SAMPLE_RESTAURANTS.map(r => <Link key={r.name} to="/watch-parties/new" className="fc-restaurant-card"><img src={r.image} alt={r.name} loading="lazy" /><div><strong>{r.name}</strong><small><Utensils size={11} />{r.detail}</small></div></Link>)}</div>
+    {!!upcoming.length && <><div className="fc-rail-heading"><h2>Events for you</h2><Link to="/discover">See all <ArrowUpRight size={12} /></Link></div>
+    <div className="fc-reference-grid" aria-label="Events for you">{upcoming.map(event => <ReferenceEventCard key={event.id} event={event} />)}</div></>}
+    <div className="fc-rail-heading"><h2>For You</h2><button type="button" className="fc-feed-personalize" onClick={openInterests}><SlidersHorizontal size={12} />{picked.length ? "Edit interests" : "Personalize"}</button></div>
+    {!!picked.length && <div className="fc-feed-picks" aria-label="Your sports">{picked.map(s => <span key={s.id}>{s.icon} {s.label}</span>)}<span className="fc-feed-picks-more">+ new finds</span></div>}
     {items.map(item => <div className="fc-feed-item" key={item.key}>{item.node}</div>)}
     <p className="fc-demo-note">Sample posts, venues, event dates, reaction counts and comments · scores and highlights are real · not real accounts or bookings</p>
   </section>;

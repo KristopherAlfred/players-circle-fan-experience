@@ -3,7 +3,6 @@ import { ArrowUpRight, CalendarDays, Check, Crown, Flame, LockKeyhole, Medal, Sp
 import { Button } from "@/components/ui/button";
 import { DISCOVERY_EVENTS } from "@/lib/fancircle/eventDiscovery";
 import { REWARD_MILESTONES, rewardProgress } from "@/lib/fancircle/rewards";
-import { onlyHomeCircle, useHomeCircle } from "@/lib/fancircle/homeCircle";
 import { DiscoveryEventDestination } from "./ReferenceEventCard";
 
 const SAMPLE_MEMORIES = [
@@ -18,11 +17,8 @@ const REWARD_ICONS = { "first-check-in": Sparkles, "finding-your-crew": Users, "
 export function ProfileEventCollection() {
   const [filter, setFilter] = useState("All");
   const [detailsOpen, setDetailsOpen] = useState(false);
-  // A verified fan's collection holds their own circle's events only.
-  const home = useHomeCircle();
-  const mine = onlyHomeCircle(home, SAMPLE_MEMORIES.map(memory => ({ ...memory, id: memory.eventId })));
-  const progress = rewardProgress(mine.length);
-  const memories = mine.flatMap(memory => {
+  const progress = rewardProgress(SAMPLE_MEMORIES.length);
+  const memories = SAMPLE_MEMORIES.flatMap(memory => {
     const event = DISCOVERY_EVENTS.find(item => item.id === memory.eventId);
     return event && (filter === "All" || (filter === "Watch Parties" && event.isWatchParty) || (filter === "Players Circle" && event.kind === "premium")) ? [{ ...memory, event }] : [];
   });

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { BadgeCheck, Lock, Check, Heart, ImagePlus, MessageCircle, Send, Share2, Users, X } from "lucide-react";
+import { Check, Heart, ImagePlus, MessageCircle, Send, Share2, Users, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PREVIEW_FAN, PREVIEW_CIRCLES, PREVIEW_POSTS } from "@/lib/fancircle/previewFixtures";
 import { useFanCirclePreview } from "./PreviewContext";
@@ -13,11 +13,7 @@ export function ShareButton({ title, path, label }: { title: string; path: strin
 }
 export function InviteControls({ title, path }: { title: string; path: string }) { const { setNotice } = useFanCirclePreview(); return <div className="fc-actions"><ShareButton title={title} path={path} label="Invite friends" /><Button variant="outline" onClick={async () => { try { await navigator.clipboard.writeText(new URL(path, window.location.origin).href); setNotice("Invitation link copied. Preview only."); } catch { setNotice("Copy unavailable in this browser."); } }}><Share2 />Copy invitation link</Button></div>; }
 export function FollowButton({ id }: { id: string }) { const p = useFanCirclePreview(); const following = p.followed.includes(id); return <Button variant={following ? "outline" : "default"} onClick={() => p.toggleFollow(id)}>{following && <Check />}{following ? "Following" : "Follow"}</Button>; }
-export function JoinButton({ id, short = false }: { id: string; short?: boolean }) { const p = useFanCirclePreview(); const joined = p.joined.includes(id); const access = p.circleAccess(id);
-  if (access === "locked") return <Button variant="outline" className="fc-locked-button" aria-label="Locked: verified fans of this circle only" onClick={() => p.toggleJoin(id)}><Lock />Locked</Button>;
-  if (access === "home") return <Button variant="outline" className="fc-verified-button" aria-label="Your verified circle" onClick={() => p.toggleJoin(id)}><BadgeCheck />Verified</Button>;
-  if (access === "verify") return <Button aria-label={short ? "Join community" : "Join circle"} onClick={() => p.toggleJoin(id)}>{short ? "Join" : "Join circle"}</Button>;
-  return <Button variant={joined ? "outline" : "default"} aria-label={joined ? "Joined" : short ? "Join community" : "Join circle"} aria-pressed={joined} onClick={() => { p.toggleJoin(id); p.setNotice(joined ? "Left the circle in this session preview. No account or community record was changed." : "Joined the circle in this session preview. Open it for posts, events and chat."); }}>{joined && <Check />}{joined ? "Joined" : short ? "Join" : "Join circle"}</Button>; }
+export function JoinButton({ id, short = false }: { id: string; short?: boolean }) { const p = useFanCirclePreview(); const joined = p.joined.includes(id); return <Button variant={joined ? "outline" : "default"} aria-label={joined ? "Joined" : short ? "Join community" : "Join circle"} aria-pressed={joined} onClick={() => { p.toggleJoin(id); p.setNotice(joined ? "Left the circle in this session preview. No account or community record was changed." : "Joined the circle in this session preview. Open it for posts, events and chat."); }}>{joined && <Check />}{joined ? "Joined" : short ? "Join" : "Join circle"}</Button>; }
 
 export function Composer({ circleId }: { circleId?: string }) {
   const [text, setText] = useState(""); const [photo, setPhoto] = useState<string | null>(null); const [posted, setPosted] = useState<{ text: string; image: string | null }[]>([]);
