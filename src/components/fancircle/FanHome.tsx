@@ -13,7 +13,7 @@ import { feedLeagues, useFanInterests, NO_INTERESTS } from "@/lib/fancircle/fanI
 import { carouselOffset, carouselSnap, gameWhen, liveNowGames, matchupCounts, newWheelSwipe, nextScheduled, nickname, pickNextGame, wheelSwipeStep } from "@/lib/fancircle/homeScreen";
 import { useFanCirclePreview } from "./PreviewContext";
 import { FEATURED_GAME, gameTimeET, matchupTitle } from "@/lib/fancircle/tickets";
-import { FEATURED_ART, FEATURED_HEADS, FeaturedMarks, FeaturedMatchup } from "./TicketPages";
+import { FEATURED_ART, FEATURED_HEADS, FeaturedMarks } from "./TicketPages";
 
 /** Track on a stationary host; the artwork, glass and controls move together. */
 function FeaturedGlass({ children }: { children: React.ReactNode }) {
@@ -389,7 +389,7 @@ export function FanHomeTop() {
         <div className="fc-hfeat-copy">
           <FeaturedMarks />
           <span className="fc-hnext-league">{playoffRound(featured.note) ? `College Football Playoff · ${playoffRound(featured.note)}` : featured.league}</span>
-          <h3 aria-label={matchupTitle(featured)}><FeaturedMatchup game={featured} /></h3>
+          <h3>{matchupTitle(featured)}</h3>
           <p>{gameTimeET(featured.date)}</p>{venue && <p className="fc-hnext-venue"><MapPin aria-hidden="true" />{venue}</p>}
         </div>
         <ul className="fc-hnext-stats">

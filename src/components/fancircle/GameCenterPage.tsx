@@ -4,8 +4,8 @@ import { ChevronRight, ExternalLink, MessageCircle, PlayCircle, Send, Sparkles, 
 import { Button } from "@/components/ui/button";
 import { loadGame, playoffRound, SCORE_FEEDS, type Highlight, type ScoreGame, type ScoreLeague, type ScoreSide } from "@/lib/fancircle/scores";
 import { TEAM_PROFILES } from "@/lib/fancircle/teamCatalog";
+import { useFanCirclePreview } from "./PreviewContext";
 import { WinProbability } from "./TeamLiveGame";
-import { JoinButton } from "./SocialControls";
 
 type ChatMsg = { id: number; side: "away" | "home"; text: string };
 
@@ -19,6 +19,7 @@ export function GameCenterPage({ league, eventId }: { league: string; eventId: s
   const [data, setData] = useState<{ game: ScoreGame | null; highlights: Highlight[]; link: string; homeWin?: number | null } | null>(null);
   const [failed, setFailed] = useState(false);
   const [playingVideo, setPlayingVideo] = useState<Highlight | null>(null);
+  const preview = useFanCirclePreview();
 
   useEffect(() => {
     if (!valid) return;
@@ -59,9 +60,9 @@ export function GameCenterPage({ league, eventId }: { league: string; eventId: s
     <a className="fc-game-espn" href={data.link} target="_blank" rel="noopener noreferrer">Full game coverage <ExternalLink size={12} /></a>
 
     <div className="fc-rail-heading"><h2><Users size={16} /> Join a team circle</h2></div>
-    <div className="fc-game-circles">{sides.map(k => { const c = circles[k]; return <div key={k} className="fc-game-circle">
+    <div className="fc-game-circles">{sides.map(k => { const c = circles[k]; const joined = c ? preview.joined.includes(c.circleId) : false; return <div key={k} className="fc-game-circle">
       {game[k].logo && <img src={game[k].logo} alt="" />}<strong>{c ? `${c.team.name} Fan Circle` : `${game[k].name} fans`}</strong>
-      {c ? <><JoinButton id={c.circleId} /><Link to="/circles/$id" params={{ id: c.circleId }} className="fc-game-circle-link">Open</Link></> : <small className="fc-muted">Circle coming soon</small>}
+      {c ? <><Button size="sm" className={joined ? "fc-joined" : ""} onClick={() => preview.toggleJoin(c.circleId)}>{joined ? "Joined" : "Join circle"}</Button><Link to="/circles/$id" params={{ id: c.circleId }} className="fc-game-circle-link">Open</Link></> : <small className="fc-muted">Circle coming soon</small>}
     </div>; })}</div>
 
     <CircleBattle game={game} />

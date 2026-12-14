@@ -6202,11 +6202,6 @@ a.fc-hlive-card:focus-visible::after { opacity: 1; background-position: 0 0; }
 .fc-featured-marks { display: flex; align-items: center; justify-content: center; gap: 24px; margin: 0 auto 9px; }
 .fc-featured-marks .fc-tix-cfp { margin: 0; flex: none; }
 .fc-featured-team-mark { display: block; width: 44px; height: 44px; object-fit: contain; filter: drop-shadow(0 4px 9px oklch(0 0 0 / .65)); }
-.fc-featured-matchup { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 5px 0 7px; }
-.fc-featured-team { display: inline-flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; }
-.fc-featured-matchup .fc-featured-team-mark { width: 28px; height: 28px; flex: none; }
-.fc-app :is(.fc-hfeat-copy h3, .fc-tix-hero.is-featured h1) .fc-featured-team { font: 600 16px/1.2 var(--font-fc-head); letter-spacing: -.025em; color: var(--fch-white); text-shadow: 0 1px 8px var(--fch-night); }
-.fc-featured-vs { font: 500 10px/1 var(--font-fc-body); letter-spacing: .08em; color: var(--fch-soft); }
 .fc-hfeat-host { margin: 76px 13px 0; perspective: 1100px; --feat-shine-x: 50%; --feat-shine-y: 30%; }
 .fc-hfeat-host > .fc-hnext.fc-hfeat { margin: 0; background: linear-gradient(115deg, oklch(1 0 0 / .075), transparent 38%, oklch(1 0 0 / .025) 70%), linear-gradient(100deg, oklch(.3 .13 150 / .35), oklch(.12 .015 268 / .9) 32%, oklch(.12 .015 268 / .9) 66%, oklch(.36 .17 24 / .46)), var(--fch-night); }
 .fc-hfeat-sheen { position: absolute; inset: 0; z-index: 0; border-radius: inherit; pointer-events: none; opacity: 0; background: radial-gradient(ellipse at var(--feat-shine-x) var(--feat-shine-y), oklch(1 0 0 / .15), transparent 58%), linear-gradient(115deg, transparent 24%, oklch(1 0 0 / .055) 41%, transparent 62%); box-shadow: inset 2px 0 1px oklch(1 0 0 / .25), inset -2px 0 1px oklch(1 0 0 / .2), inset 0 -2px 1px oklch(1 0 0 / .2); transition: opacity .3s ease; }
@@ -6401,42 +6396,3 @@ fc-sheen.is-leaving { opacity: 0; }
 @keyframes fc-rise-soft { from { opacity: 0; translate: 0 8px; } }
 .fc-app .fc-communities-reference :is(.fc-reference-filters, .fc-league-tabs) { scrollbar-width: none; overscroll-behavior-x: contain; }
 @media (prefers-reduced-motion: reduce) { .fc-app .fc-communities-reference :is(.fc-group-row, .fc-team-row) { animation: none; } }
-
-/* Circle joining: the actual profile stays visible under a client-only R3F liquid-glass surface.
-   The dome is only the accessible gesture target; all glass, stretching, particles and collisions render in CircleJoinScene. */
-:root {
-  --fc-join-text: oklch(.97 0 0);
-  --fc-join-muted: oklch(.82 .012 27);
-  --fc-join-edge: oklch(1 0 0 / .24);
-  --fc-join-red-light: oklch(.58 .24 27 / .42);
-  --fc-join-blue-light: oklch(.58 .2 255 / .32);
-  --fc-join-serif: "Instrument Serif", "Cormorant Garamond", Georgia, serif;
-}
-.fc-app .fc-join-experience { --p: 0; --fc-join-d: min(96cqw, 380px); position: absolute; inset: 0; z-index: 3; container-type: size; overflow: hidden; outline: none; border-radius: inherit; color: var(--fc-join-text); pointer-events: none; user-select: none; transition: opacity .5s ease; }
-.fc-app .fc-join-experience.is-active { z-index: 240; pointer-events: auto; }
-.fc-app .fc-join-experience.is-leaving { opacity: 0; }
-.fc-app:has(.fc-join-experience:not(.is-active)) .fc-bottom-nav { z-index: 4; }
-.fc-join-experience::before { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(58% 27% at 0% 100%, var(--fc-join-red-light), transparent 72%), radial-gradient(58% 27% at 100% 100%, var(--fc-join-blue-light), transparent 72%); opacity: .72; }
-.fc-join-experience::after { content: ""; position: absolute; inset: 62cqh 0 0; z-index: 0; pointer-events: none; background: linear-gradient(180deg, transparent, oklch(.06 .008 27 / .42)); opacity: calc(1 - var(--p)); }
-.fc-join-scene { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
-.fc-join-scene > div, .fc-join-scene canvas { width: 100% !important; height: 100% !important; pointer-events: none !important; }
-
-.fc-join-details-copy { position: absolute; left: 26px; right: 26px; top: 43cqh; z-index: 4; padding: 18px 10px; border: 1px solid var(--fc-join-edge); border-radius: 24px; background: oklch(.07 .008 27 / .68); box-shadow: inset 0 1px 0 oklch(1 0 0 / .12), 0 18px 50px -30px oklch(0 0 0 / .9); backdrop-filter: blur(18px) saturate(135%); text-align: center; pointer-events: none; text-shadow: 0 2px 22px oklch(0 0 0 / .82); }
-.fc-join-details-copy h2 { margin: 0; color: var(--fc-join-text); font-family: var(--fc-join-serif); font-size: 42px; font-weight: 400; letter-spacing: -.025em; line-height: 1.08; }
-.fc-join-details-copy h3 { margin: 12px 0 0; color: var(--fc-join-muted); font-size: 12px; font-weight: 600; letter-spacing: .04em; line-height: 1.35; }
-.fc-join-experience.is-burst .fc-join-details-copy { animation: fc-join-title .7s .68s ease both; }
-@keyframes fc-join-title { from { opacity: 0; transform: translateY(12px) scale(.98); } to { opacity: 1; transform: none; } }
-
-/* Transparent hit area over the shader-rendered bubble. It never paints a second CSS dome. */
-.fc-join-dome { position: absolute; z-index: 3; left: 50%; top: calc(93cqh - var(--fc-join-d) / 2); display: flex; justify-content: center; width: var(--fc-join-d); height: var(--fc-join-d); margin-left: calc(var(--fc-join-d) / -2); border-radius: 50%; pointer-events: auto; touch-action: none; cursor: grab; }
-.fc-join-experience.is-active .fc-join-dome { cursor: grabbing; }
-.fc-join-experience.is-burst .fc-join-dome { pointer-events: none; }
-.fc-app .fc-join-dome > button.fc-join-swipe { align-self: flex-start; display: flex; flex-direction: column; align-items: center; gap: 7px; margin-top: 28cqw; min-height: 54px; padding: 0 18px; border: 0; border-radius: 999px; background: none; background-image: none; box-shadow: none; backdrop-filter: none; color: oklch(.97 0 0 / .76); font-size: 9px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; white-space: nowrap; opacity: calc(1 - var(--p) * 5); }
-.fc-join-swipe > svg { width: 19px; height: 19px; stroke-width: 1.4; animation: fc-join-hint 2.2s ease-in-out infinite; }
-.fc-app .fc-join-experience button:hover { transform: none; filter: brightness(1.08); }
-.fc-app .fc-join-dome > button.fc-join-swipe:hover { box-shadow: none; border: 0; color: var(--fc-join-text); }
-.fc-app .fc-join-experience button:focus-visible { outline: 2px solid oklch(1 0 0 / .65); outline-offset: 5px; }
-@keyframes fc-join-hint { 0%,100% { transform: translateY(2px); } 50% { transform: translateY(-4px); } }
-@media (prefers-reduced-motion: reduce) {
-  .fc-join-experience.is-burst .fc-join-details-copy, .fc-join-swipe > svg { animation: none; }
-}

@@ -56,15 +56,7 @@ export const FEATURED_HEADS = matchupHeads.url;
 /** The official College Football Playoff mark (owner upload), shown on playoff games only. */
 export const PLAYOFF_LOGO = playoffLogo.url;
 export function FeaturedMarks() {
-  return <div className="fc-featured-marks"><img className="fc-tix-cfp" src={PLAYOFF_LOGO} width={46} height={46} alt="College Football Playoff" /></div>;
-}
-/** Keep each official team mark beside its own score-feed label on both featured cards. */
-export function FeaturedMatchup({ game }: { game: ScoreGame }) {
-  return <span className="fc-featured-matchup">
-    <span className="fc-featured-team"><img className="fc-featured-team-mark" src={miamiMark.url} width={30} height={30} alt="Miami Hurricanes logo" /><span>{sideLabel(game.home, game.league)}</span></span>
-    <span className="fc-featured-vs">vs</span>
-    <span className="fc-featured-team"><img className="fc-featured-team-mark" src={texasTechMark.url} width={30} height={30} alt="Texas Tech Red Raiders logo" /><span>{sideLabel(game.away, game.league)}</span></span>
-  </span>;
+  return <div className="fc-featured-marks"><img className="fc-featured-team-mark" src={miamiMark.url} width={48} height={48} alt="Miami Hurricanes logo" /><img className="fc-tix-cfp" src={PLAYOFF_LOGO} width={46} height={46} alt="College Football Playoff" /><img className="fc-featured-team-mark" src={texasTechMark.url} width={48} height={48} alt="Texas Tech Red Raiders logo" /></div>;
 }
 export const isFeatured = (league: string, eventId: string) => league === FEATURED_GAME.league && eventId === FEATURED_GAME.eventId;
 type StepProps = { league: string; id: string; search: TicketSearch; onChange: (next: TicketSearch) => void };
@@ -101,7 +93,7 @@ function Hero({ game, venue, children }: { game: ScoreGame; venue?: GameVenue | 
     <div className="fc-tix-hero-copy">
       {featured ? <FeaturedMarks /> : round && <img className="fc-tix-cfp" src={PLAYOFF_LOGO} alt="College Football Playoff" />}
       <span className="fc-tix-badge">{round ? `College Football Playoff · ${round}` : game.league}</span>
-      <h1 aria-label={matchupTitle(game)}>{featured ? <FeaturedMatchup game={game} /> : matchupTitle(game)}</h1>
+      <h1>{matchupTitle(game)}</h1>
       <p>{gameTimeET(game.date)}</p>
       {venue?.name && <p className="fc-tix-venue"><MapPin aria-hidden="true" />{venue.name}{venue.city ? ` · ${venue.city}` : ""}</p>}
     </div>
