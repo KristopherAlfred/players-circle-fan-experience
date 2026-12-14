@@ -136,3 +136,6 @@ Current FanCircle presentation update:
 Official logo intro (updated to supplied six-stage storyboards):
 - [x] Reusable frontend intro for both official logos: C-only fast orbit, late pointed extension, exact final artwork
 - [x] Skip, replay and reduced-motion behavior; desktop/mobile preview checks
+
+- [x] Game Tickets: featured Miami vs Texas Tech card on Home, Game Tickets page, seat map, view from seat, checkout, simulated confirmation, Go With My Circle; playoff logo added
+- [ ] Game Tickets: tracked SeatGeek links (waits on the SeatGeek partner ID); real seat inventory, native payment and FEVO group checkout (wait on provider accounts)

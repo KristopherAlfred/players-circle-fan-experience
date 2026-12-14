@@ -2,7 +2,7 @@
 export const SCORE_FEEDS = { NFL: "football/nfl", NBA: "basketball/nba", NHL: "hockey/nhl", WNBA: "basketball/wnba", MLB: "baseball/mlb", CFB: "football/college-football", CBB: "basketball/mens-college-basketball", MLS: "soccer/usa.1" } as const;
 export type ScoreLeague = keyof typeof SCORE_FEEDS;
 /** `rank` is the team's national ranking or playoff seed as the scores feed reports it; absent when unranked. */
-export type ScoreSide = { abbr: string; name: string; score: string; logo?: string; color?: string; rank?: number };
+export type ScoreSide = { abbr: string; name: string; score: string; logo?: string; color?: string; rank?: number; short?: string };
 export type ScoreGame = { id: string; eventId: string; league: ScoreLeague; state: string; detail: string; away: ScoreSide; home: ScoreSide; date?: string; note?: string };
 const ORDER: Record<string, number> = { in: 0, post: 1, pre: 2 };
 
@@ -20,7 +20,7 @@ export function playoffRound(note?: string): string | null {
   if (/championship/i.test(note)) return "National Championship";
   return "Playoff";
 }
-function side(c: any): ScoreSide { const rank = feedRank(c?.curatedRank?.current ?? c?.rank); return { ...(rank ? { rank } : {}), abbr: c?.team?.abbreviation ?? "—", name: c?.team?.displayName ?? "", score: c?.score ?? "", logo: c?.team?.logo, color: c?.team?.color }; }
+function side(c: any): ScoreSide { const rank = feedRank(c?.curatedRank?.current ?? c?.rank); return { ...(rank ? { rank } : {}), ...(c?.team?.location ? { short: String(c.team.location) } : {}), abbr: c?.team?.abbreviation ?? "—", name: c?.team?.displayName ?? "", score: c?.score ?? "", logo: c?.team?.logo, color: c?.team?.color }; }
 function toGame(league: ScoreLeague, e: any): ScoreGame {
   const c = e.competitions?.[0]?.competitors ?? [];
   return { id: `${league}-${e.id}`, eventId: String(e.id), league, state: e.status?.type?.state ?? "pre", detail: e.status?.type?.shortDetail ?? "", date: e.date ?? e.competitions?.[0]?.date, note: e.competitions?.[0]?.notes?.[0]?.headline ?? e.gameNote, home: side(c.find((x: any) => x.homeAway === "home")), away: side(c.find((x: any) => x.homeAway === "away")) };

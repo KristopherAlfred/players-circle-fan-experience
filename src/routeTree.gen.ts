@@ -32,11 +32,18 @@ import { Route as PlayerCircleExperienceRouteImport } from './routes/player-circ
 import { Route as ProfilesHandleRouteImport } from './routes/profiles.$handle'
 import { Route as TeamsIndexRouteImport } from './routes/teams.index'
 import { Route as TeamsIdRouteImport } from './routes/teams.$id'
+import { Route as TicketsIndexRouteImport } from './routes/tickets.index'
 import { Route as WatchPartiesIdRouteImport } from './routes/watch-parties.$id'
 import { Route as WatchPartiesNewRouteImport } from './routes/watch-parties.new'
 import { Route as GamesLeagueIdRouteImport } from './routes/games.$league.$id'
 import { Route as PlayerCircleAthletesIdRouteImport } from './routes/player-circle_.athletes.$id'
 import { Route as GamesLeagueIdEventsRouteImport } from './routes/games.$league.$id_.events'
+import { Route as TicketsLeagueIdIndexRouteImport } from './routes/tickets.$league.$id.index'
+import { Route as TicketsLeagueIdCheckoutRouteImport } from './routes/tickets.$league.$id.checkout'
+import { Route as TicketsLeagueIdCircleRouteImport } from './routes/tickets.$league.$id.circle'
+import { Route as TicketsLeagueIdConfirmationRouteImport } from './routes/tickets.$league.$id.confirmation'
+import { Route as TicketsLeagueIdSeatsRouteImport } from './routes/tickets.$league.$id.seats'
+import { Route as TicketsLeagueIdViewRouteImport } from './routes/tickets.$league.$id.view'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -153,6 +160,11 @@ const TeamsIdRoute = TeamsIdRouteImport.update({
   path: '/$id',
   getParentRoute: () => TeamsRoute,
 } as any)
+const TicketsIndexRoute = TicketsIndexRouteImport.update({
+  id: '/tickets/',
+  path: '/tickets/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const WatchPartiesIdRoute = WatchPartiesIdRouteImport.update({
   id: '/watch-parties/$id',
   path: '/watch-parties/$id',
@@ -176,6 +188,37 @@ const PlayerCircleAthletesIdRoute = PlayerCircleAthletesIdRouteImport.update({
 const GamesLeagueIdEventsRoute = GamesLeagueIdEventsRouteImport.update({
   id: '/games/$league/$id_/events',
   path: '/games/$league/$id/events',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TicketsLeagueIdIndexRoute = TicketsLeagueIdIndexRouteImport.update({
+  id: '/tickets/$league/$id/',
+  path: '/tickets/$league/$id/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TicketsLeagueIdCheckoutRoute = TicketsLeagueIdCheckoutRouteImport.update({
+  id: '/tickets/$league/$id/checkout',
+  path: '/tickets/$league/$id/checkout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TicketsLeagueIdCircleRoute = TicketsLeagueIdCircleRouteImport.update({
+  id: '/tickets/$league/$id/circle',
+  path: '/tickets/$league/$id/circle',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TicketsLeagueIdConfirmationRoute =
+  TicketsLeagueIdConfirmationRouteImport.update({
+    id: '/tickets/$league/$id/confirmation',
+    path: '/tickets/$league/$id/confirmation',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const TicketsLeagueIdSeatsRoute = TicketsLeagueIdSeatsRouteImport.update({
+  id: '/tickets/$league/$id/seats',
+  path: '/tickets/$league/$id/seats',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TicketsLeagueIdViewRoute = TicketsLeagueIdViewRouteImport.update({
+  id: '/tickets/$league/$id/view',
+  path: '/tickets/$league/$id/view',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -205,9 +248,16 @@ export interface FileRoutesByFullPath {
   '/watch-parties/new': typeof WatchPartiesNewRoute
   '/circles/': typeof CirclesIndexRoute
   '/teams/': typeof TeamsIndexRoute
+  '/tickets/': typeof TicketsIndexRoute
   '/games/$league/$id': typeof GamesLeagueIdRoute
   '/player-circle/athletes/$id': typeof PlayerCircleAthletesIdRoute
   '/games/$league/$id/events': typeof GamesLeagueIdEventsRoute
+  '/tickets/$league/$id/checkout': typeof TicketsLeagueIdCheckoutRoute
+  '/tickets/$league/$id/circle': typeof TicketsLeagueIdCircleRoute
+  '/tickets/$league/$id/confirmation': typeof TicketsLeagueIdConfirmationRoute
+  '/tickets/$league/$id/seats': typeof TicketsLeagueIdSeatsRoute
+  '/tickets/$league/$id/view': typeof TicketsLeagueIdViewRoute
+  '/tickets/$league/$id/': typeof TicketsLeagueIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -233,9 +283,16 @@ export interface FileRoutesByTo {
   '/watch-parties/new': typeof WatchPartiesNewRoute
   '/circles': typeof CirclesIndexRoute
   '/teams': typeof TeamsIndexRoute
+  '/tickets': typeof TicketsIndexRoute
   '/games/$league/$id': typeof GamesLeagueIdRoute
   '/player-circle/athletes/$id': typeof PlayerCircleAthletesIdRoute
   '/games/$league/$id/events': typeof GamesLeagueIdEventsRoute
+  '/tickets/$league/$id/checkout': typeof TicketsLeagueIdCheckoutRoute
+  '/tickets/$league/$id/circle': typeof TicketsLeagueIdCircleRoute
+  '/tickets/$league/$id/confirmation': typeof TicketsLeagueIdConfirmationRoute
+  '/tickets/$league/$id/seats': typeof TicketsLeagueIdSeatsRoute
+  '/tickets/$league/$id/view': typeof TicketsLeagueIdViewRoute
+  '/tickets/$league/$id': typeof TicketsLeagueIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -264,9 +321,16 @@ export interface FileRoutesById {
   '/watch-parties/new': typeof WatchPartiesNewRoute
   '/circles/': typeof CirclesIndexRoute
   '/teams/': typeof TeamsIndexRoute
+  '/tickets/': typeof TicketsIndexRoute
   '/games/$league/$id': typeof GamesLeagueIdRoute
   '/player-circle_/athletes/$id': typeof PlayerCircleAthletesIdRoute
   '/games/$league/$id_/events': typeof GamesLeagueIdEventsRoute
+  '/tickets/$league/$id/checkout': typeof TicketsLeagueIdCheckoutRoute
+  '/tickets/$league/$id/circle': typeof TicketsLeagueIdCircleRoute
+  '/tickets/$league/$id/confirmation': typeof TicketsLeagueIdConfirmationRoute
+  '/tickets/$league/$id/seats': typeof TicketsLeagueIdSeatsRoute
+  '/tickets/$league/$id/view': typeof TicketsLeagueIdViewRoute
+  '/tickets/$league/$id/': typeof TicketsLeagueIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -296,9 +360,16 @@ export interface FileRouteTypes {
     | '/watch-parties/new'
     | '/circles/'
     | '/teams/'
+    | '/tickets/'
     | '/games/$league/$id'
     | '/player-circle/athletes/$id'
     | '/games/$league/$id/events'
+    | '/tickets/$league/$id/checkout'
+    | '/tickets/$league/$id/circle'
+    | '/tickets/$league/$id/confirmation'
+    | '/tickets/$league/$id/seats'
+    | '/tickets/$league/$id/view'
+    | '/tickets/$league/$id/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -324,9 +395,16 @@ export interface FileRouteTypes {
     | '/watch-parties/new'
     | '/circles'
     | '/teams'
+    | '/tickets'
     | '/games/$league/$id'
     | '/player-circle/athletes/$id'
     | '/games/$league/$id/events'
+    | '/tickets/$league/$id/checkout'
+    | '/tickets/$league/$id/circle'
+    | '/tickets/$league/$id/confirmation'
+    | '/tickets/$league/$id/seats'
+    | '/tickets/$league/$id/view'
+    | '/tickets/$league/$id'
   id:
     | '__root__'
     | '/'
@@ -354,9 +432,16 @@ export interface FileRouteTypes {
     | '/watch-parties/new'
     | '/circles/'
     | '/teams/'
+    | '/tickets/'
     | '/games/$league/$id'
     | '/player-circle_/athletes/$id'
     | '/games/$league/$id_/events'
+    | '/tickets/$league/$id/checkout'
+    | '/tickets/$league/$id/circle'
+    | '/tickets/$league/$id/confirmation'
+    | '/tickets/$league/$id/seats'
+    | '/tickets/$league/$id/view'
+    | '/tickets/$league/$id/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -381,9 +466,16 @@ export interface RootRouteChildren {
   ProfilesHandleRoute: typeof ProfilesHandleRoute
   WatchPartiesIdRoute: typeof WatchPartiesIdRoute
   WatchPartiesNewRoute: typeof WatchPartiesNewRoute
+  TicketsIndexRoute: typeof TicketsIndexRoute
   GamesLeagueIdRoute: typeof GamesLeagueIdRoute
   PlayerCircleAthletesIdRoute: typeof PlayerCircleAthletesIdRoute
   GamesLeagueIdEventsRoute: typeof GamesLeagueIdEventsRoute
+  TicketsLeagueIdCheckoutRoute: typeof TicketsLeagueIdCheckoutRoute
+  TicketsLeagueIdCircleRoute: typeof TicketsLeagueIdCircleRoute
+  TicketsLeagueIdConfirmationRoute: typeof TicketsLeagueIdConfirmationRoute
+  TicketsLeagueIdSeatsRoute: typeof TicketsLeagueIdSeatsRoute
+  TicketsLeagueIdViewRoute: typeof TicketsLeagueIdViewRoute
+  TicketsLeagueIdIndexRoute: typeof TicketsLeagueIdIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -549,6 +641,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TeamsIdRouteImport
       parentRoute: typeof TeamsRoute
     }
+    '/tickets/': {
+      id: '/tickets/'
+      path: '/tickets'
+      fullPath: '/tickets/'
+      preLoaderRoute: typeof TicketsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/watch-parties/$id': {
       id: '/watch-parties/$id'
       path: '/watch-parties/$id'
@@ -582,6 +681,48 @@ declare module '@tanstack/react-router' {
       path: '/games/$league/$id/events'
       fullPath: '/games/$league/$id/events'
       preLoaderRoute: typeof GamesLeagueIdEventsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tickets/$league/$id/': {
+      id: '/tickets/$league/$id/'
+      path: '/tickets/$league/$id'
+      fullPath: '/tickets/$league/$id/'
+      preLoaderRoute: typeof TicketsLeagueIdIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tickets/$league/$id/checkout': {
+      id: '/tickets/$league/$id/checkout'
+      path: '/tickets/$league/$id/checkout'
+      fullPath: '/tickets/$league/$id/checkout'
+      preLoaderRoute: typeof TicketsLeagueIdCheckoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tickets/$league/$id/circle': {
+      id: '/tickets/$league/$id/circle'
+      path: '/tickets/$league/$id/circle'
+      fullPath: '/tickets/$league/$id/circle'
+      preLoaderRoute: typeof TicketsLeagueIdCircleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tickets/$league/$id/confirmation': {
+      id: '/tickets/$league/$id/confirmation'
+      path: '/tickets/$league/$id/confirmation'
+      fullPath: '/tickets/$league/$id/confirmation'
+      preLoaderRoute: typeof TicketsLeagueIdConfirmationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tickets/$league/$id/seats': {
+      id: '/tickets/$league/$id/seats'
+      path: '/tickets/$league/$id/seats'
+      fullPath: '/tickets/$league/$id/seats'
+      preLoaderRoute: typeof TicketsLeagueIdSeatsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tickets/$league/$id/view': {
+      id: '/tickets/$league/$id/view'
+      path: '/tickets/$league/$id/view'
+      fullPath: '/tickets/$league/$id/view'
+      preLoaderRoute: typeof TicketsLeagueIdViewRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -634,9 +775,16 @@ const rootRouteChildren: RootRouteChildren = {
   ProfilesHandleRoute: ProfilesHandleRoute,
   WatchPartiesIdRoute: WatchPartiesIdRoute,
   WatchPartiesNewRoute: WatchPartiesNewRoute,
+  TicketsIndexRoute: TicketsIndexRoute,
   GamesLeagueIdRoute: GamesLeagueIdRoute,
   PlayerCircleAthletesIdRoute: PlayerCircleAthletesIdRoute,
   GamesLeagueIdEventsRoute: GamesLeagueIdEventsRoute,
+  TicketsLeagueIdCheckoutRoute: TicketsLeagueIdCheckoutRoute,
+  TicketsLeagueIdCircleRoute: TicketsLeagueIdCircleRoute,
+  TicketsLeagueIdConfirmationRoute: TicketsLeagueIdConfirmationRoute,
+  TicketsLeagueIdSeatsRoute: TicketsLeagueIdSeatsRoute,
+  TicketsLeagueIdViewRoute: TicketsLeagueIdViewRoute,
+  TicketsLeagueIdIndexRoute: TicketsLeagueIdIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -6,17 +6,19 @@ import ticketPhoto from "@/assets/fancircle/home/chiefs-quarterback-portrait.jpg
 import watchPhoto from "@/assets/fancircle/home/cowboys-fans-cheering.jpg.asset.json";
 import barPhoto from "@/assets/fancircle/home/sports-bar-screens.jpg.asset.json";
 import circlePhoto from "@/assets/fancircle/home/longhorns-student-fans.jpg.asset.json";
-import { loadGame, loadScores, type ScoreGame, type ScoreLeague } from "@/lib/fancircle/scores";
+import { loadGame, loadScores, playoffRound, type ScoreGame, type ScoreLeague } from "@/lib/fancircle/scores";
 import { loadTeamSchedule, scheduleLeague } from "@/lib/fancircle/teamSchedule";
 import { teamById } from "@/lib/fancircle/teamCatalog";
 import { feedLeagues, useFanInterests, NO_INTERESTS } from "@/lib/fancircle/fanInterests";
 import { carouselOffset, carouselSnap, gameWhen, liveNowGames, matchupCounts, newWheelSwipe, nextScheduled, nickname, pickNextGame, wheelSwipeStep } from "@/lib/fancircle/homeScreen";
 import { useFanCirclePreview } from "./PreviewContext";
+import { FEATURED_GAME, gameTimeET, matchupTitle } from "@/lib/fancircle/tickets";
+import { FEATURED_ART, PLAYOFF_LOGO } from "./TicketPages";
 
-type Card = { key: string; title: string; lines: [string, string]; text: string; Icon: LucideIcon; image: string; to: "/discover" | "/circles"; focus: string };
+type Card = { key: string; title: string; lines: [string, string]; text: string; Icon: LucideIcon; image: string; to: "/discover" | "/circles" | "/tickets"; focus: string };
 // Circular order: the first card opens in the centre, the last sits on its left and the second on its right.
 const CARDS: Card[] = [
-  { key: "tickets", title: "Game Tickets", lines: ["Game", "Tickets"], text: "Buy tickets, go with your circle, and experience the game together.", Icon: Ticket, image: ticketPhoto.url, to: "/discover", focus: "50% 18%" },
+  { key: "tickets", title: "Game Tickets", lines: ["Game", "Tickets"], text: "Buy tickets, go with your circle, and experience the game together.", Icon: Ticket, image: ticketPhoto.url, to: "/tickets", focus: "50% 18%" },
   { key: "restaurants", title: "Restaurants & Bars", lines: ["Restaurants", "& Bars"], text: "Find the best spots showing the game near you.", Icon: Utensils, image: barPhoto.url, to: "/discover", focus: "52% 50%" },
   { key: "circles", title: "Fan Circles", lines: ["Fan", "Circles"], text: "Find your people for every team and every city.", Icon: Users, image: circlePhoto.url, to: "/circles", focus: "46% 40%" },
   { key: "watch", title: "Watch Parties", lines: ["Watch", "Parties"], text: "Join fans near you and watch the game together.", Icon: UsersRound, image: watchPhoto.url, to: "/discover", focus: "57% 50%" },
@@ -325,8 +327,10 @@ export function FanHomeTop() {
     return () => { on = false; };
   }, [firstTeam, hasGames, mine]);
 
-  const fromScores = mine ?? (!firstTeam || looked ? anyGame : undefined);
-  const next: NextGame | null = mine || !scheduled
+  // The featured matchup leads while the scores feed still lists it as upcoming or live.
+  const featured = useMemo(() => games?.find(g => g.league === FEATURED_GAME.league && g.eventId === FEATURED_GAME.eventId && g.state !== "post"), [games]);
+  const fromScores = featured ?? mine ?? (!firstTeam || looked ? anyGame : undefined);
+  const next: NextGame | null = featured || mine || !scheduled
     ? fromScores ? { league: fromScores.league, eventId: fromScores.eventId, home: fromScores.home, away: fromScores.away, names: [fromScores.home.name, fromScores.away.name], ...(fromScores.date ? { date: fromScores.date } : {}) } : null
     : scheduled;
   const nextKey = next ? `${next.league}/${next.eventId}` : "";
@@ -359,7 +363,24 @@ export function FanHomeTop() {
 
     <section className="fc-hsec" aria-label="Your next game">
       <div className="fc-hsec-head"><h2>Your Next Game</h2>{scheduleTeam ? <Link className="fc-hsec-more" to="/teams/$id" params={{ id: scheduleTeam }} search={{ tab: "Posts" }}>See All Games<ChevronRight aria-hidden="true" /></Link> : <Link className="fc-hsec-more" to="/teams" search={{ q: "", league: "All", following: false }}>See All Games<ChevronRight aria-hidden="true" /></Link>}</div>
-      {next && counts ? <article className="fc-hnext">
+      {featured && counts ? <article className="fc-hnext fc-hfeat">
+        <img className="fc-hfeat-art" src={FEATURED_ART} alt="Miami Hurricanes and Texas Tech Red Raiders players" />
+        <div className="fc-hfeat-copy">
+          {playoffRound(featured.note) && <img className="fc-tix-cfp" src={PLAYOFF_LOGO} alt="College Football Playoff" />}
+          <span className="fc-hnext-league">{playoffRound(featured.note) ? `College Football Playoff · ${playoffRound(featured.note)}` : featured.league}</span>
+          <h3>{matchupTitle(featured)}</h3>
+          <p>{gameTimeET(featured.date)}</p>{venue && <p className="fc-hnext-venue"><MapPin aria-hidden="true" />{venue}</p>}
+        </div>
+        <ul className="fc-hnext-stats">
+          <li title="Shown once fan accounts are connected"><Users aria-hidden="true" /><div><strong>{counts.fansGoing ?? "—"}</strong><small>Fans Going</small></div></li>
+          <li><Layers aria-hidden="true" /><div><strong>{counts.circles}</strong><small>Circles</small></div></li>
+          <li><Martini aria-hidden="true" /><div><strong>{counts.watchParties}</strong><small>Watch Parties</small></div></li>
+        </ul>
+        <div className="fc-hnext-actions">
+          <Link className="fc-hnext-buy" to="/tickets/$league/$id" params={{ league: featured.league, id: featured.eventId }} search={{}}><Ticket aria-hidden="true" />Buy Tickets</Link>
+          <Link className="fc-hnext-circle" to="/tickets/$league/$id/circle" params={{ league: featured.league, id: featured.eventId }} search={{}}><UsersRound aria-hidden="true" />Go With My Circle</Link>
+        </div>
+      </article> : next && counts ? <article className="fc-hnext">
         <div className="fc-hnext-top">
           <TeamDisc side={next.home} />
           <div className="fc-hnext-info"><span className="fc-hnext-league">{next.league}</span><h3>{short(next.home)} vs {short(next.away)}</h3><p>{gameWhen(next.date)}</p>{venue && <p className="fc-hnext-venue"><MapPin aria-hidden="true" />{venue}</p>}</div>
@@ -371,7 +392,7 @@ export function FanHomeTop() {
           <li><Martini aria-hidden="true" /><div><strong>{counts.watchParties}</strong><small>Watch Parties</small></div></li>
         </ul>
         <div className="fc-hnext-actions">
-          <Link className="fc-hnext-buy" to="/games/$league/$id" params={{ league: next.league, id: next.eventId }}><Ticket aria-hidden="true" />Buy Tickets</Link>
+          <Link className="fc-hnext-buy" to="/tickets/$league/$id" params={{ league: next.league, id: next.eventId }} search={{}}><Ticket aria-hidden="true" />Buy Tickets</Link>
           <Link className="fc-hnext-circle" to="/games/$league/$id/events" params={{ league: next.league, id: next.eventId }}><UsersRound aria-hidden="true" />Go With My Circle</Link>
         </div>
       </article> : <p className="fc-hempty">{waiting ? "Loading your next game…" : "No upcoming game yet."}</p>}
