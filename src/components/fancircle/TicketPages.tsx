@@ -5,6 +5,8 @@ import { BellPlus, CalendarDays, Check, ChevronLeft, Clock3, Maximize, SlidersHo
 import playoffLogo from "@/assets/fancircle/college-football-playoff-logo.jpg.asset.json";
 import matchupArt from "@/assets/fancircle/miami-texas-tech-popout.webp.asset.json";
 import matchupHeads from "@/assets/fancircle/miami-texas-tech-heads.webp.asset.json";
+import miamiMark from "@/assets/teams/team-miami-hurricanes-logo.png.asset.json";
+import texasTechMark from "@/assets/teams/team-texas-tech-red-raiders-logo.png.asset.json";
 import { loadGame, loadScores, playoffRound, type GameVenue, type ScoreGame, type ScoreLeague } from "@/lib/fancircle/scores";
 import { matchupCounts } from "@/lib/fancircle/homeScreen";
 import { communitiesForTeam } from "@/lib/fancircle/teamContent";
@@ -53,6 +55,9 @@ export const FEATURED_ART = matchupArt.url;
 export const FEATURED_HEADS = matchupHeads.url;
 /** The official College Football Playoff mark (owner upload), shown on playoff games only. */
 export const PLAYOFF_LOGO = playoffLogo.url;
+export function FeaturedMarks() {
+  return <div className="fc-featured-marks"><img className="fc-featured-team-mark" src={miamiMark.url} width={48} height={48} alt="Miami Hurricanes logo" /><img className="fc-tix-cfp" src={PLAYOFF_LOGO} width={46} height={46} alt="College Football Playoff" /><img className="fc-featured-team-mark" src={texasTechMark.url} width={48} height={48} alt="Texas Tech Red Raiders logo" /></div>;
+}
 export const isFeatured = (league: string, eventId: string) => league === FEATURED_GAME.league && eventId === FEATURED_GAME.eventId;
 type StepProps = { league: string; id: string; search: TicketSearch; onChange: (next: TicketSearch) => void };
 const hex = (color?: string) => color ? `#${color.replace("#", "")}` : undefined;
@@ -86,7 +91,7 @@ function Hero({ game, venue, children }: { game: ScoreGame; venue?: GameVenue | 
     {featured ? <><img className="fc-tix-hero-art" width={1672} height={941} fetchPriority="high" src={FEATURED_ART} alt="Miami Hurricanes and Texas Tech Red Raiders players" /><img className="fc-tix-hero-pop" width={1672} height={352} src={FEATURED_HEADS} alt="" aria-hidden="true" /></>
       : <div className="fc-tix-hero-logos" style={{ ["--tix-home" as string]: hex(game.home.color) ?? "transparent", ["--tix-away" as string]: hex(game.away.color) ?? "transparent" }}>{game.home.logo && <img src={game.home.logo} alt={game.home.name} />}<i>VS</i>{game.away.logo && <img src={game.away.logo} alt={game.away.name} />}</div>}
     <div className="fc-tix-hero-copy">
-      {round && <img className="fc-tix-cfp" src={PLAYOFF_LOGO} alt="College Football Playoff" />}
+      {featured ? <FeaturedMarks /> : round && <img className="fc-tix-cfp" src={PLAYOFF_LOGO} alt="College Football Playoff" />}
       <span className="fc-tix-badge">{round ? `College Football Playoff · ${round}` : game.league}</span>
       <h1>{matchupTitle(game)}</h1>
       <p>{gameTimeET(game.date)}</p>
