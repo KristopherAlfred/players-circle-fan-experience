@@ -47,8 +47,8 @@ function Panel({ card, index, position, front, onShow }: { card: Card; index: nu
     // Measure the stable carousel panel, not the tilted face, to avoid pointer-feedback wobble.
     const x = Math.max(-1, Math.min(1, (event.clientX - bounds.left) / bounds.width * 2 - 1));
     const y = Math.max(-1, Math.min(1, (event.clientY - bounds.top) / bounds.height * 2 - 1));
-    tiltX.set(-y * 6);
-    tiltY.set(x * 6);
+    tiltX.set(-y * 8);
+    tiltY.set(x * 8);
   };
   const d = useTransform(position, p => carouselOffset(index, p, COUNT));
   const x = useTransform(d, v => mix(v, [-SIDE_X * 1.9, -SIDE_X, 0, SIDE_X, SIDE_X * 1.9]));
