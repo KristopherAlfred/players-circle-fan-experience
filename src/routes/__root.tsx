@@ -80,11 +80,17 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   );
 }
 
+// Browser only: once the server has confirmed this visit is unlocked, later page changes skip the round trip so taps open at once.
+// A reload asks the server again, and the server never reads this value.
+let gateConfirmed = false;
+
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   beforeLoad: async ({ location }) => {
     if (location.pathname === '/unlock') return;
+    if (typeof window !== 'undefined' && gateConfirmed) return;
     const { unlocked } = await getSiteGateStatus();
     if (!unlocked) throw redirect({ to: '/unlock' });
+    if (typeof window !== 'undefined') gateConfirmed = true;
   },
   head: () => ({
     meta: [
@@ -142,6 +148,8 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const pathname = useRouterState({ select: s => s.location.pathname });
+  // A page that arrived from the server already passed the gate there.
+  useEffect(() => { if (window.location.pathname !== '/unlock') gateConfirmed = true; }, []);
   if (pathname === '/unlock') return <Outlet />;
   const preserved = /^\/(e|app|fan-app|bio-link)\//.test(pathname) || pathname === "/auth" || pathname === "/player-circle/experience" || pathname === "/brand-intro-preview";
 

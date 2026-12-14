@@ -3,10 +3,11 @@ import { act, cleanup, render } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { FanCircleShell } from '@/components/fancircle/FanCircleShell';
 
-const route = vi.hoisted(() => ({ pathname: '/teams/team-atlanta-hawks', isLoading: false }));
+const route = vi.hoisted(() => ({ pathname: '/teams/team-atlanta-hawks', shown: '/teams/team-atlanta-hawks', isLoading: false }));
 vi.mock('@tanstack/react-router', () => ({
   useNavigate: () => vi.fn(),
-  useRouterState: ({ select }: { select: (state: unknown) => unknown }) => select({ location: { pathname: route.pathname }, isLoading: route.isLoading }),
+  useRouter: () => ({ preloadRoute: () => Promise.resolve() }),
+  useRouterState: ({ select }: { select: (state: unknown) => unknown }) => select({ location: { pathname: route.pathname }, matches: [{ pathname: route.shown }], isLoading: route.isLoading }),
   Link: ({ children, to }: { children: ReactNode; to: string }) => <a href={to}>{children}</a>,
 }));
 vi.mock('@/components/fancircle/PreviewContext', () => ({ useFanCirclePreview: () => ({ notice: '', profile: { avatar: '' } }) }));
@@ -30,8 +31,16 @@ it('keeps profile scroll through tab loading, but resets when opening another pa
   rerender(<FanCircleShell>Posts</FanCircleShell>);
   flush();
   expect(scroller.scrollTop).toBe(640);
-  route.pathname = '/feed';
+  // A tapped link changes the address first; the page on screen keeps its place until the new page is ready.
+  route.pathname = '/feed'; route.isLoading = true;
+  rerender(<FanCircleShell>Posts</FanCircleShell>);
+  flush();
+  expect(scroller.scrollTop).toBe(640);
+  expect(container.querySelector('.fc-main')?.textContent).toBe('Posts');
+  route.shown = '/feed'; route.isLoading = false;
   rerender(<FanCircleShell>Feed</FanCircleShell>);
+  // The new page starts at the top before it is first painted, without waiting for a frame.
+  expect(scroller.scrollTop).toBe(0);
   flush();
   expect(scroller.scrollTop).toBe(0);
 });

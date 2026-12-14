@@ -2832,10 +2832,10 @@ select option,
 .fc-app .fc-header, .fc-app .fc-premium-banner, .fc-app .fc-premium-hero, .fc-app .fc-premium-events { color: var(--fc-light); }
 .fc-app .fc-header button, .fc-app .fc-premium-banner .fc-eyebrow, .fc-app .fc-premium-hero-content .fc-eyebrow { color: var(--fc-light); }
 .fc-app .fc-header { background: var(--fc-glass); border-bottom: 1px solid var(--fc-line); backdrop-filter: blur(24px) saturate(150%); }
-.fc-app button, .fc-app a.inline-flex { position: relative; transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease, filter .22s ease; }
+.fc-app button, .fc-app a.inline-flex { position: relative; transition: transform .22s ease, scale .16s ease, box-shadow .22s ease, border-color .22s ease, filter .22s ease; }
 .fc-app button:not(.fc-photo-input), .fc-app a.inline-flex { box-shadow: var(--fc-glass-shadow); background-image: var(--fc-glass-highlight); border: 1px solid var(--fc-line); backdrop-filter: blur(16px) saturate(140%); }
-.fc-app button:hover, .fc-app a.inline-flex:hover { border-color: var(--fc-red); box-shadow: var(--fc-red-shadow); filter: brightness(1.12); transform: translateY(-2px); }
-.fc-app button:active, .fc-app a.inline-flex:active { transform: scale(.98); }
+.fc-app button:hover, .fc-app a.inline-flex:hover { border-color: var(--fc-red); box-shadow: var(--fc-red-shadow); filter: brightness(1.12); }
+.fc-app button:active, .fc-app a.inline-flex:active { scale: .98; }
 .fc-app .fc-segment { border: 1px solid var(--fc-line); background: var(--fc-glass); }
 .fc-app .fc-segment>button.fc-selected, .fc-app .fc-filter-tabs>.fc-filter-selected { color: var(--fc-light); box-shadow: var(--fc-red-shadow); }
 .fc-app .fc-bottom-nav { background: var(--fc-glass); backdrop-filter: blur(28px) saturate(160%); box-shadow: var(--fc-glass-shadow); }
@@ -3756,7 +3756,7 @@ select option,
 .fc-landing-copy h1 img { width: 280px; height: 76px; }
 .fc-app .fc-landing-enter { position: relative; isolation: isolate; overflow: hidden; height: 58px; border-radius: 22px; font-size: 17px; font-weight: 750; background: var(--fc-enter-glass); border: 1px solid var(--fc-liquid-edge); box-shadow: var(--fc-reference-glow); backdrop-filter: blur(20px) saturate(160%); }
 .fc-app .fc-landing-enter::before, .fc-app .fc-landing-perks>a::before { content: ''; position: absolute; inset: 0; background: var(--fc-bubble-sheen); pointer-events: none; }
-.fc-app .fc-landing-enter:hover { box-shadow: var(--fc-red-shadow); filter: brightness(1.2); transform: translateY(-2px); }
+.fc-app .fc-landing-enter:hover { box-shadow: var(--fc-red-shadow); filter: brightness(1.2); }
 .fc-app .fc-landing-enter svg { margin-left: 10px; }
 .fc-app-landing .fc-landing-perks { gap: 9px; margin: 28px 0; }
 .fc-app .fc-landing-perks>a { position: relative; overflow: hidden; white-space: normal; display: flex; flex-direction: column; justify-content: flex-start; align-items: center; min-width: 0; height: 164px; padding: 18px 7px 12px; gap: 10px; border-radius: 24px; background: var(--fc-bubble-glass); border: 1px solid var(--fc-liquid-edge); box-shadow: var(--fc-bubble-shadow); backdrop-filter: blur(18px) saturate(150%); }
@@ -3850,15 +3850,15 @@ select option,
 .fc-reference-event-action { position: absolute; z-index: 5; right: 14px; bottom: 17px; display: grid; place-items: center; width: 35px; height: 35px; border: 1px solid var(--fc-event-edge); border-radius: 50%; color: var(--fc-light); background: var(--fc-reference-glass); box-shadow: inset 0 1px 0 var(--fc-event-highlight), 0 8px 24px -14px var(--fc-event-glow); backdrop-filter: blur(14px); transition: transform .35s var(--fc-event-ease), background .3s ease, border-color .3s ease; }
 .fc-app .fc-reference-event::before { content: ""; position: absolute; z-index: 4; inset: 0; border-radius: inherit; background: linear-gradient(115deg, transparent 25%, var(--fc-event-sheen) 46%, transparent 63%); transform: translateX(-85%); opacity: 0; pointer-events: none; transition: transform .85s var(--fc-event-ease), opacity .35s ease; }
 .fc-app .fc-reference-event::after { z-index: 2; border-radius: inherit; background: linear-gradient(140deg, var(--fc-event-sheen), transparent 30%, transparent 70%, var(--fc-event-glow)); box-shadow: inset 0 1px 0 var(--fc-event-highlight); backdrop-filter: none; opacity: .42; transition: opacity .35s ease; }
-.fc-app .fc-reference-event:active { transform: scale(.985); }
+.fc-app .fc-reference-event:active { scale: .985; }
 .fc-app .fc-reference-event:focus-visible { outline: 1px solid var(--fc-focus-ring); outline-offset: 3px; }
 .fc-app :is(.fc-reference-grid, .fc-cinematic-rail) { scroll-behavior: smooth; }
 .fc-app .fc-quick-access > a { border-color: var(--fc-reference-edge); border-radius: 18px; background: var(--fc-reference-glass); box-shadow: var(--fc-glass-shadow); backdrop-filter: blur(18px) saturate(145%); }
 .fc-app :is(.fc-team-tile, .fc-team-row, .fc-circle-row, .fc-group-row, .fc-post, .fc-watch-card, .fc-cinematic-poster, .fc-landing-perks > a, .fc-landing-community, .fc-quick-access > a) { transition: transform .35s var(--fc-event-ease), border-color .3s ease, box-shadow .35s ease, background .3s ease; }
 .fc-app :is(.fc-search, .fc-event-search, .fc-community-search) { transition: border-color .3s ease, box-shadow .3s ease, background .3s ease; }
 .fc-app :is(.fc-search, .fc-event-search, .fc-community-search):focus-within { border-color: color-mix(in oklab, var(--fc-light) 22%, transparent); background: var(--fc-reference-glass); box-shadow: 0 0 0 3px rgb(255 255 255 / .07), inset 0 1px 0 var(--fc-event-highlight); }
-.fc-app .fc-main { animation: fc-page-flow .42s var(--fc-event-ease) both; transform-origin: 50% 0; }
-@keyframes fc-page-flow { from { opacity: 0; transform: translateY(9px) scale(.996); } to { opacity: 1; transform: none; } }
+.fc-app .fc-main { animation: fc-page-flow .2s ease-out both; }
+@keyframes fc-page-flow { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
 @media(hover:hover) {
   .fc-app .fc-reference-event:hover { transform: translateY(-5px) scale(1.012); border-color: var(--fc-red); background: linear-gradient(155deg, var(--fc-event-glass-strong), var(--fc-event-glass-deep)); box-shadow: 0 26px 52px -24px var(--fc-event-shadow), 0 0 28px -8px var(--fc-event-glow), inset 0 1px 0 var(--fc-event-highlight); }
   .fc-app .fc-reference-event:hover::before { transform: translateX(85%); opacity: .75; }
@@ -4031,7 +4031,7 @@ select option,
 .fc-social-cta:hover { color: var(--fc-light); }
 
 /* ===== Living glass: ambient motion & depth across FanCircle pages ===== */
-@keyframes fc-rise { from { opacity: 0; transform: translateY(14px) scale(.985); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes fc-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes fc-drift { from { transform: scale(1.04) translate3d(0,0,0); } to { transform: scale(1.14) translate3d(-2%, -1.5%, 0); } }
 @keyframes fc-sheen { 0%, 70% { transform: translateX(-130%) skewX(-18deg); } 100% { transform: translateX(230%) skewX(-18deg); } }
 @keyframes fc-glow-pulse { 0%, 100% { opacity: .45; } 50% { opacity: .85; } }
@@ -4042,10 +4042,10 @@ select option,
 .fc-app .fc-team-tabs > button { flex: 1; border-radius: 999px; border: 0; background: transparent; box-shadow: none; transition: background .35s ease, color .35s ease, box-shadow .35s ease; }
 .fc-app .fc-team-tabs > button.fc-active { color: white; background: linear-gradient(180deg, color-mix(in oklab, var(--primary) 85%, white 10%), var(--primary)); box-shadow: 0 8px 22px -8px var(--primary), inset 0 1px 0 color-mix(in oklab, white 35%, transparent); }
 
-.fc-app :is(.fc-social-post, .fc-reference-event, .fc-restaurant-card, .fc-team-tile, .fc-capacity-card, .fc-watch-booking, .fc-watch-detail-grid > div, .fc-team-row, .fc-circle-row, .fc-group-row) { animation: fc-rise .7s cubic-bezier(.2,.8,.2,1) both; }
-.fc-app :is(.fc-home-social, .fc-reference-grid, .fc-team-rail, .fc-restaurant-rail, .fc-watch-detail-grid) > :nth-child(2) { animation-delay: .08s; }
-.fc-app :is(.fc-home-social, .fc-reference-grid, .fc-team-rail, .fc-restaurant-rail, .fc-watch-detail-grid) > :nth-child(3) { animation-delay: .16s; }
-.fc-app :is(.fc-home-social, .fc-reference-grid, .fc-team-rail, .fc-restaurant-rail, .fc-watch-detail-grid) > :nth-child(n+4) { animation-delay: .24s; }
+.fc-app :is(.fc-social-post, .fc-reference-event, .fc-restaurant-card, .fc-team-tile, .fc-capacity-card, .fc-watch-booking, .fc-watch-detail-grid > div, .fc-team-row, .fc-circle-row, .fc-group-row) { animation: fc-rise .32s cubic-bezier(.2,.8,.2,1) both; }
+.fc-app :is(.fc-home-social, .fc-reference-grid, .fc-team-rail, .fc-restaurant-rail, .fc-watch-detail-grid) > :nth-child(2) { animation-delay: .03s; }
+.fc-app :is(.fc-home-social, .fc-reference-grid, .fc-team-rail, .fc-restaurant-rail, .fc-watch-detail-grid) > :nth-child(3) { animation-delay: .06s; }
+.fc-app :is(.fc-home-social, .fc-reference-grid, .fc-team-rail, .fc-restaurant-rail, .fc-watch-detail-grid) > :nth-child(n+4) { animation-delay: .09s; }
 
 .fc-app :is(.fc-social-post, .fc-restaurant-card, .fc-team-tile, .fc-capacity-card, .fc-watch-booking) { position: relative; overflow: hidden; transition: transform .45s cubic-bezier(.2,.8,.2,1), box-shadow .45s ease, border-color .45s ease; }
 .fc-app :is(.fc-social-post, .fc-restaurant-card, .fc-team-tile, .fc-capacity-card, .fc-watch-booking)::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 40%; pointer-events: none; background: linear-gradient(90deg, transparent, color-mix(in oklab, white 16%, transparent), transparent); animation: fc-sheen 7s ease-in-out infinite; }
@@ -4054,7 +4054,7 @@ select option,
   .fc-app :is(.fc-social-post, .fc-restaurant-card, .fc-team-tile, .fc-capacity-card, .fc-watch-booking):hover { transform: translateY(-3px); border-color: color-mix(in oklab, var(--primary) 55%, white 10%); box-shadow: 0 22px 46px -22px color-mix(in oklab, var(--primary) 70%, transparent), inset 0 1px 0 color-mix(in oklab, white 25%, transparent); }
 }
 .fc-app .fc-social-actions button { transition: transform .25s ease, color .25s ease; }
-.fc-app .fc-social-actions button:active { transform: scale(.85); }
+.fc-app .fc-social-actions button:active { scale: .85; }
 .fc-app .fc-social-avatar { background: linear-gradient(135deg, var(--primary), color-mix(in oklab, var(--primary) 50%, black)); animation: fc-glow-pulse 3.5s ease-in-out infinite; }
 .fc-app .fc-capacity-meter { box-shadow: 0 0 18px -2px var(--primary); }
 
@@ -4680,8 +4680,8 @@ select option,
 .fc-app .fc-host-secondary-actions > button { min-width: 0; min-height: 38px; padding: 9px 10px; border-radius: 13px; font-size: 8px; }
 .fc-app .fc-host-secondary-actions > a:first-child:not(:nth-last-child(2)) { grid-column: 1 / -1; }
 @media (hover: hover) {
-  .fc-app .fc-host-intro .fc-host-link:hover { transform: translateY(-2px); border-color: var(--fc-event-highlight); box-shadow: inset 0 1px 0 oklch(1 0 0 / .3), 0 16px 30px -16px var(--fc-red); }
-  .fc-app .fc-host-stepper button:not(:disabled):hover { color: var(--fc-light); transform: translateY(-2px); }
+  .fc-app .fc-host-intro .fc-host-link:hover { border-color: var(--fc-event-highlight); box-shadow: inset 0 1px 0 oklch(1 0 0 / .3), 0 16px 30px -16px var(--fc-red); }
+  .fc-app .fc-host-stepper button:not(:disabled):hover { color: var(--fc-light); }
   .fc-app .fc-host-stepper button:not(:disabled):hover > span { border-color: var(--fc-red-soft); }
   .fc-app .fc-host-form input:hover:not(:disabled),
   .fc-app .fc-host-form select:hover:not(:disabled) { border-color: var(--fc-event-highlight); background: var(--fc-glass-soft); }
@@ -5010,7 +5010,7 @@ select option,
 @media (hover: hover) {
   .fc-app .fc-discovery-row:hover { transform: translateY(-4px); border-color: var(--fc-event-highlight); box-shadow: inset 0 1px 0 var(--fc-event-highlight), 0 22px 40px -25px var(--fc-red); }
   .fc-app .fc-discovery-quick-filters > button:hover,
-  .fc-app .fc-discovery-view-tabs > button:not(.fc-active):hover { color: var(--fc-light); transform: translateY(-1px); }
+  .fc-app .fc-discovery-view-tabs > button:not(.fc-active):hover { color: var(--fc-light); }
   .fc-app .fc-team-profile-actions .fc-team-identity-logo:hover,
   .fc-app .fc-team-profile-actions .fc-team-identity-mono:hover { transform: translateY(-4px) rotate(-2deg); box-shadow: inset 0 1px 0 var(--fc-event-highlight), 0 24px 42px -20px var(--team); }
   .fc-app .fc-team-content :is(.fc-post, .fc-social-post, .fc-circle-row):hover { transform: translateY(-3px); border-color: color-mix(in oklab, var(--team-accent) 35%, var(--fc-event-highlight)); }
@@ -5294,7 +5294,7 @@ select option,
 .fc-game-meter span { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, oklch(.55 .22 27), oklch(.7 .2 25)); transition: width .3s; }
 .fc-game-meter em { position: relative; font-style: normal; }
 .fc-app .fc-game-tap { height: 46px; border-radius: 999px; font-weight: 800; background: radial-gradient(120% 140% at 30% 0%, oklch(.72 .2 25), oklch(.5 .21 27)); }
-.fc-app .fc-game-tap:active { transform: scale(.97); }
+.fc-app .fc-game-tap:active { scale: .97; }
 .fc-game-chat { display: grid; gap: 6px; max-height: 180px; overflow-y: auto; font-size: 11px; }
 .fc-game-msg { padding: 7px 10px; border-radius: 14px; background: oklch(1 0 0 / .07); max-width: 85%; }
 .fc-game-msg.is-home { justify-self: end; background: oklch(.55 .22 27 / .35); }
@@ -5498,7 +5498,7 @@ select option,
 .fc-app .fc-welcome button.fc-welcome-bubble { display: inline-flex; align-items: center; gap: 7px; padding: 10px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; color: #fff; border: 1px solid rgb(255 255 255 / .2); background: radial-gradient(120% 140% at 30% 0%, rgb(255 255 255 / .22), rgb(255 255 255 / .05) 55%, rgb(0 0 0 / .2)); box-shadow: inset 0 1px 0 rgb(255 255 255 / .4), inset 0 -8px 14px -10px rgb(0 0 0 / .7), 0 8px 18px -12px #000; backdrop-filter: blur(16px); transition: transform .3s cubic-bezier(.2,.9,.3,1.3), background .3s ease, border-color .3s ease, box-shadow .3s ease; }
 .fc-app .fc-welcome button.fc-welcome-bubble > span { font-size: 16px; line-height: 1; }
 .fc-app .fc-welcome button.fc-welcome-bubble.is-on { border-color: oklch(.72 .2 27); background: radial-gradient(120% 140% at 30% 0%, oklch(.74 .19 30), oklch(.55 .235 27) 60%, oklch(.36 .16 27)); box-shadow: inset 0 1px 0 rgb(255 255 255 / .55), 0 10px 26px -8px oklch(.57 .235 27 / .8); transform: scale(1.04); }
-.fc-app .fc-welcome button.fc-welcome-bubble:active { transform: scale(.94); }
+.fc-app .fc-welcome button.fc-welcome-bubble:active { scale: .94; }
 .fc-welcome-actions { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: center; }
 .fc-app .fc-welcome button.fc-welcome-back { display: inline-flex; align-items: center; gap: 5px; padding: 12px 14px; border-radius: 999px; font-size: 12px; color: rgb(255 255 255 / .85); background: rgb(255 255 255 / .08); border: 1px solid rgb(255 255 255 / .16); }
 .fc-app .fc-welcome button.fc-welcome-next { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 18px; border-radius: 999px; font-size: 14px; font-weight: 700; color: #fff; border: 1px solid oklch(.74 .19 30); background: linear-gradient(180deg, oklch(.68 .22 28), oklch(.5 .225 27)); box-shadow: inset 0 1px 0 rgb(255 255 255 / .5), 0 14px 30px -10px oklch(.57 .235 27 / .85); }
@@ -5567,7 +5567,7 @@ select option,
 .fc-app .fc-gameday-mode > button.is-active { color: #fff; background: linear-gradient(135deg, #ff4d5e, #c8102e); box-shadow: inset 0 1px 0 rgb(255 255 255 / .35), 0 6px 16px rgb(255 30 60 / .35); }
 .fc-gameday-quick { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; }
 .fc-gameday-quick > a, .fc-app .fc-gameday-quick > button { display: flex; align-items: center; gap: 9px; padding: 10px 12px; border-radius: 18px; text-align: left; color: #fff; background: rgb(255 255 255 / .07); border: 1px solid rgb(255 255 255 / .13); box-shadow: inset 0 1px 0 rgb(255 255 255 / .14); transition: transform .3s ease, background .3s ease; min-width: 0; }
-.fc-gameday-quick > a:hover, .fc-app .fc-gameday-quick > button:hover { transform: translateY(-2px); background: rgb(255 255 255 / .12); }
+.fc-gameday-quick > a:hover, .fc-app .fc-gameday-quick > button:hover { background: rgb(255 255 255 / .12); }
 .fc-app .fc-gameday-quick > button.is-on { border-color: rgb(255 77 94 / .6); background: rgb(255 77 94 / .16); }
 .fc-gameday-quick svg { color: #ff6b78; flex-shrink: 0; }
 .fc-gameday-quick span { min-width: 0; font-size: 12px; font-weight: 700; }
@@ -5688,7 +5688,6 @@ select option,
 .fc-app .fc-pcx-follow[aria-pressed="true"] { background: var(--pc-tile); border-color: var(--pc-edge); box-shadow: inset 0 1px 0 oklch(1 0 0 / .14); }
 @media (hover: hover) {
   .fc-app .fc-pcx-tiles > :is(a, button):hover, .fc-app .fc-pcx-athlete:hover, .fc-app .fc-pcx-member:hover { transform: translateY(-3px); border-color: oklch(.65 .23 27 / .6); }
-  .fc-app .fc-pcx-follow:hover { transform: translateY(-2px); }
 }
 @media (prefers-reduced-motion: reduce) { .fc-pcx-events { animation: none; } .fc-pcx :is(a, button) { transition: none; } }
 /* The page behind an open comments sheet stays put, so a swipe on the sheet only moves the comments. */
@@ -5703,7 +5702,7 @@ select option,
 .fc-app .fc-share-more button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 42px; border-radius: 14px; border: 1px solid oklch(1 0 0 / .18); background: oklch(1 0 0 / .08); color: #fff; font-size: 12px; font-weight: 600; cursor: pointer; transition: background .25s ease; }
 .fc-share-more svg { width: 16px; height: 16px; }
 .fc-pcx-identity > button { position: absolute; right: 0; bottom: 0; }
-@media (hover: hover) { .fc-app .fc-share-apps > :is(a, button):hover { transform: translateY(-3px); } .fc-app .fc-share-more button:hover { background: oklch(1 0 0 / .16); } }
+@media (hover: hover) { .fc-app .fc-share-apps > :is(a, button):hover { filter: brightness(1.14); } .fc-app .fc-share-more button:hover { background: oklch(1 0 0 / .16); } }
 @media (prefers-reduced-motion: reduce) { .fc-share-apps > :is(a, button) { transition: none; } }
 
 /* Username search on Circles: round fan avatars and initials for sample fans without a photo. */
@@ -6396,7 +6395,7 @@ fc-sheen.is-leaving { opacity: 0; }
 /* Circles pages: steady movement. Nothing changes size or place under the pointer except the shared glass tilt, and the lists stay light to scroll. */
 @media (hover: hover) {
   .fc-app :is(.fc-communities-reference, .fc-circle-page) :is(button, a.inline-flex):hover { transform: none; }
-  .fc-app :is(.fc-communities-reference, .fc-circle-page) :is(button, a.inline-flex):active { transform: scale(.98); }
+  .fc-app :is(.fc-communities-reference, .fc-circle-page) :is(button, a.inline-flex):active { scale: .98; }
   .fc-app :is(.fc-communities-reference, .fc-circle-page) :is(.fc-group-row, .fc-team-row, .fc-circle-row):hover { transform: none; filter: none; }
 }
 .fc-app .fc-communities-reference :is(.fc-group-row, .fc-team-row), .fc-app .fc-communities-reference :is(.fc-group-row, .fc-team-row) > button { backdrop-filter: none; }

@@ -90,7 +90,7 @@ function Tilt({ children, className }: { children: ReactNode; className: string 
     rx.set(-(((e.clientY - r.top) / r.height) * 2 - 1) * 6); ry.set((((e.clientX - r.left) / r.width) * 2 - 1) * 7);
   };
   const rest = () => { rx.set(0); ry.set(0); };
-  return <div className="fc-tix-tilt" onPointerMove={move} onPointerLeave={rest} onPointerDown={rest}><motion.div className={className} style={{ rotateX: rx, rotateY: ry }}>{children}</motion.div></div>;
+  return <div className="fc-tix-tilt" onPointerMove={move} onPointerLeave={rest} onPointerCancel={rest}><motion.div className={className} style={{ rotateX: rx, rotateY: ry }}>{children}</motion.div></div>;
 }
 
 function Hero({ game, venue, children }: { game: ScoreGame; venue?: GameVenue | undefined; children?: ReactNode }) {

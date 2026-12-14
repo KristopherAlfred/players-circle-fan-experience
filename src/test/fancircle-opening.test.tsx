@@ -11,6 +11,7 @@ vi.mock('@/lib/fancircle/videoIntroSession', () => ({ hasSeenVideoIntro: vi.fn()
 vi.mock('@/components/fancircle/PreviewContext', () => ({ useFanCirclePreview: () => ({ notice: '', setNotice: vi.fn(), profile: { avatar: '' } }) }));
 vi.mock('@tanstack/react-router', () => ({
   useRouterState: () => routeState.landing,
+  useRouter: () => ({ preloadRoute: () => Promise.resolve() }),
   useNavigate: () => vi.fn(),
   Link: ({ children, to }: { children: ReactNode; to: string }) => <a href={to}>{children}</a>,
 }));

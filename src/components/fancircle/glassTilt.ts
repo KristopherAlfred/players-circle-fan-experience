@@ -53,7 +53,9 @@ export function useGlassTilt() {
     };
     const tick = () => {
       frame = 0;
-      if (held || scrolling || x < 0) { release(); return; }
+      if (scrolling || x < 0) { release(); return; }
+      // A pressed card keeps the tilt it has, so it never snaps flat in the moment before its page opens.
+      if (held) return;
       const top = document.elementFromPoint(x, y);
       const found = top?.closest<HTMLElement>(CARDS) ?? null;
       const under = found && found.closest(".fc-app") && !found.closest(OWN_TILT) ? found : null;
