@@ -4,7 +4,7 @@ import { useEffect } from "react";
 const CARDS = [
   ".fc-restaurant-card", ".fc-reference-event", ".fc-tix-venue-card", ".fc-tix-games a", ".fc-hlive-card", ".fc-hnext",
   ".fc-watch-card", ".fc-featured-event", ".fc-cinematic-poster", ".fc-exclusive-card", ".fc-team-tile", ".fc-group-row",
-  ".fc-gameday-card", ".fc-discovery-row", ".fc-memory-card", ".fc-reward-card", ".fc-ig-tile", ".fc-profile-tile", ".fc-feed-event",
+  ".fc-gameday-card", ".fc-discovery-row", ".fc-memory-card", ".fc-reward-card", ".fc-ig-tile", ".fc-profile-tile", ".fc-feed-event", ".fc-team-row",
 ].join(",");
 /** Cards that already run their own tilt. */
 const OWN_TILT = ".fc-h3d, .fc-hfeat-host, .fc-tix-tilt, .fc-tix-sport-tile";
@@ -32,7 +32,7 @@ export function useGlassTilt() {
     if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
     let card: HTMLElement | null = null, sheen: HTMLElement | null = null;
-    let x = -1, y = -1, frame = 0, held = false;
+    let x = -1, y = -1, frame = 0, held = false, scrolling = false;
 
     const release = () => {
       if (!card) return;
@@ -53,7 +53,7 @@ export function useGlassTilt() {
     };
     const tick = () => {
       frame = 0;
-      if (held || x < 0) { release(); return; }
+      if (held || scrolling || x < 0) { release(); return; }
       const top = document.elementFromPoint(x, y);
       const found = top?.closest<HTMLElement>(CARDS) ?? null;
       const under = found && found.closest(".fc-app") && !found.closest(OWN_TILT) ? found : null;
@@ -74,19 +74,22 @@ export function useGlassTilt() {
       frame = requestAnimationFrame(tick);
     };
     const wake = () => { if (!frame) frame = requestAnimationFrame(tick); };
-    const move = (e: PointerEvent) => { if (e.pointerType !== "mouse") return; x = e.clientX; y = e.clientY; wake(); };
+    const move = (e: PointerEvent) => { if (e.pointerType !== "mouse") return; x = e.clientX; y = e.clientY; scrolling = false; wake(); };
     const down = () => { held = true; wake(); };
     const up = () => { held = false; wake(); };
     const gone = () => { x = -1; wake(); };
+    // Cards rest flat while the page scrolls under a still pointer; the next mouse move brings the hover back.
+    const scroll = () => { scrolling = true; wake(); };
     document.addEventListener("pointermove", move, { passive: true });
     document.addEventListener("pointerdown", down, { passive: true });
     document.addEventListener("pointerup", up, { passive: true });
     document.addEventListener("pointercancel", up, { passive: true });
+    document.addEventListener("wheel", scroll, { passive: true });
     document.documentElement.addEventListener("pointerleave", gone);
     window.addEventListener("blur", gone);
     return () => {
       document.removeEventListener("pointermove", move); document.removeEventListener("pointerdown", down);
-      document.removeEventListener("pointerup", up); document.removeEventListener("pointercancel", up);
+      document.removeEventListener("pointerup", up); document.removeEventListener("pointercancel", up); document.removeEventListener("wheel", scroll);
       document.documentElement.removeEventListener("pointerleave", gone); window.removeEventListener("blur", gone);
       cancelAnimationFrame(frame); release();
     };
