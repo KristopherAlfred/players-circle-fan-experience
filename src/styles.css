@@ -5848,8 +5848,8 @@ select option,
 .fc-h3d-stage { position: relative; height: 304px; perspective: 760px; perspective-origin: 50% 46%; touch-action: pan-y; overscroll-behavior-x: contain; user-select: none; cursor: grab; }
 .fc-h3d-stage:focus-visible { outline: 1px solid var(--fch-edge); outline-offset: -2px; border-radius: 28px; }
 .fc-h3d-stage:active { cursor: grabbing; }
-/* The floor: a faint horizon line where the panels stand, then gloss fading into black. */
-.fc-h3d-stage::after { content: ""; position: absolute; left: 0; right: 0; top: 293px; height: 84px; pointer-events: none; background: radial-gradient(44% 1.5px at 50% 0, oklch(1 0 0 / .26), transparent), radial-gradient(60% 46px at 50% 0, oklch(1 0 0 / .05), transparent); }
+/* The floor: a narrow contact sheen over polished black glass, dissolving into the page. */
+.fc-h3d-stage::after { content: ""; position: absolute; left: 0; right: 0; top: 291px; height: 96px; pointer-events: none; background: radial-gradient(52% 2px at 50% 2px, oklch(1 0 0 / .18), transparent 74%), radial-gradient(68% 52px at 50% 0, oklch(1 0 0 / .055), transparent 76%), linear-gradient(180deg, oklch(.02 .005 268 / .12), oklch(0 0 0 / .5) 46%, transparent); }
 .fc-h3d-slot { position: absolute; top: 0; left: 50%; width: 0; display: flex; justify-content: center; transform-style: preserve-3d; pointer-events: none; }
 .fc-h3d-card { position: relative; flex: none; transform-style: preserve-3d; will-change: transform; }
 .fc-h3d-card.is-back { pointer-events: none; }
@@ -5878,10 +5878,11 @@ select option,
 .fc-h3d-face > .fc-h3d-hit, .fc-app .fc-h3d-face > button.fc-h3d-hit { position: absolute; inset: 0; z-index: 4; width: 100%; height: 100%; padding: 0; border: 0; border-radius: inherit; background: transparent; background-image: none; backdrop-filter: none; box-shadow: none; cursor: pointer; transform: none; filter: none; }
 .fc-app .fc-h3d-face > .fc-h3d-hit:focus-visible { outline: 2px solid var(--fch-white); outline-offset: -4px; }
 /* Each panel's own mirror image on the floor: the same photo, rim and glass, flipped, softened and fading to black. It is part of the panel, so it turns and travels with it. */
-/* Floor reflection: squashed, softened and dissolving into the black floor, so it reads as a sheen rather than a second card. */
-.fc-h3d-card > .fc-h3d-reflect { z-index: -1; transform-origin: 50% 100%; transform: translateY(4px) scaleY(-.36); box-shadow: none; opacity: .62; filter: blur(2.6px) saturate(90%); mask-image: linear-gradient(0deg, oklch(0 0 0 / .9), oklch(0 0 0 / .4) 28%, oklch(0 0 0 / .1) 60%, transparent 82%); pointer-events: none; }
-.fc-h3d-card:not(.is-center) > .fc-h3d-reflect { box-shadow: none; opacity: .48; }
-.fc-h3d-reflect::before { background: linear-gradient(180deg, transparent 40%, oklch(.08 .02 268 / .35) 100%); }
+/* Floor reflection: compressed, softly blurred and quickly fading into the polished black surface. */
+.fc-h3d-card > .fc-h3d-reflect { z-index: -1; transform-origin: 50% 100%; transform: translateY(5px) scaleY(-.3); box-shadow: none; opacity: .5; filter: blur(3.2px) saturate(78%) brightness(.72); mask-image: linear-gradient(0deg, oklch(0 0 0 / .78), oklch(0 0 0 / .3) 24%, oklch(0 0 0 / .06) 52%, transparent 72%); pointer-events: none; }
+.fc-h3d-card:not(.is-center) > .fc-h3d-reflect { box-shadow: none; opacity: .36; }
+.fc-h3d-reflect::before { background: linear-gradient(180deg, oklch(0 0 0 / .08), oklch(0 0 0 / .62) 100%); }
+.fc-h3d-reflect::after, .fc-h3d-reflect > .fc-h3d-glass { opacity: .22; }
 .fc-h3d-controls { position: relative; z-index: 4; display: flex; align-items: center; justify-content: center; margin-top: 22px; }
 .fc-h3d-dots { position: relative; z-index: 4; display: flex; align-items: center; justify-content: center; gap: 10px; }
 .fc-app .fc-h3d-dots > button { position: relative; width: 6px; height: 6px; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: oklch(1 0 0 / .32); background-image: none; backdrop-filter: none; box-shadow: none; transform: none; transition: background .25s ease, scale .25s ease; }
