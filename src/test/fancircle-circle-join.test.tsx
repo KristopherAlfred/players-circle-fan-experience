@@ -1,8 +1,9 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
-import { JoinButton } from "@/components/fancircle/SocialControls";
+import { useState } from "react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { CircleJoinExperience } from "@/components/fancircle/CircleJoinExperience";
 import { FanCirclePreviewProvider } from "@/components/fancircle/PreviewContext";
-import { joinSwipeCommits, joinSwipeProgress } from "@/lib/fancircle/circleJoin";
+import { joinSwipeCommits, joinSwipeProgress, playJoinStage } from "@/lib/fancircle/circleJoin";
 
 describe("circle join swipe", () => {
   it("follows upward travel only", () => {
@@ -10,7 +11,7 @@ describe("circle join swipe", () => {
     expect(joinSwipeProgress(400, 270)).toBe(.5);
     expect(joinSwipeProgress(400, 80)).toBe(1);
   });
-  it("opens for a deliberate swipe or a short fast flick, not a tap", () => {
+  it("commits for a deliberate swipe or a short fast flick, not a tap or downward travel", () => {
     expect(joinSwipeCommits(64, 0)).toBe(true);
     expect(joinSwipeCommits(30, .5)).toBe(true);
     expect(joinSwipeCommits(30, .2)).toBe(false);
@@ -18,24 +19,34 @@ describe("circle join swipe", () => {
   });
 });
 
-describe("circle join confirmation", () => {
-  it("does not join on opening or swiping; only the final button joins", () => {
-    render(<FanCirclePreviewProvider><JoinButton id="preview-cowboys-chicago" /></FanCirclePreviewProvider>);
-    fireEvent.click(screen.getByRole("button", { name: "Join circle" }));
-    const dialog = screen.getByRole("dialog", { name: "Join Cowboys Fans in Chicago" });
-    expect(screen.getByRole("button", { name: "Join circle" })).toHaveAttribute("aria-pressed", "false");
-    fireEvent.click(within(dialog).getByRole("button", { name: "Swipe up to enter" }));
-    expect(within(dialog).getByRole("button", { name: "Join Cowboys Fans in Chicago" })).toHaveAttribute("tabindex", "0");
-    expect(screen.getByRole("button", { name: "Join circle" })).toHaveAttribute("aria-pressed", "false");
-    fireEvent.click(within(dialog).getByRole("button", { name: "Join Cowboys Fans in Chicago" }));
-    expect(screen.queryByRole("dialog")).toBeNull();
-    expect(screen.getByRole("button", { name: "Joined" })).toHaveAttribute("aria-pressed", "true");
+const ID = "preview-cowboys-chicago";
+function Page({ onJoin }: { onJoin: () => void }) {
+  const [joined, setJoined] = useState(false);
+  return <FanCirclePreviewProvider><CircleJoinExperience id={ID} joined={joined} onJoin={() => { onJoin(); setJoined(true); }} /></FanCirclePreviewProvider>;
+}
+
+describe("circle join on the profile", () => {
+  afterEach(() => vi.useRealTimers());
+  it("shows the dome without joining, joins once on the swipe action, then gets out of the way", () => {
+    vi.useFakeTimers();
+    const onJoin = vi.fn();
+    render(<Page onJoin={onJoin} />);
+    const swipe = screen.getByRole("button", { name: "Swipe up to join Cowboys Fans in Chicago" });
+    expect(onJoin).not.toHaveBeenCalled();
+    fireEvent.click(swipe);
+    expect(onJoin).toHaveBeenCalledTimes(1);
+    expect(screen.getByText("Welcome to Cowboys Fans in Chicago")).toBeInTheDocument();
+    fireEvent.click(swipe);
+    expect(onJoin).toHaveBeenCalledTimes(1);
+    act(() => { vi.advanceTimersByTime(5000); });
+    expect(screen.queryByRole("region", { name: "Join Cowboys Fans in Chicago" })).toBeNull();
   });
-  it("can be dismissed without joining", () => {
-    render(<FanCirclePreviewProvider><JoinButton id="preview-cowboys-chicago" /></FanCirclePreviewProvider>);
-    fireEvent.click(screen.getByRole("button", { name: "Join circle" }));
-    fireEvent.click(screen.getByRole("button", { name: "Close join circle" }));
-    expect(screen.queryByRole("dialog")).toBeNull();
-    expect(screen.getByRole("button", { name: "Join circle" })).toHaveAttribute("aria-pressed", "false");
+  it("lets a Join button on the same page play the swipe, and only for that circle", () => {
+    const onJoin = vi.fn();
+    render(<Page onJoin={onJoin} />);
+    expect(playJoinStage("some-other-circle")).toBe(false);
+    expect(onJoin).not.toHaveBeenCalled();
+    act(() => { expect(playJoinStage(ID)).toBe(true); });
+    expect(onJoin).toHaveBeenCalledTimes(1);
   });
 });
