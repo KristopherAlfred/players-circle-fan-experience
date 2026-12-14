@@ -45,9 +45,8 @@ function Panel({ card, index, position, front, onShow }: { card: Card; index: nu
   const smallCopy = useTransform(d, v => Math.min(1, Math.max(0, Math.abs(v) * 3.2 - 1.8)));
   // Each caption shrinks and grows with its panel, so it is never clipped by the glass edge.
   const bigScale = useTransform(width, w => w / 212);
-  const smallScale = useTransform(width, w => w / 112);
-  // Side panels run a little past the screen edge, so their captions lean toward the centre to stay readable.
-  const smallX = useTransform(d, v => mix(v, [20, 20, 0, -20, -20]));
+  const smallScale = useTransform(width, w => w / 128);
+  // Keep side captions centred within the glass, with room beside the bevel even at the narrowest angle.
   const [hidden, setHidden] = useState(() => Math.abs(carouselOffset(index, position.get(), COUNT)) > 1.5);
   useMotionValueEvent(d, "change", v => setHidden(Math.abs(v) > 1.5));
   return <motion.div className="fc-h3d-slot" style={{ zIndex }}>
@@ -55,7 +54,7 @@ function Panel({ card, index, position, front, onShow }: { card: Card; index: nu
       <div className="fc-h3d-face">
         <img src={card.image} alt="" draggable={false} style={{ objectPosition: card.focus }} loading={index === 0 ? "eager" : "lazy"} fetchPriority={index === 0 ? "high" : "auto"} />
         <motion.div className="fc-h3d-copy is-big" style={{ opacity: bigCopy, scale: bigScale }}><card.Icon aria-hidden="true" strokeWidth={1.7} /><strong>{card.title}</strong></motion.div>
-        <motion.div className="fc-h3d-copy is-small" style={{ opacity: smallCopy, scale: smallScale, x: smallX }} aria-hidden="true"><card.Icon strokeWidth={1.7} /><strong>{card.lines[0]}<br />{card.lines[1]}</strong></motion.div>
+        <motion.div className="fc-h3d-copy is-small" style={{ opacity: smallCopy, scale: smallScale }} aria-hidden="true"><card.Icon strokeWidth={1.7} /><strong>{card.lines[0]}<br />{card.lines[1]}</strong></motion.div>
         <span className="fc-h3d-glass" aria-hidden="true" />
         {front
           ? <Link className="fc-h3d-hit" to={card.to} aria-label={`Open ${card.title}`} draggable={false} />
