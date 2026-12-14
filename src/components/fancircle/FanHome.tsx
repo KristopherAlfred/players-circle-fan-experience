@@ -59,7 +59,12 @@ function Panel({ card, index, position, front, onShow }: { card: Card; index: nu
           ? <Link className="fc-h3d-hit" to={card.to} aria-label={`Open ${card.title}`} draggable={false} />
           : <button type="button" className="fc-h3d-hit" tabIndex={hidden ? -1 : 0} aria-label={`Show ${card.title}`} onClick={onShow} />}
       </div>
-      <div className="fc-h3d-face fc-h3d-reflect" aria-hidden="true"><img src={card.image} alt="" draggable={false} style={photoStyle} loading="lazy" /><span className="fc-h3d-glass" /></div>
+      <div className="fc-h3d-face fc-h3d-reflect" aria-hidden="true">
+        <img src={card.image} alt="" draggable={false} style={photoStyle} loading="lazy" />
+        <motion.div className="fc-h3d-copy is-big" style={{ opacity: bigCopy, scale: bigScale }}><card.Icon strokeWidth={1.7} /><strong>{card.title}</strong></motion.div>
+        <motion.div className="fc-h3d-copy is-small" style={{ opacity: smallCopy, scale: smallScale }}><card.Icon strokeWidth={1.7} /><strong>{card.lines[0]}<br />{card.lines[1]}</strong></motion.div>
+        <span className="fc-h3d-glass" />
+      </div>
     </motion.div>
   </motion.div>;
 }
