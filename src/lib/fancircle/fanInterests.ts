@@ -92,6 +92,13 @@ export function viralFirst<T extends { buzz?: number }>(posts: T[]): T[] {
   return mixFeed(scored, posts.filter(p => typeof p.buzz !== "number"));
 }
 
+/** A later feed update: only clips not shown yet, most talked-about first. Each post is keyed by its clip, so another clip from a game already in the feed still counts as new. */
+export function unseenPosts<T extends { key: string; buzz?: number; highlight: { id: string } }>(posts: T[], seen: ReadonlySet<string>, max = 12): T[] {
+  const taken = new Set<string>();
+  const fresh = posts.filter(p => !seen.has(p.highlight.id) && !taken.has(p.highlight.id) && Boolean(taken.add(p.highlight.id)));
+  return viralFirst(fresh).slice(0, max).map(p => ({ ...p, key: `${p.key}~${p.highlight.id}` }));
+}
+
 /** The feed order: everything the fan asked for, with one discovery item after every `every - 1` of theirs. Nothing of theirs is dropped;
  * discovery items left over are only shown when the fan's own picks have nothing to show at all. */
 export function mixFeed<T>(mine: T[], extra: T[], every = 4): T[] {

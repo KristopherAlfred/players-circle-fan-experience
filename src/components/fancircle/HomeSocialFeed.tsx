@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { seededRandom, shuffled } from "@/lib/fancircle/shuffle";
 import { Link } from "@tanstack/react-router";
-import { MapPin, Play, Utensils, ArrowUpRight, CalendarDays, Crown, SlidersHorizontal, Swords } from "lucide-react";
+import { MapPin, Play, Utensils, ArrowUp, ArrowUpRight, CalendarDays, Crown, SlidersHorizontal, Swords } from "lucide-react";
 import { SAMPLE_FAN_POSTS, SAMPLE_RESTAURANTS } from "@/lib/fancircle/watchParties";
 import { postsForTeamIds, type SocialPostPreview } from "@/lib/fancircle/teamMedia";
 import { DISCOVERY_EVENTS, type DiscoveryEvent, SPONSOR_LEAD } from "@/lib/fancircle/eventDiscovery";
@@ -35,7 +35,24 @@ export function HomeSocialFeed() {
   // Teams in the fan's circles (followed or joined) lead the feed; the two sample teams only when their sport is one the fan picked.
   const circleTeams = circleTeamIds(p.followedTeams, p.joined);
   const feedTeams = [...new Set([...circleTeams, ...SAMPLE_TEAMS.filter(id => likesSport(interests, teamById(id)?.league))])];
-  const highlights = useFeedHighlights(feedTeams, myLeagues, otherLeagues, feedClipSports(interests), saved !== null);
+  const live = useFeedHighlights(feedTeams, myLeagues, otherLeagues, feedClipSports(interests), saved !== null);
+  const highlights = live.posts;
+  const heading = useRef<HTMLDivElement>(null), end = useRef<HTMLDivElement>(null);
+  // New highlights slip in by themselves while the fan is still above the feed; once they are scrolling it, a button offers them instead so nothing jumps.
+  useEffect(() => {
+    if (!live.waiting.length) return;
+    const head = heading.current, box = head?.closest(".fc-layout");
+    if (head && head.getBoundingClientRect().top >= (box?.getBoundingClientRect().top ?? 0)) live.showWaiting();
+  }, [live.waiting.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Reaching the end of the feed brings in more highlights.
+  useEffect(() => {
+    const el = end.current;
+    if (!el || !highlights || live.dry || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(entries => { if (entries.some(entry => entry.isIntersecting)) live.loadMore(); }, { root: el.closest(".fc-layout"), rootMargin: "0px 0px 900px 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [highlights, live.later.length, live.dry, live.loadMore]); // eslint-disable-line react-hooks/exhaustive-deps
+  const showNew = () => { live.showWaiting(); heading.current?.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); };
   const games = useScores();
   const upcoming = useMemo(() => DISCOVERY_EVENTS
     .filter(event => eventFits(interests, event) && (!now || countdownLabel(event.date, event.time, now) !== null))
@@ -63,11 +80,11 @@ export function HomeSocialFeed() {
     const asEvent = (event: DiscoveryEvent, sponsored: boolean): FeedItem => ({ key: `event-${event.id}`, node: <EventPost event={event} sponsored={sponsored} /> });
     const sponsored = FEED_SPONSORED.flatMap(id => { const event = DISCOVERY_EVENTS.find(item => item.id === id); return event ? [asEvent(event, true)] : []; });
     const recommended = upcoming.filter(event => event.kind !== "premium").map(event => asEvent(event, false));
-    const feed = cardEvery([...first, ...mixFeed(rest, extra)], takeTurns(sponsored, recommended));
+    const feed = cardEvery([...live.top.map(asHighlight), ...first, ...mixFeed(rest, extra), ...live.later.map(asHighlight)], takeTurns(sponsored, recommended));
     const rivalry = games && now ? pickRivalry(games, myLeagues, dayKey(now)) : undefined;
     if (rivalry) feed.unshift({ key: `rivalry-${rivalry.id}`, node: <RivalryPost game={rivalry} /> });
     return feed;
-  }, [seed, now, interests, highlights, games, upcoming, myLeagues, feedTeams.join("|"), circleTeams.join("|")]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [seed, now, interests, highlights, live.top, live.later, games, upcoming, myLeagues, feedTeams.join("|"), circleTeams.join("|")]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const picked = SPORT_OPTIONS.filter(s => interests.sports.includes(s.id));
   return <section className="fc-home-social" aria-label="Fan feed">
@@ -75,9 +92,11 @@ export function HomeSocialFeed() {
     <div className="fc-restaurant-rail">{SAMPLE_RESTAURANTS.map(r => <Link key={r.name} to="/watch-parties/new" className="fc-restaurant-card"><img src={r.image} alt={r.name} loading="lazy" /><div><strong>{r.name}</strong><small><Utensils size={11} />{r.detail}</small></div></Link>)}</div>
     {!!upcoming.length && <><div className="fc-rail-heading"><h2>Events for you</h2><Link to="/discover">See all <ArrowUpRight size={12} /></Link></div>
     <div className="fc-reference-grid" aria-label="Events for you">{upcoming.map(event => <ReferenceEventCard key={event.id} event={event} />)}</div></>}
-    <div className="fc-rail-heading"><h2>For You</h2><button type="button" className="fc-feed-personalize" onClick={openInterests}><SlidersHorizontal size={12} />{picked.length ? "Edit interests" : "Personalize"}</button></div>
+    <div className="fc-rail-heading" ref={heading}><h2>For You</h2><button type="button" className="fc-feed-personalize" onClick={openInterests}><SlidersHorizontal size={12} />{picked.length ? "Edit interests" : "Personalize"}</button></div>
     {!!picked.length && <div className="fc-feed-picks" aria-label="Your sports">{picked.map(s => <span key={s.id}>{s.icon} {s.label}</span>)}<span className="fc-feed-picks-more">+ new finds</span></div>}
+    {!!live.waiting.length && <button type="button" className="fc-feed-new" onClick={showNew}><ArrowUp size={13} aria-hidden="true" />New highlights</button>}
     {items.map(item => <div className="fc-feed-item" key={item.key}>{item.node}</div>)}
+    <div ref={end} className="fc-feed-end" role="status">{live.busy ? "Loading more highlights…" : live.dry ? "You’re all caught up. New highlights appear here as games finish." : ""}</div>
     <p className="fc-demo-note">Sample posts, venues, event dates, reaction counts and comments · scores and highlights are real · not real accounts or bookings</p>
   </section>;
 }

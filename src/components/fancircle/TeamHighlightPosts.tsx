@@ -1,11 +1,11 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, Play } from "lucide-react";
 import { FeedVideo } from "./FeedVideo";
 import { PostActions } from "./PostEngagement";
 import { loadGame, type Highlight, type ScoreLeague } from "@/lib/fancircle/scores";
 import { loadLeagueHighlights, loadTopicClips, pickStandout, standoutClips } from "@/lib/fancircle/highlightFeed";
-import { freshViral, viralFirst, type SportOption } from "@/lib/fancircle/fanInterests";
+import { freshViral, unseenPosts, viralFirst, type SportOption } from "@/lib/fancircle/fanInterests";
 import { shuffled } from "@/lib/fancircle/shuffle";
 import { loadMoments, MOMENT_LABELS } from "@/lib/fancircle/feedMoments";
 import { latestFinal, loadTeamSchedule, scheduleLeague } from "@/lib/fancircle/teamSchedule";
@@ -72,41 +72,78 @@ async function momentPosts(league: ScoreLeague): Promise<HighlightPost[]> {
 const MOMENT_LEAGUES = 5;
 const unique = (posts: HighlightPost[]) => { const seen = new Set<string>(); return posts.filter(p => !seen.has(p.key) && Boolean(seen.add(p.key))); };
 
-/** The Home feed's highlights: `mine` from the fan's teams, leagues and clip sports, `extra` a few from other leagues for discovery.
- * Every visit draws a new mix; the more leagues a fan picks, the fewer games are read from each. */
-export function useFeedHighlights(teamIds: string[], mine: ScoreLeague[], extra: ScoreLeague[], clipSports: SportOption[], enabled = true): { mine: HighlightPost[]; extra: HighlightPost[]; moments: HighlightPost[] } | null {
-  const [posts, setPosts] = useState<{ mine: HighlightPost[]; extra: HighlightPost[]; moments: HighlightPost[] } | null>(null);
+type FeedDraw = { mine: HighlightPost[]; extra: HighlightPost[]; moments: HighlightPost[] };
+/** How often the feed looks for new highlights while it is open, and how many it adds at a time. */
+const FEED_REFRESH_MS = 3 * 60_000, FEED_BATCH = 12;
+
+/** One fresh draw of the feed: the fan's teams lead, then a new mix from the pool shown most talked-about first, plus a few from other leagues. */
+async function drawFeed(teams: TeamProfile[], mineLeagues: ScoreLeague[], extraLeagues: ScoreLeague[], sports: SportOption[]): Promise<FeedDraw> {
+  const pool = Math.max(6, Math.ceil(FRESH_POOL / Math.max(mineLeagues.length, 1)));
+  const settle = <T,>(jobs: Promise<T[]>[]) => Promise.all(jobs.map(job => job.catch(() => [] as T[]))).then(lists => lists.flat());
+  const [team, leagueGames, clips, other, moments] = await Promise.all([
+    Promise.all(teams.map(t => standoutFor(t, anyStandout).catch(() => null))),
+    settle(mineLeagues.map(l => leaguePosts(l, true, pool))),
+    settle(sports.map(clipPosts)),
+    settle(shuffled(extraLeagues).slice(0, 3).map(l => leaguePosts(l, true, 4))),
+    settle(shuffled(mineLeagues).slice(0, MOMENT_LEAGUES).map(momentPosts)),
+  ]);
+  // The most talked-about games are the feed's trending moments.
+  const league = leagueGames.map(p => ({ ...p, tag: MOMENT_LABELS.trending }));
+  const teamPosts = team.filter((x): x is HighlightPost => x !== null);
+  const own = unique([...teamPosts, ...viralFirst(freshViral([...league, ...clips], FRESH_SHOWN))]);
+  const ownKeys = new Set(own.map(p => p.key));
+  return { mine: own, extra: shuffled(unique(other).filter(p => !ownKeys.has(p.key))).slice(0, 6), moments: shuffled(unique(moments)) };
+}
+
+/** The Home feed's highlights: `posts.mine` from the fan's teams, leagues and clip sports, `posts.extra` a few from other leagues for discovery.
+ * Every visit draws a new mix, and the feed keeps updating while open: it looks again every few minutes (`waiting`, moved to `top` by `showWaiting`)
+ * and whenever the fan reaches the end (`later`, via `loadMore`). Updates only ever add clips not shown yet, most talked-about first. */
+export function useFeedHighlights(teamIds: string[], mine: ScoreLeague[], extra: ScoreLeague[], clipSports: SportOption[], enabled = true) {
+  const [posts, setPosts] = useState<FeedDraw | null>(null);
+  const [later, setLater] = useState<HighlightPost[]>([]), [top, setTop] = useState<HighlightPost[]>([]), [waiting, setWaiting] = useState<HighlightPost[]>([]);
+  const [busy, setBusy] = useState(false), [dry, setDry] = useState(false);
+  const seen = useRef(new Set<string>()), working = useRef(false), round = useRef(0), isDry = useRef(false), draw = useRef<(() => Promise<FeedDraw>) | null>(null);
   const key = [teamIds.slice(0, 8).join(","), mine.join(","), extra.join(","), clipSports.map(s => s.id).join(",")].join("|");
+
+  const more = useCallback(async (into: "later" | "waiting") => {
+    const run = draw.current;
+    if (!run || working.current) return;
+    working.current = true; const started = round.current;
+    if (into === "later") setBusy(true);
+    try {
+      const result = await run();
+      if (started !== round.current) return;
+      const batch = unseenPosts([...result.mine, ...result.moments], seen.current, FEED_BATCH);
+      batch.forEach(p => seen.current.add(p.highlight.id));
+      if (into === "later") { setLater(list => [...list, ...batch]); isDry.current = !batch.length; setDry(!batch.length); }
+      else if (batch.length) setWaiting(list => [...batch, ...list]);
+    } catch { /* the next look will try again */ } finally { working.current = false; if (started === round.current) setBusy(false); }
+  }, []);
+
   useEffect(() => {
-    let alive = true;
+    const started = ++round.current;
     // Posts loaded for earlier picks must not linger while the new picks load.
-    setPosts(null);
+    setPosts(null); setLater([]); setTop([]); setWaiting([]); setDry(false); setBusy(false);
+    seen.current = new Set(); isDry.current = false; working.current = false; draw.current = null;
     if (!enabled) return;
     const [teamKey = "", mineKey = "", extraKey = "", clipKey = ""] = key.split("|");
     const leagues = (text: string) => text.split(",").filter(Boolean) as ScoreLeague[];
-    const mineLeagues = leagues(mineKey);
     const teams = teamKey.split(",").flatMap(id => { const t = teamById(id); return t ? [t] : []; });
-    const pool = Math.max(6, Math.ceil(FRESH_POOL / Math.max(mineLeagues.length, 1)));
-    const settle = <T,>(jobs: Promise<T[]>[]) => Promise.all(jobs.map(job => job.catch(() => [] as T[]))).then(lists => lists.flat());
-    Promise.all([
-      Promise.all(teams.map(t => standoutFor(t, anyStandout).catch(() => null))),
-      settle(mineLeagues.map(l => leaguePosts(l, true, pool))),
-      settle(clipKey.split(",").flatMap(id => { const s = clipSports.find(x => x.id === id); return s ? [clipPosts(s)] : []; })),
-      settle(shuffled(leagues(extraKey)).slice(0, 3).map(l => leaguePosts(l, true, 4))),
-      settle(shuffled(mineLeagues).slice(0, MOMENT_LEAGUES).map(momentPosts)),
-    ]).then(([team, leagueGames, clips, other, moments]) => {
-      // The most talked-about games are the feed's trending moments.
-      const league = leagueGames.map(p => ({ ...p, tag: MOMENT_LABELS.trending }));
-      if (!alive) return;
-      // The fan's teams lead; the rest is a fresh draw from the pool on every visit, shown most talked-about first.
-      const teamPosts = team.filter((x): x is HighlightPost => x !== null);
-      const own = unique([...teamPosts, ...viralFirst(freshViral([...league, ...clips], FRESH_SHOWN))]);
-      const ownKeys = new Set(own.map(p => p.key));
-      setPosts({ mine: own, extra: shuffled(unique(other).filter(p => !ownKeys.has(p.key))).slice(0, 6), moments: shuffled(unique(moments)) });
-    });
-    return () => { alive = false; };
-  }, [key, enabled]); // eslint-disable-line react-hooks/exhaustive-deps
-  return posts;
+    const sports = clipKey.split(",").flatMap(id => { const sport = clipSports.find(x => x.id === id); return sport ? [sport] : []; });
+    const run = () => drawFeed(teams, leagues(mineKey), leagues(extraKey), sports);
+    run().then(result => {
+      if (started !== round.current) return;
+      [...result.mine, ...result.extra, ...result.moments].forEach(p => seen.current.add(p.highlight.id));
+      draw.current = run; setPosts(result);
+    }).catch(() => { if (started === round.current) { draw.current = run; setPosts({ mine: [], extra: [], moments: [] }); } });
+    // New highlights keep arriving while the feed is open; a fan waiting at the end gets them there.
+    const timer = setInterval(() => { if (!document.hidden) void more(isDry.current ? "later" : "waiting"); }, FEED_REFRESH_MS);
+    return () => clearInterval(timer);
+  }, [key, enabled, more]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const loadMore = useCallback(() => { void more("later"); }, [more]);
+  const showWaiting = useCallback(() => { setWaiting(list => { if (list.length) setTop(shown => [...list.filter(p => !shown.some(x => x.key === p.key)), ...shown]); return []; }); }, []);
+  return { posts, later, top, waiting, busy, dry, loadMore, showWaiting };
 }
 
 export function TeamHighlightPosts({ teamIds }: { teamIds: string[] }) {

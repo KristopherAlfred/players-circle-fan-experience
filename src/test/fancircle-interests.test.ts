@@ -87,3 +87,18 @@ describe("feed interests", () => {
     expect(cardEvery(videos, [])).toEqual(videos);
   });
 });
+
+describe("feed updates while it is open", () => {
+  const post = (key: string, clip: string, buzz?: number) => ({ key, highlight: { id: clip }, ...(buzz === undefined ? {} : { buzz }) });
+  it("adds only clips not shown yet", async () => {
+    const { unseenPosts } = await import("@/lib/fancircle/fanInterests");
+    const next = unseenPosts([post("g1", "a", 9), post("g1", "b", 9), post("g2", "c", 4), post("g3", "c", 2)], new Set(["a"]));
+    expect(next.map(p => p.highlight.id)).toEqual(["b", "c"]);
+    expect(next[0]?.key).toBe("g1~b");
+  });
+  it("shows the most talked-about new clips first", async () => {
+    const { unseenPosts } = await import("@/lib/fancircle/fanInterests");
+    const next = unseenPosts([post("g1", "a", 2), post("g2", "b", 11), post("g3", "c", 6), post("g4", "d", 8)], new Set(), 3);
+    expect(next.map(p => p.highlight.id)).toEqual(["b", "d", "c"]);
+  });
+});

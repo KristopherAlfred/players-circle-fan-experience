@@ -7092,3 +7092,20 @@ fc-sheen.is-leaving { opacity: 0; }
 .fc-my-events-summary.is-three, .fc-my-events-tabs.is-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .fc-my-events-tabs.is-three button { gap: 5px; padding-inline: 4px; font-size: 10.5px; }
 .fc-my-events-list > .fc-resv + .fc-resv { margin-top: 10px; }
+
+/* ===== Home feed cards: calm neutral glass, no red edge ===== */
+.fc-app .fc-home-social .fc-social-post { border: 1px solid oklch(1 0 0 / .09); border-radius: 28px; background: linear-gradient(180deg, oklch(.175 .006 270 / .92), oklch(.115 .005 270 / .95)); box-shadow: inset 0 1px 0 oklch(1 0 0 / .1), 0 26px 46px -32px oklch(0 0 0 / .95); transition: border-color .4s ease, box-shadow .4s ease; }
+.fc-app .fc-home-social .fc-social-post header { gap: 11px; padding: 14px 16px 12px; }
+.fc-app .fc-home-social .fc-social-post header strong { font-size: 13.5px; font-weight: 650; letter-spacing: -.01em; }
+.fc-app .fc-home-social .fc-social-post header small { margin-top: 2px; font-size: 10.5px; color: oklch(1 0 0 / .56); }
+.fc-app .fc-home-social .fc-social-post :is(.fc-highlight-logo, .fc-social-avatar, .fc-social-avatar.fc-social-avatar-logo) { width: 38px; height: 38px; background: oklch(1 0 0 / .07); box-shadow: 0 0 0 1px oklch(1 0 0 / .14), inset 0 1px 0 oklch(1 0 0 / .18); animation: none; }
+.fc-app .fc-home-social .fc-social-post :is(.fc-highlight-media, .fc-social-media) { margin: 0 8px; overflow: hidden; border-radius: 21px; background: oklch(0 0 0); box-shadow: 0 0 0 1px oklch(1 0 0 / .07); }
+.fc-app .fc-home-social .fc-post-engage { padding: 8px 10px 0; }
+.fc-app .fc-home-social .fc-social-post > p { padding: 4px 18px 8px; font-size: 12.5px; line-height: 1.5; color: oklch(1 0 0 / .86); }
+.fc-app .fc-home-social .fc-social-post > p > strong { color: oklch(1 0 0); }
+.fc-app .fc-home-social .fc-social-post > .fc-social-cta { margin: 2px 18px 16px; font-size: 11px; color: oklch(1 0 0 / .56); }
+.fc-app .fc-home-social .fc-social-post > .fc-social-cta:hover { color: oklch(1 0 0); }
+.fc-app .fc-home-social .fc-feed-fresh > .fc-feed-tag { top: 16px; right: 16px; }
+@media (hover: hover) { .fc-app .fc-home-social .fc-social-post:hover { transform: none; border-color: oklch(1 0 0 / .18); box-shadow: inset 0 1px 0 oklch(1 0 0 / .14), 0 26px 46px -30px oklch(0 0 0 / .95); } }
+.fc-app .fc-home-social > button.fc-feed-new { position: sticky; top: 10px; z-index: 6; justify-self: center; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 15px; border: 0; border-radius: 999px; color: oklch(.14 .01 270); background: oklch(1 0 0 / .96); background-image: none; backdrop-filter: none; box-shadow: 0 12px 26px -10px oklch(0 0 0 / .8); font-size: 12px; font-weight: 700; animation: fc-rise .32s cubic-bezier(.2,.8,.2,1) both; }
+.fc-feed-end { min-height: 1px; padding: 2px 0 6px; text-align: center; font-size: 11px; color: oklch(1 0 0 / .5); }
