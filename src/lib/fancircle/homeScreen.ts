@@ -60,3 +60,11 @@ export function carouselOffset(index: number, position: number, count: number): 
   const d = (((index - position) % count) + count) % count;
   return d > count / 2 ? d - count : d;
 }
+
+/** Deliberate short swipes turn a card; tiny movements settle back. No velocity-based skips. */
+export function carouselSnap(from: number, position: number): number {
+  const start = Math.round(from), moved = position - from;
+  if (Math.abs(moved) <= .16) return start;
+  const target = Math.round(position);
+  return target === start ? start + Math.sign(moved) : target;
+}

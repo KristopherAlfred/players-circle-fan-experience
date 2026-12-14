@@ -1,5 +1,9 @@
 # FanCircle consumer platform — open items
 
+Home carousel refinement (December 14):
+- [x] Taller glass cards, larger captions, stable horizontal drag/swipe, looping and previous/next controls
+- [x] Verify repeated desktop drags and phone-emulated swipes both ways, arrow navigation and card taps; physical phones not checked; not published
+
 Home top redesign (December 13):
 - [x] Header, finger-following 3D carousel, continuously sliding Live Now, Your Next Game and floating navigation above the unchanged feed; swipes, looping and navigation checked at phone size; not published
 - [ ] Real photos for the Watch Parties, Restaurants & Bars and Fan Circles cards wait on the owner; Fans Going totals and ticket sales wait on connected accounts

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { carouselOffset, gameWhen, liveNowGames, matchupCounts, nickname, pickNextGame } from "@/lib/fancircle/homeScreen";
+import { carouselOffset, carouselSnap, gameWhen, liveNowGames, matchupCounts, nickname, pickNextGame } from "@/lib/fancircle/homeScreen";
 import type { ScoreGame } from "@/lib/fancircle/scores";
 
 const game = (id: string, league: ScoreGame["league"], state: string, home: string, away: string, date = "2026-12-13T20:00:00Z"): ScoreGame =>
@@ -36,5 +36,15 @@ describe("Home screen data", () => {
     expect(carouselOffset(3, -1, 4)).toBe(0);
     expect(carouselOffset(0, -9, 4)).toBe(1);
     expect(carouselOffset(1, 0.5, 4)).toBeCloseTo(0.5);
+  });
+  it("turns one card on a short swipe in either direction without skipping", () => {
+    expect(carouselSnap(0, .2)).toBe(1);
+    expect(carouselSnap(0, -.2)).toBe(-1);
+    expect(carouselSnap(3, 3.8)).toBe(4);
+    expect(carouselSnap(-4, -4.8)).toBe(-5);
+  });
+  it("keeps the current card for a tap or tiny movement", () => {
+    expect(carouselSnap(0, .05)).toBe(0);
+    expect(carouselSnap(2, 1.9)).toBe(2);
   });
 });

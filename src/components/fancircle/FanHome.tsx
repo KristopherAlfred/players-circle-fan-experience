@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type MouseEvent as ReactMouseEvent } from "react";
 import { Link } from "@tanstack/react-router";
 import { animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform, type MotionValue, type PanInfo } from "motion/react";
-import { ChevronRight, Layers, MapPin, Martini, Play, Ticket, Users, UsersRound, Utensils, type LucideIcon } from "lucide-react";
+import { ChevronLeft, ChevronRight, Layers, MapPin, Martini, Play, Ticket, Users, UsersRound, Utensils, type LucideIcon } from "lucide-react";
 import ticketPhoto from "@/assets/fancircle/home/tickets-bengals-player.png.asset.json";
 import watchPhoto from "@/assets/fancircle/events/reaction-watch-party.jpg.asset.json";
 import barPhoto from "@/assets/fancircle/events/steakhouse-watch-party.jpg.asset.json";
@@ -10,7 +10,7 @@ import { loadGame, loadScores, type ScoreGame, type ScoreLeague } from "@/lib/fa
 import { loadTeamSchedule, scheduleLeague } from "@/lib/fancircle/teamSchedule";
 import { teamById } from "@/lib/fancircle/teamCatalog";
 import { feedLeagues, useFanInterests, NO_INTERESTS } from "@/lib/fancircle/fanInterests";
-import { carouselOffset, gameWhen, liveNowGames, matchupCounts, nextScheduled, nickname, pickNextGame } from "@/lib/fancircle/homeScreen";
+import { carouselOffset, carouselSnap, gameWhen, liveNowGames, matchupCounts, nextScheduled, nickname, pickNextGame } from "@/lib/fancircle/homeScreen";
 import { useFanCirclePreview } from "./PreviewContext";
 
 type Card = { key: string; title: string; lines: [string, string]; text: string; Icon: LucideIcon; image: string; to: "/discover" | "/circles"; focus: string };
@@ -29,10 +29,10 @@ const mix = (d: number, values: number[]) => { const at = Math.min(3, Math.max(0
 
 function Panel({ card, index, position, front, onShow }: { card: Card; index: number; position: MotionValue<number>; front: boolean; onShow: () => void }) {
   const d = useTransform(position, p => carouselOffset(index, p, COUNT));
-  const x = useTransform(d, v => mix(v, [0, -142, 0, 142, 0]));
-  const rotateY = useTransform(d, v => mix(v, [0, -46, 0, 46, 0]));
-  const width = useTransform(d, v => mix(v, [108, 138, 184, 138, 108]));
-  const height = useTransform(d, v => mix(v, [180, 198, 220, 198, 180]));
+  const x = useTransform(d, v => mix(v, [0, -158, 0, 158, 0]));
+  const rotateY = useTransform(d, v => mix(v, [0, -38, 0, 38, 0]));
+  const width = useTransform(d, v => mix(v, [112, 144, 216, 144, 112]));
+  const height = useTransform(d, v => mix(v, [228, 264, 292, 264, 228]));
   const y = useTransform(d, v => mix(v, [22, 13, 0, 13, 22]));
   const opacity = useTransform(d, v => Math.min(1, Math.max(0, 2.4 - Math.abs(v) * 1.4)));
   const zIndex = useTransform(d, v => Math.round(30 - Math.abs(v) * 10));
@@ -58,24 +58,50 @@ function GlassCarousel() {
   const still = useReducedMotion();
   const from = useRef(0);
   const swiped = useRef(false);
+  const gesture = useRef<{ id: number; x: number; y: number } | null>(null);
   useMotionValueEvent(position, "change", p => setActive(((Math.round(p) % COUNT) + COUNT) % COUNT));
   const settle = (target: number, velocity = 0) => { if (still) position.set(target); else animate(position, target, { ...SPRING, velocity }); };
   const show = (index: number) => settle(position.get() + carouselOffset(index, position.get(), COUNT));
-  const onPanStart = () => { position.stop(); from.current = position.get(); swiped.current = true; };
-  const onPan = (_: unknown, info: PanInfo) => position.set(from.current - info.offset.x / STEP);
-  const onPanEnd = (_: unknown, info: PanInfo) => {
-    const speed = -info.velocity.x / STEP; // cards per second
-    const moved = position.get() - from.current;
-    let target = Math.round(position.get() + Math.max(-1.2, Math.min(1.2, speed * .22)));
-    if (target === Math.round(from.current) && Math.abs(moved) > .16) target += Math.sign(moved); // a short, deliberate swipe still turns one card
-    settle(target, speed);
+  const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (!event.isPrimary || event.button !== 0) return;
+    swiped.current = false;
+    gesture.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
+  };
+  const onPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const start = gesture.current;
+    if (!start || start.id !== event.pointerId) return;
+    const dx = event.clientX - start.x, dy = event.clientY - start.y;
+    if (!swiped.current) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 8) return;
+      if (Math.abs(dy) > Math.abs(dx)) { gesture.current = null; return; }
+      position.stop();
+      from.current = position.get();
+      swiped.current = true;
+      // Keep the gesture on the stable stage when the front card changes from a button to a link.
+      event.currentTarget.setPointerCapture(event.pointerId);
+    }
+    position.set(from.current - dx / STEP);
+  };
+  const onPointerEnd = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (gesture.current?.id !== event.pointerId) return;
+    gesture.current = null;
+    if (swiped.current) settle(carouselSnap(from.current, position.get()));
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
   };
   const onClickCapture = (event: ReactMouseEvent) => { if (!swiped.current) return; swiped.current = false; event.preventDefault(); event.stopPropagation(); };
   return <section className="fc-h3d" aria-roledescription="carousel" aria-label="What’s on FanCircle">
-    <motion.div className="fc-h3d-stage" onPointerDown={() => { swiped.current = false; }} onPanStart={onPanStart} onPan={onPan} onPanEnd={onPanEnd} onClickCapture={onClickCapture}>
+    <div className="fc-h3d-stage" role="group" aria-label="Swipe through FanCircle experiences" tabIndex={0} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd} onClickCapture={onClickCapture} onKeyDown={event => {
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      event.preventDefault(); settle(Math.round(position.get()) + (event.key === "ArrowRight" ? 1 : -1));
+    }}>
       {CARDS.map((card, index) => <Panel key={card.key} card={card} index={index} position={position} front={index === active} onShow={() => show(index)} />)}
-    </motion.div>
-    <div className="fc-h3d-dots">{CARDS.map((card, index) => <button type="button" key={card.key} className={index === active ? "is-active" : ""} aria-label={`Show ${card.title}`} aria-current={index === active ? "true" : undefined} onClick={() => show(index)} />)}</div>
+    </div>
+    <div className="fc-h3d-controls">
+      <button type="button" className="fc-h3d-arrow" aria-label="Previous experience" onClick={() => settle(Math.round(position.get()) - 1)}><ChevronLeft size={16} /></button>
+      <div className="fc-h3d-dots">{CARDS.map((card, index) => <button type="button" key={card.key} className={index === active ? "is-active" : ""} aria-label={`Show ${card.title}`} aria-current={index === active ? "true" : undefined} onClick={() => show(index)} />)}</div>
+      <button type="button" className="fc-h3d-arrow" aria-label="Next experience" onClick={() => settle(Math.round(position.get()) + 1)}><ChevronRight size={16} /></button>
+    </div>
+    <p className="fc-h3d-hint">Swipe to explore</p>
   </section>;
 }
 
