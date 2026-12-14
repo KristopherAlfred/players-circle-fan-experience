@@ -7,8 +7,8 @@ import { joinSwipeCommits, joinSwipeProgress } from "@/lib/fancircle/circleJoin"
 describe("circle join swipe", () => {
   it("follows upward travel only", () => {
     expect(joinSwipeProgress(400, 420)).toBe(0);
-    expect(joinSwipeProgress(400, 310)).toBe(.5);
-    expect(joinSwipeProgress(400, 100)).toBe(1);
+    expect(joinSwipeProgress(400, 270)).toBe(.5);
+    expect(joinSwipeProgress(400, 80)).toBe(1);
   });
   it("opens for a deliberate swipe or a short fast flick, not a tap", () => {
     expect(joinSwipeCommits(64, 0)).toBe(true);
@@ -24,7 +24,7 @@ describe("circle join confirmation", () => {
     fireEvent.click(screen.getByRole("button", { name: "Join circle" }));
     const dialog = screen.getByRole("dialog", { name: "Join Cowboys Fans in Chicago" });
     expect(screen.getByRole("button", { name: "Join circle" })).toHaveAttribute("aria-pressed", "false");
-    fireEvent.click(within(dialog).getByRole("button", { name: "Swipe up to continue" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Swipe up to enter" }));
     expect(within(dialog).getByRole("button", { name: "Join Cowboys Fans in Chicago" })).toHaveAttribute("tabindex", "0");
     expect(screen.getByRole("button", { name: "Join circle" })).toHaveAttribute("aria-pressed", "false");
     fireEvent.click(within(dialog).getByRole("button", { name: "Join Cowboys Fans in Chicago" }));
