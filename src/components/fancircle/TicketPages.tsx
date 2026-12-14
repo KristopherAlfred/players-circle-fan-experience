@@ -199,7 +199,7 @@ function stadiumViews(game: ScoreGame, venue: GameVenue | undefined, standsFirst
 function MatchBanner({ game, venue }: { game: ScoreGame; venue?: GameVenue | undefined }) {
   const round = playoffRound(game.note), [day, time] = gameTimeET(game.date).split(" • ");
   const side = (s: ScoreGame["home"], cls: string) => <div className={`fc-tix-ban-side ${cls}`}>{s.logo && <img src={s.logo} alt="" width={44} height={44} />}<strong>{sideLabel(s, game.league)}{s.short && s.name.startsWith(s.short) && <span>{s.name.slice(s.short.length).trim()}</span>}</strong></div>;
-  return <div className="fc-tix-ban" role="group" aria-label={matchupTitle(game)} style={{ ["--tix-home" as string]: hex(game.home.color) ?? "oklch(.8 .16 150)", ["--tix-away" as string]: hex(game.away.color) ?? "oklch(.7 .22 22)" }}>
+  return <div className="fc-tix-ban" role="group" aria-label={matchupTitle(game)} style={{ ["--tix-home" as string]: isFeatured(game.league, game.eventId) ? "oklch(.68 .19 150)" : hex(game.home.color) ?? "oklch(.8 .16 150)", ["--tix-away" as string]: hex(game.away.color) ?? "oklch(.7 .22 22)" }}>
     {side(game.home, "is-home")}
     <div className="fc-tix-ban-mid">{round ? <><img src={PLAYOFF_LOGO} alt="College Football Playoff" width={34} height={34} /><em>{round}</em></> : <em>{game.league}</em>}</div>
     {side(game.away, "is-away")}

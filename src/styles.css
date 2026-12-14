@@ -6334,3 +6334,50 @@ fc-sheen.is-leaving { opacity: 0; }
 .fc-host-stepper::before { top: 31px; }
 .fc-app .fc-host-stepper button > span { width: 38px; height: 38px; background: oklch(.16 .01 27); }
 .fc-app .fc-host-stepper button.fc-current > span { border-color: transparent; color: oklch(.14 0 0); background: oklch(.97 0 0); box-shadow: 0 10px 22px -10px oklch(0 0 0 / .8); }
+
+/* Seat screens, premium frosted pass (owner reference, Dec 14): bigger matchup card on top, shaded stadium bowl, legend and Filters on one row. */
+.fc-tix-ban { gap: 10px 6px; padding: 16px 13px 12px; border-radius: 26px; background: linear-gradient(100deg, color-mix(in oklab, var(--tix-home) 42%, transparent), transparent 42%, transparent 58%, color-mix(in oklab, var(--tix-away) 46%, transparent)), linear-gradient(180deg, oklch(1 0 0 / .14), transparent 46%), oklch(.11 .014 268 / .92); box-shadow: inset 0 1px 0 oklch(1 0 0 / .34), -14px 14px 30px -22px var(--tix-home), 14px 14px 30px -22px var(--tix-away), 0 20px 34px -22px oklch(0 0 0 / .9); }
+.fc-tix-ban-side { gap: 6px; }
+.fc-tix-ban-side { gap: 4px; }
+.fc-tix-ban-side img { width: 38px; height: 38px; }
+.fc-tix-ban-side strong { font-size: 11px; line-height: 1.16; overflow-wrap: normal; }
+.fc-tix-ban-side strong span { white-space: nowrap; }
+.fc-tix-ban-mid { gap: 5px; }
+.fc-tix-ban-mid img { width: 40px; height: 40px; }
+.fc-tix-ban-mid em { padding: 3px 8px; font-size: 7.6px; background: oklch(.1 .01 265 / .5); }
+.fc-tix-ban ul { padding-top: 10px; border-top: 1px solid oklch(1 0 0 / .14); font-size: 9.6px; color: var(--fch-white); }
+.fc-tix-steps span { width: 27px; height: 27px; font-size: 11px; box-shadow: inset 0 1px 0 oklch(1 0 0 / .22); }
+.fc-tix-steps li + li::before { top: 13px; right: calc(50% + 18px); width: calc(100% - 36px); background: linear-gradient(90deg, oklch(1 0 0 / .4), oklch(1 0 0 / .14)); }
+.fc-tix-viewer { border-color: oklch(1 0 0 / .18); border-radius: 28px; background: linear-gradient(160deg, oklch(1 0 0 / .13), transparent 40%), oklch(.115 .013 268 / .94); box-shadow: inset 0 1px 0 oklch(1 0 0 / .3), 0 24px 40px -22px oklch(0 0 0 / .9); }
+.fc-tix-viewer > header { padding: 14px 15px 12px; }
+.fc-app .fc-tix-viewer h2 { font-size: 18px; }
+.fc-tix-viewer figcaption { left: 10px; bottom: 10px; padding: 5px 10px; border: 1px solid oklch(1 0 0 / .22); background: oklch(.1 .01 265 / .5); box-shadow: inset 0 1px 0 oklch(1 0 0 / .2); backdrop-filter: blur(12px) saturate(160%); }
+.fc-tix-thumbs { gap: 9px; padding: 12px 14px 14px; }
+.fc-app .fc-tix-thumbs > button { width: 86px; height: 52px; border-radius: 14px; border-color: oklch(1 0 0 / .26); }
+.fc-app .fc-tix-thumbs > button[aria-pressed="true"] { border: 1.5px solid oklch(.97 0 0); box-shadow: 0 0 0 2px var(--fch-red), 0 0 14px oklch(.63 .25 22 / .7); }
+.fc-tix-round { border-color: oklch(1 0 0 / .2); background: oklch(1 0 0 / .1); box-shadow: inset 0 1px 0 oklch(1 0 0 / .3); }
+.fc-tix-map { margin-inline: -8px; gap: 11px; padding: 10px 8px 12px; border: 1px solid oklch(1 0 0 / .14); border-radius: 28px; background: radial-gradient(90% 60% at 50% 36%, oklch(.42 .15 258 / .26), transparent 70%), linear-gradient(160deg, oklch(1 0 0 / .09), transparent 40%), oklch(.1 .013 268 / .88); box-shadow: inset 0 1px 0 oklch(1 0 0 / .24), 0 24px 40px -24px oklch(0 0 0 / .9); }
+.fc-tix-map > svg { border-radius: 20px; filter: none; }
+.fc-tix-bowl { fill: url(#tix-bowl); stroke: oklch(1 0 0 / .2); stroke-width: .7; filter: drop-shadow(0 8px 8px oklch(0 0 0 / .6)); }
+.fc-tix-mow { fill: oklch(1 0 0 / .07); pointer-events: none; }
+.fc-tix-field { fill: oklch(.5 .14 147); stroke: oklch(1 0 0 / .85); }
+.fc-tix-sec path { fill: url(#tix-lower); stroke: oklch(.86 .07 250 / .6); transition: filter .2s ease, opacity .2s ease; }
+.fc-tix-sec.is-club path { fill: url(#tix-club); }
+.fc-tix-sec.is-upper path { fill: url(#tix-upper); }
+.fc-tix-sec.is-sold path { fill: oklch(.3 .012 265); }
+.fc-tix-sec.is-picked path { fill: url(#tix-picked); }
+@media (hover: hover) { .fc-tix-sec:not(.is-sold):not(.is-picked) path:hover { fill: url(#tix-lower); filter: brightness(1.45); } .fc-tix-sec.is-club:not(.is-sold):not(.is-picked) path:hover { fill: url(#tix-club); } .fc-tix-sec.is-upper:not(.is-sold):not(.is-picked) path:hover { fill: url(#tix-upper); } }
+.fc-tix-zoom { justify-self: center; gap: 4px; margin: -4px 0 0; padding: 4px; border: 1px solid oklch(1 0 0 / .16); border-radius: 999px; background: linear-gradient(150deg, oklch(1 0 0 / .12), oklch(.12 .012 265 / .5)); box-shadow: inset 0 1px 0 oklch(1 0 0 / .24); }
+.fc-app .fc-tix-zoom > button { width: 40px; height: 40px; border-color: transparent; background-color: transparent; box-shadow: none; }
+.fc-app .fc-tix-zoom > button:not(:disabled):active { color: oklch(.14 0 0); background-color: oklch(.97 0 0); }
+.fc-tix-maptools { gap: 7px; }
+.fc-tix-maptools > .fc-tix-legend { flex: 1; min-width: 0; min-height: 44px; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 5px; padding: 0 10px; font-size: 8.2px; }
+.fc-tix-maptools > .fc-tix-legend li { gap: 4px; }
+.fc-tix-maptools > .fc-tix-legend li::before { width: 9px; height: 9px; flex: none; }
+.fc-app .fc-tix-maptools > button.fc-tix-filter { flex: none; gap: 5px; padding: 0 12px; font-size: 10px; }
+.fc-tix-picked { padding: 14px 15px; border-color: oklch(1 0 0 / .18); border-radius: 26px; background: linear-gradient(160deg, oklch(1 0 0 / .13), transparent 45%), oklch(.12 .014 268 / .92); box-shadow: inset 0 1px 0 oklch(1 0 0 / .3), 0 22px 38px -24px oklch(0 0 0 / .9); }
+.fc-tix-picked-thumb { width: 78px; height: 52px; border-radius: 14px; }
+.fc-tix-picked strong { font-size: 17px; }
+.fc-tix-picked-row > p b { font: 500 22px/1.1 var(--font-fc-head); letter-spacing: -.03em; }
+.fc-tix-picked-total b { font: 500 17px/1.2 var(--font-fc-head); letter-spacing: -.02em; }
+.fc-app .fc-tix a.fc-tix-cta.is-big { min-height: 56px; font-size: 16px; box-shadow: inset 0 1px 0 oklch(1 0 0 / .5), inset 0 -8px 14px oklch(0 0 0 / .16), 0 16px 30px -14px oklch(.63 .25 22 / .9); }

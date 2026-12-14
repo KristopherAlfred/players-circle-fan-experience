@@ -11,6 +11,9 @@ const clamp = (v: View): View => { const k = Math.min(MAX, Math.max(MIN, v.k)); 
 const zoomAt = (v: View, k: number, px: number, py: number): View => { const next = Math.min(MAX, Math.max(MIN, k)), r = next / v.k; return clamp({ k: next, x: px - (px - v.x) * r, y: py - (py - v.y) * r }); };
 
 const curve = (a: number, b: number, t: number): [number, number] => { const c = Math.cos(t), n = Math.sin(t); return [CX + a * Math.sign(c) * Math.abs(c) ** (2 / BOWL), CY + b * Math.sign(n) * Math.abs(n) ** (2 / BOWL)]; };
+/** The dark concourse the stands sit on, a little wider than the upper ring. */
+const BASE = `M${Array.from({ length: 72 }, (_, i) => curve(162, 110, (i / 72) * Math.PI * 2).map(n => n.toFixed(1)).join(" ")).join("L")}Z`;
+const SHADES: [string, string, string][] = [["lower", "oklch(.66 .18 256)", "oklch(.42 .17 260)"], ["club", "oklch(.52 .15 258)", "oklch(.32 .12 262)"], ["upper", "oklch(.4 .1 262)", "oklch(.25 .07 266)"], ["picked", "oklch(.74 .22 20)", "oklch(.52 .23 24)"]];
 const cutCache = new Map<string, number[]>();
 /** Angles that split a ring into sections of equal length along the stand, starting at the north end. */
 function cuts(level: TicketLevelId, count: number): number[] {
@@ -68,8 +71,12 @@ export function SeatMap({ sections, selected, level, onSelect, marks = [], child
 
   return <div className="fc-tix-map">
     <svg ref={svg} className="fc-tix-map-svg" viewBox={`0 0 ${W} ${H}`} role="group" aria-label="Seating map" style={{ touchAction: view.k > 1 ? "none" : "pan-y" }} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+      <defs>{SHADES.map(([id, top, low]) => <linearGradient key={id} id={`tix-${id}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={top} /><stop offset="1" stopColor={low} /></linearGradient>)}
+        <radialGradient id="tix-bowl" cx=".5" cy=".5" r=".6"><stop offset=".35" stopColor="oklch(.2 .03 262)" /><stop offset="1" stopColor="oklch(.1 .015 266)" /></radialGradient></defs>
       <g transform={`translate(${view.x} ${view.y}) scale(${view.k})`}>
+        <path className="fc-tix-bowl" d={BASE} aria-hidden="true" />
         <rect className="fc-tix-field" x={CX - 56} y={CY - 27} width="112" height="54" rx="3" />
+        {[0, 2, 4, 6].map(i => <rect key={i} className="fc-tix-mow" x={CX - 56 + i * 14} y={CY - 27} width="14" height="54" aria-hidden="true" />)}
         <path className="fc-tix-field-lines" d={[-42, -28, -14, 0, 14, 28, 42].map(x => `M${CX + x} ${CY - 27}V${CY + 27}`).join("")} />
         {marks.map((src, i) => src && <image key={i} className={i === 1 ? "is-round" : undefined} href={src} x={CX + (i - 1) * 34 - 11} y={CY - 11} width="22" height="22" preserveAspectRatio="xMidYMid meet" aria-hidden="true" />)}
         <g className="fc-tix-compass" aria-hidden="true"><text x={CX} y="6">NORTH</text><text x={CX} y={H - 4}>SOUTH</text><text transform={`translate(5 ${CY}) rotate(-90)`}>WEST</text><text transform={`translate(${W - 5} ${CY}) rotate(90)`}>EAST</text></g>
@@ -82,13 +89,11 @@ export function SeatMap({ sections, selected, level, onSelect, marks = [], child
         })}
       </g>
     </svg>
-    <ul className="fc-tix-legend"><li className="is-picked">Selected</li><li className="is-open">Available</li><li className="is-sold">Unavailable</li><li className="is-club">Premium / Club</li></ul>
-    <div className="fc-tix-maptools">{children}
-      <div className="fc-tix-zoom">
-        <button type="button" aria-label="Zoom in" onClick={() => button(view.k * 1.5)} disabled={view.k >= MAX}><Plus /></button>
-        <button type="button" aria-label="Zoom out" onClick={() => button(view.k / 1.5)} disabled={view.k <= MIN}><Minus /></button>
-        <button type="button" aria-label="Reset map" onClick={() => setView({ k: 1, x: 0, y: 0 })} disabled={view.k === 1}><RotateCcw /></button>
-      </div>
+    <div className="fc-tix-zoom">
+      <button type="button" aria-label="Zoom out" onClick={() => button(view.k / 1.5)} disabled={view.k <= MIN}><Minus /></button>
+      <button type="button" aria-label="Reset map" onClick={() => setView({ k: 1, x: 0, y: 0 })} disabled={view.k === 1}><RotateCcw /></button>
+      <button type="button" aria-label="Zoom in" onClick={() => button(view.k * 1.5)} disabled={view.k >= MAX}><Plus /></button>
     </div>
+    <div className="fc-tix-maptools"><ul className="fc-tix-legend"><li className="is-picked">Selected</li><li className="is-open">Available</li><li className="is-sold">Unavailable</li><li className="is-club">Premium / Club</li></ul>{children}</div>
   </div>;
 }
