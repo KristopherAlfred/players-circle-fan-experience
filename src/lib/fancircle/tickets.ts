@@ -99,3 +99,8 @@ export function readTicketSearch(search: Record<string, unknown>): TicketSearch 
   if (search["qty"] !== undefined) out.qty = clampQty(search["qty"]);
   return out;
 }
+
+/** The NCAA browsing tile covers both college football and basketball, never a pro league. */
+export function ticketSportMatches(league: ScoreLeague, sport: string): boolean {
+  return sport === "All" || (sport === "NCAA" ? league === "CFB" || league === "CBB" : league === sport);
+}

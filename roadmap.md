@@ -139,3 +139,6 @@ Official logo intro (updated to supplied six-stage storyboards):
 
 - [x] Game Tickets: featured Miami vs Texas Tech card on Home, Game Tickets page, seat map, view from seat, checkout, simulated confirmation, Go With My Circle; playoff logo added
 - [ ] Game Tickets: tracked SeatGeek links (waits on the SeatGeek partner ID); real seat inventory, native payment and FEVO group checkout (wait on provider accounts)
+
+Game Tickets reference refinement:
+- [x] Match the ticket landing reference with the Miami–Texas Tech card, sport tiles, sample venue ideas and live upcoming games; desktop/phone sport filters and ticket navigation passed, 189 tests passed; not published
