@@ -5,7 +5,7 @@ import type { ScoreGame, ScoreLeague } from "./scores";
 import { upcomingTicketGames } from "./tickets";
 import type { WatchPartyCard } from "./discoverHome";
 
-export type Venue = { id: string; name: string; address: string; kind: string | null; location: { lat: number; lng: number } | null; rating: number | null; ratingCount: number | null; openNow: boolean | null; mapsUrl: string | null; photo: string | null; photoCredit: string | null };
+export type Venue = { id: string; name: string; address: string; kind: string | null; location: { lat: number; lng: number } | null; rating: number | null; ratingCount: number | null; openNow: boolean | null; mapsUrl: string | null; photo: string | null; photoCredit: string | null; price?: string | null };
 export type VenueDetail = Venue & { hours: string[]; phone: string | null; website: string | null; amenities: string[] };
 
 /**
@@ -74,3 +74,18 @@ export const isConfirmedReservation = (status: BookingStatus) => status === "ven
 
 /** Proposed Host membership. Not active: no billing is configured or approved, so nothing is charged. */
 export const HOST_MEMBERSHIP = { price: 40, period: "year", active: false } as const;
+
+/**
+ * Restaurants ranked from what Google reports: the rating, steadied by how many people left one, so 4.9 from a dozen
+ * reviews does not outrank 4.6 from thousands. A place with no Google rating is listed last without a rank; nothing is invented.
+ */
+export type RankedVenue = { venue: Venue; rank: number | null; score: number | null };
+export function rankVenues(venues: Venue[], steady = 150): RankedVenue[] {
+  const rated = venues.filter(v => v.rating !== null);
+  const mean = rated.length ? rated.reduce((sum, v) => sum + (v.rating ?? 0), 0) / rated.length : 0;
+  const scored = rated.map(venue => { const n = Math.max(0, venue.ratingCount ?? 0); return { venue, score: (n * (venue.rating ?? 0) + steady * mean) / (n + steady) }; })
+    .sort((a, b) => b.score - a.score || (b.venue.ratingCount ?? 0) - (a.venue.ratingCount ?? 0) || a.venue.name.localeCompare(b.venue.name));
+  return [...scored.map((x, i) => ({ ...x, rank: i + 1 })), ...venues.filter(v => v.rating === null).map(venue => ({ venue, rank: null, score: null }))];
+}
+/** 2,072 reviews reads "2k", as on the score badge. */
+export const compactCount = (n: number) => n >= 1_000_000 ? `${Math.floor(n / 100_000) / 10}m` : n >= 1000 ? `${Math.floor(n / 1000)}k` : String(n);

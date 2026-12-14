@@ -43,3 +43,20 @@ describe("Where to Watch rules", () => {
     expect(HOST_MEMBERSHIP).toEqual({ price: 40, period: "year", active: false });
   });
 });
+
+describe("restaurant rankings", () => {
+  it("ranks by Google rating steadied by the number of reviews", async () => {
+    const { rankVenues } = await import("@/lib/fancircle/whereToWatch");
+    const ranked = rankVenues([venue("few", { rating: 4.9, ratingCount: 12 }), venue("many", { rating: 4.6, ratingCount: 2072 }), venue("low", { rating: 3.9, ratingCount: 900 })]);
+    expect(ranked.map(r => [r.venue.id, r.rank])).toEqual([["many", 1], ["few", 2], ["low", 3]]);
+  });
+  it("lists a place without a Google rating last and unranked", async () => {
+    const { rankVenues } = await import("@/lib/fancircle/whereToWatch");
+    const ranked = rankVenues([venue("none"), venue("rated", { rating: 4.2, ratingCount: 40 })]);
+    expect(ranked.map(r => [r.venue.id, r.rank, r.score === null])).toEqual([["rated", 1, false], ["none", null, true]]);
+  });
+  it("shortens review counts for the score badge", async () => {
+    const { compactCount } = await import("@/lib/fancircle/whereToWatch");
+    expect([compactCount(850), compactCount(2072), compactCount(7400)]).toEqual(["850", "2k", "7k"]);
+  });
+});

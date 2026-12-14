@@ -2,7 +2,7 @@
 import type { Venue, VenueDetail } from "./whereToWatch";
 
 const GATEWAY = "https://connector-gateway.lovable.dev/google_maps";
-const LIST_FIELDS = ["id", "displayName", "shortFormattedAddress", "formattedAddress", "location", "rating", "userRatingCount", "currentOpeningHours.openNow", "photos", "primaryTypeDisplayName", "googleMapsUri"];
+const LIST_FIELDS = ["id", "displayName", "shortFormattedAddress", "formattedAddress", "location", "rating", "userRatingCount", "currentOpeningHours.openNow", "photos", "primaryTypeDisplayName", "googleMapsUri", "priceLevel"];
 const DETAIL_FIELDS = [...LIST_FIELDS, "regularOpeningHours.weekdayDescriptions", "nationalPhoneNumber", "websiteUri", "outdoorSeating", "goodForGroups", "goodForWatchingSports", "reservable", "servesBeer", "servesCocktails", "liveMusic"];
 
 function headers(extra: Record<string, string> = {}) {
@@ -38,6 +38,7 @@ async function photoOf(place: any): Promise<{ photo: string | null; photoCredit:
     return { photo: typeof d.photoUri === "string" ? d.photoUri : null, photoCredit: first.authorAttributions?.[0]?.displayName ?? null };
   } catch { return { photo: null, photoCredit: null }; }
 }
+const PRICE: Record<string, string> = { PRICE_LEVEL_INEXPENSIVE: "$", PRICE_LEVEL_MODERATE: "$$", PRICE_LEVEL_EXPENSIVE: "$$$", PRICE_LEVEL_VERY_EXPENSIVE: "$$$$" };
 function toVenue(place: any, media: { photo: string | null; photoCredit: string | null }): Venue {
   return {
     id: String(place.id), name: place.displayName?.text ?? "Unnamed place", address: place.shortFormattedAddress ?? place.formattedAddress ?? "",
@@ -45,7 +46,7 @@ function toVenue(place: any, media: { photo: string | null; photoCredit: string 
     location: typeof place.location?.latitude === "number" ? { lat: place.location.latitude, lng: place.location.longitude } : null,
     rating: typeof place.rating === "number" ? place.rating : null, ratingCount: typeof place.userRatingCount === "number" ? place.userRatingCount : null,
     openNow: typeof place.currentOpeningHours?.openNow === "boolean" ? place.currentOpeningHours.openNow : null,
-    mapsUrl: place.googleMapsUri ?? null, ...media,
+    mapsUrl: place.googleMapsUri ?? null, price: PRICE[String(place.priceLevel)] ?? null, ...media,
   };
 }
 

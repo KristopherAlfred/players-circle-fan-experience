@@ -6782,3 +6782,105 @@ fc-sheen.is-leaving { opacity: 0; }
 .fc-app .fc-dx-embed .fc-reference-title h1 { font-size: 16px; }
 .fc-dx-embed .fc-w2w-games { margin-top: 8px; }
 .fc-app:has(.fc-dx) .fc-right { display: none; }
+
+/* ───────── Where to Watch premium pass (Dec 14): compact scale, drifting games row, Top 10 posters, ranked list ───────── */
+.fc-drift { overflow: hidden; touch-action: pan-y; user-select: none; cursor: grab; mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent); }
+.fc-drift:active { cursor: grabbing; }
+.fc-drift-track { display: flex; width: max-content; will-change: transform; }
+.fc-drift-track > * { flex: none; margin-right: 9px; }
+
+.fc-app .fc-w2w .fc-disc-head { padding: 0 3px 12px; }
+.fc-app .fc-w2w .fc-disc-head h1 { font-size: 29px; letter-spacing: -.04em; }
+.fc-w2w .fc-disc-head > p { margin-top: 5px; font-size: 12px; }
+.fc-w2w .fc-disc-city { margin-top: 10px; }
+.fc-w2w-searchrow { grid-template-columns: minmax(0, 1fr) 44px; gap: 8px; }
+.fc-w2w .fc-disc-search { height: 44px; padding-left: 15px; }
+.fc-app .fc-w2w .fc-disc-search input { font-size: 13.5px; }
+.fc-app .fc-disc button.fc-w2w-mapbtn { width: 44px; height: 44px; }
+.fc-w2w .fc-disc-section { margin-top: 20px; }
+.fc-w2w .fc-disc-title { padding-bottom: 8px; gap: 2px; }
+.fc-app .fc-w2w .fc-disc-title h2 { font-size: 18px; }
+.fc-w2w .fc-disc-title small { font-size: 10px; }
+.fc-w2w .fc-disc-cats { margin-top: 4px; gap: 6px; }
+.fc-app .fc-w2w .fc-disc-cats > button { height: 32px; padding: 0 12px; font-size: 11.5px; }
+
+.fc-w2w-games { margin: 12px -14px 0; padding: 8px 0 12px; }
+.fc-w2w-games-note { margin-top: 12px; }
+.fc-app .fc-disc button.fc-w2w-game {
+  position: relative; gap: 3px; width: 136px; padding: 10px 11px 11px; border-radius: 18px; overflow: hidden;
+  border: 1px solid oklch(1 0 0 / .2);
+  background: linear-gradient(155deg, oklch(1 0 0 / .14), oklch(1 0 0 / .03) 44%, oklch(.6 .235 26 / .1)), oklch(.1 .004 20);
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / .38), inset 0 0 0 1px oklch(1 0 0 / .04), inset 0 -20px 26px -20px oklch(.6 .235 26 / .6), inset 14px 0 22px -22px oklch(.74 .12 250 / .5);
+}
+.fc-w2w-game::before { content: ""; position: absolute; inset: 0 0 auto; height: 46%; border-radius: inherit; pointer-events: none; background: linear-gradient(180deg, oklch(1 0 0 / .1), transparent); }
+.fc-app .fc-disc button.fc-w2w-game.is-on { border-color: oklch(.78 .19 25 / .85); box-shadow: inset 0 1px 0 oklch(1 0 0 / .45), inset 0 -30px 32px -18px oklch(.6 .235 26 / .9); }
+.fc-w2w-game-logos { gap: 7px; height: 28px; }
+.fc-w2w-game-logos img { width: 26px; height: 26px; }
+.fc-w2w-game strong { font-size: 11.5px; }
+.fc-w2w-game small { font-size: 9.5px; }
+
+/* Top 10: numbered posters */
+.fc-w2w-toprail { gap: 4px; padding-top: 4px; padding-bottom: 12px; }
+.fc-app a.fc-w2w-top { position: relative; display: flex; align-items: flex-end; padding-left: 34px; color: var(--fcd-text); text-decoration: none; border: 0; }
+.fc-w2w-num {
+  position: absolute; left: 0; bottom: -10px; z-index: 0; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 92px; font-weight: 800; line-height: 1; letter-spacing: -.08em;
+  color: oklch(.085 .004 20); -webkit-text-stroke: 1.5px oklch(1 0 0 / .42); text-shadow: 0 0 22px oklch(.6 .235 26 / .45);
+}
+.fc-w2w-top:nth-child(-n+3) .fc-w2w-num { -webkit-text-stroke-color: oklch(.72 .2 26 / .95); }
+.fc-w2w-poster { position: relative; z-index: 1; display: block; width: 112px; height: 158px; overflow: hidden; border-radius: 16px; border: 1px solid oklch(1 0 0 / .2); background: oklch(.12 0 0); box-shadow: inset 0 1px 0 oklch(1 0 0 / .3), 0 14px 22px -16px oklch(0 0 0 / .95); }
+.fc-w2w-poster > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.fc-w2w-poster::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, oklch(1 0 0 / .1), transparent 26%, oklch(0 0 0 / .82) 88%), radial-gradient(90% 50% at 100% 100%, oklch(.6 .235 26 / .34), transparent 70%); box-shadow: inset 0 0 0 1px oklch(1 0 0 / .05); }
+.fc-w2w-poster-copy { position: absolute; z-index: 2; left: 9px; right: 9px; bottom: 9px; display: grid; gap: 3px; }
+.fc-w2w-poster-copy strong { font-size: 11.5px; font-weight: 600; letter-spacing: -.02em; line-height: 1.15; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.fc-w2w-poster-copy small { display: inline-flex; align-items: center; gap: 3px; color: var(--fcd-mute); font-size: 9.5px; font-weight: 400; }
+.fc-w2w-skeleton { width: 112px; height: 158px; margin-left: 34px; border-radius: 16px; }
+
+/* The Rankings: one glass row per place */
+.fc-w2w-rows { display: grid; gap: 7px; }
+.fc-app a.fc-w2w-row {
+  display: grid; grid-template-columns: 20px 46px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 9px 12px 9px 9px; border-radius: 18px;
+  border: 1px solid var(--fcd-rim); background: var(--fcd-glass), oklch(.1 .004 20); box-shadow: inset 0 1px 0 oklch(1 0 0 / .22), inset 0 -16px 24px -22px oklch(.6 .235 26 / .5); color: var(--fcd-text); text-decoration: none;
+}
+.fc-w2w-row-rank { text-align: center; font-size: 15px; font-weight: 700; font-style: italic; letter-spacing: -.04em; color: var(--fcd-mute); }
+.fc-w2w-row:nth-child(-n+3) .fc-w2w-row-rank { color: var(--fcd-red); filter: brightness(1.3); }
+.fc-w2w-row-photo { width: 46px; height: 46px; border-radius: 12px; object-fit: cover; border: 1px solid var(--fcd-rim); }
+.fc-w2w-row-photo.is-empty { display: grid; place-items: center; color: var(--fcd-dim); background: oklch(1 0 0 / .05); }
+.fc-w2w-row-copy { display: grid; gap: 1px; min-width: 0; }
+.fc-w2w-row-copy strong { font-size: 13.5px; font-weight: 600; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fc-w2w-row-copy small { color: var(--fcd-mute); font-size: 10.5px; font-weight: 300; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fc-w2w-row-copy small:empty { display: none; }
+.fc-w2w-row-copy em { display: flex; flex-wrap: wrap; gap: 0 5px; margin-top: 2px; font-style: normal; color: var(--fcd-dim); font-size: 9.5px; font-weight: 300; }
+.fc-w2w-row-copy em span + span::before { content: "·"; margin-right: 5px; }
+.fc-w2w-row-copy em .is-open { color: oklch(.86 .13 150); }
+.fc-w2w-row-copy em .is-confirmed { color: var(--fcd-text); }
+.fc-w2w-ring { position: relative; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 1px solid oklch(1 0 0 / .28); background: linear-gradient(150deg, oklch(1 0 0 / .16), oklch(1 0 0 / .03)); box-shadow: inset 0 1px 0 oklch(1 0 0 / .4), inset 0 -8px 12px -8px oklch(.6 .235 26 / .7); }
+.fc-w2w-ring b { font-size: 13px; font-weight: 600; letter-spacing: -.03em; }
+.fc-w2w-ring i { position: absolute; right: -6px; bottom: -5px; min-width: 20px; padding: 2px 4px; border-radius: 999px; border: 1px solid oklch(.075 .004 20); background: linear-gradient(160deg, var(--fcd-red), var(--fcd-red-deep)); font-style: normal; font-size: 8px; font-weight: 600; text-align: center; line-height: 1.2; }
+.fc-w2w-ring.is-none { color: var(--fcd-dim); font-size: 13px; }
+.fc-app .fc-disc button.fc-w2w-more { display: block; width: 100%; height: 36px; margin-top: 8px; border-radius: 999px; border: 1px solid var(--fcd-rim); background: oklch(1 0 0 / .05); box-shadow: inset 0 1px 0 oklch(1 0 0 / .16); color: var(--fcd-text); font: inherit; font-size: 11.5px; font-weight: 500; }
+
+/* Compact scale for the rest of the page and the venue page */
+.fc-app a.fc-w2w-crowd { width: 204px; padding: 13px 13px 12px; border-radius: 22px; }
+.fc-w2w-crowd-top img { width: 38px; height: 38px; }
+.fc-w2w-crowd-top { gap: 9px; margin-bottom: 7px; }
+.fc-app .fc-w2w-crowd h3 { font-size: 14px; }
+.fc-w2w-crowd > p { font-size: 11px; }
+.fc-w2w-spots { margin: 8px 0 10px; padding-top: 8px; }
+.fc-w2w-spots strong { font-size: 11.5px; }
+.fc-w2w .fc-disc-cta { height: 32px; font-size: 11.5px; }
+.fc-w2w-solo, .fc-w2w-host { padding: 16px 15px; border-radius: 24px; }
+.fc-app .fc-w2w-solo h2, .fc-app .fc-w2w-host h2 { font-size: 20px; }
+.fc-w2w-solo > p, .fc-w2w-host > p { font-size: 12px; }
+.fc-w2w-solo-game { margin: 10px 0; padding: 9px 12px; border-radius: 14px; font-size: 12px; }
+.fc-app .fc-w2w-solo li a { padding: 7px 10px; border-radius: 15px; }
+.fc-w2w-host .fc-disc-cta { height: 38px; }
+.fc-w2w-hero { height: 290px; border-radius: 26px; }
+.fc-w2w-hero-plate { padding: 12px 13px; border-radius: 20px; }
+.fc-app .fc-w2w-hero-plate h1 { font-size: 22px; }
+.fc-app .fc-w2w-actions .fc-disc-cta { height: 38px; }
+.fc-w2w-actions .fc-disc-cta.is-red { height: 42px; font-size: 12.5px; }
+.fc-w2w-panel { margin-top: 9px; padding: 13px 14px; border-radius: 20px; }
+.fc-app .fc-w2w-panel h2 { font-size: 13.5px; margin-bottom: 6px; }
+.fc-w2w-panel p, .fc-w2w-hours { font-size: 11.5px; }
+.fc-w2w-map, .fc-w2w-map .fc-discovery-map-canvas { height: 400px; }
+.fc-w2w-mapwrap { border-radius: 24px; }
