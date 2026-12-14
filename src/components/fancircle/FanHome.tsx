@@ -364,7 +364,7 @@ export function FanHomeTop() {
     <section className="fc-hsec" aria-label="Your next game">
       <div className="fc-hsec-head"><h2>Your Next Game</h2>{scheduleTeam ? <Link className="fc-hsec-more" to="/teams/$id" params={{ id: scheduleTeam }} search={{ tab: "Posts" }}>See All Games<ChevronRight aria-hidden="true" /></Link> : <Link className="fc-hsec-more" to="/teams" search={{ q: "", league: "All", following: false }}>See All Games<ChevronRight aria-hidden="true" /></Link>}</div>
       {featured && counts ? <article className="fc-hnext fc-hfeat">
-        <img className="fc-hfeat-art" src={FEATURED_ART} alt="Miami Hurricanes and Texas Tech Red Raiders players" />
+        <img className="fc-hfeat-art" width={1672} height={941} loading="lazy" src={FEATURED_ART} alt="Miami Hurricanes and Texas Tech Red Raiders players" />
         <div className="fc-hfeat-copy">
           {playoffRound(featured.note) && <img className="fc-tix-cfp" src={PLAYOFF_LOGO} alt="College Football Playoff" />}
           <span className="fc-hnext-league">{playoffRound(featured.note) ? `College Football Playoff · ${playoffRound(featured.note)}` : featured.league}</span>

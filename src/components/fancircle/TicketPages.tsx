@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { motion, useReducedMotion, useSpring } from "motion/react";
 import { Check, ChevronRight, CircleAlert, ExternalLink, Eye, MapPin, Minus, Plus, Share2, ShieldCheck, Ticket, UsersRound } from "lucide-react";
 import playoffLogo from "@/assets/fancircle/college-football-playoff-logo.jpg.asset.json";
-import matchupArt from "@/assets/fancircle/miami-texas-tech-matchup.jpg.asset.json";
+import matchupArt from "@/assets/fancircle/miami-texas-tech-popout.webp.asset.json";
 import { loadGame, loadScores, playoffRound, type GameVenue, type ScoreGame, type ScoreLeague } from "@/lib/fancircle/scores";
 import { matchupCounts } from "@/lib/fancircle/homeScreen";
 import { communitiesForTeam } from "@/lib/fancircle/teamContent";
@@ -45,7 +45,7 @@ function Tilt({ children, className }: { children: ReactNode; className: string 
 function Hero({ game, venue, children }: { game: ScoreGame; venue?: GameVenue | undefined; children?: ReactNode }) {
   const featured = isFeatured(game.league, game.eventId), round = playoffRound(game.note);
   return <Tilt className={`fc-tix-hero${featured ? " is-featured" : ""}`}>
-    {featured ? <img className="fc-tix-hero-art" src={FEATURED_ART} alt="Miami Hurricanes and Texas Tech Red Raiders players" />
+    {featured ? <img className="fc-tix-hero-art" width={1672} height={941} fetchPriority="high" src={FEATURED_ART} alt="Miami Hurricanes and Texas Tech Red Raiders players" />
       : <div className="fc-tix-hero-logos" style={{ ["--tix-home" as string]: hex(game.home.color) ?? "transparent", ["--tix-away" as string]: hex(game.away.color) ?? "transparent" }}>{game.home.logo && <img src={game.home.logo} alt={game.home.name} />}<i>VS</i>{game.away.logo && <img src={game.away.logo} alt={game.away.name} />}</div>}
     <div className="fc-tix-hero-copy">
       {round && <img className="fc-tix-cfp" src={PLAYOFF_LOGO} alt="College Football Playoff" />}

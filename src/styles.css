@@ -5980,13 +5980,13 @@ a.fc-hlive-card:focus-visible::after { opacity: 1; background-position: 0 0; }
 
 
 /* ───────── Game Tickets (Dec 14): featured matchup card on Home plus the ticket screens ───────── */
-.fc-hfeat { padding-top: 0; }
-.fc-hfeat-art { position: relative; z-index: 2; display: block; width: calc(100% + 20px); max-width: none; margin: -18px -10px 0; aspect-ratio: 1672 / 941; object-fit: cover; border-radius: 22px 22px 0 0; mask-image: linear-gradient(180deg, transparent, #000 9%, #000 62%, transparent), linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); mask-composite: intersect; pointer-events: none; }
+.fc-hfeat { display: flow-root; padding-top: 0; overflow: visible; isolation: isolate; }
+.fc-hfeat-art { position: relative; z-index: 2; display: block; width: calc(100% + 20px); max-width: none; margin: -60px -10px 0; aspect-ratio: 1672 / 941; object-fit: contain; mask-image: linear-gradient(180deg, #000 62%, transparent); pointer-events: none; }
 .fc-hfeat-copy { position: relative; z-index: 3; margin-top: -40px; text-align: center; }
 .fc-app .fc-hfeat-copy h3 { margin: 6px 0 3px; font: 600 16.5px/1.2 var(--font-fc-head); letter-spacing: -.01em; color: var(--fch-white); text-shadow: 0 2px 12px oklch(0 0 0 / .9); }
 .fc-hfeat-copy p { margin: 0; font: 400 10px/1.5 var(--font-fc-body); color: var(--fch-soft); }
 .fc-hfeat .fc-hnext-league { background: oklch(.1 .01 265 / .72); }
-.fc-hfeat { background: linear-gradient(100deg, oklch(.36 .13 55 / .42), oklch(.12 .015 268 / .9) 32%, oklch(.12 .015 268 / .9) 66%, oklch(.36 .17 24 / .46)), var(--fch-night); }
+.fc-hfeat { background: linear-gradient(100deg, oklch(.3 .13 150 / .35), oklch(.12 .015 268 / .9) 32%, oklch(.12 .015 268 / .9) 66%, oklch(.36 .17 24 / .46)), var(--fch-night); }
 
 .fc-device-screen .fc-app:has(.fc-tix) .fc-layout { background: radial-gradient(70% 22% at 100% 0%, oklch(.4 .18 22 / .26), transparent 70%), radial-gradient(60% 20% at 0% 8%, oklch(.4 .15 258 / .26), transparent 70%), oklch(.11 .012 265); }
 .fc-app:has(.fc-tix) .fc-right { display: none; }
@@ -6103,5 +6103,12 @@ a.fc-hlive-card:focus-visible::after { opacity: 1; background-position: 0 0; }
 .fc-tix-cfp { display: block; width: 40px; height: 40px; margin: 0 auto 6px; border-radius: 50%; object-fit: cover; border: 1px solid oklch(1 0 0 / .34); box-shadow: 0 6px 16px oklch(0 0 0 / .7), inset 0 1px 0 oklch(1 0 0 / .3); }
 .fc-hfeat-copy { margin-top: -62px; }
 .fc-tix-hero.is-featured .fc-tix-hero-copy { margin-top: -68px; }
-.fc-hnext.fc-hfeat { margin-top: 20px; }
-.fc-hfeat-art { margin-top: -12px; }
+.fc-hnext.fc-hfeat { margin-top: 76px; }
+/* The glass body stays below the unaltered player silhouettes. */
+.fc-tix-hero.is-featured { display: flow-root; overflow: visible; isolation: isolate; margin-top: 60px; border: 0; background: none; box-shadow: none; }
+.fc-tix-hero.is-featured { --tix-rim-home: oklch(.8 .16 150 / .75); --tix-rim-away: oklch(.7 .22 22 / .75); }
+.fc-hfeat::after { background: linear-gradient(105deg, oklch(.8 .16 150 / .75), oklch(1 0 0 / .45) 30%, oklch(1 0 0 / .25) 60%, oklch(.7 .22 22 / .75)); }
+.fc-tix-hero.is-featured::after { content: ""; position: absolute; z-index: 0; inset: 0; border-radius: inherit; padding: 1.3px; background: linear-gradient(105deg, var(--tix-rim-home), oklch(1 0 0 / .45) 35%, oklch(1 0 0 / .25) 60%, var(--tix-rim-away)); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); pointer-events: none; }
+.fc-tix-hero.is-featured::before { content: ""; position: absolute; z-index: 0; inset: 0; border-radius: inherit; border: 1px solid var(--tix-line); background: var(--tix-glass), oklch(.13 .015 268 / .94); box-shadow: inset 0 1px 0 oklch(1 0 0 / .3), -6px 0 22px oklch(.6 .18 150 / .2), 6px 6px 24px oklch(.6 .24 22 / .23), 0 18px 34px oklch(0 0 0 / .5); pointer-events: none; }
+.fc-tix-hero.is-featured .fc-tix-hero-art { position: relative; z-index: 1; margin-top: -60px; object-fit: contain; }
+.fc-tix-hero.is-featured :is(.fc-tix-hero-copy, .fc-tix-actions) { position: relative; z-index: 2; }
