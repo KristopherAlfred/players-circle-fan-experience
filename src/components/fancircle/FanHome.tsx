@@ -312,7 +312,6 @@ export function FanHomeTop() {
   const waiting = games === null || (!!firstTeam && !mine && !looked);
 
   return <div className="fc-home">
-    <header className="fc-home-intro"><h1>Here’s What’s on FanCircle</h1><p>Discover. Connect. Attend. Watch.</p></header>
     <GlassCarousel />
 
     <section className="fc-hsec" aria-label="Live scores">
