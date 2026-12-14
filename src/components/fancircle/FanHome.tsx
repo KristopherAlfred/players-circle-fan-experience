@@ -32,6 +32,21 @@ const DWELL = 3800; // ms the carousel rests on a card before sliding to the nex
 const mix = (d: number, values: number[]) => { const at = Math.min(3, Math.max(0, Math.floor(d + 2))); const t = d + 2 - at; return (values[at] ?? 0) + ((values[at + 1] ?? 0) - (values[at] ?? 0)) * t; };
 
 function Panel({ card, index, position, front, onShow }: { card: Card; index: number; position: MotionValue<number>; front: boolean; onShow: () => void }) {
+  const face = useRef<HTMLDivElement>(null);
+  const resetTilt = () => {
+    face.current?.style.removeProperty("--fch-tilt-x");
+    face.current?.style.removeProperty("--fch-tilt-y");
+  };
+  const followMouse = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (event.pointerType !== "mouse" || event.buttons || !window.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)").matches) { resetTilt(); return; }
+    const bounds = event.currentTarget.parentElement?.getBoundingClientRect();
+    if (!bounds?.width || !bounds.height) return;
+    // Measure the stable carousel panel, not the tilted face, to avoid pointer-feedback wobble.
+    const x = Math.max(-1, Math.min(1, (event.clientX - bounds.left) / bounds.width * 2 - 1));
+    const y = Math.max(-1, Math.min(1, (event.clientY - bounds.top) / bounds.height * 2 - 1));
+    event.currentTarget.style.setProperty("--fch-tilt-x", `${-y * 4}deg`);
+    event.currentTarget.style.setProperty("--fch-tilt-y", `${x * 4}deg`);
+  };
   const d = useTransform(position, p => carouselOffset(index, p, COUNT));
   const x = useTransform(d, v => mix(v, [-SIDE_X * 1.9, -SIDE_X, 0, SIDE_X, SIDE_X * 1.9]));
   const rotateY = useTransform(d, v => mix(v, [-62, -49, 0, 49, 62]));
@@ -51,7 +66,7 @@ function Panel({ card, index, position, front, onShow }: { card: Card; index: nu
   useMotionValueEvent(d, "change", v => setHidden(Math.abs(v) > 1.5));
   return <motion.div className="fc-h3d-slot" style={{ zIndex }}>
     <motion.div className={`fc-h3d-card ${front ? "is-center" : hidden ? "is-back" : "is-side"}`} style={{ x, y, rotateY, width, height, opacity }} aria-hidden={hidden ? true : undefined}>
-      <div className="fc-h3d-face">
+      <div className="fc-h3d-face" ref={face} onPointerMove={followMouse} onPointerLeave={resetTilt} onPointerDown={resetTilt} onPointerCancel={resetTilt}>
         <img src={card.image} alt="" draggable={false} style={{ objectPosition: card.focus }} loading={index === 0 ? "eager" : "lazy"} fetchPriority={index === 0 ? "high" : "auto"} />
         <motion.div className="fc-h3d-copy is-big" style={{ opacity: bigCopy, scale: bigScale }}><card.Icon aria-hidden="true" strokeWidth={1.7} /><strong>{card.title}</strong></motion.div>
         <motion.div className="fc-h3d-copy is-small" style={{ opacity: smallCopy, scale: smallScale }} aria-hidden="true"><card.Icon strokeWidth={1.7} /><strong>{card.lines[0]}<br />{card.lines[1]}</strong></motion.div>
