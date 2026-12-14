@@ -22,7 +22,7 @@ const CARDS: Card[] = [
   { key: "watch", title: "Watch Parties", lines: ["Watch", "Parties"], text: "Join fans near you and watch the game together.", Icon: UsersRound, image: watchPhoto.url, to: "/discover", focus: "50% 35%" },
 ];
 const COUNT = CARDS.length;
-const SIDE_X = 153; // how far a side panel stands from the centre, leaving a clear gap beside the front panel
+const SIDE_X = 147; // how far a side panel stands from the centre, leaving a clear gap beside the front panel
 const STEP = 142; // finger travel, in px, that moves the carousel by one card
 const SPRING = { type: "spring", stiffness: 190, damping: 26, mass: .9 } as const;
 // Where a panel sits for each distance from the centre: -2 (out of sight past the left side) … 0 (front) … 2 (out of sight past the right side).
@@ -32,7 +32,7 @@ const mix = (d: number, values: number[]) => { const at = Math.min(3, Math.max(0
 function Panel({ card, index, position, front, onShow }: { card: Card; index: number; position: MotionValue<number>; front: boolean; onShow: () => void }) {
   const d = useTransform(position, p => carouselOffset(index, p, COUNT));
   const x = useTransform(d, v => mix(v, [-SIDE_X * 1.9, -SIDE_X, 0, SIDE_X, SIDE_X * 1.9]));
-  const rotateY = useTransform(d, v => mix(v, [-56, -42, 0, 42, 56]));
+  const rotateY = useTransform(d, v => mix(v, [-62, -49, 0, 49, 62]));
   const width = useTransform(d, v => mix(v, [96, 112, 200, 112, 96]));
   const height = useTransform(d, v => mix(v, [236, 264, 292, 264, 236]));
   const y = useTransform(d, v => mix(v, [22, 13, 0, 13, 22]));
@@ -50,7 +50,7 @@ function Panel({ card, index, position, front, onShow }: { card: Card; index: nu
     <motion.div className={`fc-h3d-card ${front ? "is-center" : hidden ? "is-back" : "is-side"}`} style={{ x, y, rotateY, width, height, opacity }} aria-hidden={hidden ? true : undefined}>
       <div className="fc-h3d-face">
         <img src={card.image} alt="" draggable={false} style={{ objectPosition: card.focus }} loading={index === 0 ? "eager" : "lazy"} fetchPriority={index === 0 ? "high" : "auto"} />
-        <motion.div className="fc-h3d-copy is-big" style={{ opacity: bigCopy, scale: bigScale }}><card.Icon aria-hidden="true" strokeWidth={1.7} /><strong>{card.title}</strong></motion.div>
+        <motion.div className="fc-h3d-copy is-big" style={{ opacity: bigCopy, scale: bigScale }}><card.Icon aria-hidden="true" strokeWidth={1.7} /><strong>{card.title}</strong><p>{card.text}</p></motion.div>
         <motion.div className="fc-h3d-copy is-small" style={{ opacity: smallCopy, scale: smallScale }} aria-hidden="true"><card.Icon strokeWidth={1.7} /><strong>{card.lines[0]}<br />{card.lines[1]}</strong></motion.div>
         <span className="fc-h3d-glass" aria-hidden="true" />
         {front
