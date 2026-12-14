@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowRight, CalendarDays, ChevronDown, ChevronLeft, Clock, Globe, Map as MapIcon, MapPin, Navigation, Phone, Search, ShieldCheck, Star, Tv, Users, Volume2, X } from "lucide-react";
+import { ArrowRight, CalendarDays, ChevronDown, ChevronLeft, Clock, Globe, Map as MapIcon, MapPin, Navigation, Phone, Search, ShieldCheck, Sparkles, Star, Tv, Users, Volume2, X } from "lucide-react";
 import { DISCOVERY_CITIES, formatEventDate } from "@/lib/fancircle/eventDiscovery";
 import { circlesNear, localDay, watchPartiesNear, type WatchPartyCard } from "@/lib/fancircle/discoverHome";
 import { NO_INTERESTS, feedLeagues, useFanInterests } from "@/lib/fancircle/fanInterests";
@@ -17,6 +17,7 @@ import { useFanCirclePreview } from "./PreviewContext";
 import { useScores } from "./TeamLiveGame";
 
 type Props = { view?: "map" | undefined; filter: WatchFilter; game?: string | undefined; onView: (view?: "map") => void; onFilter: (filter: WatchFilter) => void; onGame: (game?: string) => void; embedded?: { query: string } | undefined };
+const FILTER_ICON: Record<WatchFilter, ReactNode> = { "For You": <Sparkles size={13} aria-hidden="true" />, "Near Me": <Navigation size={13} aria-hidden="true" />, "Game Confirmed": <ShieldCheck size={13} aria-hidden="true" />, "Watch Parties": <Users size={13} aria-hidden="true" />, "Open Now": <Clock size={13} aria-hidden="true" /> };
 type Here = { lat: number; lng: number } | null;
 
 function Section({ lead, bold, note, label, children }: { lead: string; bold?: string; note?: string | undefined; label: string; children: ReactNode }) {
@@ -29,36 +30,34 @@ function VenueFacts({ venue, here }: { venue: Venue; here: Here }) {
     {venue.openNow !== null && <span className={venue.openNow ? "is-open" : ""}><Clock size={11} aria-hidden="true" />{venue.openNow ? "Open now" : "Closed now"}</span>}
   </p>;
 }
-/** Google's rating in a glass ring, with how many people rated it. */
-function ScoreRing({ venue }: { venue: Venue }) {
-  if (venue.rating === null) return <span className="fc-w2w-ring is-none" aria-label="No Google rating yet">–</span>;
-  return <span className="fc-w2w-ring" aria-label={`Google rating ${venue.rating.toFixed(1)} out of 5${venue.ratingCount !== null ? ` from ${venue.ratingCount.toLocaleString("en-US")} reviews` : ""}`}><b>{venue.rating.toFixed(1)}</b>{venue.ratingCount !== null && <i>{compactCount(venue.ratingCount)}</i>}</span>;
+/** Google's rating as a quiet pill, with how many people rated it. */
+function Rating({ venue }: { venue: Venue }) {
+  if (venue.rating === null) return <span className="fc-w2w-rate is-none" aria-label="No Google rating yet">New</span>;
+  return <span className="fc-w2w-rate" aria-label={`Google rating ${venue.rating.toFixed(1)} out of 5${venue.ratingCount !== null ? ` from ${venue.ratingCount.toLocaleString("en-US")} reviews` : ""}`}><Star size={10} fill="currentColor" aria-hidden="true" /><b>{venue.rating.toFixed(1)}</b>{venue.ratingCount !== null && <i>({compactCount(venue.ratingCount)})</i>}</span>;
 }
-/** A numbered poster in the Top 10 row. */
-function TopCard({ item }: { item: RankedVenue }) {
+function Shot({ venue }: { venue: Venue }) {
+  return venue.photo ? <img src={venue.photo} alt="" loading="lazy" draggable={false} referrerPolicy="no-referrer" /> : <span className="fc-w2w-initial" aria-hidden="true">{venue.name.trim().charAt(0).toUpperCase()}</span>;
+}
+const venueMeta = (venue: Venue, here: Here) => [venue.price, venue.kind, here && venue.location ? milesLabel(milesBetween(here, venue.location)) : null].filter(Boolean).join(" • ");
+/** A photo-first card in the Top 10 row. */
+function TopCard({ item, here }: { item: RankedVenue; here: Here }) {
   const { venue, rank } = item;
   return <Link to="/where-to-watch/$placeId" params={{ placeId: venue.id }} className="fc-w2w-top" aria-label={`Number ${rank}: ${venue.name}`}>
-    <b className="fc-w2w-num" aria-hidden="true">{rank}</b>
-    <span className="fc-w2w-poster">
-      {venue.photo ? <img src={venue.photo} alt="" loading="lazy" referrerPolicy="no-referrer" /> : <span className="fc-w2w-nophoto" aria-hidden="true"><Tv size={26} /></span>}
-      <span className="fc-w2w-poster-copy"><strong>{venue.name}</strong>{venue.rating !== null && <small><Star size={10} aria-hidden="true" />{venue.rating.toFixed(1)}{venue.ratingCount !== null && ` · ${compactCount(venue.ratingCount)}`}</small>}</span>
-    </span>
+    <span className="fc-w2w-shot"><Shot venue={venue} /><b className="fc-w2w-tag" aria-hidden="true">#{rank}</b>{venue.openNow !== null && <i className={`fc-w2w-open${venue.openNow ? " is-open" : ""}`}>{venue.openNow ? "Open now" : "Closed now"}</i>}</span>
+    <span className="fc-w2w-info"><span className="fc-w2w-line"><strong>{venue.name}</strong><Rating venue={venue} /></span><small>{venueMeta(venue, here) || venue.address}</small></span>
   </Link>;
 }
-/** One line of the full ranking: place, price and type, area, score ring, distance and opening state. */
+/** One place in the full ranking: photo, name and score, price and type, address, opening state and game standing. */
 function RankRow({ item, here }: { item: RankedVenue; here: Here }) {
   const { venue, rank } = item, standing = venueStanding(venue.id);
-  const where = [here && venue.location ? milesLabel(milesBetween(here, venue.location)) : null, venue.openNow === null ? null : venue.openNow ? "Open now" : "Closed now"].filter(Boolean);
   return <Link to="/where-to-watch/$placeId" params={{ placeId: venue.id }} className="fc-w2w-row">
-    <span className="fc-w2w-row-rank" aria-label={rank ? `Ranked ${rank}` : "Not ranked"}>{rank ?? "–"}</span>
-    {venue.photo ? <img className="fc-w2w-row-photo" src={venue.photo} alt="" loading="lazy" referrerPolicy="no-referrer" /> : <span className="fc-w2w-row-photo is-empty" aria-hidden="true"><Tv size={16} /></span>}
+    <span className="fc-w2w-thumb"><Shot venue={venue} /><b className="fc-w2w-tag" aria-label={rank ? `Ranked ${rank}` : "Not ranked"}>{rank ? `#${rank}` : "–"}</b></span>
     <span className="fc-w2w-row-copy">
-      <strong>{venue.name}</strong>
-      <small>{[venue.price, venue.kind].filter(Boolean).join(" | ")}</small>
+      <span className="fc-w2w-line"><strong>{venue.name}</strong><Rating venue={venue} /></span>
+      <small>{venueMeta(venue, here)}</small>
       {venue.address && <small>{venue.address}</small>}
-      <em>{where.map((text, i) => <span key={i} className={text === "Open now" ? "is-open" : ""}>{text}</span>)}<span className={standing === "listed" ? "" : "is-confirmed"}>{standing === "listed" ? "Game not confirmed" : STANDING_LABEL[standing]}</span></em>
+      <em>{venue.openNow !== null && <span className={venue.openNow ? "is-open" : ""}>{venue.openNow ? "Open now" : "Closed now"}</span>}<span className={standing === "listed" ? "" : "is-confirmed"}>{standing === "listed" ? "Game not confirmed" : STANDING_LABEL[standing]}</span></em>
     </span>
-    <ScoreRing venue={venue} />
   </Link>;
 }
 function CrowdCard({ card, going }: { card: WatchPartyCard; going: boolean }) {
@@ -154,14 +153,14 @@ export function WhereToWatchPage({ view, filter, game, onView, onFilter, onGame,
         <strong>{matchupTitle(g)}</strong><small>{gameTimeET(g.date)}</small>
       </button>; })} />
       : <p className="fc-disc-quiet fc-w2w-games-note">{games ? "No upcoming games in the scores feed right now." : "Loading games…"}</p>}
-    <div className="fc-disc-cats" role="tablist" aria-label="Where to Watch filters">{WATCH_FILTERS.map(name => <button key={name} type="button" role="tab" aria-selected={filter === name} className={filter === name ? "is-on" : ""} onClick={() => onFilter(name)}>{name}</button>)}</div>
+    <div className="fc-disc-cats" role="tablist" aria-label="Where to Watch filters">{WATCH_FILTERS.map(name => <button key={name} type="button" role="tab" aria-selected={filter === name} className={filter === name ? "is-on" : ""} onClick={() => onFilter(name)}>{FILTER_ICON[name]}{name}</button>)}</div>
     {filter === "Near Me" && !here && <p className="fc-w2w-hint">Turn on location in <Link to="/profile">Profile</Link> to sort by distance. It stays private to you.</p>}
 
     {filter !== "Watch Parties" && <>
       <Section lead={chosen ? "Showing" : "Top 10"} bold={chosen ? matchupTitle(chosen) : `in ${city}`} label="Top ranked restaurants and bars" note={topTen.length ? "Ranked by Google rating and number of reviews" : undefined}>
         {venuesQ.isPending ? <div className="fc-disc-rail" aria-hidden="true">{[0, 1, 2].map(i => <span key={i} className="fc-w2w-skeleton" />)}</div>
           : venueNote ? <p className="fc-disc-quiet">{venueNote}</p>
-          : topTen.length ? <div className="fc-disc-rail fc-w2w-toprail">{topTen.map(item => <TopCard key={item.venue.id} item={item} />)}</div>
+          : topTen.length ? <div className="fc-disc-rail fc-w2w-toprail">{topTen.map(item => <TopCard key={item.venue.id} item={item} here={here} />)}</div>
           : <p className="fc-disc-quiet">Google has no ratings for these places yet.</p>}
       </Section>
       {!venuesQ.isPending && !venueNote && !!listed.length && <Section lead="The" bold="Rankings" label="Full restaurant ranking" note={filter === "Near Me" && here ? "Nearest first · rank and score from Google ratings" : "A venue shows a game only once it confirms it with FanCircle"}>

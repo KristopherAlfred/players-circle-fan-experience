@@ -50,7 +50,7 @@ function toVenue(place: any, media: { photo: string | null; photoCredit: string 
   };
 }
 
-/** Sports bars and restaurants for a city, optionally narrowed by what the fan typed. At most 12 places and 8 photos per lookup. */
+/** Sports bars and restaurants for a city, optionally narrowed by what the fan typed. At most 12 places, one photo each, per lookup. */
 export function searchVenues(city: string, query: string): Promise<Venue[]> {
   const text = query ? `${query} sports bar or restaurant in ${city}` : `sports bars in ${city}`;
   return remembered(`search|${text.toLowerCase()}`, 30, async () => {
@@ -60,7 +60,7 @@ export function searchVenues(city: string, query: string): Promise<Venue[]> {
     });
     if (!r.ok) await fail(r);
     const places: any[] = (await r.json()).places ?? [];
-    return Promise.all(places.map(async (place, i) => toVenue(place, i < 8 ? await photoOf(place) : { photo: null, photoCredit: null })));
+    return Promise.all(places.map(async place => toVenue(place, await photoOf(place))));
   });
 }
 
