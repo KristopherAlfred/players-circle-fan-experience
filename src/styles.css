@@ -5869,17 +5869,17 @@ select option,
 .fc-h3d-glass::before { content: ""; position: absolute; inset: 6px; border-radius: 19px; border: 1px solid oklch(1 0 0 / .2); border-bottom-color: oklch(1 0 0 / .07); border-right-color: oklch(1 0 0 / .08); box-shadow: 0 0 5px oklch(0 0 0 / .32), inset 0 0 7px oklch(0 0 0 / .3); transition: border-radius .4s ease; }
 .fc-h3d-card:not(.is-center) .fc-h3d-glass::before { inset: 5px; border-radius: 14px; }
 /* The face floats independently of carousel motion; its reflection stays on the floor. */
-.fc-h3d-card > .fc-h3d-face:not(.fc-h3d-reflect) { translate: 0 0; transform: perspective(900px) rotateX(var(--fch-tilt-x, 0deg)) rotateY(var(--fch-tilt-y, 0deg)); transition: border-radius .4s ease, translate .4s cubic-bezier(.22, 1, .36, 1), transform .18s ease-out; }
-.fc-h3d-card > .fc-h3d-face:has(> .fc-h3d-hit:focus-visible) { translate: 0 -8px; }
+.fc-h3d-card > .fc-h3d-face:not(.fc-h3d-reflect) { pointer-events: none; translate: 0 0; transform: perspective(900px) rotateX(var(--fch-tilt-x, 0deg)) rotateY(var(--fch-tilt-y, 0deg)); transition: border-radius .4s ease, translate .4s cubic-bezier(.22, 1, .36, 1); }
+.fc-h3d-card:has(> .fc-h3d-hit:focus-visible) > .fc-h3d-face:not(.fc-h3d-reflect) { translate: 0 -8px; }
 /* Interaction catches white light on the glass without blurring photos. */
 .fc-h3d-card > .fc-h3d-face:not(.fc-h3d-reflect) > .fc-h3d-glass::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transform: translateX(-24%); background: linear-gradient(112deg, transparent 12%, oklch(1 0 0 / .025) 29%, oklch(1 0 0 / .2) 39%, oklch(1 0 0 / .045) 48%, transparent 66%); box-shadow: inset 0 2px 1px oklch(1 0 0 / .72), inset 2px 0 2px oklch(1 0 0 / .34), inset 0 0 0 5px oklch(1 0 0 / .065); transition: opacity .35s ease, transform .7s cubic-bezier(.22, 1, .36, 1); }
-.fc-h3d-card > .fc-h3d-face:has(> .fc-h3d-hit:focus-visible) > .fc-h3d-glass::after { opacity: 1; transform: translateX(0); }
+.fc-h3d-card:has(> .fc-h3d-hit:focus-visible) > .fc-h3d-face:not(.fc-h3d-reflect) > .fc-h3d-glass::after { opacity: 1; transform: translateX(0); }
 @media (hover: hover) and (pointer: fine) {
   .fc-h3d-card:not(.is-back):hover > .fc-h3d-face:not(.fc-h3d-reflect) { translate: 0 -8px; }
-  .fc-h3d-card:not(.is-back) > .fc-h3d-face:not(.fc-h3d-reflect):hover > .fc-h3d-glass::after { opacity: 1; transform: translateX(0); }
+  .fc-h3d-card:not(.is-back):hover > .fc-h3d-face:not(.fc-h3d-reflect) > .fc-h3d-glass::after { opacity: 1; transform: translateX(0); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .fc-h3d-card > .fc-h3d-face:not(.fc-h3d-reflect), .fc-h3d-card > .fc-h3d-face:has(> .fc-h3d-hit:focus-visible) { translate: none; transform: none; transition: none; }
+  .fc-h3d-card > .fc-h3d-face:not(.fc-h3d-reflect) { translate: none; transform: none; transition: none; }
   .fc-h3d-card:not(.is-back):hover > .fc-h3d-face:not(.fc-h3d-reflect) { translate: none; }
   .fc-h3d-card > .fc-h3d-face:not(.fc-h3d-reflect) > .fc-h3d-glass::after { transition: none; transform: none; }
 }
@@ -5890,8 +5890,9 @@ select option,
 .fc-h3d-copy.is-small { width: 112px; margin-left: -56px; padding: 0 8px 25px; }
 .fc-h3d-copy.is-small > svg { width: 24px; height: 24px; transform: none; }
 .fc-h3d-copy.is-small > strong { font: 600 12.5px/1.2 var(--font-fc-head); letter-spacing: -.01em; }
-.fc-h3d-face > .fc-h3d-hit, .fc-app .fc-h3d-face > button.fc-h3d-hit { position: absolute; inset: 0; z-index: 4; width: 100%; height: 100%; padding: 0; border: 0; border-radius: inherit; background: transparent; background-image: none; backdrop-filter: none; box-shadow: none; cursor: pointer; transform: none; filter: none; }
-.fc-app .fc-h3d-face > .fc-h3d-hit:focus-visible { outline: 2px solid var(--fch-white); outline-offset: -4px; }
+.fc-h3d-card > .fc-h3d-hit, .fc-app .fc-h3d-card > button.fc-h3d-hit { position: absolute; inset: 0; z-index: 4; width: 100%; height: 100%; padding: 0; border: 0; border-radius: 25px; background: transparent; background-image: none; backdrop-filter: none; box-shadow: none; cursor: pointer; transform: none; filter: none; }
+.fc-h3d-card:not(.is-center) > .fc-h3d-hit { border-radius: 19px; }
+.fc-app .fc-h3d-card > .fc-h3d-hit:focus-visible { outline: 2px solid var(--fch-white); outline-offset: -4px; }
 /* Each panel's own mirror image on the floor: the same photo, rim and glass, flipped, softened and fading to black. It is part of the panel, so it turns and travels with it. */
 /* Floor reflection: squashed, softened and dissolving into the black floor, so it reads as a sheen rather than a second card. */
 .fc-h3d-card > .fc-h3d-reflect { z-index: -1; transform-origin: 50% 100%; transform: translateY(4px) scaleY(-.36); box-shadow: none; opacity: .62; filter: blur(2.6px) saturate(90%); mask-image: linear-gradient(0deg, oklch(0 0 0 / .9), oklch(0 0 0 / .4) 28%, oklch(0 0 0 / .1) 60%, transparent 82%); pointer-events: none; }

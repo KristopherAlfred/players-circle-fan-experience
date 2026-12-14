@@ -1,6 +1,7 @@
 # FanCircle consumer platform — open items
 
 Home carousel refinement (December 14):
+- [x] Smooth mouse-tracking tilt with a stable hover target and damped movement; all four cards, edge hover, reset, reflections and navigation checked at 1280×1800, 877×780 and phone size; not published
 - [x] Taller glass cards, larger captions, stable horizontal drag/swipe, looping and previous/next controls
 - [x] Verify repeated desktop drags and phone-emulated swipes both ways, arrow navigation and card taps; physical phones not checked; not published
 - [x] Subtle silver/lavender glass rims and mirrored floor reflections from the owner's close-up reference

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type MouseEvent as ReactMouseEvent } from "react";
 import { Link } from "@tanstack/react-router";
-import { animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform, type MotionValue, type PanInfo } from "motion/react";
+import { animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion, useSpring, useTransform, type MotionValue, type PanInfo } from "motion/react";
 import { ChevronRight, Layers, MapPin, Martini, Play, Ticket, Users, UsersRound, Utensils, type LucideIcon } from "lucide-react";
 import ticketPhoto from "@/assets/fancircle/home/chiefs-quarterback-portrait.jpg.asset.json";
 import watchPhoto from "@/assets/fancircle/home/cowboys-fans-cheering.jpg.asset.json";
@@ -32,20 +32,23 @@ const DWELL = 3800; // ms the carousel rests on a card before sliding to the nex
 const mix = (d: number, values: number[]) => { const at = Math.min(3, Math.max(0, Math.floor(d + 2))); const t = d + 2 - at; return (values[at] ?? 0) + ((values[at + 1] ?? 0) - (values[at] ?? 0)) * t; };
 
 function Panel({ card, index, position, front, onShow }: { card: Card; index: number; position: MotionValue<number>; front: boolean; onShow: () => void }) {
-  const face = useRef<HTMLDivElement>(null);
+  const tiltX = useSpring(0, { stiffness: 220, damping: 28, mass: .6 });
+  const tiltY = useSpring(0, { stiffness: 220, damping: 28, mass: .6 });
+  const tiltXStyle = useTransform(tiltX, v => `${v}deg`);
+  const tiltYStyle = useTransform(tiltY, v => `${v}deg`);
   const resetTilt = () => {
-    face.current?.style.removeProperty("--fch-tilt-x");
-    face.current?.style.removeProperty("--fch-tilt-y");
+    tiltX.set(0);
+    tiltY.set(0);
   };
   const followMouse = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (event.pointerType !== "mouse" || event.buttons || !window.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)").matches) { resetTilt(); return; }
-    const bounds = event.currentTarget.parentElement?.getBoundingClientRect();
+    const bounds = event.currentTarget.getBoundingClientRect();
     if (!bounds?.width || !bounds.height) return;
     // Measure the stable carousel panel, not the tilted face, to avoid pointer-feedback wobble.
     const x = Math.max(-1, Math.min(1, (event.clientX - bounds.left) / bounds.width * 2 - 1));
     const y = Math.max(-1, Math.min(1, (event.clientY - bounds.top) / bounds.height * 2 - 1));
-    event.currentTarget.style.setProperty("--fch-tilt-x", `${-y * 4}deg`);
-    event.currentTarget.style.setProperty("--fch-tilt-y", `${x * 4}deg`);
+    tiltX.set(-y * 6);
+    tiltY.set(x * 6);
   };
   const d = useTransform(position, p => carouselOffset(index, p, COUNT));
   const x = useTransform(d, v => mix(v, [-SIDE_X * 1.9, -SIDE_X, 0, SIDE_X, SIDE_X * 1.9]));
@@ -65,16 +68,16 @@ function Panel({ card, index, position, front, onShow }: { card: Card; index: nu
   const [hidden, setHidden] = useState(() => Math.abs(carouselOffset(index, position.get(), COUNT)) > 1.5);
   useMotionValueEvent(d, "change", v => setHidden(Math.abs(v) > 1.5));
   return <motion.div className="fc-h3d-slot" style={{ zIndex }}>
-    <motion.div className={`fc-h3d-card ${front ? "is-center" : hidden ? "is-back" : "is-side"}`} style={{ x, y, rotateY, width, height, opacity }} aria-hidden={hidden ? true : undefined}>
-      <div className="fc-h3d-face" ref={face} onPointerMove={followMouse} onPointerLeave={resetTilt} onPointerDown={resetTilt} onPointerCancel={resetTilt}>
+    <motion.div className={`fc-h3d-card ${front ? "is-center" : hidden ? "is-back" : "is-side"}`} style={{ x, y, rotateY, width, height, opacity }} aria-hidden={hidden ? true : undefined} onPointerMove={followMouse} onPointerLeave={resetTilt} onPointerDown={resetTilt} onPointerCancel={resetTilt}>
+      <motion.div className="fc-h3d-face" style={{ "--fch-tilt-x": tiltXStyle, "--fch-tilt-y": tiltYStyle } as React.CSSProperties}>
         <img src={card.image} alt="" draggable={false} style={{ objectPosition: card.focus }} loading={index === 0 ? "eager" : "lazy"} fetchPriority={index === 0 ? "high" : "auto"} />
         <motion.div className="fc-h3d-copy is-big" style={{ opacity: bigCopy, scale: bigScale }}><card.Icon aria-hidden="true" strokeWidth={1.7} /><strong>{card.title}</strong></motion.div>
         <motion.div className="fc-h3d-copy is-small" style={{ opacity: smallCopy, scale: smallScale }} aria-hidden="true"><card.Icon strokeWidth={1.7} /><strong>{card.lines[0]}<br />{card.lines[1]}</strong></motion.div>
         <span className="fc-h3d-glass" aria-hidden="true" />
-        {front
+      </motion.div>
+      {front
           ? <Link className="fc-h3d-hit" to={card.to} aria-label={`Open ${card.title}`} draggable={false} />
           : <button type="button" className="fc-h3d-hit" tabIndex={hidden ? -1 : 0} aria-label={`Show ${card.title}`} onClick={onShow} />}
-      </div>
       <div className="fc-h3d-face fc-h3d-reflect" aria-hidden="true"><img src={card.image} alt="" draggable={false} style={{ objectPosition: card.focus }} loading="lazy" /><span className="fc-h3d-glass" /></div>
     </motion.div>
   </motion.div>;
