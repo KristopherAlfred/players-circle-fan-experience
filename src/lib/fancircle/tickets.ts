@@ -104,3 +104,8 @@ export function readTicketSearch(search: Record<string, unknown>): TicketSearch 
 export function ticketSportMatches(league: ScoreLeague, sport: string): boolean {
   return sport === "All" || (sport === "NCAA" ? league === "CFB" || league === "CBB" : league === sport);
 }
+
+/** A browsing sport has ticket games only when the scores feed carries it; UFC, F1 and Tennis stay "not connected" instead of showing invented events. */
+export function ticketSportConnected(sport: string): boolean {
+  return sport === "All" || sport === "NCAA" || isScoreLeague(sport);
+}

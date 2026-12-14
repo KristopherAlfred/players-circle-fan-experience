@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clampQty, gameTimeET, groupTicketRequest, matchupTitle, purchaseOutcome, readTicketSearch, sampleSeats, seatGeekUrl, stadiumSections, ticketTotals, upcomingTicketGames, ticketSportMatches, TICKET_INVENTORY_VERIFIED, TICKET_LEVELS } from "@/lib/fancircle/tickets";
+import { clampQty, gameTimeET, groupTicketRequest, matchupTitle, purchaseOutcome, readTicketSearch, sampleSeats, seatGeekUrl, stadiumSections, ticketTotals, upcomingTicketGames, ticketSportMatches, ticketSportConnected, TICKET_INVENTORY_VERIFIED, TICKET_LEVELS } from "@/lib/fancircle/tickets";
 import type { ScoreGame } from "@/lib/fancircle/scores";
 
 const game = (id: string, state: string, date: string, home = "Miami Hurricanes", away = "Texas Tech Red Raiders"): ScoreGame =>
@@ -14,6 +14,8 @@ describe("Game tickets", () => {
     expect(ticketSportMatches("NBA", "NFL")).toBe(false);
     expect(ticketSportMatches("NBA", "UFC")).toBe(false);
     expect(ticketSportMatches("NBA", "All")).toBe(true);
+    for (const sport of ["NFL", "NBA", "NCAA", "MLS", "MLB", "NHL", "WNBA", "All"]) expect(ticketSportConnected(sport)).toBe(true);
+    for (const sport of ["UFC", "F1", "Tennis"]) expect(ticketSportConnected(sport)).toBe(false);
   });
   it("prices the reference order: two Lower Level tickets are $840 plus $68 fees, $908 in all", () => {
     expect(TICKET_LEVELS.map(l => l.price)).toEqual([420, 290, 140]);

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { motion, useReducedMotion, useSpring } from "motion/react";
 import { BellPlus, CalendarDays, Check, ChevronLeft, Clock3, Maximize, SlidersHorizontal, ChevronRight, CircleAlert, Layers, MoreHorizontal, Utensils, ExternalLink, MapPin, Minus, Plus, Share2, ShieldCheck, Ticket, UsersRound } from "lucide-react";
@@ -7,19 +7,45 @@ import matchupArt from "@/assets/fancircle/miami-texas-tech-popout.webp.asset.js
 import { loadGame, loadScores, playoffRound, type GameVenue, type ScoreGame, type ScoreLeague } from "@/lib/fancircle/scores";
 import { matchupCounts } from "@/lib/fancircle/homeScreen";
 import { communitiesForTeam } from "@/lib/fancircle/teamContent";
-import { FEATURED_GAME, MAX_TICKETS, TICKET_INVENTORY_VERIFIED, TICKET_LEVELS, clampQty, firstOpenSection, gameTimeET, groupTicketRequest, isScoreLeague, levelById, matchupTitle, money, sideLabel, purchaseOutcome, sampleSeats, seatGeekUrl, sectionById, stadiumSections, ticketTotals, upcomingTicketGames, ticketSportMatches, type TicketLevelId, type TicketSearch } from "@/lib/fancircle/tickets";
+import { FEATURED_GAME, MAX_TICKETS, TICKET_INVENTORY_VERIFIED, TICKET_LEVELS, clampQty, firstOpenSection, gameTimeET, groupTicketRequest, isScoreLeague, levelById, matchupTitle, money, sideLabel, purchaseOutcome, sampleSeats, seatGeekUrl, sectionById, stadiumSections, ticketTotals, upcomingTicketGames, ticketSportMatches, ticketSportConnected, type TicketLevelId, type TicketSearch } from "@/lib/fancircle/tickets";
 import { useFanCirclePreview } from "./PreviewContext";
 import { useShareSheet } from "./ShareSheet";
 import { SeatMap } from "./SeatMap";
 import { SAMPLE_RESTAURANTS } from "@/lib/fancircle/watchParties";
-import nflTile from "@/assets/fancircle/tickets-sport-nfl.webp.asset.json";
-import nbaTile from "@/assets/fancircle/tickets-sport-nba.webp.asset.json";
-import ncaaTile from "@/assets/fancircle/tickets-sport-ncaa.webp.asset.json";
-import mlsTile from "@/assets/fancircle/tickets-sport-mls.webp.asset.json";
-import ufcTile from "@/assets/fancircle/tickets-sport-ufc.webp.asset.json";
+import nflVenue from "@/assets/fancircle/tickets-venue-nfl.webp.asset.json";
+import nflLogo from "@/assets/fancircle/league-logo-nfl.png.asset.json";
+import nbaVenue from "@/assets/fancircle/tickets-venue-nba.webp.asset.json";
+import nbaLogo from "@/assets/fancircle/league-logo-nba.png.asset.json";
+import ncaaVenue from "@/assets/fancircle/tickets-venue-ncaa.webp.asset.json";
+import ncaaLogo from "@/assets/fancircle/league-logo-ncaa.png.asset.json";
+import mlsVenue from "@/assets/fancircle/tickets-venue-mls.webp.asset.json";
+import mlsLogo from "@/assets/fancircle/league-logo-mls.png.asset.json";
+import ufcVenue from "@/assets/fancircle/tickets-venue-ufc.webp.asset.json";
+import ufcLogo from "@/assets/fancircle/league-logo-ufc.png.asset.json";
 import fieldView from "@/assets/fancircle/hard-rock-field-view.webp.asset.json";
 import standsView from "@/assets/fancircle/hard-rock-stands-view.webp.asset.json";
-const TICKET_SPORTS = [{ name: "NFL", image: nflTile.url }, { name: "NBA", image: nbaTile.url }, { name: "NCAA", image: ncaaTile.url }, { name: "MLS", image: mlsTile.url }, { name: "UFC", image: ufcTile.url }];
+const TICKET_SPORTS = [{ name: "NFL", photo: nflVenue.url, logo: nflLogo.url }, { name: "NBA", photo: nbaVenue.url, logo: nbaLogo.url }, { name: "NCAA", photo: ncaaVenue.url, logo: ncaaLogo.url }, { name: "MLS", photo: mlsVenue.url, logo: mlsLogo.url }, { name: "UFC", photo: ufcVenue.url, logo: ufcLogo.url }];
+const MORE_SPORTS = ["All", "MLB", "NHL", "WNBA", "F1", "Tennis"];
+
+/** One glass sport card. The button is the stable hit area; only the face inside tilts, so hover never flickers. */
+function SportTile({ name, label, photo, logo, tab, on, onPick }: { name: string; label?: string; photo?: string; logo?: string; tab?: boolean; on: boolean; onPick: () => void }) {
+  const ref = useRef<HTMLButtonElement>(null);
+  const follow = (e: ReactPointerEvent<HTMLButtonElement>) => {
+    const el = ref.current; if (!el || e.pointerType !== "mouse" || e.buttons) return;
+    const r = el.getBoundingClientRect(), x = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), y = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
+    el.style.setProperty("--tix-tilt-x", `${((.5 - y) * 16).toFixed(2)}deg`); el.style.setProperty("--tix-tilt-y", `${((x - .5) * 18).toFixed(2)}deg`);
+    el.style.setProperty("--tix-shine-x", `${(x * 100).toFixed(1)}%`); el.style.setProperty("--tix-shine-y", `${(y * 100).toFixed(1)}%`);
+  };
+  const rest = () => { const el = ref.current; if (el) for (const v of ["--tix-tilt-x", "--tix-tilt-y", "--tix-shine-x", "--tix-shine-y"]) el.style.removeProperty(v); };
+  return <button ref={ref} type="button" {...(tab ? { role: "tab", "aria-selected": on } : { "aria-expanded": on, "aria-label": label })} className={`fc-tix-sport-tile is-${name.toLowerCase()}${on ? " is-on" : ""}`} onClick={onPick} onPointerMove={follow} onPointerLeave={rest} onPointerDown={rest} onPointerCancel={rest}>
+    <span className="fc-tix-sport-face">
+      {photo && <img className="fc-tix-sport-photo" src={photo} alt="" width={120} height={120} loading="lazy" />}
+      <span className="fc-tix-sport-mark">{logo ? <img src={logo} alt="" loading="lazy" /> : <MoreHorizontal aria-hidden="true" />}</span>
+      <strong>{name}</strong>
+      <i className="fc-tix-sport-shine" aria-hidden="true" />
+    </span>
+  </button>;
+}
 
 export const FEATURED_ART = matchupArt.url;
 /** The official College Football Playoff mark (owner upload), shown on playoff games only. */
@@ -99,6 +125,9 @@ export function TicketsHome({ league, onLeague }: { league: string; onLeague: (l
   const lead = useMemo(() => all.find(g => isFeatured(g.league, g.eventId)) ?? games?.find(g => isFeatured(g.league, g.eventId) && g.state === "in") ?? all[0], [all, games]);
   const [moreSports, setMoreSports] = useState(false);
   const [reminderNote, setReminderNote] = useState(false);
+  const gamesRef = useRef<HTMLElement>(null);
+  /** Choosing a sport filters the games and brings that sport's list into view. */
+  const pickSport = (name: string) => { onLeague(name); if (name !== "All") requestAnimationFrame(() => gamesRef.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" })); };
   const shown = all.filter(g => ticketSportMatches(g.league, league));
   const venue = useTicketGame(lead?.league ?? "", lead?.eventId ?? "").venue;
   return <section className="fc-tix fc-tix-browse">
@@ -110,21 +139,21 @@ export function TicketsHome({ league, onLeague }: { league: string; onLeague: (l
     </div>{reminderNote && <p className="fc-tix-reminder" role="status">Reminders are not connected yet. No notification has been scheduled.</p>}</Hero> : <p className="fc-tix-empty">{games ? "No upcoming games right now." : "Loading games…"}</p>}
     <section className="fc-tix-browse-section" aria-label="Explore by sport">
       <div className="fc-tix-section-head"><h2><Layers aria-hidden="true" />Explore by Sport</h2><button type="button" onClick={() => { setMoreSports(true); onLeague("All"); }}>See All Sports<ChevronRight aria-hidden="true" /></button></div>
-      <div className="fc-tix-sport-tiles" role="tablist" aria-label="Choose a sport">{TICKET_SPORTS.map(sport => <button key={sport.name} type="button" role="tab" aria-selected={league === sport.name} className={`fc-tix-sport-tile is-${sport.name.toLowerCase()}`} onClick={() => onLeague(sport.name)}><img src={sport.image} alt="" width={103} height={79} loading="lazy" /><strong>{sport.name}</strong></button>)}<button type="button" className="fc-tix-sport-tile" aria-label="More sports" aria-expanded={moreSports} onClick={() => setMoreSports(v => !v)}><MoreHorizontal aria-hidden="true" /><strong>More</strong></button></div>
-      {moreSports && <div className="fc-tix-chips" role="tablist" aria-label="More ticket sports">{["All", "NHL", "MLB", "WNBA", "CFB", "CBB"].map(name => <button key={name} type="button" role="tab" aria-selected={league === name} className={league === name ? "is-on" : ""} onClick={() => onLeague(name)}>{name}</button>)}</div>}
+      <div className="fc-tix-sport-tiles" role="tablist" aria-label="Choose a sport">{TICKET_SPORTS.map(sport => <SportTile key={sport.name} {...sport} tab on={league === sport.name} onPick={() => pickSport(sport.name)} />)}<SportTile name="More" label="More sports" on={moreSports} onPick={() => setMoreSports(v => !v)} /></div>
+      {moreSports && <div className="fc-tix-chips" role="tablist" aria-label="More ticket sports">{MORE_SPORTS.map(name => <button key={name} type="button" role="tab" aria-selected={league === name} className={league === name ? "is-on" : ""} onClick={() => pickSport(name)}>{name}</button>)}</div>}
     </section>
     <section className="fc-tix-browse-section" aria-label="Restaurants and bars">
       <div className="fc-tix-section-head"><h2><Utensils aria-hidden="true" />Restaurants &amp; Bars</h2><Link to="/discover">Explore<ChevronRight aria-hidden="true" /></Link></div>
       <p className="fc-tix-venue-note">Sample venue ideas · not confirmed partners or reservations</p>
       <div className="fc-tix-venue-rail">{SAMPLE_RESTAURANTS.map(r => <Link key={r.name} to="/watch-parties/new" className="fc-tix-venue-card"><img src={r.image} alt="" width={220} height={180} loading="lazy" /><div><strong>{r.name}</strong><small>Sample venue</small></div></Link>)}</div>
     </section>
-    <section className="fc-tix-browse-section" aria-label="Upcoming ticket games">
+    <section ref={gamesRef} className="fc-tix-browse-section fc-tix-upcoming" aria-label="Upcoming ticket games">
       <div className="fc-tix-section-head"><h2><CalendarDays aria-hidden="true" />Upcoming Games</h2>{league !== "All" && <button type="button" onClick={() => onLeague("All")}>See All<ChevronRight aria-hidden="true" /></button>}</div>
       {!!shown.length ? <ul className="fc-tix-games">{shown.slice(0, 30).map(g => <li key={g.id}><Link to="/tickets/$league/$id" params={{ league: g.league, id: g.eventId }} search={{}}>
         <span className="fc-tix-game-logos">{g.home.logo && <img src={g.home.logo} alt="" loading="lazy" />}{g.away.logo && <img src={g.away.logo} alt="" loading="lazy" />}</span>
         <span className="fc-tix-game-copy"><small>{playoffRound(g.note) ? `CFP · ${playoffRound(g.note)}` : g.league}</small><strong>{matchupTitle(g)}</strong><em>{gameTimeET(g.date)}</em></span>
         <Ticket aria-hidden="true" />
-      </Link></li>)}</ul> : <p className="fc-tix-empty">{!games ? "Loading games…" : league === "UFC" ? "UFC ticket events are not connected yet." : `No upcoming ${league === "All" ? "" : `${league} `}games in the current feed.`}</p>}
+      </Link></li>)}</ul> : <p className="fc-tix-empty">{!games ? "Loading games…" : !ticketSportConnected(league) ? `${league} ticket events are not connected yet.` : `No upcoming ${league === "All" ? "" : `${league} `}games in the current feed.`}</p>}
     </section>
     <p className="fc-tix-foot">Games, teams, seeds and times come from the live scores feed.</p>
   </section>;
