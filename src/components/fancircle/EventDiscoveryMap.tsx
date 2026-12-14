@@ -8,7 +8,7 @@ declare global {
 
 let mapsPromise: Promise<void> | null = null;
 
-function loadGoogleMaps() {
+export function loadGoogleMaps() {
   if (window.google?.maps) return Promise.resolve();
   if (mapsPromise) return mapsPromise;
   mapsPromise = new Promise<void>((resolve, reject) => {
@@ -68,7 +68,7 @@ function bubbleIcon(image: string, selected: boolean): Promise<string> {
   });
 }
 
-const DARK_MAP_STYLES: google.maps.MapTypeStyle[] = [
+export const DARK_MAP_STYLES: google.maps.MapTypeStyle[] = [
   { elementType: "geometry", stylers: [{ color: "#101114" }] },
   { elementType: "labels.text.stroke", stylers: [{ color: "#101114" }] },
   { elementType: "labels.text.fill", stylers: [{ color: "#85858f" }] },

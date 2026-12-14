@@ -1,0 +1,76 @@
+// Rules for the Where to Watch pages. Restaurants come from Google Places, games from the scores feed and watch parties
+// from the shared preview catalog (labelled samples). Nothing here invents a confirmation, attendance, rating or reservation.
+import type { BookingStatus } from "./contracts";
+import type { ScoreGame, ScoreLeague } from "./scores";
+import { upcomingTicketGames } from "./tickets";
+import type { WatchPartyCard } from "./discoverHome";
+
+export type Venue = { id: string; name: string; address: string; kind: string | null; location: { lat: number; lng: number } | null; rating: number | null; ratingCount: number | null; openNow: boolean | null; mapsUrl: string | null; photo: string | null; photoCredit: string | null };
+export type VenueDetail = Venue & { hours: string[]; phone: string | null; website: string | null; amenities: string[] };
+
+/**
+ * What a venue has agreed with FanCircle. Filled only from the company backend once it is connected; being a sports bar,
+ * or Google saying a place is good for watching sports, never puts a venue here.
+ */
+export type VenueConfirmation = { venueId: string; gameKey: string; audio: boolean; partner: boolean };
+export const VENUE_CONFIRMATIONS: VenueConfirmation[] = [];
+export type VenueStanding = "listed" | "confirmed" | "partner";
+export function venueStanding(venueId: string, confirmations: VenueConfirmation[] = VENUE_CONFIRMATIONS): VenueStanding {
+  const mine = confirmations.filter(c => c.venueId === venueId);
+  return mine.some(c => c.partner) ? "partner" : mine.length ? "confirmed" : "listed";
+}
+export const STANDING_LABEL: Record<VenueStanding, string> = { listed: "Found on Google · no game confirmed", confirmed: "Game confirmed by venue", partner: "FanCircle partner venue" };
+
+export const WATCH_FILTERS = ["For You", "Near Me", "Game Confirmed", "Watch Parties", "Open Now"] as const;
+export type WatchFilter = typeof WATCH_FILTERS[number];
+export const readWatchFilter = (value: unknown): WatchFilter => WATCH_FILTERS.find(f => f === value) ?? "For You";
+
+export const gameKey = (game: Pick<ScoreGame, "league" | "eventId">) => `${game.league}:${game.eventId}`;
+const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+
+/** Upcoming games for the top rail: the fan's teams first, then their leagues, soonest first. */
+export function watchGames(games: ScoreGame[], teamNames: string[], leagues: ScoreLeague[], limit = 12): ScoreGame[] {
+  const score = (g: ScoreGame) => ([g.home.name, g.away.name].some(n => teamNames.some(t => same(t, n))) ? 2 : 0) + (leagues.includes(g.league) ? 1 : 0);
+  return upcomingTicketGames(games).map((game, index) => ({ game, index, rank: score(game) })).sort((a, b) => b.rank - a.rank || a.index - b.index).slice(0, limit).map(x => x.game);
+}
+
+export function milesBetween(a: { lat: number; lng: number }, b: { lat: number; lng: number }): number {
+  const rad = (d: number) => d * Math.PI / 180;
+  const h = Math.sin(rad(b.lat - a.lat) / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(rad(b.lng - a.lng) / 2) ** 2;
+  return 7917.5 * Math.asin(Math.sqrt(h));
+}
+export const milesLabel = (miles: number) => miles < 10 ? `${miles.toFixed(1)} mi` : `${Math.round(miles)} mi`;
+
+/**
+ * The venues a filter shows. A chosen game or "Game Confirmed" keeps only venues that confirmed it; when none have,
+ * the page says so instead of implying a nearby bar is showing the game.
+ */
+export function venuesFor(venues: Venue[], filter: WatchFilter, chosenGame: string | null, here: { lat: number; lng: number } | null, confirmations: VenueConfirmation[] = VENUE_CONFIRMATIONS): { items: Venue[]; confirmedOnly: boolean } {
+  const confirmedOnly = filter === "Game Confirmed" || !!chosenGame;
+  let items = venues;
+  if (confirmedOnly) items = items.filter(v => confirmations.some(c => c.venueId === v.id && (!chosenGame || c.gameKey === chosenGame)));
+  if (filter === "Open Now") items = items.filter(v => v.openNow === true);
+  if (filter === "Near Me" && here) items = [...items].sort((a, b) => (a.location ? milesBetween(here, a.location) : Infinity) - (b.location ? milesBetween(here, b.location) : Infinity));
+  return { items, confirmedOnly };
+}
+
+/** Watch parties for a chosen game: only those whose team plays in it. */
+export function partiesForGame(cards: WatchPartyCard[], game: ScoreGame | undefined): WatchPartyCard[] {
+  return game ? cards.filter(c => same(c.party.team, game.home.name) || same(c.party.team, game.away.name)) : cards;
+}
+
+/**
+ * Watch-party capacity is the number of seats the venue confirmed for the organizer, never the size of the room.
+ * A 50-seat room with 45 confirmed seats and 32 RSVPs reads "32 attending · 13 spots left".
+ */
+export function partySpots(confirmedSeats: number, rsvps: number): { attending: number; left: number; label: string } {
+  const seats = Math.max(0, Math.floor(confirmedSeats)), attending = Math.min(seats, Math.max(0, Math.floor(rsvps))), left = seats - attending;
+  return { attending, left, label: `${attending} attending · ${left} ${left === 1 ? "spot" : "spots"} left` };
+}
+
+/** How a seating request reads to fans and organizers. Only a venue-confirmed or published request counts as a reservation. */
+export const REQUEST_LABEL: Record<BookingStatus, string> = { draft: "Not sent", pending_venue: "Pending", changes_proposed: "Changes Requested", venue_confirmed: "Confirmed", published: "Confirmed", declined: "Declined", cancelled: "Cancelled" };
+export const isConfirmedReservation = (status: BookingStatus) => status === "venue_confirmed" || status === "published";
+
+/** Proposed Host membership. Not active: no billing is configured or approved, so nothing is charged. */
+export const HOST_MEMBERSHIP = { price: 40, period: "year", active: false } as const;

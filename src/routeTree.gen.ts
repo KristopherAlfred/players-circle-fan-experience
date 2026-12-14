@@ -22,6 +22,7 @@ import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as RestaurantPreviewRouteImport } from './routes/restaurant-preview'
 import { Route as TeamsRouteImport } from './routes/teams'
 import { Route as UnlockRouteImport } from './routes/unlock'
+import { Route as WhereToWatchRouteImport } from './routes/where-to-watch'
 import { Route as AppSlugRouteImport } from './routes/app.$slug'
 import { Route as BioLinkHandleRouteImport } from './routes/bio-link.$handle'
 import { Route as CirclesIndexRouteImport } from './routes/circles.index'
@@ -35,6 +36,7 @@ import { Route as TeamsIdRouteImport } from './routes/teams.$id'
 import { Route as TicketsIndexRouteImport } from './routes/tickets.index'
 import { Route as WatchPartiesIdRouteImport } from './routes/watch-parties.$id'
 import { Route as WatchPartiesNewRouteImport } from './routes/watch-parties.new'
+import { Route as WhereToWatchPlaceIdRouteImport } from './routes/where-to-watch_.$placeId'
 import { Route as GamesLeagueIdRouteImport } from './routes/games.$league.$id'
 import { Route as PlayerCircleAthletesIdRouteImport } from './routes/player-circle_.athletes.$id'
 import { Route as GamesLeagueIdEventsRouteImport } from './routes/games.$league.$id_.events'
@@ -110,6 +112,11 @@ const UnlockRoute = UnlockRouteImport.update({
   path: '/unlock',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WhereToWatchRoute = WhereToWatchRouteImport.update({
+  id: '/where-to-watch',
+  path: '/where-to-watch',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppSlugRoute = AppSlugRouteImport.update({
   id: '/app/$slug',
   path: '/app/$slug',
@@ -175,6 +182,11 @@ const WatchPartiesNewRoute = WatchPartiesNewRouteImport.update({
   path: '/watch-parties/new',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WhereToWatchPlaceIdRoute = WhereToWatchPlaceIdRouteImport.update({
+  id: '/where-to-watch_/$placeId',
+  path: '/where-to-watch/$placeId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GamesLeagueIdRoute = GamesLeagueIdRouteImport.update({
   id: '/games/$league/$id',
   path: '/games/$league/$id',
@@ -236,6 +248,7 @@ export interface FileRoutesByFullPath {
   '/restaurant-preview': typeof RestaurantPreviewRoute
   '/teams': typeof TeamsRouteWithChildren
   '/unlock': typeof UnlockRoute
+  '/where-to-watch': typeof WhereToWatchRoute
   '/app/$slug': typeof AppSlugRoute
   '/bio-link/$handle': typeof BioLinkHandleRoute
   '/circles/$id': typeof CirclesIdRoute
@@ -246,6 +259,7 @@ export interface FileRoutesByFullPath {
   '/teams/$id': typeof TeamsIdRoute
   '/watch-parties/$id': typeof WatchPartiesIdRoute
   '/watch-parties/new': typeof WatchPartiesNewRoute
+  '/where-to-watch/$placeId': typeof WhereToWatchPlaceIdRoute
   '/circles/': typeof CirclesIndexRoute
   '/teams/': typeof TeamsIndexRoute
   '/tickets/': typeof TicketsIndexRoute
@@ -271,6 +285,7 @@ export interface FileRoutesByTo {
   '/profile': typeof ProfileRoute
   '/restaurant-preview': typeof RestaurantPreviewRoute
   '/unlock': typeof UnlockRoute
+  '/where-to-watch': typeof WhereToWatchRoute
   '/app/$slug': typeof AppSlugRoute
   '/bio-link/$handle': typeof BioLinkHandleRoute
   '/circles/$id': typeof CirclesIdRoute
@@ -281,6 +296,7 @@ export interface FileRoutesByTo {
   '/teams/$id': typeof TeamsIdRoute
   '/watch-parties/$id': typeof WatchPartiesIdRoute
   '/watch-parties/new': typeof WatchPartiesNewRoute
+  '/where-to-watch/$placeId': typeof WhereToWatchPlaceIdRoute
   '/circles': typeof CirclesIndexRoute
   '/teams': typeof TeamsIndexRoute
   '/tickets': typeof TicketsIndexRoute
@@ -309,6 +325,7 @@ export interface FileRoutesById {
   '/restaurant-preview': typeof RestaurantPreviewRoute
   '/teams': typeof TeamsRouteWithChildren
   '/unlock': typeof UnlockRoute
+  '/where-to-watch': typeof WhereToWatchRoute
   '/app/$slug': typeof AppSlugRoute
   '/bio-link/$handle': typeof BioLinkHandleRoute
   '/circles/$id': typeof CirclesIdRoute
@@ -319,6 +336,7 @@ export interface FileRoutesById {
   '/teams/$id': typeof TeamsIdRoute
   '/watch-parties/$id': typeof WatchPartiesIdRoute
   '/watch-parties/new': typeof WatchPartiesNewRoute
+  '/where-to-watch_/$placeId': typeof WhereToWatchPlaceIdRoute
   '/circles/': typeof CirclesIndexRoute
   '/teams/': typeof TeamsIndexRoute
   '/tickets/': typeof TicketsIndexRoute
@@ -348,6 +366,7 @@ export interface FileRouteTypes {
     | '/restaurant-preview'
     | '/teams'
     | '/unlock'
+    | '/where-to-watch'
     | '/app/$slug'
     | '/bio-link/$handle'
     | '/circles/$id'
@@ -358,6 +377,7 @@ export interface FileRouteTypes {
     | '/teams/$id'
     | '/watch-parties/$id'
     | '/watch-parties/new'
+    | '/where-to-watch/$placeId'
     | '/circles/'
     | '/teams/'
     | '/tickets/'
@@ -383,6 +403,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/restaurant-preview'
     | '/unlock'
+    | '/where-to-watch'
     | '/app/$slug'
     | '/bio-link/$handle'
     | '/circles/$id'
@@ -393,6 +414,7 @@ export interface FileRouteTypes {
     | '/teams/$id'
     | '/watch-parties/$id'
     | '/watch-parties/new'
+    | '/where-to-watch/$placeId'
     | '/circles'
     | '/teams'
     | '/tickets'
@@ -420,6 +442,7 @@ export interface FileRouteTypes {
     | '/restaurant-preview'
     | '/teams'
     | '/unlock'
+    | '/where-to-watch'
     | '/app/$slug'
     | '/bio-link/$handle'
     | '/circles/$id'
@@ -430,6 +453,7 @@ export interface FileRouteTypes {
     | '/teams/$id'
     | '/watch-parties/$id'
     | '/watch-parties/new'
+    | '/where-to-watch_/$placeId'
     | '/circles/'
     | '/teams/'
     | '/tickets/'
@@ -458,6 +482,7 @@ export interface RootRouteChildren {
   RestaurantPreviewRoute: typeof RestaurantPreviewRoute
   TeamsRoute: typeof TeamsRouteWithChildren
   UnlockRoute: typeof UnlockRoute
+  WhereToWatchRoute: typeof WhereToWatchRoute
   AppSlugRoute: typeof AppSlugRoute
   BioLinkHandleRoute: typeof BioLinkHandleRoute
   EIdRoute: typeof EIdRoute
@@ -466,6 +491,7 @@ export interface RootRouteChildren {
   ProfilesHandleRoute: typeof ProfilesHandleRoute
   WatchPartiesIdRoute: typeof WatchPartiesIdRoute
   WatchPartiesNewRoute: typeof WatchPartiesNewRoute
+  WhereToWatchPlaceIdRoute: typeof WhereToWatchPlaceIdRoute
   TicketsIndexRoute: typeof TicketsIndexRoute
   GamesLeagueIdRoute: typeof GamesLeagueIdRoute
   PlayerCircleAthletesIdRoute: typeof PlayerCircleAthletesIdRoute
@@ -571,6 +597,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UnlockRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/where-to-watch': {
+      id: '/where-to-watch'
+      path: '/where-to-watch'
+      fullPath: '/where-to-watch'
+      preLoaderRoute: typeof WhereToWatchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/app/$slug': {
       id: '/app/$slug'
       path: '/app/$slug'
@@ -660,6 +693,13 @@ declare module '@tanstack/react-router' {
       path: '/watch-parties/new'
       fullPath: '/watch-parties/new'
       preLoaderRoute: typeof WatchPartiesNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/where-to-watch_/$placeId': {
+      id: '/where-to-watch_/$placeId'
+      path: '/where-to-watch/$placeId'
+      fullPath: '/where-to-watch/$placeId'
+      preLoaderRoute: typeof WhereToWatchPlaceIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/games/$league/$id': {
@@ -767,6 +807,7 @@ const rootRouteChildren: RootRouteChildren = {
   RestaurantPreviewRoute: RestaurantPreviewRoute,
   TeamsRoute: TeamsRouteWithChildren,
   UnlockRoute: UnlockRoute,
+  WhereToWatchRoute: WhereToWatchRoute,
   AppSlugRoute: AppSlugRoute,
   BioLinkHandleRoute: BioLinkHandleRoute,
   EIdRoute: EIdRoute,
@@ -775,6 +816,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProfilesHandleRoute: ProfilesHandleRoute,
   WatchPartiesIdRoute: WatchPartiesIdRoute,
   WatchPartiesNewRoute: WatchPartiesNewRoute,
+  WhereToWatchPlaceIdRoute: WhereToWatchPlaceIdRoute,
   TicketsIndexRoute: TicketsIndexRoute,
   GamesLeagueIdRoute: GamesLeagueIdRoute,
   PlayerCircleAthletesIdRoute: PlayerCircleAthletesIdRoute,

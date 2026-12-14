@@ -1,0 +1,218 @@
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { ArrowRight, CalendarDays, ChevronDown, ChevronLeft, Clock, Globe, Map as MapIcon, MapPin, Navigation, Phone, Search, ShieldCheck, Star, Tv, Users, Volume2, X } from "lucide-react";
+import { DISCOVERY_CITIES, formatEventDate } from "@/lib/fancircle/eventDiscovery";
+import { circlesNear, localDay, watchPartiesNear, type WatchPartyCard } from "@/lib/fancircle/discoverHome";
+import { NO_INTERESTS, feedLeagues, useFanInterests } from "@/lib/fancircle/fanInterests";
+import { useFanLocation } from "@/lib/fancircle/fanLocation";
+import { teamById } from "@/lib/fancircle/teamCatalog";
+import { gameTimeET, matchupTitle } from "@/lib/fancircle/tickets";
+import { findVenues, getVenue } from "@/lib/fancircle/venues.functions";
+import { HOST_MEMBERSHIP, REQUEST_LABEL, STANDING_LABEL, WATCH_FILTERS, gameKey, milesBetween, milesLabel, partiesForGame, partySpots, venueStanding, venuesFor, watchGames, type Venue, type WatchFilter } from "@/lib/fancircle/whereToWatch";
+import { DARK_MAP_STYLES, loadGoogleMaps } from "./EventDiscoveryMap";
+import { useFanCirclePreview } from "./PreviewContext";
+import { useScores } from "./TeamLiveGame";
+
+type Props = { view?: "map" | undefined; filter: WatchFilter; game?: string | undefined; onView: (view?: "map") => void; onFilter: (filter: WatchFilter) => void; onGame: (game?: string) => void };
+type Here = { lat: number; lng: number } | null;
+
+function Section({ lead, bold, note, label, children }: { lead: string; bold?: string; note?: string | undefined; label: string; children: ReactNode }) {
+  return <section className="fc-disc-section" aria-label={label}><div className="fc-disc-title"><h2>{lead}{bold && <> <b>{bold}</b></>}</h2>{note && <small>{note}</small>}</div>{children}</section>;
+}
+function VenueFacts({ venue, here }: { venue: Venue; here: Here }) {
+  return <p className="fc-w2w-facts">
+    {venue.rating !== null && <span><Star size={11} aria-hidden="true" />{venue.rating.toFixed(1)}{venue.ratingCount !== null && <i>({venue.ratingCount.toLocaleString("en-US")})</i>}</span>}
+    {here && venue.location && <span><MapPin size={11} aria-hidden="true" />{milesLabel(milesBetween(here, venue.location))}</span>}
+    {venue.openNow !== null && <span className={venue.openNow ? "is-open" : ""}><Clock size={11} aria-hidden="true" />{venue.openNow ? "Open now" : "Closed now"}</span>}
+  </p>;
+}
+function VenueCard({ venue, here }: { venue: Venue; here: Here }) {
+  const standing = venueStanding(venue.id);
+  return <Link to="/where-to-watch/$placeId" params={{ placeId: venue.id }} className="fc-disc-feature fc-w2w-venue">
+    {venue.photo ? <img className="fc-disc-feature-photo" src={venue.photo} alt="" loading="lazy" referrerPolicy="no-referrer" /> : <span className="fc-w2w-nophoto" aria-hidden="true"><Tv size={34} /></span>}
+    <span className={`fc-disc-pill${standing === "listed" ? "" : " is-confirmed"}`}>{standing !== "listed" && <ShieldCheck size={11} aria-hidden="true" />}{standing === "listed" ? "Game not confirmed" : STANDING_LABEL[standing]}</span>
+    <div className="fc-disc-feature-plate"><h3>{venue.name}</h3><VenueFacts venue={venue} here={here} /><span className="fc-disc-cta">View Venue<ArrowRight size={14} aria-hidden="true" /></span></div>
+  </Link>;
+}
+function CrowdCard({ card, going }: { card: WatchPartyCard; going: boolean }) {
+  const { party, event } = card;
+  return <Link to="/watch-parties/$id" params={{ id: party.id }} className="fc-disc-watch fc-w2w-crowd">
+    <div className="fc-w2w-crowd-top"><img src={party.logo} alt="" loading="lazy" /><div><small>{party.team}</small><h3>{party.title}</h3></div></div>
+    <p><MapPin size={11} aria-hidden="true" />{party.venue}</p>
+    <p><CalendarDays size={11} aria-hidden="true" />{formatEventDate(event.date)}{event.time ? ` · ${event.time}` : ""}</p>
+    <div className="fc-w2w-spots"><strong>{partySpots(party.reserved, party.rsvps).label}</strong><i>Sample</i></div>
+    <span className="fc-disc-cta is-red">{going ? "You're going" : "Join Watch Party"}</span>
+  </Link>;
+}
+
+/** Venue and watch-party markers on the dark map: red for restaurants and bars, blue for watch parties. */
+type Pin = { id: string; kind: "venue" | "party"; title: string; position: { lat: number; lng: number } };
+function WatchMap({ pins, selected, onSelect }: { pins: Pin[]; selected: string | null; onSelect: (id: string) => void }) {
+  const box = useRef<HTMLDivElement>(null), markers = useRef<google.maps.Marker[]>([]), pick = useRef(onSelect);
+  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
+  pick.current = onSelect;
+  const key = pins.map(p => `${p.id}:${p.position.lat}:${p.position.lng}`).join("|");
+  const icon = (pin: Pin, on: boolean): google.maps.Symbol => ({ path: google.maps.SymbolPath.CIRCLE, scale: on ? 11 : 8, fillColor: pin.kind === "venue" ? "#e51e2a" : "#4f8dff", fillOpacity: 1, strokeColor: "#ffffff", strokeOpacity: on ? 1 : .75, strokeWeight: on ? 3 : 1.5 });
+  useEffect(() => {
+    let active = true; const el = box.current;
+    if (!el || !pins.length) { setStatus(pins.length ? "loading" : "error"); return; }
+    setStatus("loading");
+    void loadGoogleMaps().then(() => {
+      if (!active) return;
+      const map = new google.maps.Map(el, { center: pins[0]!.position, zoom: 12, clickableIcons: false, disableDefaultUI: true, zoomControl: true, gestureHandling: "greedy", styles: DARK_MAP_STYLES });
+      const bounds = new google.maps.LatLngBounds();
+      markers.current = pins.map(pin => {
+        bounds.extend(pin.position);
+        const marker = new google.maps.Marker({ map, position: pin.position, title: pin.title, icon: icon(pin, false) });
+        marker.set("fcPin", pin);
+        marker.addListener("click", () => { pick.current(pin.id); map.panTo(pin.position); });
+        return marker;
+      });
+      if (pins.length > 1) map.fitBounds(bounds, 40);
+      setStatus("ready");
+    }).catch(() => { if (active) setStatus("error"); });
+    return () => { active = false; markers.current.forEach(m => { google.maps.event.clearInstanceListeners(m); m.setMap(null); }); markers.current = []; };
+  }, [key]);
+  useEffect(() => { markers.current.forEach(m => { const pin = m.get("fcPin") as Pin; m.setIcon(icon(pin, pin.id === selected)); m.setZIndex(pin.id === selected ? 20 : 10); }); }, [selected, status]);
+  return <div className="fc-discovery-map-shell fc-w2w-map">
+    <div ref={box} className="fc-discovery-map-canvas" role="region" aria-label="Map of restaurants, bars and watch parties" />
+    {status === "loading" && <div className="fc-discovery-map-message"><span className="fc-discovery-map-spinner" /><strong>Opening the map…</strong></div>}
+    {status === "error" && <div className="fc-discovery-map-message"><MapPin /><strong>{pins.length ? "Map view is unavailable" : "Nothing to show on the map"}</strong><p>{pins.length ? "Go back to browse the same places as a list." : "Try another filter or city."}</p></div>}
+  </div>;
+}
+
+export function WhereToWatchPage({ view, filter, game, onView, onFilter, onGame }: Props) {
+  const p = useFanCirclePreview();
+  const interests = useFanInterests() ?? NO_INTERESTS;
+  const scores = useScores();
+  const here = useFanLocation();
+  const find = useServerFn(findVenues);
+  const [query, setQuery] = useState(""), [search, setSearch] = useState(""), [today, setToday] = useState("");
+  useEffect(() => { setToday(localDay(new Date())); }, []);
+  useEffect(() => { const t = setTimeout(() => setSearch(query.trim()), 450); return () => clearTimeout(t); }, [query]);
+  const city = p.watchPartyCity;
+  const cities = useMemo(() => DISCOVERY_CITIES.includes(city) ? DISCOVERY_CITIES : [city, ...DISCOVERY_CITIES], [city]);
+  const teamNames = useMemo(() => [...new Set([...p.followedTeams.flatMap(id => teamById(id)?.name ?? []), ...p.profile.teams])], [p.followedTeams, p.profile.teams]);
+  const venuesQ = useQuery({ queryKey: ["where-to-watch", city, search], queryFn: () => find({ data: { city, query: search } }), staleTime: 30 * 60_000, retry: false });
+  const games = useMemo(() => scores ? watchGames(scores, teamNames, feedLeagues(interests).mine).filter(g => !query.trim() || `${g.home.name} ${g.away.name} ${g.league}`.toLowerCase().includes(query.trim().toLowerCase())) : null, [scores, teamNames, interests, query]);
+  const chosen = scores?.find(g => gameKey(g) === game);
+  const shownVenues = venuesFor(venuesQ.data?.venues ?? [], filter, chosen ? gameKey(chosen) : null, here);
+  const parties = useMemo(() => watchPartiesNear({ city, query: "", today, teamNames, interests }), [city, today, teamNames, interests]);
+  const crowd = partiesForGame(parties.items, chosen);
+  const circles = useMemo(() => circlesNear({ city, query: "", teamNames: chosen ? [chosen.home.name, chosen.away.name] : teamNames }, 5), [city, chosen, teamNames]);
+
+  const cityPill = <label className="fc-disc-city"><MapPin size={13} aria-hidden="true" /><strong>{city}</strong><span>Change</span><ChevronDown size={12} aria-hidden="true" />
+    <select aria-label="Change your city" value={city} onChange={e => p.setWatchPartyCity(e.target.value)}>{cities.map(c => <option key={c}>{c}</option>)}</select></label>;
+
+  if (view === "map") return <WatchMapView venues={venuesQ.data?.venues ?? []} parties={parties.local ? parties.items : []} teamNames={teamNames} here={here} cityPill={cityPill} onBack={() => onView(undefined)} />;
+
+  const venueNote = venuesQ.isPending ? null : !venuesQ.data?.ok ? "Restaurant search isn't available right now. Please try again shortly."
+    : shownVenues.confirmedOnly && !shownVenues.items.length ? (chosen ? `No venue has confirmed ${matchupTitle(chosen)} with FanCircle yet. Clear the game to browse places nearby, or plan a watch party and ask a venue to show it.` : "No venue has confirmed a game with FanCircle yet.")
+    : !shownVenues.items.length ? (filter === "Open Now" ? "Nothing here is open right now." : `No places found${search ? ` for “${search}”` : ""} in ${city}.`) : null;
+
+  return <section className="fc-disc fc-w2w">
+    <header className="fc-disc-head"><h1>Where to Watch</h1><p>Find your game. Find your people.</p>{cityPill}</header>
+    <div className="fc-w2w-searchrow">
+      <div className="fc-disc-search"><Search size={18} aria-hidden="true" /><input type="search" aria-label="Search restaurants, bars, teams, games or cities" placeholder="Restaurant, bar, team or game" value={query} onChange={e => setQuery(e.target.value)} />{query && <button type="button" aria-label="Clear search" onClick={() => setQuery("")}><X size={14} /></button>}</div>
+      <button type="button" className="fc-w2w-mapbtn" aria-label="Open map" onClick={() => onView("map")}><MapIcon size={19} /></button>
+    </div>
+
+    <div className="fc-disc-rail fc-w2w-games" aria-label="Upcoming games">
+      {games?.map(g => { const key = gameKey(g), on = key === game; return <button key={key} type="button" aria-pressed={on} className={`fc-w2w-game${on ? " is-on" : ""}`} onClick={() => onGame(on ? undefined : key)}>
+        <span className="fc-w2w-game-logos">{g.home.logo && <img src={g.home.logo} alt="" loading="lazy" />}<em>vs</em>{g.away.logo && <img src={g.away.logo} alt="" loading="lazy" />}</span>
+        <strong>{matchupTitle(g)}</strong><small>{gameTimeET(g.date)}</small>
+      </button>; })}
+      {games && !games.length && <p className="fc-disc-quiet">No upcoming games in the scores feed right now.</p>}
+      {!games && <p className="fc-disc-quiet">Loading games…</p>}
+    </div>
+    <div className="fc-disc-cats" role="tablist" aria-label="Where to Watch filters">{WATCH_FILTERS.map(name => <button key={name} type="button" role="tab" aria-selected={filter === name} className={filter === name ? "is-on" : ""} onClick={() => onFilter(name)}>{name}</button>)}</div>
+    {filter === "Near Me" && !here && <p className="fc-w2w-hint">Turn on location in <Link to="/profile">Profile</Link> to sort by distance. It stays private to you.</p>}
+
+    {filter !== "Watch Parties" && <Section lead={chosen ? "Showing" : "Sports Bars"} bold={chosen ? matchupTitle(chosen) : `in ${city}`} label="Featured restaurants and bars" note={venuesQ.data?.ok && shownVenues.items.length ? "From Google · a venue shows a game only once it confirms it with FanCircle" : undefined}>
+      {venuesQ.isPending ? <div className="fc-disc-rail" aria-hidden="true">{[0, 1].map(i => <span key={i} className="fc-disc-feature fc-w2w-skeleton" />)}</div>
+        : venueNote ? <p className="fc-disc-quiet">{venueNote}</p>
+        : <div className="fc-disc-rail is-snap">{shownVenues.items.map(v => <VenueCard key={v.id} venue={v} here={here} />)}</div>}
+    </Section>}
+
+    <Section lead="Find" bold="Your Crowd" label="Find your crowd" note={!crowd.length ? undefined : parties.local ? "Sample watch parties · not live attendance" : `No watch parties in ${city} yet · showing other cities · samples`}>
+      {crowd.length ? <div className="fc-disc-rail">{crowd.map(card => <CrowdCard key={card.party.id} card={card} going={p.eventRsvps[card.party.id] === "going"} />)}</div>
+        : <p className="fc-disc-quiet">{chosen ? `No watch party for ${matchupTitle(chosen)} yet.` : "No watch parties yet."} Be the first to plan one below.</p>}
+      <p className="fc-w2w-hint"><Users size={12} aria-hidden="true" />Fan names and check-ins appear only when fans choose to share them. None are shared yet.</p>
+    </Section>
+
+    <section className="fc-disc-section fc-w2w-solo" aria-label="Going solo">
+      <h2>Going <b>Solo?</b></h2>
+      <p>You don't need a group. Pick a game above and find where fans of your team are gathering.</p>
+      <div className="fc-w2w-solo-game">{chosen ? <><Tv size={14} aria-hidden="true" /><strong>{matchupTitle(chosen)}</strong><small>{gameTimeET(chosen.date)}</small></> : <><Tv size={14} aria-hidden="true" /><strong>No game picked yet</strong></>}</div>
+      {!!crowd.length && <ul>{crowd.slice(0, 3).map(({ party }) => <li key={party.id}><Link to="/watch-parties/$id" params={{ id: party.id }}><img src={party.logo} alt="" loading="lazy" /><span><strong>{party.title}</strong><small>Public watch party · sample</small></span><ArrowRight size={14} aria-hidden="true" /></Link></li>)}</ul>}
+      {!!circles.items.length && <><h3>Local fan circles</h3><div className="fc-w2w-solo-circles">{circles.items.map(team => <Link key={team.id} to="/circles/$id" params={{ id: `fan-circle-${team.id}` }}><img src={team.logo} alt="" loading="lazy" />{team.name}</Link>)}</div></>}
+      <button type="button" className="fc-w2w-off" disabled><MapPin size={14} aria-hidden="true" />Check in · not available yet</button>
+    </section>
+
+    <section className="fc-disc-section fc-w2w-host" aria-label="Host a watch party">
+      <small>Host a watch party</small>
+      <h2>Bring Your Circle <b>Together</b></h2>
+      <p>Pick your game and a venue, ask for seats and game sound, agree the venue's terms, then publish and invite fans.</p>
+      {p.booking.status !== "draft" && <span className="fc-disc-pill">Your request · {REQUEST_LABEL[p.booking.status]}</span>}
+      <Link to="/watch-parties/new" className="fc-disc-cta is-red">{p.booking.status === "draft" ? "Plan a Watch Party" : "Open your request"}<ArrowRight size={14} aria-hidden="true" /></Link>
+      <em>Host membership · proposed ${HOST_MEMBERSHIP.price} a {HOST_MEMBERSHIP.period} · not active, nothing is charged</em>
+    </section>
+    <p className="fc-disc-foot">Restaurants, ratings and hours come from Google. Games and times come from the live scores feed. Watch parties marked Sample are illustrations, not live attendance or reservations.</p>
+  </section>;
+}
+
+function WatchMapView({ venues, parties, teamNames, here, cityPill, onBack }: { venues: Venue[]; parties: WatchPartyCard[]; teamNames: string[]; here: Here; cityPill: ReactNode; onBack: () => void }) {
+  const [show, setShow] = useState<"all" | "venues" | "confirmed" | "parties" | "teams">("all");
+  const [selected, setSelected] = useState<string | null>(null);
+  const pins = useMemo<Pin[]>(() => {
+    const venuePins: Pin[] = venues.filter(v => v.location && (show !== "confirmed" || venueStanding(v.id) !== "listed")).map(v => ({ id: `v:${v.id}`, kind: "venue", title: v.name, position: v.location! }));
+    const partyPins: Pin[] = parties.filter(c => c.event.location && (show !== "teams" || teamNames.includes(c.party.team))).map(c => ({ id: `p:${c.party.id}`, kind: "party", title: `${c.party.title} · sample location`, position: c.event.location! }));
+    return show === "venues" || show === "confirmed" ? venuePins : show === "parties" || show === "teams" ? partyPins : [...venuePins, ...partyPins];
+  }, [venues, parties, show, teamNames]);
+  const venue = venues.find(v => `v:${v.id}` === selected), party = parties.find(c => `p:${c.party.id}` === selected);
+  const options = [["all", "Everything"], ["venues", "Restaurants & bars"], ["confirmed", "Confirmed games"], ["parties", "Watch parties"], ["teams", "My teams"]] as const;
+  return <section className="fc-disc fc-w2w">
+    <header className="fc-disc-subhead"><button type="button" aria-label="Back to Where to Watch" onClick={onBack}><ChevronLeft size={18} /></button><div><p>WHERE TO WATCH</p><h1>Map</h1></div></header>
+    {cityPill}
+    <div className="fc-disc-cats" role="tablist" aria-label="Map filters">{options.map(([id, label]) => <button key={id} type="button" role="tab" aria-selected={show === id} className={show === id ? "is-on" : ""} onClick={() => { setShow(id); setSelected(null); }}>{label}</button>)}</div>
+    <div className="fc-w2w-mapwrap">
+      <WatchMap pins={pins} selected={selected} onSelect={setSelected} />
+      {venue && <Link to="/where-to-watch/$placeId" params={{ placeId: venue.id }} className="fc-w2w-preview">{venue.photo && <img src={venue.photo} alt="" referrerPolicy="no-referrer" />}<span><strong>{venue.name}</strong><VenueFacts venue={venue} here={here} /><small>{STANDING_LABEL[venueStanding(venue.id)]}</small></span><em>View Venue<ArrowRight size={13} aria-hidden="true" /></em></Link>}
+      {party && <Link to="/watch-parties/$id" params={{ id: party.party.id }} className="fc-w2w-preview"><img src={party.party.image} alt="" /><span><strong>{party.party.title}</strong><small>Sample watch party · city-level position</small></span><em>Open<ArrowRight size={13} aria-hidden="true" /></em></Link>}
+    </div>
+    <p className="fc-w2w-legend"><i className="is-red" />Restaurants &amp; bars<i className="is-blue" />Watch parties (sample, city-level)</p>
+    {show === "confirmed" && !pins.length && <p className="fc-disc-quiet">No venue has confirmed a game with FanCircle yet.</p>}
+  </section>;
+}
+
+export function VenueProfilePage({ id }: { id: string }) {
+  const p = useFanCirclePreview();
+  const here = useFanLocation();
+  const load = useServerFn(getVenue);
+  const q = useQuery({ queryKey: ["where-to-watch-venue", id], queryFn: () => load({ data: { id } }), staleTime: 60 * 60_000, retry: false });
+  if (q.isPending) return <section className="fc-disc fc-w2w"><p className="fc-disc-quiet">Loading venue…</p></section>;
+  if (!q.data?.ok) return <section className="fc-disc fc-w2w"><div className="fc-disc-none"><MapPin size={22} aria-hidden="true" /><h2>Venue unavailable</h2><p>We couldn't load this place right now.</p><Link to="/where-to-watch" className="fc-disc-cta">Back to Where to Watch</Link></div></section>;
+  const venue = q.data.venue, standing = venueStanding(venue.id);
+  const directions = venue.location ? `https://www.google.com/maps/dir/?api=1&destination=${venue.location.lat},${venue.location.lng}&destination_place_id=${venue.id}` : venue.mapsUrl;
+  const canPlan = p.booking.status === "draft" || p.booking.status === "changes_proposed";
+  return <section className="fc-disc fc-w2w fc-w2w-profile">
+    <div className="fc-w2w-hero">{venue.photo ? <img src={venue.photo} alt="" referrerPolicy="no-referrer" /> : <span className="fc-w2w-nophoto" aria-hidden="true"><Tv size={40} /></span>}
+      <span className={`fc-disc-pill${standing === "listed" ? "" : " is-confirmed"}`}>{standing !== "listed" && <ShieldCheck size={11} aria-hidden="true" />}{STANDING_LABEL[standing]}</span>
+      <div className="fc-w2w-hero-plate">{venue.kind && <small>{venue.kind}</small>}<h1>{venue.name}</h1><VenueFacts venue={venue} here={here} /><p><MapPin size={12} aria-hidden="true" />{venue.address}</p></div>
+    </div>
+    <div className="fc-w2w-actions">
+      <Link to="/watch-parties/new" className="fc-disc-cta is-red" onClick={() => { if (canPlan) p.setBooking({ ...p.booking, venue: venue.name }); }}>Plan a Watch Party</Link>
+      {directions && <a className="fc-disc-cta" href={directions} target="_blank" rel="noopener noreferrer"><Navigation size={14} aria-hidden="true" />Get Directions</a>}
+      {venue.phone && <a className="fc-disc-cta" href={`tel:${venue.phone.replace(/[^\d+]/g, "")}`}><Phone size={14} aria-hidden="true" />{venue.phone}</a>}
+      {venue.website && <a className="fc-disc-cta" href={venue.website} target="_blank" rel="noopener noreferrer"><Globe size={14} aria-hidden="true" />Website</a>}
+      <button type="button" className="fc-w2w-off" disabled><MapPin size={14} aria-hidden="true" />Check in · not available yet</button>
+    </div>
+    <div className="fc-w2w-panel"><h2><Tv size={15} aria-hidden="true" />Games &amp; broadcasts</h2><p>This venue hasn't confirmed any game with FanCircle yet. Being a sports bar doesn't mean a game will be on.</p><p><Volume2 size={12} aria-hidden="true" />Game audio: not confirmed</p></div>
+    <div className="fc-w2w-panel"><h2><Users size={15} aria-hidden="true" />Watch parties &amp; fans</h2><p>No watch party is planned here yet, and no fans have shared a check-in.</p><p>Table reservations through FanCircle aren't connected. Use the venue's website or phone.</p></div>
+    {!!venue.hours.length && <div className="fc-w2w-panel"><h2><Clock size={15} aria-hidden="true" />Hours</h2><ul className="fc-w2w-hours">{venue.hours.map(line => { const [day, ...rest] = line.split(": "); return <li key={line}><span>{day}</span><span>{rest.join(": ")}</span></li>; })}</ul></div>}
+    {!!venue.amenities.length && <div className="fc-w2w-panel"><h2>From Google's listing</h2><div className="fc-w2w-tags">{venue.amenities.map(a => <span key={a}>{a}</span>)}</div></div>}
+    <p className="fc-disc-foot">Place details from Google{venue.photoCredit ? ` · Photo: ${venue.photoCredit}` : ""}. {venue.mapsUrl && <a href={venue.mapsUrl} target="_blank" rel="noopener noreferrer">View on Google Maps</a>}</p>
+  </section>;
+}

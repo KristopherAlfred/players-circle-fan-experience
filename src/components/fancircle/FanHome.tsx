@@ -46,11 +46,11 @@ function FeaturedGlass({ children }: { children: React.ReactNode }) {
   </div>;
 }
 
-type Card = { key: string; title: string; lines: [string, string]; text: string; Icon: LucideIcon; image: string; to: "/discover" | "/circles" | "/tickets"; focus: string };
+type Card = { key: string; title: string; lines: [string, string]; text: string; Icon: LucideIcon; image: string; to: "/discover" | "/circles" | "/tickets" | "/where-to-watch"; focus: string };
 // Circular order: the first card opens in the centre, the last sits on its left and the second on its right.
 const CARDS: Card[] = [
   { key: "tickets", title: "Game Tickets", lines: ["Game", "Tickets"], text: "Buy tickets, go with your circle, and experience the game together.", Icon: Ticket, image: ticketPhoto.url, to: "/tickets", focus: "50% 18%" },
-  { key: "restaurants", title: "Restaurants & Bars", lines: ["Restaurants", "& Bars"], text: "Find the best spots showing the game near you.", Icon: Utensils, image: barPhoto.url, to: "/discover", focus: "52% 50%" },
+  { key: "restaurants", title: "Restaurants & Bars", lines: ["Restaurants", "& Bars"], text: "Find the best spots showing the game near you.", Icon: Utensils, image: barPhoto.url, to: "/where-to-watch", focus: "52% 50%" },
   { key: "circles", title: "Fan Circles", lines: ["Fan", "Circles"], text: "Find your people for every team and every city.", Icon: Users, image: circlePhoto.url, to: "/circles", focus: "46% 40%" },
   { key: "watch", title: "Watch Parties", lines: ["Watch", "Parties"], text: "Join fans near you and watch the game together.", Icon: UsersRound, image: watchPhoto.url, to: "/discover", focus: "57% 50%" },
 ];
