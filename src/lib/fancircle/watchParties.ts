@@ -1,11 +1,11 @@
 import { PREVIEW_BOOKING } from "./previewFixtures";
-import cowboys from "@/assets/fancircle/events/cowboys-watch-party.jpg.asset.json";
-import bulls from "@/assets/fancircle/events/bulls-watch-party.jpg.asset.json";
-import chiefs from "@/assets/fancircle/events/chiefs-watch-party.jpg.asset.json";
-import lakers from "@/assets/fancircle/events/lakers-watch-party.jpg.asset.json";
-import cubs from "@/assets/fancircle/events/cubs-watch-party.jpg.asset.json";
-import hawks from "@/assets/fancircle/events/hawks-watch-party.jpg.asset.json";
-import eagles from "@/assets/fancircle/events/eagles-watch-party.jpg.asset.json";
+import cowboys from "@/assets/fancircle/events/candid-cowboys-bar.jpg.asset.json";
+import bulls from "@/assets/fancircle/events/candid-bulls-loop.jpg.asset.json";
+import chiefs from "@/assets/fancircle/events/candid-chiefs-rooftop.jpg.asset.json";
+import lakers from "@/assets/fancircle/events/candid-lakers-lounge.jpg.asset.json";
+import cubs from "@/assets/fancircle/events/candid-cubs-terrace.jpg.asset.json";
+import hawks from "@/assets/fancircle/events/candid-hawks-pub.jpg.asset.json";
+import eagles from "@/assets/fancircle/events/candid-eagles-tavern.jpg.asset.json";
 import steakhouse from "@/assets/fancircle/events/steakhouse-watch-party.jpg.asset.json";
 import reaction from "@/assets/fancircle/events/reaction-watch-party.jpg.asset.json";
 import rooftop from "@/assets/fancircle/events/rooftop-watch-party.jpg.asset.json";
@@ -75,10 +75,10 @@ import ph_bowlingsocial from "@/assets/fancircle/events/photo-bowling-social-ora
 import ph_hockeyscreening from "@/assets/fancircle/events/photo-hockey-screening-red.jpg.asset.json";
 import ph_wellness from "@/assets/fancircle/events/photo-wellness-morning-white.jpg.asset.json";
 import ph_breakfast from "@/assets/fancircle/events/photo-matchday-breakfast-orange.jpg.asset.json";
-import ph_j_bar from "@/assets/fancircle/events/photo-rivalry-bar-red.jpg.asset.json";
-import ph_j_hoops from "@/assets/fancircle/events/photo-rivalry-hoops-orange.jpg.asset.json";
-import ph_j_tavern from "@/assets/fancircle/events/photo-rivalry-tavern-black.jpg.asset.json";
-import ph_j_hockey from "@/assets/fancircle/events/photo-rivalry-hockey-white.jpg.asset.json";
+import ph_j_bar from "@/assets/fancircle/events/candid-joint-bears-packers.jpg.asset.json";
+import ph_j_hoops from "@/assets/fancircle/events/candid-joint-bulls-knicks.jpg.asset.json";
+import ph_j_tavern from "@/assets/fancircle/events/candid-joint-cowboys-eagles.jpg.asset.json";
+import ph_j_hockey from "@/assets/fancircle/events/candid-joint-hawks-leafs.jpg.asset.json";
 import ph_newyear from "@/assets/fancircle/events/photo-new-year-tailgate-purple.jpg.asset.json";
 
 /**

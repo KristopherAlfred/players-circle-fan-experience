@@ -1,7 +1,7 @@
 import fans from "@/assets/community/fans_celebrating.jpg.asset.json";
 import arena from "@/assets/community/arena_red_lights.jpg.asset.json";
-import cowboysParty from "@/assets/fancircle/events/cowboys-watch-party.jpg.asset.json";
-import bullsParty from "@/assets/fancircle/events/bulls-watch-party.jpg.asset.json";
+import cowboysParty from "@/assets/fancircle/events/candid-cowboys-bar.jpg.asset.json";
+import bullsParty from "@/assets/fancircle/events/candid-bulls-loop.jpg.asset.json";
 import avatar from "@/assets/fancircle/fan-avatar.jpg.asset.json";
 import { COMMUNITY_MEDIA } from "@/lib/playersTvCommunity";
 import type { PreviewBooking } from "./contracts";
