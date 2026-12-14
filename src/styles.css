@@ -6201,6 +6201,11 @@ a.fc-hlive-card:focus-visible::after { opacity: 1; background-position: 0 0; }
 .fc-featured-marks { display: flex; align-items: center; justify-content: center; gap: 24px; margin: 0 auto 9px; }
 .fc-featured-marks .fc-tix-cfp { margin: 0; flex: none; }
 .fc-featured-team-mark { display: block; width: 44px; height: 44px; object-fit: contain; filter: drop-shadow(0 4px 9px oklch(0 0 0 / .65)); }
+.fc-hfeat-host { margin: 76px 13px 0; perspective: 1100px; --feat-shine-x: 50%; --feat-shine-y: 30%; }
+.fc-hfeat-host > .fc-hnext.fc-hfeat { margin: 0; background: linear-gradient(115deg, oklch(1 0 0 / .075), transparent 38%, oklch(1 0 0 / .025) 70%), linear-gradient(100deg, oklch(.3 .13 150 / .35), oklch(.12 .015 268 / .9) 32%, oklch(.12 .015 268 / .9) 66%, oklch(.36 .17 24 / .46)), var(--fch-night); }
+.fc-hfeat-sheen { position: absolute; inset: 0; z-index: 0; border-radius: inherit; pointer-events: none; opacity: 0; background: radial-gradient(ellipse at var(--feat-shine-x) var(--feat-shine-y), oklch(1 0 0 / .15), transparent 58%), linear-gradient(115deg, transparent 24%, oklch(1 0 0 / .055) 41%, transparent 62%); box-shadow: inset 2px 0 1px oklch(1 0 0 / .25), inset -2px 0 1px oklch(1 0 0 / .2), inset 0 -2px 1px oklch(1 0 0 / .2); transition: opacity .3s ease; }
+@media (hover: hover) and (pointer: fine) { .fc-hfeat-host:hover .fc-hfeat-sheen { opacity: 1; } }
+.fc-hfeat-host:focus-within .fc-hfeat-sheen { opacity: 1; }
 @media (hover: hover) and (pointer: fine) { .fc-tix-tilt:hover > .fc-tix-hero { translate: 0 -6px; } .fc-tix-tilt:hover .fc-tix-hero-sheen::after { opacity: 1; transform: translateX(0); } }
 @media (prefers-reduced-motion: reduce) { .fc-tix-hero { transition: none; translate: none !important; } .fc-tix-hero-sheen::after { transition: none; transform: none; } }
 .fc-tix-browse .fc-tix-hero-copy { padding-bottom: 17px; }

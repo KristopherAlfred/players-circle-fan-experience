@@ -15,6 +15,26 @@ import { useFanCirclePreview } from "./PreviewContext";
 import { FEATURED_GAME, gameTimeET, matchupTitle } from "@/lib/fancircle/tickets";
 import { FEATURED_ART, FEATURED_HEADS, FeaturedMarks } from "./TicketPages";
 
+/** Track on a stationary host; the artwork, glass and controls move together. */
+function FeaturedGlass({ children }: { children: React.ReactNode }) {
+  const rx = useSpring(0, { stiffness: 220, damping: 28, mass: .6 });
+  const ry = useSpring(0, { stiffness: 220, damping: 28, mass: .6 });
+  const lift = useSpring(0, { stiffness: 220, damping: 28, mass: .6 });
+  const reset = () => { rx.set(0); ry.set(0); lift.set(0); };
+  const follow = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== "mouse" || e.buttons || !window.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)").matches) { reset(); return; }
+    const b = e.currentTarget.getBoundingClientRect();
+    const x = Math.max(0, Math.min(1, (e.clientX - b.left) / b.width));
+    const y = Math.max(0, Math.min(1, (e.clientY - b.top) / b.height));
+    rx.set((.5 - y) * 16); ry.set((x - .5) * 16); lift.set(-6);
+    e.currentTarget.style.setProperty("--feat-shine-x", `${x * 100}%`);
+    e.currentTarget.style.setProperty("--feat-shine-y", `${y * 100}%`);
+  };
+  return <div className="fc-hfeat-host" onPointerMove={follow} onPointerLeave={reset} onPointerDown={reset} onPointerCancel={reset}>
+    <motion.article className="fc-hnext fc-hfeat" style={{ rotateX: rx, rotateY: ry, y: lift }}>{children}<i className="fc-hfeat-sheen" aria-hidden="true" /></motion.article>
+  </div>;
+}
+
 type Card = { key: string; title: string; lines: [string, string]; text: string; Icon: LucideIcon; image: string; to: "/discover" | "/circles" | "/tickets"; focus: string };
 // Circular order: the first card opens in the centre, the last sits on its left and the second on its right.
 const CARDS: Card[] = [
@@ -363,7 +383,7 @@ export function FanHomeTop() {
 
     <section className="fc-hsec" aria-label="Your next game">
       <div className="fc-hsec-head"><h2>Your Next Game</h2>{scheduleTeam ? <Link className="fc-hsec-more" to="/teams/$id" params={{ id: scheduleTeam }} search={{ tab: "Posts" }}>See All Games<ChevronRight aria-hidden="true" /></Link> : <Link className="fc-hsec-more" to="/teams" search={{ q: "", league: "All", following: false }}>See All Games<ChevronRight aria-hidden="true" /></Link>}</div>
-      {featured && counts ? <article className="fc-hnext fc-hfeat">
+      {featured && counts ? <FeaturedGlass>
         <img className="fc-hfeat-art" width={1672} height={941} loading="lazy" src={FEATURED_ART} alt="Miami Hurricanes and Texas Tech Red Raiders players" />
         <img className="fc-hfeat-pop" width={1672} height={352} loading="lazy" src={FEATURED_HEADS} alt="" aria-hidden="true" />
         <div className="fc-hfeat-copy">
@@ -381,7 +401,7 @@ export function FanHomeTop() {
           <Link className="fc-hnext-buy" to="/tickets/$league/$id" params={{ league: featured.league, id: featured.eventId }} search={{}}><Ticket aria-hidden="true" />Buy Tickets</Link>
           <Link className="fc-hnext-circle" to="/tickets/$league/$id/circle" params={{ league: featured.league, id: featured.eventId }} search={{}}><UsersRound aria-hidden="true" />Go With My Circle</Link>
         </div>
-      </article> : next && counts ? <article className="fc-hnext">
+      </FeaturedGlass> : next && counts ? <article className="fc-hnext">
         <div className="fc-hnext-top">
           <TeamDisc side={next.home} />
           <div className="fc-hnext-info"><span className="fc-hnext-league">{next.league}</span><h3>{short(next.home)} vs {short(next.away)}</h3><p>{gameWhen(next.date)}</p>{venue && <p className="fc-hnext-venue"><MapPin aria-hidden="true" />{venue}</p>}</div>
