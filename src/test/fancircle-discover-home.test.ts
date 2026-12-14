@@ -15,6 +15,17 @@ describe("Discover page sections", () => {
     expect(chicago.items.every(c => c.party.city.startsWith("Chicago"))).toBe(true);
     expect(watchPartiesNear(input("Nowhere")).local).toBe(false);
   });
+  it("lists every city's watch parties on the Watch Parties page, the fan's city first, with joint parties naming both teams", () => {
+    const all = watchPartiesNear(input("Chicago", { today: "2026-12-14" }), 60, true).items;
+    const cities = all.map(c => c.party.city.startsWith("Chicago"));
+    expect(cities[0]).toBe(true);
+    expect(cities.includes(false)).toBe(true);
+    expect(cities.lastIndexOf(true)).toBeLessThan(cities.indexOf(false));
+    const joint = all.filter(c => c.party.withTeam);
+    expect(joint.length).toBeGreaterThanOrEqual(3);
+    expect(joint.every(c => c.party.withLogo && c.event.teams.length === 2)).toBe(true);
+    expect(watchPartiesNear(input("Chicago", { teamNames: ["Green Bay Packers"], today: "2026-12-14" })).items[0]?.party.id).toBe("preview-joint-bears-packers");
+  });
   it("keeps athlete and Players Circle experiences out of Upcoming Events", () => {
     for (const city of ["Chicago", "Dallas", "Nowhere"]) {
       const events = upcomingEvents(input(city)).items;

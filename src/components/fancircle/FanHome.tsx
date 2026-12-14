@@ -109,7 +109,9 @@ function Panel({ card, index, position, front, onShow }: { card: Card; index: nu
         <span className="fc-h3d-glass" aria-hidden="true" />
       </motion.div>
       {front
-          ? <Link className="fc-h3d-hit" to={card.to} aria-label={`Open ${card.title}`} draggable={false} />
+          ? card.key === "watch"
+            ? <Link className="fc-h3d-hit" to="/discover" search={{ cat: "Watch Parties" }} aria-label={`Open ${card.title}`} draggable={false} />
+            : <Link className="fc-h3d-hit" to={card.to} aria-label={`Open ${card.title}`} draggable={false} />
           : <button type="button" className="fc-h3d-hit" tabIndex={hidden ? -1 : 0} aria-label={`Show ${card.title}`} onClick={onShow} />}
       <div className="fc-h3d-face fc-h3d-reflect" aria-hidden="true"><img src={card.image} alt="" draggable={false} style={{ objectPosition: card.focus }} loading="lazy" /><span className="fc-h3d-glass" /></div>
     </motion.div>

@@ -50,13 +50,16 @@ export function featuredNear({ city, query, today, teamNames, interests }: Disco
 }
 
 export type WatchPartyCard = { party: WatchPartyPreview; event: DiscoveryEvent };
-/** Watch parties only (tailgates, trivia and meetups belong to Upcoming Events). */
-export function watchPartiesNear({ city, query, today, teamNames }: DiscoverInput, limit = 10) {
-  const cards: WatchPartyCard[] = WATCH_PARTIES.filter(p => (p.category ?? "Watch Party") === "Watch Party" && hit(query, p.title, p.team, p.city, p.host, p.venue))
+/** Watch parties only (tailgates, trivia and meetups belong to Upcoming Events). With `everywhere`, every city is listed, the fan's city first. */
+export function watchPartiesNear({ city, query, today, teamNames }: DiscoverInput, limit = 10, everywhere = false) {
+  const cards: WatchPartyCard[] = WATCH_PARTIES.filter(p => (p.category ?? "Watch Party") === "Watch Party" && hit(query, p.title, p.team, p.withTeam, p.city, p.host, p.venue))
     .map(party => ({ party, event: watchPartyDiscoveryEvent(party) }));
-  const near = nearFirst(stillAhead(cards, c => c.event.date, today), city, c => c.party.city);
-  const mine = (c: WatchPartyCard) => teamNames.includes(c.party.team) ? 1 : 0;
-  return { local: near.local, items: [...near.items].sort((a, b) => mine(b) - mine(a) || byDate(a.event.date, b.event.date)).slice(0, limit) };
+  const ahead = stillAhead(cards, c => c.event.date, today);
+  const near = nearFirst(ahead, city, c => c.party.city);
+  const mine = (c: WatchPartyCard) => [c.party.team, c.party.withTeam].some(t => t !== undefined && teamNames.includes(t)) ? 1 : 0;
+  const order = (list: WatchPartyCard[]) => [...list].sort((a, b) => mine(b) - mine(a) || byDate(a.event.date, b.event.date));
+  const items = everywhere && near.local ? [...order(near.items), ...order(ahead.filter(c => !near.items.includes(c)))] : order(near.items);
+  return { local: near.local, items: items.slice(0, limit) };
 }
 
 /** Community gatherings, festivals and tailgates. Never Players Circle or athlete experiences. */

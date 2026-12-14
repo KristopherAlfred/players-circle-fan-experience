@@ -96,20 +96,24 @@ function VenueTile({ venue }: { venue: Venue }) {
 function WatchCard({ card, games, going, compact = false }: { card: WatchPartyCard; games: ScoreGame[] | null; going: boolean; compact?: boolean }) {
   const { party, event } = card;
   const found = games ? gameForTeam(games, party.team) : undefined;
-  // A matchup is shown only when the scores feed has this team playing on the party's own day.
-  const game = found?.date && event.date === localDay(new Date(found.date)) ? found : undefined;
+  // A matchup from the scores feed is shown only when this team plays on the party's own day.
+  const game = !party.withTeam && found?.date && event.date === localDay(new Date(found.date)) ? found : undefined;
   const rival = game ? (game.home.name.toLowerCase() === party.team.toLowerCase() ? game.away : game.home) : undefined;
+  const second = party.withLogo ?? rival?.logo;
   const left = Math.max(0, party.reserved - party.rsvps);
-  return <Link to="/watch-parties/$id" params={{ id: party.id }} className={`fc-disc-watch${compact ? " is-compact" : ""}`}>
-    <div className="fc-disc-watch-teams"><img src={party.logo} alt="" loading="lazy" />{rival?.logo && <><em>vs</em><img src={rival.logo} alt="" loading="lazy" /></>}</div>
-    <small className="fc-disc-watch-match">{game ? matchupTitle(game) : party.team}</small>
-    <h3>{party.title}</h3>
-    <p><MapPin size={11} aria-hidden="true" />{party.venue}</p>
-    <p><CalendarDays size={11} aria-hidden="true" />{when(event)}</p>
-    {compact ? <i className="fc-dx-sample">{going ? "You're going · " : ""}Sample</i> : <>
-      <div className="fc-disc-seats"><span><b>{party.rsvps}</b>going</span><span><b>{left}</b>left</span><i>Sample</i></div>
-      <span className="fc-disc-cta is-red">{going ? <><Check size={14} aria-hidden="true" />You're going</> : "Join Watch Party"}</span>
-    </>}
+  return <Link to="/watch-parties/$id" params={{ id: party.id }} className={`fc-dx-party${compact ? " is-compact" : ""}${party.withTeam ? " is-joint" : ""}`}>
+    <img className="fc-dx-party-photo" src={party.image} alt="" loading="lazy" />
+    <span className="fc-dx-party-top">
+      <span className="fc-dx-party-logos"><img src={party.logo} alt={party.team} loading="lazy" />{second && <img src={second} alt={party.withTeam ?? rival?.name ?? ""} loading="lazy" />}</span>
+      <i>{party.withTeam ? "Joint watch party" : "Watch party"}</i>
+    </span>
+    <span className="fc-dx-party-copy">
+      <small>{party.withTeam ? `${party.team} + ${party.withTeam}` : game ? matchupTitle(game) : party.team}</small>
+      <strong>{party.title}</strong>
+      <span><Utensils size={11} aria-hidden="true" />{party.venue}</span>
+      <span><CalendarDays size={11} aria-hidden="true" />{when(event)}{compact ? "" : ` · ${party.city}`}</span>
+      <em>{going && <><Check size={11} aria-hidden="true" />You're going · </>}{compact ? "Sample" : `Sample · ${party.rsvps} going · ${left} left`}</em>
+    </span>
   </Link>;
 }
 
@@ -148,7 +152,7 @@ function DiscoverBrowse({ category = "All", onView, onCategory }: Props) {
   const teamNames = useMemo(() => [...new Set([...p.followedTeams.flatMap(id => teamById(id)?.name ?? []), ...p.profile.teams])], [p.followedTeams, p.profile.teams]);
   const input = useMemo(() => ({ city, query, today, teamNames, interests }), [city, query, today, teamNames, interests]);
   const featured = useMemo(() => featuredNear(input), [input]);
-  const watch = useMemo(() => watchPartiesNear(input), [input]);
+  const watch = useMemo(() => watchPartiesNear(input, category === "Watch Parties" ? 60 : 10, category === "Watch Parties"), [input, category]);
   const events = useMemo(() => upcomingEvents(input, 40), [input]);
   const circles = useMemo(() => circlesNear(input), [input]);
   const tickets = useMemo(() => games ? ticketGames(games, city, teamNames, feedLeagues(interests).mine, query) : null, [games, city, teamNames, interests, query]);

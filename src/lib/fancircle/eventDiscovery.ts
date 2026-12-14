@@ -40,12 +40,12 @@ export type DiscoveryEvent = {
 
 /** Illustrative calendar dates for display-only watch parties; never live schedules. */
 const WATCH_PARTY_DATES: Record<string, { date: string; time: string }> = {
-  "preview-bulls-loop": { date: "2026-12-08", time: "7:00 PM" },
-  "preview-chiefs-rooftop": { date: "2026-12-09", time: "7:30 PM" },
-  "preview-lakers-lounge": { date: "2026-12-10", time: "7:00 PM" },
-  "preview-cubs-terrace": { date: "2026-12-11", time: "1:00 PM" },
-  "preview-hawks-pub": { date: "2026-12-12", time: "6:30 PM" },
-  "preview-eagles-tavern": { date: "2026-12-13", time: "4:00 PM" },
+  "preview-bulls-loop": { date: "2026-12-15", time: "7:00 PM" },
+  "preview-chiefs-rooftop": { date: "2026-12-16", time: "7:30 PM" },
+  "preview-lakers-lounge": { date: "2026-12-17", time: "7:00 PM" },
+  "preview-cubs-terrace": { date: "2026-12-18", time: "1:00 PM" },
+  "preview-hawks-pub": { date: "2026-12-19", time: "6:30 PM" },
+  "preview-eagles-tavern": { date: "2026-12-20", time: "4:00 PM" },
 };
 
 function sourceCityLocation(city: string) {
@@ -74,7 +74,7 @@ export function watchPartyDiscoveryEvent(party: WatchPartyPreview): DiscoveryEve
     status: party.canonical ? "Draft · venue and schedule pending" : "Sample event · availability not confirmed",
     date: party.date ?? sampleDate?.date ?? null,
     time: party.time ?? sampleDate?.time ?? null,
-    teams: [party.team],
+    teams: party.withTeam ? [party.team, party.withTeam] : [party.team],
     sport: team?.league ?? "Sports",
     isFree: party.free === undefined ? true : party.free,
     isWatchParty: party.watchParty ?? true,

@@ -76,9 +76,9 @@ describe("connected Calendar, Explore and Map filters", () => {
     expect(filterDiscoveryEvents({ sport: "Tennis" }).map(event => event.id)).toEqual(["sloane-stephens-tennis-clinic"]);
   });
   it("filters the selected calendar day", () => {
-    const day = filterDiscoveryEvents({ date: "2026-12-08" });
+    const day = filterDiscoveryEvents({ date: "2026-12-15" });
     expect(day.map(event => event.id)).toContain("preview-bulls-loop");
-    expect(day.every(event => event.date === "2026-12-08")).toBe(true);
+    expect(day.every(event => event.date === "2026-12-15")).toBe(true);
   });
   it("shows Players Circle previews without relabeling them as public", () => {
     const events = filterDiscoveryEvents({ kind: "premium" });

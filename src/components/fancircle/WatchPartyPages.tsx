@@ -168,6 +168,7 @@ export function WatchPartyPage({ id }: { id: string }) {
         <div><ShareButton title={shareTitle} path={sharePath} /><Button variant="ghost" size="icon" aria-label="More event options" onClick={() => p.setNotice("More event actions await the company backend connection.")}><MoreHorizontal /></Button></div>
       </div>
       <img className="fc-watch-team-logo" src={party.logo} alt={party.team} />
+      {party.withLogo && <img className="fc-watch-team-logo is-second" src={party.withLogo} alt={party.withTeam ?? ""} />}
       <div className="fc-watch-hero-copy">
         <span className="fc-public-badge"><Monitor size={13} />WATCH PARTY</span>
         <h1>{firstWord}<br />{rest.join(" ")}</h1>
