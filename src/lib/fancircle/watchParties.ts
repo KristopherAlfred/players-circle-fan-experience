@@ -22,15 +22,12 @@ import eaglesLogo from "@/assets/teams/team-philadelphia-eagles-logo.png.asset.j
 import nykLogo from "@/assets/teams/team-new-york-knicks-logo.png.asset.json";
 import nykCover from "@/assets/teams/team-new-york-knicks-cover.jpg.asset.json";
 import gswLogo from "@/assets/teams/team-golden-state-warriors-logo.png.asset.json";
-import gswCover from "@/assets/teams/team-golden-state-warriors-cover.jpg.asset.json";
 import miaLogo from "@/assets/teams/team-miami-heat-logo.png.asset.json";
 import miaCover from "@/assets/teams/team-miami-heat-cover.jpg.asset.json";
 import bosLogo from "@/assets/teams/team-boston-celtics-logo.png.asset.json";
 import bosCover from "@/assets/teams/team-boston-celtics-cover.jpg.asset.json";
 import nyyLogo from "@/assets/teams/team-new-york-yankees-logo.png.asset.json";
-import nyyCover from "@/assets/teams/team-new-york-yankees-cover.jpg.asset.json";
 import ladLogo from "@/assets/teams/team-los-angeles-dodgers-logo.png.asset.json";
-import ladCover from "@/assets/teams/team-los-angeles-dodgers-cover.jpg.asset.json";
 import sfLogo from "@/assets/teams/team-san-francisco-49ers-logo.png.asset.json";
 import sfCover from "@/assets/teams/team-san-francisco-49ers-cover.jpg.asset.json";
 import detLogo from "@/assets/teams/team-detroit-lions-logo.png.asset.json";
@@ -48,6 +45,10 @@ import lvaLogo from "@/assets/teams/team-las-vegas-aces-logo.png.asset.json";
 import texLogo from "@/assets/teams/team-texas-longhorns-logo.png.asset.json";
 import michLogo from "@/assets/teams/team-michigan-wolverines-logo.png.asset.json";
 import atlLogo from "@/assets/teams/team-atlanta-dream-logo.png.asset.json";
+import ph_p_run from "@/assets/fancircle/events/photo-morning-run-purple.jpg.asset.json";
+import ph_p_trivia from "@/assets/fancircle/events/photo-patio-trivia-purple.jpg.asset.json";
+import ph_p_meetup from "@/assets/fancircle/events/photo-rooftop-meetup-purple.jpg.asset.json";
+import ph_p_lounge from "@/assets/fancircle/events/photo-lounge-purple.jpg.asset.json";
 import ph_esports from "@/assets/fancircle/events/photo-gaming-lounge-black.jpg.asset.json";
 import ph_bowling from "@/assets/fancircle/events/photo-bowling-orange.jpg.asset.json";
 import ph_draft from "@/assets/fancircle/events/photo-draft-lounge-red.jpg.asset.json";
@@ -64,7 +65,6 @@ import ph_barparty from "@/assets/fancircle/events/photo-sports-bar-black.jpg.as
 import ph_clinic from "@/assets/fancircle/events/photo-youth-clinic-white.jpg.asset.json";
 import ph_runclub from "@/assets/fancircle/events/photo-run-club-red.jpg.asset.json";
 import ph_soccerpub from "@/assets/fancircle/events/photo-soccer-pub-orange.jpg.asset.json";
-import runclubImg from "@/assets/fancircle/events/runclub.jpg.asset.json";
 import bearsLogo from "@/assets/teams/team-chicago-bears-logo.png.asset.json";
 import fireLogo from "@/assets/teams/team-chicago-fire-logo.png.asset.json";
 import whiteSoxLogo from "@/assets/teams/team-chicago-white-sox-logo.png.asset.json";
@@ -84,11 +84,11 @@ export const WATCH_PARTIES: WatchPartyPreview[] = [
   { id: "preview-hawks-pub", title: "Blackhawks Pub Night", team: "Chicago Blackhawks", city: "Chicago, IL", host: "Hawks Fans United", venue: "Sample pub", image: hawks.url, logo: hawksLogo.url, sound: "Game audio on", reserved: 35, rsvps: 19, canonical: false },
   { id: "preview-eagles-tavern", title: "Eagles Tavern Takeover", team: "Philadelphia Eagles", city: "Philadelphia, PA", host: "Birds Gang Philly", venue: "Sample tavern", image: eagles.url, logo: eaglesLogo.url, sound: "Game audio on", reserved: 50, rsvps: 44, canonical: false },
   { id: "preview-knicks-msg-bar", title: "Knicks Garden Watch Night", team: "New York Knicks", city: "New York, NY", host: "Knicks Tape New York", venue: "Sample sports bar · Midtown", image: nykCover.url, logo: nykLogo.url, sound: "Game audio on", reserved: 55, rsvps: 38, canonical: false, category: "Watch Party", date: "2026-12-07", time: "7:30 PM", watchParty: true, restaurant: true, free: true },
-  { id: "preview-warriors-splash", title: "Warriors Splash Bar", team: "Golden State Warriors", city: "Los Angeles, CA", host: "Dub Nation SoCal", venue: "Sample lounge", image: gswCover.url, logo: gswLogo.url, sound: "Game audio on", reserved: 40, rsvps: 22, canonical: false, category: "Watch Party", date: "2026-12-08", time: "7:00 PM", watchParty: true, restaurant: true, free: true },
+  { id: "preview-warriors-splash", title: "Warriors Splash Bar", team: "Golden State Warriors", city: "Los Angeles, CA", host: "Dub Nation SoCal", venue: "Sample lounge", image: ph_p_lounge.url, logo: gswLogo.url, sound: "Game audio on", reserved: 40, rsvps: 22, canonical: false, category: "Watch Party", date: "2026-12-08", time: "7:00 PM", watchParty: true, restaurant: true, free: true },
   { id: "preview-heat-culture", title: "Heat Culture Night", team: "Miami Heat", city: "Miami, FL", host: "Heat Nation Miami", venue: "Sample rooftop · Brickell", image: miaCover.url, logo: miaLogo.url, sound: "Outdoor screen", reserved: 70, rsvps: 49, canonical: false, category: "Watch Party", date: "2026-12-09", time: "8:00 PM", watchParty: true, restaurant: true, free: true },
   { id: "preview-celtics-pub", title: "Celtics Pub Takeover", team: "Boston Celtics", city: "Boston, MA", host: "Celtics Green Room", venue: "Sample pub · Back Bay", image: bosCover.url, logo: bosLogo.url, sound: "Game audio on", reserved: 45, rsvps: 31, canonical: false, category: "Watch Party", date: "2026-12-10", time: "7:30 PM", watchParty: true, restaurant: true, free: true },
-  { id: "preview-yankees-hot-stove", title: "Yankees Hot Stove Meetup", team: "New York Yankees", city: "New York, NY", host: "Bronx Bombers Club", venue: "Sample tavern", image: nyyCover.url, logo: nyyLogo.url, sound: "Highlights reel", reserved: 30, rsvps: 14, canonical: false, category: "Fan Meetup", date: "2026-12-11", time: "6:00 PM", watchParty: false, restaurant: true, free: true },
-  { id: "preview-dodgers-trivia", title: "Dodgers Trivia Night", team: "Los Angeles Dodgers", city: "Los Angeles, CA", host: "Dodgers Fans LA", venue: "Sample taproom", image: ladCover.url, logo: ladLogo.url, sound: "Trivia host", reserved: 40, rsvps: 27, canonical: false, category: "Trivia Night", date: "2026-12-12", time: "7:00 PM", watchParty: false, restaurant: true, free: true },
+  { id: "preview-yankees-hot-stove", title: "Yankees Hot Stove Meetup", team: "New York Yankees", city: "New York, NY", host: "Bronx Bombers Club", venue: "Sample tavern", image: ph_p_meetup.url, logo: nyyLogo.url, sound: "Highlights reel", reserved: 30, rsvps: 14, canonical: false, category: "Fan Meetup", date: "2026-12-11", time: "6:00 PM", watchParty: false, restaurant: true, free: true },
+  { id: "preview-dodgers-trivia", title: "Dodgers Trivia Night", team: "Los Angeles Dodgers", city: "Los Angeles, CA", host: "Dodgers Fans LA", venue: "Sample taproom", image: ph_p_trivia.url, logo: ladLogo.url, sound: "Trivia host", reserved: 40, rsvps: 27, canonical: false, category: "Trivia Night", date: "2026-12-12", time: "7:00 PM", watchParty: false, restaurant: true, free: true },
   { id: "preview-49ers-faithful", title: "Faithful Sunday Watch Party", team: "San Francisco 49ers", city: "Los Angeles, CA", host: "Niner Faithful SoCal", venue: "Sample sports bar", image: sfCover.url, logo: sfLogo.url, sound: "Game audio on", reserved: 60, rsvps: 44, canonical: false, category: "Watch Party", date: "2026-12-13", time: "1:25 PM", watchParty: true, restaurant: true, free: true },
   { id: "preview-lions-den", title: "Lions Den Watch Party", team: "Detroit Lions", city: "Chicago, IL", host: "Lions Fans in Chicago", venue: "Sample sports bar · River North", image: detCover.url, logo: detLogo.url, sound: "Game audio on", reserved: 50, rsvps: 36, canonical: false, category: "Watch Party", date: "2026-12-14", time: "12:00 PM", watchParty: true, restaurant: true, free: true },
   { id: "preview-packers-brunch", title: "Packers Game-Day Brunch", team: "Green Bay Packers", city: "Milwaukee, WI", host: "Cheeseheads Milwaukee", venue: "Sample brunch spot", image: gbCover.url, logo: gbLogo.url, sound: "Game audio on", reserved: 45, rsvps: 29, canonical: false, category: "Watch Party", date: "2026-12-14", time: "11:00 AM", watchParty: true, restaurant: true, free: true },
@@ -99,7 +99,7 @@ export const WATCH_PARTIES: WatchPartyPreview[] = [
   { id: "preview-michigan-hail", title: "Hail to the Victors Watch Party", team: "Michigan Wolverines", city: "Chicago, IL", host: "Wolverines in Chicago", venue: "Sample sports bar", image: ph_barparty.url, logo: michLogo.url, sound: "Game audio on", reserved: 50, rsvps: 34, canonical: false, category: "Watch Party", date: "2026-12-13", time: "11:00 AM", watchParty: true, restaurant: true, free: true },
   { id: "preview-sky-clinic", title: "Chicago Sky Youth Hoops Clinic", team: "Chicago Sky", city: "Chicago, IL", host: "Sky Fans Chicago", venue: "Sample community gym", image: ph_clinic.url, logo: skyLogo.url, sound: "Coach-led", reserved: 40, rsvps: 18, canonical: false, category: "Youth Clinic", date: "2026-12-19", time: "10:00 AM", watchParty: true, restaurant: false, free: true },
   { id: "preview-aces-run-club", title: "Aces Fan Run Club", team: "Las Vegas Aces", city: "Los Angeles, CA", host: "Aces Fans West", venue: "Sample meeting point · Santa Monica", image: ph_runclub.url, logo: lvaLogo.url, sound: "Run playlist", reserved: 50, rsvps: 21, canonical: false, category: "Run Club", date: "2026-12-20", time: "7:30 AM", watchParty: false, restaurant: false, free: true },
-  { id: "preview-dream-run", title: "Dream Morning 5K", team: "Atlanta Dream", city: "Atlanta, GA", host: "Dream Fans ATL", venue: "Sample park start line", image: runclubImg.url, logo: atlLogo.url, sound: "Run playlist", reserved: 80, rsvps: 40, canonical: false, category: "Run Club", date: "2026-12-13", time: "8:00 AM", watchParty: false, restaurant: false, free: true },
+  { id: "preview-dream-run", title: "Dream Morning 5K", team: "Atlanta Dream", city: "Atlanta, GA", host: "Dream Fans ATL", venue: "Sample park start line", image: ph_p_run.url, logo: atlLogo.url, sound: "Run playlist", reserved: 80, rsvps: 40, canonical: false, category: "Run Club", date: "2026-12-13", time: "8:00 AM", watchParty: false, restaurant: false, free: true },
   { id: "preview-soccer-pub", title: "Matchday Soccer Pub Morning", team: "Chicago Bulls", city: "Chicago, IL", host: "Chicago Soccer Supporters", venue: "Sample soccer pub", image: ph_soccerpub.url, logo: bullsLogo.url, sound: "Match audio on", reserved: 60, rsvps: 42, canonical: false, category: "Soccer Matchday", date: "2026-12-13", time: "9:00 AM", watchParty: true, restaurant: true, free: true },
   { id: "preview-esports-night", title: "Fan Gaming & Esports Night", team: "Chicago Bulls", city: "Chicago, IL", host: "Chicago Gamers Circle", venue: "Sample gaming lounge", image: ph_esports.url, logo: bullsLogo.url, sound: "Stream audio on", reserved: 45, rsvps: 30, canonical: false, category: "Esports Night", date: "2026-12-18", time: "8:00 PM", watchParty: false, restaurant: true, free: true },
   { id: "preview-bears-fantasy-draft", title: "Bears Fans Fantasy Draft Night", team: "Chicago Bears", city: "Chicago, IL", host: "Monsters of the Midway Social", venue: "Sample lounge · West Loop", image: ph_draft.url, logo: bearsLogo.url, sound: "Draft board audio", reserved: 40, rsvps: 22, canonical: false, category: "Fantasy Draft", date: "2026-12-16", time: "6:30 PM", watchParty: false, restaurant: true, free: true },
