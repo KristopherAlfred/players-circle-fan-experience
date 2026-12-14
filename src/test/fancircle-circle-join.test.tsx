@@ -35,7 +35,8 @@ describe("circle join on the profile", () => {
     expect(onJoin).not.toHaveBeenCalled();
     fireEvent.click(swipe);
     expect(onJoin).toHaveBeenCalledTimes(1);
-    expect(screen.getByText("Welcome to Cowboys Fans in Chicago")).toBeInTheDocument();
+    expect(screen.getByText("You’re in the Circle.")).toBeInTheDocument();
+    expect(screen.getByText("Cowboys Fans in Chicago")).toBeInTheDocument();
     fireEvent.click(swipe);
     expect(onJoin).toHaveBeenCalledTimes(1);
     act(() => { vi.advanceTimersByTime(5000); });
