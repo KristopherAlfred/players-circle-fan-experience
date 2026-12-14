@@ -229,14 +229,14 @@ export function VenueProfilePage({ id }: { id: string }) {
   if (!q.data?.ok) return <section className="fc-disc fc-w2w"><div className="fc-disc-none"><MapPin size={22} aria-hidden="true" /><h2>Venue unavailable</h2><p>We couldn't load this place right now.</p><Link to="/where-to-watch" className="fc-disc-cta">Back to Where to Watch</Link></div></section>;
   const venue = q.data.venue, standing = venueStanding(venue.id);
   const directions = venue.location ? `https://www.google.com/maps/dir/?api=1&destination=${venue.location.lat},${venue.location.lng}&destination_place_id=${venue.id}` : venue.mapsUrl;
-  const canPlan = p.booking.status === "draft" || p.booking.status === "changes_proposed";
   return <section className="fc-disc fc-w2w fc-w2w-profile">
     <div className="fc-w2w-hero">{venue.photo ? <img src={venue.photo} alt="" referrerPolicy="no-referrer" /> : <span className="fc-w2w-nophoto" aria-hidden="true"><Tv size={40} /></span>}
       <span className={`fc-disc-pill${standing === "listed" ? "" : " is-confirmed"}`}>{standing !== "listed" && <ShieldCheck size={11} aria-hidden="true" />}{STANDING_LABEL[standing]}</span>
       <div className="fc-w2w-hero-plate">{(venue.kind || venue.price) && <small>{[venue.price, venue.kind].filter(Boolean).join(" | ")}</small>}<h1>{venue.name}</h1><VenueFacts venue={venue} here={here} /><p><MapPin size={12} aria-hidden="true" />{venue.address}</p></div>
     </div>
     <div className="fc-w2w-actions">
-      <Link to="/watch-parties/new" className="fc-disc-cta is-red" onClick={() => { if (canPlan) p.setBooking({ ...p.booking, venue: venue.name }); }}>Plan a Watch Party</Link>
+      <Link to="/watch-parties/new" search={{ place: venue.name }} className="fc-disc-cta is-red">Host a Watch Party</Link>
+      <Link to="/watch-parties/new" search={{ mode: "table", place: venue.name }} className="fc-disc-cta">Book a Table</Link>
       {directions && <a className="fc-disc-cta" href={directions} target="_blank" rel="noopener noreferrer"><Navigation size={14} aria-hidden="true" />Get Directions</a>}
       {venue.phone && <a className="fc-disc-cta" href={`tel:${venue.phone.replace(/[^\d+]/g, "")}`}><Phone size={14} aria-hidden="true" />{venue.phone}</a>}
       {venue.website && <a className="fc-disc-cta" href={venue.website} target="_blank" rel="noopener noreferrer"><Globe size={14} aria-hidden="true" />Website</a>}
