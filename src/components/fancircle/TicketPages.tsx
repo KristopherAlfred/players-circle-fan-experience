@@ -71,7 +71,7 @@ function Tilt({ children, className }: { children: ReactNode; className: string 
   const move = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (reduce || e.pointerType !== "mouse" || e.buttons) return;
     const r = e.currentTarget.getBoundingClientRect();
-    rx.set(-(((e.clientY - r.top) / r.height) * 2 - 1) * 3.5); ry.set((((e.clientX - r.left) / r.width) * 2 - 1) * 3.5);
+    rx.set(-(((e.clientY - r.top) / r.height) * 2 - 1) * 6); ry.set((((e.clientX - r.left) / r.width) * 2 - 1) * 7);
   };
   const rest = () => { rx.set(0); ry.set(0); };
   return <div className="fc-tix-tilt" onPointerMove={move} onPointerLeave={rest} onPointerDown={rest}><motion.div className={className} style={{ rotateX: rx, rotateY: ry }}>{children}</motion.div></div>;
@@ -80,7 +80,7 @@ function Tilt({ children, className }: { children: ReactNode; className: string 
 function Hero({ game, venue, children }: { game: ScoreGame; venue?: GameVenue | undefined; children?: ReactNode }) {
   const featured = isFeatured(game.league, game.eventId), round = playoffRound(game.note);
   return <Tilt className={`fc-tix-hero${featured ? " is-featured" : ""}`}>
-    {featured ? <img className="fc-tix-hero-art" width={1672} height={941} fetchPriority="high" src={FEATURED_ART} alt="Miami Hurricanes and Texas Tech Red Raiders players" />
+    {featured ? <><img className="fc-tix-hero-art" width={1672} height={941} fetchPriority="high" src={FEATURED_ART} alt="Miami Hurricanes and Texas Tech Red Raiders players" /><img className="fc-tix-hero-pop" width={1672} height={941} src={FEATURED_ART} alt="" aria-hidden="true" /></>
       : <div className="fc-tix-hero-logos" style={{ ["--tix-home" as string]: hex(game.home.color) ?? "transparent", ["--tix-away" as string]: hex(game.away.color) ?? "transparent" }}>{game.home.logo && <img src={game.home.logo} alt={game.home.name} />}<i>VS</i>{game.away.logo && <img src={game.away.logo} alt={game.away.name} />}</div>}
     <div className="fc-tix-hero-copy">
       {round && <img className="fc-tix-cfp" src={PLAYOFF_LOGO} alt="College Football Playoff" />}
@@ -90,6 +90,7 @@ function Hero({ game, venue, children }: { game: ScoreGame; venue?: GameVenue | 
       {venue?.name && <p className="fc-tix-venue"><MapPin aria-hidden="true" />{venue.name}{venue.city ? ` · ${venue.city}` : ""}</p>}
     </div>
     {children}
+    <i className="fc-tix-hero-sheen" aria-hidden="true" />
   </Tilt>;
 }
 
