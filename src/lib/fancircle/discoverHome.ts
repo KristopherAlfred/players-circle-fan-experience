@@ -4,17 +4,21 @@ import { DISCOVERY_EVENTS, watchPartyDiscoveryEvent, type DiscoveryEvent } from 
 import { WATCH_PARTIES, type WatchPartyPreview } from "./watchParties";
 import { TEAM_PROFILES, type TeamProfile } from "./teamCatalog";
 import { eventFits, type FanInterests } from "./fanInterests";
-import { TICKET_LEVELS, upcomingTicketGames } from "./tickets";
+import { upcomingTicketGames } from "./tickets";
 import type { ScoreGame, ScoreLeague } from "./scores";
 
-export const DISCOVER_CATEGORIES = ["All", "Watch Parties", "Restaurants & Bars", "Circles", "Events", "Tickets"] as const;
+export const DISCOVER_CATEGORIES = ["All", "Circles", "Watch Parties", "Restaurants & Bars", "Tickets", "Events", "Near You", "More"] as const;
 export type DiscoverCategory = typeof DISCOVER_CATEGORIES[number];
 export const readCategory = (value: unknown): DiscoverCategory => DISCOVER_CATEGORIES.find(c => c === value) ?? "All";
 
-export type DiscoverSection = "featured" | "watch" | "restaurants" | "circles" | "events" | "tickets";
-const SECTION_CATEGORY: Record<Exclude<DiscoverSection, "featured">, DiscoverCategory> = { watch: "Watch Parties", restaurants: "Restaurants & Bars", circles: "Circles", events: "Events", tickets: "Tickets" };
-/** Featured shows only under All; every other section shows under All and under its own filter. */
-export const sectionShown = (section: DiscoverSection, category: DiscoverCategory) => category === "All" || (section !== "featured" && SECTION_CATEGORY[section] === category);
+export type DiscoverSection = "featured" | "circles" | "tickets" | "watch" | "restaurants" | "events";
+const ALL_SECTIONS: DiscoverSection[] = ["featured", "circles", "tickets", "watch", "restaurants", "events"];
+/** Sections Discover draws itself. Circles, Restaurants & Bars and Tickets open their own existing page instead, and More is a list of links. */
+export function discoverSections(category: DiscoverCategory): DiscoverSection[] {
+  if (category === "All") return ALL_SECTIONS;
+  if (category === "Near You") return ALL_SECTIONS.filter(section => section !== "featured");
+  return category === "Watch Parties" ? ["watch"] : category === "Events" ? ["events"] : [];
+}
 
 export const cityOf = (place: string) => place.split(",")[0]?.trim() ?? place;
 const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
@@ -37,9 +41,9 @@ const byDate = (a: string | null, b: string | null) => (a ?? "9999").localeCompa
 
 export type DiscoverInput = { city: string; query: string; today: string; teamNames: string[]; interests: FanInterests };
 
-/** Featured: any kind of experience, the fan's teams first, then what they said they like, then soonest. */
+/** Featured: public experiences only (never athlete or Players Circle exclusives), the fan's teams first, then what they said they like, then soonest. */
 export function featuredNear({ city, query, today, teamNames, interests }: DiscoverInput, limit = 6) {
-  const pool = stillAhead(DISCOVERY_EVENTS.filter(e => e.image && hit(query, e.title, e.city, e.category, ...e.teams)), e => e.date, today);
+  const pool = stillAhead(DISCOVERY_EVENTS.filter(e => e.kind !== "premium" && e.image && hit(query, e.title, e.city, e.category, ...e.teams)), e => e.date, today);
   const near = nearFirst(pool, city, e => e.city);
   const score = (e: DiscoveryEvent) => (e.teams.some(t => teamNames.includes(t)) ? 2 : 0) + (eventFits(interests, e) ? 1 : 0);
   return { local: near.local, items: [...near.items].sort((a, b) => score(b) - score(a) || byDate(a.date, b.date)).slice(0, limit) };
@@ -79,9 +83,3 @@ export function ticketGames(games: ScoreGame[], city: string, teamNames: string[
     .map((game, index) => ({ game, index, rank: score(game) })).sort((a, b) => b.rank - a.rank || a.index - b.index).slice(0, limit)
     .map(({ game, rank }) => ({ game, venue: home(game)?.venue ?? null, local: rank >= 4 }));
 }
-
-/** The lowest reference price, always shown as a sample until ticket inventory is verified. */
-export const SAMPLE_FROM_PRICE = Math.min(...TICKET_LEVELS.map(level => level.price));
-
-/** Sample watch parties hosted at restaurant-style venues in a city; a count for the venue cards, never a venue's own schedule. */
-export const restaurantPartyCount = (city: string) => WATCH_PARTIES.filter(p => (p.restaurant ?? true) && same(cityOf(p.city), city)).length;

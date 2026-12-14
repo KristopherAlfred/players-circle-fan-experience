@@ -1,83 +1,115 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { Link } from "@tanstack/react-router";
-import { ArrowRight, CalendarDays, Check, ChevronDown, Crown, LayoutGrid, Map as MapIcon, MapPin, Search, Ticket, Tv, Users, Utensils, Volume2, X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { ArrowRight, CalendarDays, CalendarPlus, Check, Clock, LayoutGrid, Map as MapIcon, MapPin, MoreHorizontal, Search, Shield, SlidersHorizontal, Star, Ticket, Tv, Users, Utensils, X } from "lucide-react";
 import { DISCOVERY_CITIES, formatEventDate, type DiscoveryEvent } from "@/lib/fancircle/eventDiscovery";
-import { DISCOVER_CATEGORIES, SAMPLE_FROM_PRICE, circlesNear, featuredNear, localDay, restaurantPartyCount, sectionShown, ticketGames, upcomingEvents, watchPartiesNear, type DiscoverCategory, type WatchPartyCard } from "@/lib/fancircle/discoverHome";
+import { DISCOVER_CATEGORIES, circlesNear, cityOf, discoverSections, featuredNear, localDay, ticketGames, upcomingEvents, watchPartiesNear, type DiscoverCategory, type WatchPartyCard } from "@/lib/fancircle/discoverHome";
 import { NO_INTERESTS, feedLeagues, useFanInterests } from "@/lib/fancircle/fanInterests";
-import { SAMPLE_RESTAURANTS, WATCH_PARTIES } from "@/lib/fancircle/watchParties";
+import { WATCH_PARTIES } from "@/lib/fancircle/watchParties";
 import { TEAM_PROFILES, teamById, type TeamProfile } from "@/lib/fancircle/teamCatalog";
 import { gameForTeam, type ScoreGame } from "@/lib/fancircle/scores";
 import { gameTimeET, matchupTitle } from "@/lib/fancircle/tickets";
+import { findVenues } from "@/lib/fancircle/venues.functions";
+import type { Venue, WatchFilter } from "@/lib/fancircle/whereToWatch";
 import { useFanCirclePreview } from "./PreviewContext";
 import { DiscoveryEventDestination } from "./ReferenceEventCard";
 import { EventDiscoveryExperience } from "./EventDiscovery";
+import { CirclesPage } from "./SocialPages";
+import { TicketsHome } from "./TicketPages";
 import { useScores } from "./TeamLiveGame";
+import { WhereToWatchPage } from "./WhereToWatch";
 
 export type DiscoverView = "map" | "calendar";
 type Props = { view?: DiscoverView | undefined; category?: DiscoverCategory; onView?: (view?: DiscoverView) => void; onCategory?: (category: DiscoverCategory) => void };
 
-const CATEGORY_ICON: Record<DiscoverCategory, typeof Tv> = { All: LayoutGrid, "Watch Parties": Tv, "Restaurants & Bars": Utensils, Circles: Users, Events: CalendarDays, Tickets: Ticket };
+const CATEGORY_ICON: Record<DiscoverCategory, typeof Tv> = { All: LayoutGrid, Circles: Users, "Watch Parties": Tv, "Restaurants & Bars": Utensils, Tickets: Ticket, Events: CalendarDays, "Near You": MapPin, More: MoreHorizontal };
 const logoFor = (event: DiscoveryEvent) => WATCH_PARTIES.find(p => p.id === event.id)?.logo ?? TEAM_PROFILES.find(t => event.teams.includes(t.name))?.logo;
 const when = (event: DiscoveryEvent) => `${formatEventDate(event.date)}${event.time ? ` · ${event.time}` : ""}`;
 
-function Section({ lead, bold, away, label, children }: { lead: string; bold?: string; away?: string | undefined; label: string; children: ReactNode }) {
-  return <section className="fc-disc-section" aria-label={label}>
-    <div className="fc-disc-title"><h2>{lead}{bold && <> <b>{bold}</b></>}</h2>{away && <small>{away}</small>}</div>
+function Section({ title, note, label, onAll, children }: { title: string; note?: string | undefined; label: string; onAll?: (() => void) | undefined; children: ReactNode }) {
+  return <section className="fc-disc-section fc-dx-section" aria-label={label}>
+    <div className="fc-dx-title"><h2>{title}</h2>{onAll && <button type="button" aria-label={`See all ${label}`} onClick={onAll}>See All<ArrowRight size={13} aria-hidden="true" /></button>}</div>
+    {note && <small className="fc-dx-note">{note}</small>}
     {children}
   </section>;
 }
 
-function FeatureCard({ event }: { event: DiscoveryEvent }) {
-  const logo = logoFor(event), premium = event.kind === "premium";
-  return <DiscoveryEventDestination event={event} className="fc-disc-feature">
-    <img className="fc-disc-feature-photo" src={event.image} alt="" loading="lazy" />
-    <span className="fc-disc-pill">{premium ? <><Crown size={11} aria-hidden="true" />Players Circle</> : <>Sample · {event.category}</>}</span>
-    {logo && <span className="fc-disc-feature-logo"><img src={logo} alt="" loading="lazy" /></span>}
-    <div className="fc-disc-feature-plate">
-      <h3>{event.title}</h3>
-      <p><MapPin size={12} aria-hidden="true" />{event.city}<i aria-hidden="true">·</i>{when(event)}</p>
-      <span className="fc-disc-cta">{premium ? "Unlock" : event.isWatchParty ? "Join Watch Party" : "View Event"}<ArrowRight size={14} aria-hidden="true" /></span>
-    </div>
-  </DiscoveryEventDestination>;
+/** One featured slide: copy on the left, the team logo (or the event's own photo) inside a tilted glass tile on the right. */
+function SlideBody({ pill, title, meta, cta, logo, photo, first }: { pill: string; title: string; meta: string; cta: ReactNode; logo?: string | undefined; photo?: string | undefined; first: boolean }) {
+  const cut = title.lastIndexOf(" "), short = cut > 0 && title.length <= 26;
+  return <>
+    {photo && <img className="fc-dx-slide-photo" src={photo} alt="" loading={first ? "eager" : "lazy"} />}
+    <span className="fc-dx-slide-pill"><i aria-hidden="true" />{pill}</span>
+    <span className="fc-dx-slide-copy">
+      <strong>{short ? <><em>{title.slice(0, cut)}</em>{title.slice(cut + 1)}</> : title}</strong>
+      <small>{meta}</small>
+      <span className="fc-dx-slide-cta">{cta}</span>
+    </span>
+    <span className="fc-dx-slide-glass" aria-hidden="true">{logo ? <img src={logo} alt="" loading={first ? "eager" : "lazy"} /> : photo ? <img className="is-photo" src={photo} alt="" loading="lazy" /> : <Tv size={34} />}</span>
+    <span className="fc-dx-slide-go" aria-hidden="true"><ArrowRight size={15} /></span>
+  </>;
 }
 
-function WatchCard({ card, games, going }: { card: WatchPartyCard; games: ScoreGame[] | null; going: boolean }) {
+function FeaturedCarousel({ team, joined, events }: { team: TeamProfile | undefined; joined: boolean; events: DiscoveryEvent[] }) {
+  const rail = useRef<HTMLDivElement>(null);
+  const [at, setAt] = useState(0);
+  const count = events.length + (team ? 1 : 0);
+  const step = () => { const el = rail.current, first = el?.firstElementChild as HTMLElement | null; return el && first ? first.offsetWidth + 12 : 1; };
+  return <>
+    <div ref={rail} className="fc-disc-rail is-snap fc-dx-slides" onScroll={() => { const el = rail.current; if (el) setAt(Math.min(count - 1, Math.max(0, Math.round(el.scrollLeft / step())))); }}>
+      {team && <Link to="/circles/$id" params={{ id: `fan-circle-${team.id}` }} className="fc-dx-slide">
+        <SlideBody first pill="Featured Circle" title={team.name} meta={`${team.league} · ${team.place}`} logo={team.logo} cta={joined ? <><Check size={14} aria-hidden="true" />Joined</> : <><Users size={14} aria-hidden="true" />Join Circle</>} />
+      </Link>}
+      {events.map((event, i) => <DiscoveryEventDestination key={event.id} event={event} className="fc-dx-slide">
+        <SlideBody first={!team && i === 0} pill={`Sample · ${event.category}`} title={event.title} meta={`${event.city} · ${when(event)}`} logo={logoFor(event)} photo={event.image} cta={event.isWatchParty ? "Join Watch Party" : "View Event"} />
+      </DiscoveryEventDestination>)}
+    </div>
+    {count > 1 && <div className="fc-dx-dots">{Array.from({ length: count }, (_, i) => <button key={i} type="button" aria-label={`Show featured ${i + 1} of ${count}`} aria-current={at === i} className={at === i ? "is-on" : ""} onClick={() => rail.current?.scrollTo({ left: i * step(), behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })} />)}</div>}
+  </>;
+}
+
+function CircleTile({ team, joined }: { team: TeamProfile; joined: boolean }) {
+  return <Link to="/circles/$id" params={{ id: `fan-circle-${team.id}` }} className="fc-dx-tile" aria-label={`${team.name} Fan Circle, ${team.place}${joined ? ", joined" : ""}`}>
+    <img src={team.logo} alt="" loading="lazy" />
+    <strong>{team.name}</strong>
+    <small>{joined ? <><Check size={10} aria-hidden="true" />Joined</> : <><MapPin size={10} aria-hidden="true" />{cityOf(team.place)}</>}</small>
+  </Link>;
+}
+
+function GameCard({ game, venue }: { game: ScoreGame; venue: string | null }) {
+  return <Link to="/tickets/$league/$id" params={{ league: game.league, id: game.eventId }} search={{}} className="fc-dx-game">
+    <span className="fc-dx-game-logos">{game.home.logo && <img src={game.home.logo} alt="" loading="lazy" />}<em>vs</em>{game.away.logo && <img src={game.away.logo} alt="" loading="lazy" />}</span>
+    <span className="fc-dx-game-copy"><strong>{matchupTitle(game)}</strong><small><CalendarDays size={11} aria-hidden="true" />{gameTimeET(game.date)}</small><small><MapPin size={11} aria-hidden="true" />{venue ?? game.league}</small></span>
+    <span className="fc-dx-go" aria-hidden="true"><Ticket size={14} /></span>
+  </Link>;
+}
+
+function VenueTile({ venue }: { venue: Venue }) {
+  return <Link to="/where-to-watch/$placeId" params={{ placeId: venue.id }} className="fc-dx-venue">
+    {venue.photo ? <img src={venue.photo} alt="" loading="lazy" referrerPolicy="no-referrer" /> : <span className="fc-dx-venue-none" aria-hidden="true"><Utensils size={22} /></span>}
+    <span className="fc-dx-venue-copy"><strong>{venue.name}</strong>
+      <small>{venue.rating !== null && <><Star size={10} aria-hidden="true" />{venue.rating.toFixed(1)}</>}{venue.openNow !== null && <i className={venue.openNow ? "is-open" : ""}><Clock size={10} aria-hidden="true" />{venue.openNow ? "Open" : "Closed"}</i>}</small></span>
+  </Link>;
+}
+
+function WatchCard({ card, games, going, compact = false }: { card: WatchPartyCard; games: ScoreGame[] | null; going: boolean; compact?: boolean }) {
   const { party, event } = card;
   const found = games ? gameForTeam(games, party.team) : undefined;
   // A matchup is shown only when the scores feed has this team playing on the party's own day.
   const game = found?.date && event.date === localDay(new Date(found.date)) ? found : undefined;
   const rival = game ? (game.home.name.toLowerCase() === party.team.toLowerCase() ? game.away : game.home) : undefined;
   const left = Math.max(0, party.reserved - party.rsvps);
-  return <Link to="/watch-parties/$id" params={{ id: party.id }} className="fc-disc-watch">
-    <div className="fc-disc-watch-teams"><img src={party.logo} alt="" loading="lazy" /><em>vs</em>{rival?.logo ? <img src={rival.logo} alt="" loading="lazy" /> : <span aria-hidden="true">?</span>}</div>
-    <small className="fc-disc-watch-match">{game ? matchupTitle(game) : `${party.team} · opponent to be announced`}</small>
+  return <Link to="/watch-parties/$id" params={{ id: party.id }} className={`fc-disc-watch${compact ? " is-compact" : ""}`}>
+    <div className="fc-disc-watch-teams"><img src={party.logo} alt="" loading="lazy" />{rival?.logo && <><em>vs</em><img src={rival.logo} alt="" loading="lazy" /></>}</div>
+    <small className="fc-disc-watch-match">{game ? matchupTitle(game) : party.team}</small>
     <h3>{party.title}</h3>
     <p><MapPin size={11} aria-hidden="true" />{party.venue}</p>
     <p><CalendarDays size={11} aria-hidden="true" />{when(event)}</p>
-    <div className="fc-disc-seats"><span><b>{party.rsvps}</b>going</span><span><b>{left}</b>left</span><i>Sample</i></div>
-    <span className="fc-disc-cta is-red">{going ? <><Check size={14} aria-hidden="true" />You're going</> : "Join Watch Party"}</span>
-  </Link>;
-}
-
-function VenueCard({ venue, city, onParties }: { venue: typeof SAMPLE_RESTAURANTS[number]; city: string; onParties: () => void }) {
-  const parties = restaurantPartyCount(city);
-  return <article className="fc-disc-venue">
-    <div className="fc-disc-venue-photo"><img src={venue.image} alt="" loading="lazy" /><span className="fc-disc-pill">Sample venue</span></div>
-    <div className="fc-disc-venue-body">
-      <h3>{venue.name}</h3>
-      <p>{venue.detail.replace(/\s*·\s*Sample$/, "")}</p>
-      <ul><li><Volume2 size={11} aria-hidden="true" />Game audio not confirmed yet</li><li><Tv size={11} aria-hidden="true" />{parties ? `${parties} sample watch ${parties === 1 ? "party" : "parties"} in ${city}` : `No watch parties in ${city} yet`}</li></ul>
-      <div className="fc-disc-venue-actions"><button type="button" onClick={onParties}>Watch parties</button><Link to="/watch-parties/new">Request booking</Link></div>
-    </div>
-  </article>;
-}
-
-function CircleCard({ team, joined }: { team: TeamProfile; joined: boolean }) {
-  return <Link to="/circles/$id" params={{ id: `fan-circle-${team.id}` }} className="fc-disc-circle" aria-label={`${team.name} Fan Circle, ${team.place}`}>
-    <span className="fc-disc-circle-logo"><img src={team.logo} alt="" loading="lazy" /></span>
-    <strong>{team.name}</strong>
-    <small><MapPin size={10} aria-hidden="true" />{team.place}</small>
-    <span className={`fc-disc-cta${joined ? "" : " is-red"}`}>{joined ? <><Check size={13} aria-hidden="true" />Joined</> : "Join"}</span>
+    {compact ? <i className="fc-dx-sample">{going ? "You're going · " : ""}Sample</i> : <>
+      <div className="fc-disc-seats"><span><b>{party.rsvps}</b>going</span><span><b>{left}</b>left</span><i>Sample</i></div>
+      <span className="fc-disc-cta is-red">{going ? <><Check size={14} aria-hidden="true" />You're going</> : "Join Watch Party"}</span>
+    </>}
   </Link>;
 }
 
@@ -94,74 +126,108 @@ function DiscoverBrowse({ category = "All", onView, onCategory }: Props) {
   const p = useFanCirclePreview();
   const interests = useFanInterests() ?? NO_INTERESTS;
   const games = useScores();
+  const navigate = useNavigate();
+  const find = useServerFn(findVenues);
   const [query, setQuery] = useState("");
   const [today, setToday] = useState("");
+  // The pages opened inside Discover keep their own filters here while the fan moves between categories.
+  const [league, setLeague] = useState("All");
+  const [watchFilter, setWatchFilter] = useState<WatchFilter>("For You");
+  const [watchGame, setWatchGame] = useState<string | undefined>(undefined);
   useEffect(() => { setToday(localDay(new Date())); }, []);
+  // Keep the chosen category fully in view inside its own row, without moving the page.
+  const cats = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const row = cats.current, on = row?.querySelector<HTMLElement>(".is-on");
+    if (!row || !on) return;
+    const left = on.offsetLeft - row.offsetLeft - 14, right = left + on.offsetWidth + 28;
+    if (left < row.scrollLeft) row.scrollLeft = left; else if (right > row.scrollLeft + row.clientWidth) row.scrollLeft = right - row.clientWidth;
+  }, [category]);
   const city = p.watchPartyCity;
   const cities = useMemo(() => DISCOVERY_CITIES.includes(city) ? DISCOVERY_CITIES : [city, ...DISCOVERY_CITIES], [city]);
   const teamNames = useMemo(() => [...new Set([...p.followedTeams.flatMap(id => teamById(id)?.name ?? []), ...p.profile.teams])], [p.followedTeams, p.profile.teams]);
   const input = useMemo(() => ({ city, query, today, teamNames, interests }), [city, query, today, teamNames, interests]);
   const featured = useMemo(() => featuredNear(input), [input]);
   const watch = useMemo(() => watchPartiesNear(input), [input]);
-  const events = useMemo(() => upcomingEvents(input), [input]);
+  const events = useMemo(() => upcomingEvents(input, 12), [input]);
   const circles = useMemo(() => circlesNear(input), [input]);
   const tickets = useMemo(() => games ? ticketGames(games, city, teamNames, feedLeagues(interests).mine, query) : null, [games, city, teamNames, interests, query]);
-  const venues = SAMPLE_RESTAURANTS.filter(v => !query.trim() || `${v.name} ${v.detail} restaurant bar`.toLowerCase().includes(query.trim().toLowerCase()));
+
+  const sections = discoverSections(category), near = category === "Near You";
+  // Same lookup the Restaurants & Bars page makes for this city, so the two share one Google request.
+  const venuesQ = useQuery({ queryKey: ["where-to-watch", city, ""], queryFn: () => find({ data: { city, query: "" } }), staleTime: 30 * 60_000, retry: false, enabled: sections.includes("restaurants") });
+  const find_ = query.trim().toLowerCase();
+  const venues = (venuesQ.data?.venues ?? []).filter(v => !find_ || `${v.name} ${v.kind ?? ""} restaurant bar`.toLowerCase().includes(find_)).slice(0, 8);
+  const gameCards = (tickets ?? []).filter(t => !near || t.local).slice(0, 6);
   const away = (local: boolean) => local ? undefined : `Nothing in ${city} yet · showing other cities`;
   const show = {
-    featured: sectionShown("featured", category) && featured.items.length > 0,
-    watch: sectionShown("watch", category) && watch.items.length > 0,
-    restaurants: sectionShown("restaurants", category) && venues.length > 0,
-    circles: sectionShown("circles", category) && circles.items.length > 0,
-    events: sectionShown("events", category) && events.items.length > 0,
-    tickets: sectionShown("tickets", category) && (!query.trim() || !!tickets?.length),
+    featured: sections.includes("featured") && (circles.items.length > 0 || featured.items.length > 0),
+    circles: sections.includes("circles") && circles.items.length > 0 && (!near || circles.local),
+    tickets: sections.includes("tickets") && gameCards.length > 0,
+    watch: sections.includes("watch") && watch.items.length > 0 && (!near || watch.local),
+    restaurants: sections.includes("restaurants") && venues.length > 0,
+    events: sections.includes("events") && events.items.length > 0 && (!near || events.local),
   };
-  const nothing = !Object.values(show).some(Boolean);
+  const nothing = sections.length > 0 && !Object.values(show).some(Boolean) && !(sections.includes("tickets") && !tickets) && !venuesQ.isFetching;
+  const go = (next: DiscoverCategory) => () => onCategory?.(next);
+  const embed = { query };
 
-  return <section className="fc-disc">
-    <header className="fc-disc-head">
-      <h1>Discover</h1>
-      <p>Your city. Your teams. Your people.</p>
-      <label className="fc-disc-city"><MapPin size={13} aria-hidden="true" /><strong>{city}</strong><span>Change</span><ChevronDown size={12} aria-hidden="true" />
-        <select aria-label="Change your city" value={city} onChange={e => p.setWatchPartyCity(e.target.value)}>{cities.map(c => <option key={c}>{c}</option>)}</select></label>
+  return <section className="fc-disc fc-dx">
+    <header className="fc-dx-hero">
+      <div><p>Discover<i aria-hidden="true">·</i><span>{city}</span></p><h1><i>Find Your</i><b>Circle</b></h1><small>Teams, events, and fandom all in one place.</small></div>
+      <div className="fc-dx-views">
+        <button type="button" aria-label="Explore Map" onClick={() => onView?.("map")}><MapIcon size={17} aria-hidden="true" /></button>
+        <button type="button" aria-label="Event Calendar" onClick={() => onView?.("calendar")}><CalendarDays size={17} aria-hidden="true" /></button>
+      </div>
     </header>
 
-    <div className="fc-disc-search"><Search size={18} aria-hidden="true" /><input type="search" aria-label="Search Discover" placeholder="Find your next experience" value={query} onChange={e => setQuery(e.target.value)} />{query && <button type="button" aria-label="Clear search" onClick={() => setQuery("")}><X size={14} /></button>}</div>
-    <div className="fc-disc-views">
-      <button type="button" onClick={() => onView?.("map")}><span><MapIcon size={17} aria-hidden="true" /></span>Explore Map</button>
-      <button type="button" onClick={() => onView?.("calendar")}><span><CalendarDays size={17} aria-hidden="true" /></span>Event Calendar</button>
+    <div className="fc-dx-searchrow">
+      <div className="fc-disc-search"><Search size={17} aria-hidden="true" /><input type="search" aria-label="Search Discover" placeholder="Search teams, events, or circles..." value={query} onChange={e => setQuery(e.target.value)} />{query && <button type="button" aria-label="Clear search" onClick={() => setQuery("")}><X size={14} /></button>}</div>
+      <label className="fc-dx-filter"><SlidersHorizontal size={17} aria-hidden="true" />
+        <select aria-label="Change your city" value={city} onChange={e => p.setWatchPartyCity(e.target.value)}>{cities.map(c => <option key={c}>{c}</option>)}</select></label>
     </div>
-    <div className="fc-disc-cats" role="tablist" aria-label="Discover categories">{DISCOVER_CATEGORIES.map(name => { const Icon = CATEGORY_ICON[name]; return <button key={name} type="button" role="tab" aria-selected={category === name} className={category === name ? "is-on" : ""} onClick={() => onCategory?.(name)}><Icon size={14} aria-hidden="true" />{name}</button>; })}</div>
+    <div ref={cats} className="fc-dx-cats" role="tablist" aria-label="Discover categories">{DISCOVER_CATEGORIES.map(name => { const Icon = CATEGORY_ICON[name]; return <button key={name} type="button" role="tab" aria-selected={category === name} className={category === name ? "is-on" : ""} onClick={() => onCategory?.(name)}><Icon size={17} aria-hidden="true" />{name}</button>; })}</div>
 
-    {show.featured && <Section lead="Featured" bold={featured.local ? "Near You" : undefined} away={away(featured.local)} label="Featured near you">
-      <div className="fc-disc-rail is-snap">{featured.items.map(event => <FeatureCard key={event.id} event={event} />)}</div>
-    </Section>}
-    {show.watch && <Section lead="Watch Parties" bold={watch.local ? "Near You" : undefined} away={away(watch.local)} label="Watch parties near you">
-      <div className="fc-disc-rail">{watch.items.map(card => <WatchCard key={card.party.id} card={card} games={games} going={p.eventRsvps[card.party.id] === "going"} />)}</div>
-    </Section>}
-    {show.restaurants && <Section lead="Restaurants &" bold="Sports Bars" label="Restaurants and sports bars">
-      <div className="fc-disc-rail">{venues.map(venue => <VenueCard key={venue.name} venue={venue} city={city} onParties={() => onCategory?.("Watch Parties")} />)}</div>
-    </Section>}
-    {show.circles && <Section lead="Circles" bold={circles.local ? "Near You" : undefined} away={circles.local ? undefined : `No team circles in ${city} yet · showing others`} label="Circles near you">
-      <div className="fc-disc-rail">{circles.items.map(team => <CircleCard key={team.id} team={team} joined={p.joined.includes(`fan-circle-${team.id}`)} />)}</div>
-    </Section>}
-    {show.events && <Section lead="Upcoming" bold="Events" away={away(events.local)} label="Upcoming events">
-      <div className="fc-disc-events">{events.items.map(event => <EventRow key={event.id} event={event} />)}</div>
-    </Section>}
-    {show.tickets && <Section lead="Game" bold="Tickets" label="Game tickets">
-      {tickets?.length ? <div className="fc-disc-rail">{tickets.map(({ game, venue, local }) => <Link key={game.id} to="/tickets/$league/$id" params={{ league: game.league, id: game.eventId }} search={{}} className="fc-disc-ticket">
-        <div className="fc-disc-ticket-teams">{game.home.logo && <img src={game.home.logo} alt="" loading="lazy" />}<em>vs</em>{game.away.logo && <img src={game.away.logo} alt="" loading="lazy" />}</div>
-        <small>{game.league}{local ? ` · In ${city}` : ""}</small>
-        <h3>{matchupTitle(game)}</h3>
-        {venue && <p><MapPin size={11} aria-hidden="true" />{venue}</p>}
-        <p><CalendarDays size={11} aria-hidden="true" />{gameTimeET(game.date)}</p>
-        <div className="fc-disc-ticket-foot"><span><i>Sample price</i>From ${SAMPLE_FROM_PRICE}</span><span className="fc-disc-cta is-red">Get Tickets</span></div>
-      </Link>)}</div> : <p className="fc-disc-quiet">{tickets ? "No upcoming games in the scores feed right now." : "Loading games…"}</p>}
-    </Section>}
+    {near && <p className="fc-dx-note is-lead"><MapPin size={11} aria-hidden="true" />Only what's in {city}, the city on your profile.</p>}
 
-    {nothing && <div className="fc-disc-none"><Search size={22} aria-hidden="true" /><h2>Nothing matches yet</h2><p>Try another search, category or city.</p></div>}
-    <Link to="/watch-parties/new" className="fc-disc-host"><span><Tv size={16} aria-hidden="true" /></span><strong>Host a watch party</strong><ArrowRight size={15} aria-hidden="true" /></Link>
-    <p className="fc-disc-foot">Cards marked Sample are illustrations, not live events, venues, attendance or prices. Games and times come from the live scores feed.</p>
+    {show.featured && <section className="fc-dx-section is-first" aria-label="Featured experiences">
+      <FeaturedCarousel team={circles.items[0]} joined={!!circles.items[0] && p.joined.includes(`fan-circle-${circles.items[0].id}`)} events={featured.items.slice(0, 4)} />
+    </section>}
+    {show.circles && <Section title={circles.local ? "Circles Near You" : "Circles"} note={circles.local ? undefined : `No team circles in ${city} yet · showing others`} label="circles near you" onAll={go("Circles")}>
+      <div className="fc-disc-rail">{circles.items.map(team => <CircleTile key={team.id} team={team} joined={p.joined.includes(`fan-circle-${team.id}`)} />)}</div>
+    </Section>}
+    {show.tickets && <Section title="Upcoming Games & Tickets" label="upcoming games and tickets" onAll={go("Tickets")}>
+      <div className="fc-disc-rail">{gameCards.map(({ game, venue }) => <GameCard key={game.id} game={game} venue={venue} />)}</div>
+    </Section>}
+    {show.watch && <Section title="Watch Parties" note={near ? "Samples · not live attendance" : away(watch.local) ?? "Samples · not live attendance"} label="watch parties" onAll={category === "Watch Parties" ? undefined : go("Watch Parties")}>
+      {category === "Watch Parties"
+        ? <div className="fc-dx-stack">{watch.items.map(card => <WatchCard key={card.party.id} card={card} games={games} going={p.eventRsvps[card.party.id] === "going"} />)}</div>
+        : <div className="fc-disc-rail">{watch.items.slice(0, 8).map(card => <WatchCard key={card.party.id} compact card={card} games={games} going={p.eventRsvps[card.party.id] === "going"} />)}</div>}
+    </Section>}
+    {show.restaurants && <Section title="Restaurants & Sports Bars" note="From Google · a venue shows a game only once it confirms it" label="restaurants and sports bars" onAll={go("Restaurants & Bars")}>
+      <div className="fc-disc-rail">{venues.map(venue => <VenueTile key={venue.id} venue={venue} />)}</div>
+    </Section>}
+    {show.events && <Section title={events.local ? "Upcoming Local Events" : "Upcoming Events"} note={near ? "Samples · dates are not live" : away(events.local) ?? "Samples · dates are not live"} label="upcoming events" onAll={category === "Events" ? undefined : go("Events")}>
+      <div className="fc-disc-events">{events.items.slice(0, category === "Events" ? 12 : 3).map(event => <EventRow key={event.id} event={event} />)}</div>
+    </Section>}
+    {category === "Watch Parties" && <Link to="/watch-parties/new" className="fc-dx-link"><span><Tv size={15} aria-hidden="true" /></span><strong>Host a watch party</strong><ArrowRight size={14} aria-hidden="true" /></Link>}
+    {category === "Events" && <button type="button" className="fc-dx-link" onClick={() => onView?.("calendar")}><span><CalendarDays size={15} aria-hidden="true" /></span><strong>Open the Event Calendar</strong><ArrowRight size={14} aria-hidden="true" /></button>}
+
+    {category === "Circles" && <div className="fc-dx-embed"><CirclesPage embedded={embed} /></div>}
+    {category === "Restaurants & Bars" && <div className="fc-dx-embed"><WhereToWatchPage embedded={embed} filter={watchFilter} game={watchGame} onFilter={setWatchFilter} onGame={setWatchGame}
+      onView={next => { if (next) void navigate({ to: "/where-to-watch", search: { view: "map" } }); }} /></div>}
+    {category === "Tickets" && <div className="fc-dx-embed"><TicketsHome league={league} onLeague={setLeague} query={query} /></div>}
+
+    {category === "More" && <nav className="fc-dx-more" aria-label="More on FanCircle">
+      <button type="button" className="fc-dx-link" onClick={() => onView?.("map")}><span><MapIcon size={15} aria-hidden="true" /></span><strong>Explore Map</strong><ArrowRight size={14} aria-hidden="true" /></button>
+      <button type="button" className="fc-dx-link" onClick={() => onView?.("calendar")}><span><CalendarDays size={15} aria-hidden="true" /></span><strong>Event Calendar</strong><ArrowRight size={14} aria-hidden="true" /></button>
+      <Link to="/watch-parties/new" className="fc-dx-link"><span><Tv size={15} aria-hidden="true" /></span><strong>Host a watch party</strong><ArrowRight size={14} aria-hidden="true" /></Link>
+      <Link to="/my-events" className="fc-dx-link"><span><CalendarPlus size={15} aria-hidden="true" /></span><strong>My Events</strong><ArrowRight size={14} aria-hidden="true" /></Link>
+      <Link to="/teams" className="fc-dx-link"><span><Shield size={15} aria-hidden="true" /></span><strong>All team profiles</strong><ArrowRight size={14} aria-hidden="true" /></Link>
+    </nav>}
+
+    {nothing && <div className="fc-disc-none"><Search size={22} aria-hidden="true" /><h2>{near && !query.trim() ? `Nothing in ${city} yet` : "Nothing matches yet"}</h2><p>{near && !query.trim() ? "Change your city with the round button by the search bar, or browse All." : "Try another search, category or city."}</p></div>}
+    {sections.length > 0 && <p className="fc-disc-foot">Cards marked Sample are illustrations, not live events or attendance. Games and times come from the live scores feed; restaurants and ratings come from Google.</p>}
   </section>;
 }
 

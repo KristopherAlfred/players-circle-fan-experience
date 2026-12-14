@@ -15,7 +15,7 @@ import { DARK_MAP_STYLES, loadGoogleMaps } from "./EventDiscoveryMap";
 import { useFanCirclePreview } from "./PreviewContext";
 import { useScores } from "./TeamLiveGame";
 
-type Props = { view?: "map" | undefined; filter: WatchFilter; game?: string | undefined; onView: (view?: "map") => void; onFilter: (filter: WatchFilter) => void; onGame: (game?: string) => void };
+type Props = { view?: "map" | undefined; filter: WatchFilter; game?: string | undefined; onView: (view?: "map") => void; onFilter: (filter: WatchFilter) => void; onGame: (game?: string) => void; embedded?: { query: string } | undefined };
 type Here = { lat: number; lng: number } | null;
 
 function Section({ lead, bold, note, label, children }: { lead: string; bold?: string; note?: string | undefined; label: string; children: ReactNode }) {
@@ -83,13 +83,14 @@ function WatchMap({ pins, selected, onSelect }: { pins: Pin[]; selected: string 
   </div>;
 }
 
-export function WhereToWatchPage({ view, filter, game, onView, onFilter, onGame }: Props) {
+export function WhereToWatchPage({ view, filter, game, onView, onFilter, onGame, embedded }: Props) {
   const p = useFanCirclePreview();
   const interests = useFanInterests() ?? NO_INTERESTS;
   const scores = useScores();
   const here = useFanLocation();
   const find = useServerFn(findVenues);
-  const [query, setQuery] = useState(""), [search, setSearch] = useState(""), [today, setToday] = useState("");
+  const [ownQuery, setQuery] = useState(""), [search, setSearch] = useState(""), [today, setToday] = useState("");
+  const query = embedded?.query ?? ownQuery;
   useEffect(() => { setToday(localDay(new Date())); }, []);
   useEffect(() => { const t = setTimeout(() => setSearch(query.trim()), 450); return () => clearTimeout(t); }, [query]);
   const city = p.watchPartyCity;
@@ -113,11 +114,11 @@ export function WhereToWatchPage({ view, filter, game, onView, onFilter, onGame 
     : !shownVenues.items.length ? (filter === "Open Now" ? "Nothing here is open right now." : `No places found${search ? ` for “${search}”` : ""} in ${city}.`) : null;
 
   return <section className="fc-disc fc-w2w">
-    <header className="fc-disc-head"><h1>Where to Watch</h1><p>Find your game. Find your people.</p>{cityPill}</header>
-    <div className="fc-w2w-searchrow">
+    {!embedded && <header className="fc-disc-head"><h1>Where to Watch</h1><p>Find your game. Find your people.</p>{cityPill}</header>}
+    {embedded ? <button type="button" className="fc-dx-inline" onClick={() => onView("map")}><MapIcon size={14} aria-hidden="true" />Venue map</button> : <div className="fc-w2w-searchrow">
       <div className="fc-disc-search"><Search size={18} aria-hidden="true" /><input type="search" aria-label="Search restaurants, bars, teams, games or cities" placeholder="Restaurant, bar, team or game" value={query} onChange={e => setQuery(e.target.value)} />{query && <button type="button" aria-label="Clear search" onClick={() => setQuery("")}><X size={14} /></button>}</div>
       <button type="button" className="fc-w2w-mapbtn" aria-label="Open map" onClick={() => onView("map")}><MapIcon size={19} /></button>
-    </div>
+    </div>}
 
     <div className="fc-disc-rail fc-w2w-games" aria-label="Upcoming games">
       {games?.map(g => { const key = gameKey(g), on = key === game; return <button key={key} type="button" aria-pressed={on} className={`fc-w2w-game${on ? " is-on" : ""}`} onClick={() => onGame(on ? undefined : key)}>

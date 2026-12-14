@@ -135,7 +135,7 @@ function Shell({ league, id, children }: { league: string; id: string; children:
 }
 
 /** Game Tickets: the featured game, then every upcoming game from the scores feed. */
-export function TicketsHome({ league, onLeague }: { league: string; onLeague: (league: string) => void }) {
+export function TicketsHome({ league, onLeague, query = "" }: { league: string; onLeague: (league: string) => void; query?: string }) {
   const [games, setGames] = useState<ScoreGame[] | null>(null);
   useEffect(() => { let on = true; loadScores().then(g => { if (on) setGames(g); }).catch(() => { if (on) setGames([]); }); return () => { on = false; }; }, []);
   const all = useMemo(() => upcomingTicketGames(games ?? []), [games]);
@@ -145,7 +145,8 @@ export function TicketsHome({ league, onLeague }: { league: string; onLeague: (l
   const gamesRef = useRef<HTMLElement>(null);
   /** Choosing a sport filters the games and brings that sport's list into view. */
   const pickSport = (name: string) => { onLeague(name); if (name !== "All") requestAnimationFrame(() => gamesRef.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" })); };
-  const shown = all.filter(g => ticketSportMatches(g.league, league));
+  const find = query.trim().toLowerCase();
+  const shown = all.filter(g => ticketSportMatches(g.league, league) && (!find || `${g.home.name} ${g.away.name} ${g.league}`.toLowerCase().includes(find)));
   const venue = useTicketGame(lead?.league ?? "", lead?.eventId ?? "").venue;
   return <section className="fc-tix fc-tix-browse">
     <header className="fc-tix-top"><h1>Game Tickets</h1><p>NBA, NFL, College, and More — Get In the Game.</p></header>

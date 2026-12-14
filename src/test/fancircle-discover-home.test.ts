@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { circlesNear, featuredNear, nearFirst, readCategory, sectionShown, ticketGames, upcomingEvents, watchPartiesNear } from "@/lib/fancircle/discoverHome";
+import { circlesNear, featuredNear, nearFirst, readCategory, discoverSections, ticketGames, upcomingEvents, watchPartiesNear } from "@/lib/fancircle/discoverHome";
 import { NO_INTERESTS } from "@/lib/fancircle/fanInterests";
 import type { ScoreGame } from "@/lib/fancircle/scores";
 
@@ -40,12 +40,19 @@ describe("Discover page sections", () => {
     expect(cards[1]?.local).toBe(false);
     expect(ticketGames([{ ...game("4", "Chicago Bulls", "Miami Heat", "NBA", "2026-12-15T00:00Z"), state: "post" }], "Chicago", [], [])).toEqual([]);
   });
-  it("shows Featured only under All and each section under its own filter", () => {
-    expect(sectionShown("featured", "All")).toBe(true);
-    expect(sectionShown("featured", "Tickets")).toBe(false);
-    expect(sectionShown("tickets", "Tickets")).toBe(true);
-    expect(sectionShown("watch", "Circles")).toBe(false);
-    expect(readCategory("Circles")).toBe("Circles");
+  it("draws every section under All, drops Featured under Near You, and leaves the page categories to their own pages", () => {
+    expect(discoverSections("All")).toEqual(["featured", "circles", "tickets", "watch", "restaurants", "events"]);
+    expect(discoverSections("Near You")).not.toContain("featured");
+    expect(discoverSections("Near You")).toHaveLength(5);
+    expect(discoverSections("Watch Parties")).toEqual(["watch"]);
+    expect(discoverSections("Events")).toEqual(["events"]);
+    for (const page of ["Circles", "Restaurants & Bars", "Tickets", "More"] as const) expect(discoverSections(page)).toEqual([]);
+    expect(readCategory("Near You")).toBe("Near You");
     expect(readCategory("nope")).toBe("All");
+  });
+  it("never features athlete or Players Circle exclusives", () => {
+    const items = featuredNear(input("Dallas"), 50).items;
+    expect(items.length).toBeGreaterThan(0);
+    expect(items.every(e => e.kind !== "premium")).toBe(true);
   });
 });
