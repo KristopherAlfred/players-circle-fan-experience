@@ -24,7 +24,7 @@ const CARDS: Card[] = [
 const COUNT = CARDS.length;
 const SIDE_X = 147; // how far a side panel stands from the centre, leaving a clear gap beside the front panel
 const STEP = 142; // finger travel, in px, that moves the carousel by one card
-const SPRING = { type: "spring", stiffness: 180, damping: 27, mass: .9 } as const;
+const SPRING = { type: "spring", stiffness: 190, damping: 26, mass: .9 } as const;
 // Where a panel sits for each distance from the centre: -2 (out of sight past the left side) … 0 (front) … 2 (out of sight past the right side).
 // Panels leave and arrive past the sides rather than behind the front panel, so their lit edges never cross.
 const mix = (d: number, values: number[]) => { const at = Math.min(3, Math.max(0, Math.floor(d + 2))); const t = d + 2 - at; return (values[at] ?? 0) + ((values[at + 1] ?? 0) - (values[at] ?? 0)) * t; };
@@ -32,7 +32,7 @@ const mix = (d: number, values: number[]) => { const at = Math.min(3, Math.max(0
 function Panel({ card, index, position, front, onShow }: { card: Card; index: number; position: MotionValue<number>; front: boolean; onShow: () => void }) {
   const d = useTransform(position, p => carouselOffset(index, p, COUNT));
   const x = useTransform(d, v => mix(v, [-SIDE_X * 1.9, -SIDE_X, 0, SIDE_X, SIDE_X * 1.9]));
-  const rotateY = useTransform(d, v => mix(v, [-62, -46, 0, 46, 62]));
+  const rotateY = useTransform(d, v => mix(v, [-62, -49, 0, 49, 62]));
   const width = useTransform(d, v => mix(v, [96, 112, 200, 112, 96]));
   const height = useTransform(d, v => mix(v, [236, 264, 292, 264, 236]));
   const y = useTransform(d, v => mix(v, [22, 13, 0, 13, 22]));
@@ -46,12 +46,10 @@ function Panel({ card, index, position, front, onShow }: { card: Card; index: nu
   const smallScale = useTransform(width, w => w / 112);
   const [hidden, setHidden] = useState(() => Math.abs(carouselOffset(index, position.get(), COUNT)) > 1.5);
   useMotionValueEvent(d, "change", v => setHidden(Math.abs(v) > 1.5));
-  // A gentle zoom brings the athlete closer without altering the panel or replacing the owner's photograph.
-  const photoStyle = { objectPosition: card.focus, transform: card.key === "tickets" ? "scale(1.08)" : "none" };
   return <motion.div className="fc-h3d-slot" style={{ zIndex }}>
     <motion.div className={`fc-h3d-card ${front ? "is-center" : hidden ? "is-back" : "is-side"}`} style={{ x, y, rotateY, width, height, opacity }} aria-hidden={hidden ? true : undefined}>
       <div className="fc-h3d-face">
-        <img src={card.image} alt="" draggable={false} style={photoStyle} loading={index === 0 ? "eager" : "lazy"} fetchPriority={index === 0 ? "high" : "auto"} />
+        <img src={card.image} alt="" draggable={false} style={{ objectPosition: card.focus }} loading={index === 0 ? "eager" : "lazy"} fetchPriority={index === 0 ? "high" : "auto"} />
         <motion.div className="fc-h3d-copy is-big" style={{ opacity: bigCopy, scale: bigScale }}><card.Icon aria-hidden="true" strokeWidth={1.7} /><strong>{card.title}</strong></motion.div>
         <motion.div className="fc-h3d-copy is-small" style={{ opacity: smallCopy, scale: smallScale }} aria-hidden="true"><card.Icon strokeWidth={1.7} /><strong>{card.lines[0]}<br />{card.lines[1]}</strong></motion.div>
         <span className="fc-h3d-glass" aria-hidden="true" />
@@ -59,12 +57,7 @@ function Panel({ card, index, position, front, onShow }: { card: Card; index: nu
           ? <Link className="fc-h3d-hit" to={card.to} aria-label={`Open ${card.title}`} draggable={false} />
           : <button type="button" className="fc-h3d-hit" tabIndex={hidden ? -1 : 0} aria-label={`Show ${card.title}`} onClick={onShow} />}
       </div>
-      <div className="fc-h3d-face fc-h3d-reflect" aria-hidden="true">
-        <img src={card.image} alt="" draggable={false} style={photoStyle} loading="lazy" />
-        <motion.div className="fc-h3d-copy is-big" style={{ opacity: bigCopy, scale: bigScale }}><card.Icon strokeWidth={1.7} /><strong>{card.title}</strong></motion.div>
-        <motion.div className="fc-h3d-copy is-small" style={{ opacity: smallCopy, scale: smallScale }}><card.Icon strokeWidth={1.7} /><strong>{card.lines[0]}<br />{card.lines[1]}</strong></motion.div>
-        <span className="fc-h3d-glass" />
-      </div>
+      <div className="fc-h3d-face fc-h3d-reflect" aria-hidden="true"><img src={card.image} alt="" draggable={false} style={{ objectPosition: card.focus }} loading="lazy" /><span className="fc-h3d-glass" /></div>
     </motion.div>
   </motion.div>;
 }
@@ -103,7 +96,7 @@ function GlassCarousel() {
       const sideways = event.shiftKey && event.deltaX === 0;
       const travel = wheelSwipeStep(w.swipe, (sideways ? event.deltaY : event.deltaX) * unit, sideways ? 0 : event.deltaY * unit);
       if (w.timer) clearTimeout(w.timer);
-      w.timer = setTimeout(finish, 130);
+      w.timer = setTimeout(finish, 110);
       if (travel === null) return;
       event.preventDefault();
       if (!w.started) { w.started = true; position.stop(); w.from = position.get(); }
