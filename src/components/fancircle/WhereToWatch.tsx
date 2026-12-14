@@ -39,23 +39,23 @@ function Shot({ venue }: { venue: Venue }) {
   return venue.photo ? <img src={venue.photo} alt="" loading="lazy" draggable={false} referrerPolicy="no-referrer" /> : <span className="fc-w2w-initial" aria-hidden="true">{venue.name.trim().charAt(0).toUpperCase()}</span>;
 }
 const venueMeta = (venue: Venue, here: Here) => [venue.price, venue.kind, here && venue.location ? milesLabel(milesBetween(here, venue.location)) : null].filter(Boolean).join(" • ");
-/** A photo-first card in the Top 10 row. */
-function TopCard({ item, here }: { item: RankedVenue; here: Here }) {
+const venueSearch = (game: string | undefined) => game ? { game } : {};
+/** A photo-first card in the Top 10 row: the name and facts sit on the picture. */
+function TopCard({ item, here, game }: { item: RankedVenue; here: Here; game?: string | undefined }) {
   const { venue, rank } = item;
-  return <Link to="/where-to-watch/$placeId" params={{ placeId: venue.id }} className="fc-w2w-top" aria-label={`Number ${rank}: ${venue.name}`}>
-    <span className="fc-w2w-shot"><Shot venue={venue} /><b className="fc-w2w-tag" aria-hidden="true">#{rank}</b>{venue.openNow !== null && <i className={`fc-w2w-open${venue.openNow ? " is-open" : ""}`}>{venue.openNow ? "Open now" : "Closed now"}</i>}</span>
-    <span className="fc-w2w-info"><span className="fc-w2w-line"><strong>{venue.name}</strong><Rating venue={venue} /></span><small>{venueMeta(venue, here) || venue.address}</small></span>
+  return <Link to="/where-to-watch/$placeId" params={{ placeId: venue.id }} search={venueSearch(game)} className="fc-w2w-top" aria-label={`Number ${rank}: ${venue.name}`}>
+    <span className="fc-w2w-shot"><Shot venue={venue} /><b className="fc-w2w-tag" aria-hidden="true">#{rank}</b><Rating venue={venue} /></span>
+    <span className="fc-w2w-info"><strong>{venue.name}</strong><small>{venueMeta(venue, here) || venue.address}</small></span>
   </Link>;
 }
-/** One place in the full ranking: photo, name and score, price and type, address, opening state and game standing. */
-function RankRow({ item, here }: { item: RankedVenue; here: Here }) {
+/** One place in the full ranking: a full-width picture with its name, facts, opening state and game standing on it. */
+function RankRow({ item, here, game }: { item: RankedVenue; here: Here; game?: string | undefined }) {
   const { venue, rank } = item, standing = venueStanding(venue.id);
-  return <Link to="/where-to-watch/$placeId" params={{ placeId: venue.id }} className="fc-w2w-row">
-    <span className="fc-w2w-thumb"><Shot venue={venue} /><b className="fc-w2w-tag" aria-label={rank ? `Ranked ${rank}` : "Not ranked"}>{rank ? `#${rank}` : "–"}</b></span>
-    <span className="fc-w2w-row-copy">
-      <span className="fc-w2w-line"><strong>{venue.name}</strong><Rating venue={venue} /></span>
-      <small>{venueMeta(venue, here)}</small>
-      {venue.address && <small>{venue.address}</small>}
+  return <Link to="/where-to-watch/$placeId" params={{ placeId: venue.id }} search={venueSearch(game)} className="fc-w2w-row">
+    <span className="fc-w2w-shot"><Shot venue={venue} /><b className="fc-w2w-tag" aria-label={rank ? `Ranked ${rank}` : "Not ranked"}>{rank ? `#${rank}` : "–"}</b><Rating venue={venue} /></span>
+    <span className="fc-w2w-info">
+      <strong>{venue.name}</strong>
+      <small>{venueMeta(venue, here) || venue.address}</small>
       <em>{venue.openNow !== null && <span className={venue.openNow ? "is-open" : ""}>{venue.openNow ? "Open now" : "Closed now"}</span>}<span className={standing === "listed" ? "" : "is-confirmed"}>{standing === "listed" ? "Game not confirmed" : STANDING_LABEL[standing]}</span></em>
     </span>
   </Link>;
@@ -138,7 +138,7 @@ export function WhereToWatchPage({ view, filter, game, onView, onFilter, onGame,
   if (view === "map") return <WatchMapView venues={venuesQ.data?.venues ?? []} parties={parties.local ? parties.items : []} teamNames={teamNames} here={here} cityPill={cityPill} onBack={() => onView(undefined)} />;
 
   const venueNote = venuesQ.isPending ? null : !venuesQ.data?.ok ? "Restaurant search isn't available right now. Please try again shortly."
-    : shownVenues.confirmedOnly && !shownVenues.items.length ? (chosen ? `No venue has confirmed ${matchupTitle(chosen)} with FanCircle yet. Clear the game to browse places nearby, or plan a watch party and ask a venue to show it.` : "No venue has confirmed a game with FanCircle yet.")
+    : shownVenues.confirmedOnly && !shownVenues.items.length ? "No venue has confirmed a game with FanCircle yet."
     : !shownVenues.items.length ? (filter === "Open Now" ? "Nothing here is open right now." : `No places found${search ? ` for “${search}”` : ""} in ${city}.`) : null;
 
   return <section className="fc-disc fc-w2w">
@@ -157,14 +157,14 @@ export function WhereToWatchPage({ view, filter, game, onView, onFilter, onGame,
     {filter === "Near Me" && !here && <p className="fc-w2w-hint">Turn on location in <Link to="/profile">Profile</Link> to sort by distance. It stays private to you.</p>}
 
     {filter !== "Watch Parties" && <>
-      <Section lead={chosen ? "Showing" : "Top 10"} bold={chosen ? matchupTitle(chosen) : `in ${city}`} label="Top ranked restaurants and bars" note={topTen.length ? "Ranked by Google rating and number of reviews" : undefined}>
+      <Section lead={chosen ? "Places for" : "Top 10"} bold={chosen ? matchupTitle(chosen) : `in ${city}`} label="Top ranked restaurants and bars" note={!topTen.length ? undefined : chosen && !shownVenues.confirmed ? "No place has confirmed this game yet · ask one by hosting a watch party" : "Ranked by Google rating and number of reviews"}>
         {venuesQ.isPending ? <div className="fc-disc-rail" aria-hidden="true">{[0, 1, 2].map(i => <span key={i} className="fc-w2w-skeleton" />)}</div>
           : venueNote ? <p className="fc-disc-quiet">{venueNote}</p>
-          : topTen.length ? <div className="fc-disc-rail fc-w2w-toprail">{topTen.map(item => <TopCard key={item.venue.id} item={item} here={here} />)}</div>
+          : topTen.length ? <div className="fc-disc-rail fc-w2w-toprail">{topTen.map(item => <TopCard key={item.venue.id} item={item} here={here} game={chosen ? game : undefined} />)}</div>
           : <p className="fc-disc-quiet">Google has no ratings for these places yet.</p>}
       </Section>
       {!venuesQ.isPending && !venueNote && !!listed.length && <Section lead="The" bold="Rankings" label="Full restaurant ranking" note={filter === "Near Me" && here ? "Nearest first · rank and score from Google ratings" : "A venue shows a game only once it confirms it with FanCircle"}>
-        <div className="fc-w2w-rows">{(showAll ? listed : listed.slice(0, 5)).map(item => <RankRow key={item.venue.id} item={item} here={here} />)}</div>
+        <div className="fc-w2w-rows">{(showAll ? listed : listed.slice(0, 5)).map(item => <RankRow key={item.venue.id} item={item} here={here} game={chosen ? game : undefined} />)}</div>
         {listed.length > 5 && <button type="button" className="fc-w2w-more" aria-expanded={showAll} onClick={() => setShowAll(v => !v)}>{showAll ? "Show fewer" : `Show all ${listed.length}`}</button>}
       </Section>}
     </>}
@@ -220,7 +220,7 @@ function WatchMapView({ venues, parties, teamNames, here, cityPill, onBack }: { 
   </section>;
 }
 
-export function VenueProfilePage({ id }: { id: string }) {
+export function VenueProfilePage({ id, game }: { id: string; game?: string | undefined }) {
   const p = useFanCirclePreview();
   const here = useFanLocation();
   const load = useServerFn(getVenue);
@@ -235,8 +235,8 @@ export function VenueProfilePage({ id }: { id: string }) {
       <div className="fc-w2w-hero-plate">{(venue.kind || venue.price) && <small>{[venue.price, venue.kind].filter(Boolean).join(" | ")}</small>}<h1>{venue.name}</h1><VenueFacts venue={venue} here={here} /><p><MapPin size={12} aria-hidden="true" />{venue.address}</p></div>
     </div>
     <div className="fc-w2w-actions">
-      <Link to="/watch-parties/new" search={{ place: venue.name }} className="fc-disc-cta is-red">Host a Watch Party</Link>
-      <Link to="/watch-parties/new" search={{ mode: "table", place: venue.name }} className="fc-disc-cta">Book a Table</Link>
+      <Link to="/watch-parties/new" search={game ? { place: venue.name, game } : { place: venue.name }} className="fc-disc-cta is-red">Host a Watch Party</Link>
+      <Link to="/watch-parties/new" search={game ? { mode: "table", place: venue.name, game } : { mode: "table", place: venue.name }} className="fc-disc-cta">Book a Table</Link>
       {directions && <a className="fc-disc-cta" href={directions} target="_blank" rel="noopener noreferrer"><Navigation size={14} aria-hidden="true" />Get Directions</a>}
       {venue.phone && <a className="fc-disc-cta" href={`tel:${venue.phone.replace(/[^\d+]/g, "")}`}><Phone size={14} aria-hidden="true" />{venue.phone}</a>}
       {venue.website && <a className="fc-disc-cta" href={venue.website} target="_blank" rel="noopener noreferrer"><Globe size={14} aria-hidden="true" />Website</a>}

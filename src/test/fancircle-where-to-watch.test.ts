@@ -16,12 +16,22 @@ describe("Where to Watch rules", () => {
     expect(venueStanding("a")).toBe("listed");
     expect(venuesFor(bars, "For You", null, null).items).toHaveLength(2);
     expect(venuesFor(bars, "Game Confirmed", null, null).items).toEqual([]);
-    expect(venuesFor(bars, "For You", "NFL:1", null).items).toEqual([]);
+    expect(venuesFor(bars, "Game Confirmed", "NFL:1", null).items).toEqual([]);
     const confirmed = [{ venueId: "a", gameKey: "NFL:1", audio: true, partner: false }];
-    expect(venuesFor(bars, "For You", "NFL:1", null, confirmed).items.map(v => v.id)).toEqual(["a"]);
-    expect(venuesFor(bars, "For You", "NFL:2", null, confirmed).items).toEqual([]);
+    expect(venuesFor(bars, "Game Confirmed", "NFL:1", null, confirmed).items.map(v => v.id)).toEqual(["a"]);
+    expect(venuesFor(bars, "Game Confirmed", "NFL:2", null, confirmed).items).toEqual([]);
     expect(venueStanding("a", confirmed)).toBe("confirmed");
     expect(venuesFor(bars, "Open Now", null, null).items.map(v => v.id)).toEqual(["b"]);
+  });
+  it("still lists restaurants when a game is picked, confirmed venues first and counted separately", () => {
+    const bars = [venue("a"), venue("b")];
+    expect(venuesFor(bars, "For You", "NFL:1", null)).toMatchObject({ confirmed: 0, confirmedOnly: false });
+    expect(venuesFor(bars, "For You", "NFL:1", null).items.map(v => v.id)).toEqual(["a", "b"]);
+    const confirmed = [{ venueId: "b", gameKey: "NFL:1", audio: true, partner: false }];
+    const picked = venuesFor(bars, "For You", "NFL:1", null, confirmed);
+    expect(picked.items.map(v => v.id)).toEqual(["b", "a"]);
+    expect(picked.confirmed).toBe(1);
+    expect(venuesFor(bars, "For You", "NFL:2", null, confirmed).confirmed).toBe(0);
   });
   it("sorts Near Me by distance only when the fan's location is on", () => {
     const bars = [venue("far", { location: { lat: 42.5, lng: -87.6 } }), venue("near", { location: { lat: 41.89, lng: -87.63 } })];

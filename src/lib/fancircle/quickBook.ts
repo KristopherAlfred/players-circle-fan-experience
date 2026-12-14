@@ -36,3 +36,12 @@ export function confirmQuickBooking(booking: PreviewBooking, choice: QuickChoice
   const draft: PreviewBooking = { ...booking, status: "draft", venueConfirmed: false, venue: choice.venue, game: choice.game ?? booking.game, seats: choice.guests, sound: choice.sound ? "Game sound requested" : "No game sound" };
   return (["request", "confirm", "publish"] as const).reduce((b, action) => bookingTransition(b, action), draft);
 }
+
+/** Game search in the booking flow: every word typed must appear in the matchup's team names or league. */
+export function searchGames<T extends { league: string; home: { name: string }; away: { name: string } }>(games: T[], query: string): T[] {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  if (!words.length) return games;
+  return games.filter(g => { const text = `${g.home.name} ${g.away.name} ${g.league}`.toLowerCase(); return words.every(w => text.includes(w)); });
+}
+/** The first question still unanswered when a place or game arrives already chosen. */
+export function firstOpenStep(hasPlace: boolean, hasGame: boolean): "place" | "game" | "guests" { return !hasPlace ? "place" : !hasGame ? "game" : "guests"; }

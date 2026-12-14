@@ -42,16 +42,19 @@ export function milesBetween(a: { lat: number; lng: number }, b: { lat: number; 
 export const milesLabel = (miles: number) => miles < 10 ? `${miles.toFixed(1)} mi` : `${Math.round(miles)} mi`;
 
 /**
- * The venues a filter shows. A chosen game or "Game Confirmed" keeps only venues that confirmed it; when none have,
- * the page says so instead of implying a nearby bar is showing the game.
+ * The venues a filter shows. "Game Confirmed" keeps only venues that confirmed a game. A chosen game keeps every place
+ * (owner request: picking a game must still show restaurants) with the venues that confirmed that game first; `confirmed`
+ * counts them, so the page can say none has confirmed it instead of implying a nearby bar is showing the game.
  */
-export function venuesFor(venues: Venue[], filter: WatchFilter, chosenGame: string | null, here: { lat: number; lng: number } | null, confirmations: VenueConfirmation[] = VENUE_CONFIRMATIONS): { items: Venue[]; confirmedOnly: boolean } {
-  const confirmedOnly = filter === "Game Confirmed" || !!chosenGame;
+export function venuesFor(venues: Venue[], filter: WatchFilter, chosenGame: string | null, here: { lat: number; lng: number } | null, confirmations: VenueConfirmation[] = VENUE_CONFIRMATIONS): { items: Venue[]; confirmedOnly: boolean; confirmed: number } {
+  const confirmedOnly = filter === "Game Confirmed";
+  const has = (v: Venue) => confirmations.some(c => c.venueId === v.id && (!chosenGame || c.gameKey === chosenGame));
   let items = venues;
-  if (confirmedOnly) items = items.filter(v => confirmations.some(c => c.venueId === v.id && (!chosenGame || c.gameKey === chosenGame)));
+  if (confirmedOnly) items = items.filter(has);
   if (filter === "Open Now") items = items.filter(v => v.openNow === true);
   if (filter === "Near Me" && here) items = [...items].sort((a, b) => (a.location ? milesBetween(here, a.location) : Infinity) - (b.location ? milesBetween(here, b.location) : Infinity));
-  return { items, confirmedOnly };
+  if (chosenGame && !confirmedOnly) items = [...items.filter(has), ...items.filter(v => !has(v))];
+  return { items, confirmedOnly, confirmed: items.filter(has).length };
 }
 
 /** Watch parties for a chosen game: only those whose team plays in it. */

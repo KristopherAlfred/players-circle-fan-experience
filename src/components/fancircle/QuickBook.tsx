@@ -2,9 +2,9 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { CalendarDays, Check, ChevronLeft, Clock, MapPin, Star, Tv, Users, UtensilsCrossed, Volume2 } from "lucide-react";
+import { CalendarDays, Check, ChevronLeft, Clock, MapPin, Search, Star, Tv, Users, UtensilsCrossed, Volume2, X } from "lucide-react";
 import { NO_INTERESTS, feedLeagues, useFanInterests } from "@/lib/fancircle/fanInterests";
-import { ARRIVALS, GUEST_CHOICES, arrivalTime, bookingDays, confirmQuickBooking, slotLabel, tableTimes, type BookMode } from "@/lib/fancircle/quickBook";
+import { ARRIVALS, GUEST_CHOICES, arrivalTime, bookingDays, confirmQuickBooking, firstOpenStep, searchGames, slotLabel, tableTimes, type BookMode } from "@/lib/fancircle/quickBook";
 import { teamById } from "@/lib/fancircle/teamCatalog";
 import { gameTimeET, matchupTitle } from "@/lib/fancircle/tickets";
 import { findVenues } from "@/lib/fancircle/venues.functions";
@@ -13,23 +13,23 @@ import { useFanCirclePreview } from "./PreviewContext";
 import { useScores } from "./TeamLiveGame";
 
 type Step = "place" | "game" | "guests" | "day" | "time" | "arrive" | "review" | "done";
-const STEPS: Record<BookMode, Step[]> = { party: ["place", "game", "guests", "arrive", "review", "done"], table: ["place", "guests", "day", "time", "review", "done"] };
+const STEPS: Record<BookMode, Step[]> = { party: ["place", "game", "guests", "arrive", "review", "done"], table: ["place", "game", "guests", "day", "time", "review", "done"] };
 const TITLE: Record<Step, [string, string]> = {
-  place: ["Where?", "Tap a place"], game: ["Which game?", "Tap the game you're watching"], guests: ["How many?", "Tap your group size"],
+  place: ["Where?", "Tap a place"], game: ["Which game?", "Search or tap the game you want to watch"], guests: ["How many?", "Tap your group size"],
   day: ["What day?", "Tap a day"], time: ["What time?", "Tap the time you'd like"], arrive: ["When will you arrive?", "Counted back from kickoff"],
   review: ["Looks good?", "One tap to confirm"], done: ["", ""],
 };
 
 /** Booking by taps: every choice is a button and each tap moves to the next question. Preview only; no venue is contacted. */
-export function QuickBookPage({ mode, place: startPlace, onMode }: { mode: BookMode; place?: string | undefined; onMode: (mode: BookMode) => void }) {
+export function QuickBookPage({ mode, place: startPlace, game: startGame, onMode }: { mode: BookMode; place?: string | undefined; game?: string | undefined; onMode: (mode: BookMode) => void }) {
   const p = useFanCirclePreview();
   const interests = useFanInterests() ?? NO_INTERESTS;
   const scores = useScores();
   const find = useServerFn(findVenues);
   const city = p.watchPartyCity;
-  const [step, setStep] = useState<Step>(startPlace ? STEPS[mode][1]! : "place");
+  const [step, setStep] = useState<Step>(firstOpenStep(!!startPlace, !!startGame));
   const [place, setPlace] = useState<{ name: string; mapsUrl: string | null } | null>(startPlace ? { name: startPlace, mapsUrl: null } : null);
-  const [game, setGame] = useState<string | null>(null), [guests, setGuests] = useState<number | null>(null), [day, setDay] = useState<string | null>(null), [time, setTime] = useState<number | null>(null), [early, setEarly] = useState<number | null>(null), [sound, setSound] = useState(true);
+  const [game, setGame] = useState<string | null>(startGame ?? null), [gameQuery, setGameQuery] = useState(""), [guests, setGuests] = useState<number | null>(null), [day, setDay] = useState<string | null>(null), [time, setTime] = useState<number | null>(null), [early, setEarly] = useState<number | null>(null), [sound, setSound] = useState(true);
   const [now, setNow] = useState<Date | null>(null);
   useEffect(() => { setNow(new Date()); }, []);
   useEffect(() => { document.querySelector(".fc-layout")?.scrollTo({ top: 0 }); }, [step]);
@@ -38,8 +38,9 @@ export function QuickBookPage({ mode, place: startPlace, onMode }: { mode: BookM
   const teamNames = useMemo(() => [...new Set([...p.followedTeams.flatMap(id => teamById(id)?.name ?? []), ...p.profile.teams])], [p.followedTeams, p.profile.teams]);
   const venuesQ = useQuery({ queryKey: ["where-to-watch", city, ""], queryFn: () => find({ data: { city, query: "" } }), staleTime: 30 * 60_000, retry: false });
   const venues = useMemo(() => rankVenues(venuesQ.data?.venues ?? []).slice(0, 8), [venuesQ.data]);
-  const games = useMemo(() => scores ? watchGames(scores, teamNames, feedLeagues(interests).mine, 8) : null, [scores, teamNames, interests]);
-  const chosenGame = games?.find(g => gameKey(g) === game);
+  const allGames = useMemo(() => scores ? watchGames(scores, teamNames, feedLeagues(interests).mine, 400) : null, [scores, teamNames, interests]);
+  const games = useMemo(() => allGames ? searchGames(allGames, gameQuery).slice(0, gameQuery.trim() ? 20 : 8) : null, [allGames, gameQuery]);
+  const chosenGame = allGames?.find(g => gameKey(g) === game);
   const days = now ? bookingDays(now) : [], dayInfo = days.find(d => d.key === day);
   const times = now && day ? tableTimes(day, now) : [];
   const arrival = early === null ? null : chosenGame ? arrivalTime(chosenGame.date, early) : null;
@@ -48,7 +49,7 @@ export function QuickBookPage({ mode, place: startPlace, onMode }: { mode: BookM
 
   const next = () => setStep(steps[Math.min(at + 1, steps.length - 1)]!);
   const pick = (apply: () => void) => { apply(); next(); };
-  const switchMode = (m: BookMode) => { if (m === mode) return; onMode(m); setStep(place ? STEPS[m][1]! : "place"); };
+  const switchMode = (m: BookMode) => { if (m === mode) return; onMode(m); setStep(firstOpenStep(!!place, !!game)); };
   const confirm = () => {
     if (!place || guests === null) return;
     if (mode === "party") p.setBooking(confirmQuickBooking(p.booking, { venue: place.name, game: chosenGame ? matchupTitle(chosenGame) : null, guests, sound }));
@@ -59,7 +60,7 @@ export function QuickBookPage({ mode, place: startPlace, onMode }: { mode: BookM
   type Pick = { icon: ReactNode; label: string; to: Step };
   const summary: Pick[] = [];
   if (place) summary.push({ icon: <MapPin size={12} aria-hidden="true" />, label: place.name, to: "place" });
-  if (mode === "party" && steps.indexOf("game") < at) summary.push({ icon: <Tv size={12} aria-hidden="true" />, label: chosenGame ? matchupTitle(chosenGame) : "Game picked later", to: "game" });
+  if (chosenGame || (mode === "party" && steps.indexOf("game") < at)) summary.push({ icon: <Tv size={12} aria-hidden="true" />, label: chosenGame ? matchupTitle(chosenGame) : "Game picked later", to: "game" });
   if (guests !== null) summary.push({ icon: <Users size={12} aria-hidden="true" />, label: `${guests} ${guests === 1 ? "person" : "people"}`, to: "guests" });
   if (when) summary.push({ icon: <Clock size={12} aria-hidden="true" />, label: when, to: mode === "table" ? "day" : "arrive" });
 
@@ -101,12 +102,13 @@ export function QuickBookPage({ mode, place: startPlace, onMode }: { mode: BookM
           </button>)}</div>)}
 
       {step === "game" && <>
-        {games === null ? <p className="fc-disc-quiet">Loading games…</p> : !games.length ? <p className="fc-disc-quiet">No upcoming games in the scores feed right now.</p>
+        <div className="fc-disc-search fc-qb-search"><Search size={16} aria-hidden="true" /><input type="search" aria-label="Search for a game by team or league" placeholder="Search a team or league" value={gameQuery} onChange={e => setGameQuery(e.target.value)} />{gameQuery && <button type="button" aria-label="Clear game search" onClick={() => setGameQuery("")}><X size={14} /></button>}</div>
+        {games === null ? <p className="fc-disc-quiet">Loading games…</p> : !games.length ? <p className="fc-disc-quiet">{gameQuery.trim() ? `No upcoming game matches “${gameQuery.trim()}”.` : "No upcoming games in the scores feed right now."}</p>
           : <div className="fc-qb-list">{games.map(g => { const key = gameKey(g); return <button key={key} type="button" aria-pressed={game === key} className={`fc-qb-place${game === key ? " is-on" : ""}`} onClick={() => pick(() => setGame(key))}>
               <span className="fc-qb-logos">{g.home.logo && <img src={g.home.logo} alt="" />}{g.away.logo && <img src={g.away.logo} alt="" />}</span>
               <span className="fc-qb-place-copy"><strong>{matchupTitle(g)}</strong><small>{gameTimeET(g.date)}</small></span>
             </button>; })}</div>}
-        <button type="button" className="fc-qb-skip" onClick={() => pick(() => setGame(null))}>Pick the game later</button>
+        <button type="button" className="fc-qb-skip" onClick={() => pick(() => setGame(null))}>{mode === "table" ? "Skip · no game" : "Pick the game later"}</button>
       </>}
 
       {step === "guests" && <div className="fc-qb-grid is-4">{GUEST_CHOICES[mode].map(n => <button key={n} type="button" aria-pressed={guests === n} className={`fc-qb-opt${guests === n ? " is-on" : ""}`} onClick={() => pick(() => setGuests(n))}><b>{n}</b><small>{n === 1 ? "person" : "people"}</small></button>)}</div>}

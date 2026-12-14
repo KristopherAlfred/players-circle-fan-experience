@@ -33,3 +33,21 @@ describe("tap-through booking", () => {
     expect(acceptsRsvp(done)).toBe(true);
   });
 });
+
+import { firstOpenStep, searchGames } from "@/lib/fancircle/quickBook";
+describe("game search while booking", () => {
+  const g = (home: string, away: string, league: string) => ({ league, home: { name: home }, away: { name: away } });
+  const games = [g("Dallas Cowboys", "Philadelphia Eagles", "NFL"), g("Miami Hurricanes", "Texas Tech Red Raiders", "CFB"), g("Miami Heat", "Dallas Mavericks", "NBA")];
+  it("finds a game by team or league, every typed word must match", () => {
+    expect(searchGames(games, "")).toHaveLength(3);
+    expect(searchGames(games, "miami")).toHaveLength(2);
+    expect(searchGames(games, "miami nba")).toEqual([games[2]]);
+    expect(searchGames(games, "  COWBOYS ")).toEqual([games[0]]);
+    expect(searchGames(games, "lakers")).toEqual([]);
+  });
+  it("starts at the first question a restaurant or game hasn't already answered", () => {
+    expect(firstOpenStep(false, true)).toBe("place");
+    expect(firstOpenStep(true, false)).toBe("game");
+    expect(firstOpenStep(true, true)).toBe("guests");
+  });
+});

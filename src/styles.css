@@ -6948,3 +6948,39 @@ fc-sheen.is-leaving { opacity: 0; }
 .fc-qb-actions { display: grid; gap: 8px; width: 100%; margin-top: 4px; }
 .fc-qb-actions .fc-disc-cta { height: 46px; font-size: 13.5px; }
 @media (prefers-reduced-motion: reduce) { .fc-qb-step, .fc-qb-done > *, .fc-qb-done > .fc-qb-check, .fc-qb-check circle, .fc-qb-check path { animation: none; stroke-dashoffset: 0; } }
+
+/* Floating pill tab bar: a glass lens glides to the open tab, and the bar shrinks to icons while scrolling down. */
+.fc-device-screen .fc-bottom-nav { left: 14px; right: 14px; height: 60px; padding: 5px 6px; border-radius: 999px; transform: translateZ(0); transition: left .42s cubic-bezier(.32, .72, 0, 1), right .42s cubic-bezier(.32, .72, 0, 1), height .42s cubic-bezier(.32, .72, 0, 1), bottom .42s cubic-bezier(.32, .72, 0, 1); }
+.fc-app .fc-bottom-nav > a { position: relative; z-index: 1; border-radius: 999px; -webkit-tap-highlight-color: transparent; touch-action: manipulation; transition: color .25s ease, gap .42s cubic-bezier(.32, .72, 0, 1); }
+.fc-app .fc-bottom-nav > a:hover { background: transparent; }
+.fc-app .fc-bottom-nav > a > span { display: block; max-height: 12px; overflow: hidden; transition: max-height .42s cubic-bezier(.32, .72, 0, 1), opacity .22s ease; }
+.fc-app .fc-bottom-nav > a > svg { transition: transform .42s cubic-bezier(.32, .72, 0, 1), color .25s ease; }
+.fc-app .fc-bottom-nav > a.fc-nav-active > svg { transform: scale(1.08); }
+.fc-nav-lens { display: none; }
+.fc-device-screen .fc-bottom-nav > .fc-nav-lens { display: block; position: absolute; z-index: 0; left: 6px; top: 5px; bottom: 5px; width: calc((100% - 12px) / 5); border-radius: 999px; opacity: 0; pointer-events: none; background: linear-gradient(180deg, oklch(1 0 0 / .2), oklch(1 0 0 / .07)); box-shadow: inset 0 1px 0 oklch(1 0 0 / .34), inset 0 -1px 0 oklch(1 0 0 / .08), inset 0 0 14px oklch(.63 .25 22 / .2); transform: translateX(calc(var(--nav-i, 0) * 100%)); transition: transform .5s cubic-bezier(.32, .72, 0, 1), opacity .25s ease; will-change: transform; }
+.fc-device-screen .fc-bottom-nav > .fc-nav-lens[data-on] { opacity: 1; }
+.fc-device-screen .fc-bottom-nav[data-compact] { left: 62px; right: 62px; height: 46px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
+.fc-app .fc-bottom-nav[data-compact] > a { gap: 0; }
+.fc-app .fc-bottom-nav[data-compact] > a > span { max-height: 0; opacity: 0; }
+.fc-app .fc-bottom-nav[data-compact] > a > svg { transform: scale(.92); }
+.fc-app .fc-bottom-nav[data-compact] > a.fc-nav-active > svg { transform: scale(1); }
+@media (prefers-reduced-motion: reduce) { .fc-device-screen .fc-bottom-nav, .fc-device-screen .fc-bottom-nav > .fc-nav-lens, .fc-app .fc-bottom-nav > a, .fc-app .fc-bottom-nav > a > span, .fc-app .fc-bottom-nav > a > svg { transition: none; } }
+
+/* Where to Watch photo cards: the picture fills the card and the name and facts sit on it. */
+.fc-app a.fc-w2w-top { width: 236px; border-radius: 22px; }
+.fc-app a.fc-w2w-row { display: block; padding: 0; border-radius: 24px; }
+.fc-w2w-top .fc-w2w-shot { height: 168px; }
+.fc-w2w-row .fc-w2w-shot { height: 196px; }
+.fc-w2w-top .fc-w2w-shot::after, .fc-w2w-row .fc-w2w-shot::after { background: linear-gradient(180deg, oklch(0 0 0 / .34), transparent 30%, transparent 44%, oklch(0 0 0 / .82)); }
+.fc-w2w-shot > .fc-w2w-rate { position: absolute; right: 9px; top: 9px; z-index: 1; height: 24px; background: oklch(0 0 0 / .5); backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px oklch(1 0 0 / .16); }
+.fc-w2w-top .fc-w2w-info, .fc-w2w-row .fc-w2w-info { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; gap: 2px; padding: 0 13px 12px; text-shadow: 0 1px 8px oklch(0 0 0 / .7); }
+.fc-w2w-info strong { font-size: 17px; font-weight: 600; letter-spacing: -.03em; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fc-w2w-row .fc-w2w-info { padding: 0 16px 14px; }
+.fc-w2w-row .fc-w2w-info strong { font-size: 22px; }
+.fc-w2w-top .fc-w2w-info small, .fc-w2w-row .fc-w2w-info small { color: oklch(1 0 0 / .82); font-size: 11.5px; }
+.fc-w2w-info em { display: flex; flex-wrap: wrap; gap: 0 5px; margin-top: 2px; font-style: normal; color: oklch(1 0 0 / .68); font-size: 10.5px; font-weight: 500; }
+.fc-w2w-info em span + span::before { content: "•"; margin-right: 5px; }
+.fc-w2w-info em .is-open { color: oklch(.88 .15 150); }
+.fc-w2w-info em .is-confirmed { color: var(--fcd-text); }
+.fc-w2w-rows { gap: 10px; }
+.fc-qb-search { height: 44px; margin-bottom: 10px; }
