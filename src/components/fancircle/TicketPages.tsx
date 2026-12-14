@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { motion, useReducedMotion, useSpring } from "motion/react";
-import { BellPlus, CalendarDays, Check, ChevronRight, CircleAlert, Layers, MoreHorizontal, Utensils, ExternalLink, Eye, MapPin, Minus, Plus, Share2, ShieldCheck, Ticket, UsersRound } from "lucide-react";
+import { BellPlus, CalendarDays, Check, ChevronLeft, Clock3, Maximize, SlidersHorizontal, ChevronRight, CircleAlert, Layers, MoreHorizontal, Utensils, ExternalLink, MapPin, Minus, Plus, Share2, ShieldCheck, Ticket, UsersRound } from "lucide-react";
 import playoffLogo from "@/assets/fancircle/college-football-playoff-logo.jpg.asset.json";
 import matchupArt from "@/assets/fancircle/miami-texas-tech-popout.webp.asset.json";
 import { loadGame, loadScores, playoffRound, type GameVenue, type ScoreGame, type ScoreLeague } from "@/lib/fancircle/scores";
 import { matchupCounts } from "@/lib/fancircle/homeScreen";
 import { communitiesForTeam } from "@/lib/fancircle/teamContent";
-import { FEATURED_GAME, MAX_TICKETS, TICKET_INVENTORY_VERIFIED, TICKET_LEVELS, clampQty, firstOpenSection, gameTimeET, groupTicketRequest, isScoreLeague, levelById, matchupTitle, money, purchaseOutcome, sampleSeats, seatGeekUrl, sectionById, stadiumSections, ticketTotals, upcomingTicketGames, ticketSportMatches, type TicketLevelId, type TicketSearch } from "@/lib/fancircle/tickets";
+import { FEATURED_GAME, MAX_TICKETS, TICKET_INVENTORY_VERIFIED, TICKET_LEVELS, clampQty, firstOpenSection, gameTimeET, groupTicketRequest, isScoreLeague, levelById, matchupTitle, money, sideLabel, purchaseOutcome, sampleSeats, seatGeekUrl, sectionById, stadiumSections, ticketTotals, upcomingTicketGames, ticketSportMatches, type TicketLevelId, type TicketSearch } from "@/lib/fancircle/tickets";
 import { useFanCirclePreview } from "./PreviewContext";
 import { useShareSheet } from "./ShareSheet";
 import { SeatMap } from "./SeatMap";
@@ -17,6 +17,8 @@ import nbaTile from "@/assets/fancircle/tickets-sport-nba.webp.asset.json";
 import ncaaTile from "@/assets/fancircle/tickets-sport-ncaa.webp.asset.json";
 import mlsTile from "@/assets/fancircle/tickets-sport-mls.webp.asset.json";
 import ufcTile from "@/assets/fancircle/tickets-sport-ufc.webp.asset.json";
+import fieldView from "@/assets/fancircle/hard-rock-field-view.webp.asset.json";
+import standsView from "@/assets/fancircle/hard-rock-stands-view.webp.asset.json";
 const TICKET_SPORTS = [{ name: "NFL", image: nflTile.url }, { name: "NBA", image: nbaTile.url }, { name: "NCAA", image: ncaaTile.url }, { name: "MLS", image: mlsTile.url }, { name: "UFC", image: ufcTile.url }];
 
 export const FEATURED_ART = matchupArt.url;
@@ -147,44 +149,83 @@ export function SelectTickets({ league, id, search, onChange }: StepProps) {
   </>}</Shell>;
 }
 
+type Picked = { id: string; price: number; row: number; seats: string };
+type StadiumView = { src: string; alt: string };
+/** Stadium pictures for a game: the owner's illustrative renders for the featured matchup, then the venue photo from the scores feed. */
+function stadiumViews(game: ScoreGame, venue: GameVenue | undefined, standsFirst: boolean): StadiumView[] {
+  const sample = isFeatured(game.league, game.eventId) ? [{ src: fieldView.url, alt: "Illustrative view across the field at Hard Rock Stadium" }, { src: standsView.url, alt: "Illustrative view from the stands at Hard Rock Stadium" }] : [];
+  return [...(standsFirst ? sample.reverse() : sample), ...(venue?.image ? [{ src: venue.image, alt: `Inside ${venue.name}` }] : [])];
+}
+
+/** The matchup strip that leads the seat screens: logos, names, round, date, time and venue. */
+function MatchBanner({ game, venue }: { game: ScoreGame; venue?: GameVenue | undefined }) {
+  const round = playoffRound(game.note), [day, time] = gameTimeET(game.date).split(" • ");
+  const side = (s: ScoreGame["home"], cls: string) => <div className={`fc-tix-ban-side ${cls}`}>{s.logo && <img src={s.logo} alt="" width={44} height={44} />}<strong>{sideLabel(s, game.league)}{s.short && s.name.startsWith(s.short) && <span>{s.name.slice(s.short.length).trim()}</span>}</strong></div>;
+  return <div className="fc-tix-ban" role="group" aria-label={matchupTitle(game)} style={{ ["--tix-home" as string]: hex(game.home.color) ?? "oklch(.8 .16 150)", ["--tix-away" as string]: hex(game.away.color) ?? "oklch(.7 .22 22)" }}>
+    {side(game.home, "is-home")}
+    <div className="fc-tix-ban-mid">{round ? <><img src={PLAYOFF_LOGO} alt="College Football Playoff" width={34} height={34} /><em>{round}</em></> : <em>{game.league}</em>}</div>
+    {side(game.away, "is-away")}
+    <ul><li><CalendarDays aria-hidden="true" />{day}</li>{time && <li><Clock3 aria-hidden="true" />{time}</li>}{venue?.name && <li><MapPin aria-hidden="true" />{venue.name}</li>}</ul>
+  </div>;
+}
+
+/** Stadium pictures with thumbnails. Always labelled a sample: none of them is the view from a particular seat. */
+function SeatViewer({ views, picked, tall = false, back, expand }: { views: StadiumView[]; picked: Picked | null; tall?: boolean; back?: ReactNode; expand?: ReactNode }) {
+  const [at, setAt] = useState(0), shown = views[Math.min(at, views.length - 1)];
+  return <section className={`fc-tix-viewer${tall ? " is-tall" : ""}`} aria-label="View from seat">
+    <header>{back}<div><h2>View from Seat</h2><p>{picked ? `Section ${picked.id} • Row ${picked.row} • ${picked.seats}` : "Tap a section on the map"}</p></div>{expand}</header>
+    {shown ? <figure><img src={shown.src} alt={shown.alt} /><figcaption>Sample stadium view · not this exact seat</figcaption></figure> : <div className="fc-tix-view-none">No stadium photo for this venue yet.</div>}
+    {views.length > 1 && <div className="fc-tix-thumbs" role="group" aria-label="Stadium photos">{views.map((v, i) => <button key={v.src} type="button" aria-label={`Photo ${i + 1}`} aria-pressed={i === at} onClick={() => setAt(i)}><img src={v.src} alt="" loading="lazy" /></button>)}</div>}
+  </section>;
+}
+
+function PickedCard({ picked, thumb, children }: { picked: Picked; thumb?: string | undefined; children?: ReactNode }) {
+  return <div className="fc-tix-picked" aria-live="polite">
+    <div className="fc-tix-picked-row">{thumb && <span className="fc-tix-picked-thumb"><img src={thumb} alt="" /><MapPin aria-hidden="true" /></span>}
+      <div><strong>Section {picked.id}</strong><small>Row {picked.row} • {picked.seats}</small></div>
+      <p><b>{money(picked.price)}</b>each</p></div>
+    {children}
+  </div>;
+}
+
 /** Step 2: the seating map. */
 export function SeatSelection({ league, id, search, onChange }: StepProps) {
   const sections = useMemo(() => stadiumSections(`${league}/${id}`), [league, id]);
-  const qty = clampQty(search.qty ?? 2), level = levelById(search.level)?.id, picked = sectionById(sections, search.section);
-  const seats = picked ? sampleSeats(picked.id, qty) : null;
+  const qty = clampQty(search.qty ?? 2), level = levelById(search.level)?.id, section = sectionById(sections, search.section);
+  const picked: Picked | null = section ? { id: section.id, price: section.level.price, ...sampleSeats(section.id, qty) } : null;
+  const [filters, setFilters] = useState(false);
   const next = (change: TicketSearch) => { const merged = { ...search, qty, ...change }; if (!merged.level) delete merged.level; onChange(merged); };
-  return <Shell league={league} id={id}>{(game, venue) => <>
-    <header className="fc-tix-top"><h1>Select Your Seats</h1><p>{matchupTitle(game)}{venue?.name ? ` · ${venue.name}` : ""}</p></header>
+  return <Shell league={league} id={id}>{(game, venue) => { const views = stadiumViews(game, venue, false); return <>
+    <h1 className="sr-only">Select Your Seats</h1>
+    <MatchBanner game={game} venue={venue} />
     <Steps at={0} />
-    <div className="fc-tix-chips" role="tablist" aria-label="Filter by level">{[{ id: "", name: "All", price: 0 }, ...TICKET_LEVELS].map(l => <button key={l.name} type="button" role="tab" aria-selected={(level ?? "") === l.id} className={(level ?? "") === l.id ? "is-on" : ""} onClick={() => next({ level: l.id })}>{l.name}{l.price ? ` · $${l.price}+` : ""}</button>)}</div>
-    <SeatMap sections={sections} {...(picked ? { selected: picked.id } : {})} {...(level ? { level: level as TicketLevelId } : {})} onSelect={sectionId => next({ section: sectionId })} />
-    <p className="fc-tix-foot">Illustrative layout, not {venue?.name ?? "the venue"}’s official seating chart.</p>
-    {picked && seats ? <div className="fc-tix-panel" aria-live="polite">
-      <div className="fc-tix-seat"><div><small>Section</small><strong>{picked.id}</strong></div><div><small>Row</small><strong>{seats.row}</strong></div><div><small>{qty === 1 ? "Seat" : "Seats"}</small><strong>{seats.seats.replace(/^Seats? /, "")}</strong></div><div><small>Each</small><strong>{money(picked.level.price)}</strong></div></div>
-      <Quantity qty={qty} onChange={n => next({ qty: n })} /><Totals price={picked.level.price} qty={qty} />
-    </div> : <p className="fc-tix-empty">Tap an available section on the map.</p>}
-    <SampleNote />
-    {picked && <div className="fc-tix-actions is-stack">
-      <Link className="fc-tix-cta" to="/tickets/$league/$id/checkout" params={{ league, id }} search={{ section: picked.id, qty }}>Continue to Checkout</Link>
-      <Link className="fc-tix-ghost" to="/tickets/$league/$id/view" params={{ league, id }} search={{ section: picked.id, qty }}><Eye aria-hidden="true" />View From Seat</Link>
-    </div>}
-  </>}</Shell>;
+    <SeatViewer views={views} picked={picked} expand={picked && <Link className="fc-tix-round" aria-label="Open full view" to="/tickets/$league/$id/view" params={{ league, id }} search={{ section: picked.id, qty }}><Maximize aria-hidden="true" /></Link>} />
+    <SeatMap sections={sections} marks={[game.home.logo, playoffRound(game.note) ? PLAYOFF_LOGO : undefined, game.away.logo]} {...(picked ? { selected: picked.id } : {})} {...(level ? { level: level as TicketLevelId } : {})} onSelect={sectionId => next({ section: sectionId })}>
+      <button type="button" className="fc-tix-filter" aria-expanded={filters} onClick={() => setFilters(v => !v)}><SlidersHorizontal aria-hidden="true" />Filters</button>
+    </SeatMap>
+    {filters && <div className="fc-tix-chips" role="tablist" aria-label="Filter by level">{[{ id: "", name: "All", price: 0 }, ...TICKET_LEVELS].map(l => <button key={l.name} type="button" role="tab" aria-selected={(level ?? "") === l.id} className={(level ?? "") === l.id ? "is-on" : ""} onClick={() => next({ level: l.id })}>{l.name}{l.price ? ` · $${l.price}+` : ""}</button>)}</div>}
+    {picked ? <PickedCard picked={picked} thumb={views[0]?.src}><Quantity qty={qty} onChange={n => next({ qty: n })} /><p className="fc-tix-picked-total"><span>Total with fees</span><b>{money(ticketTotals(picked.price, qty).total)}</b></p></PickedCard> : <p className="fc-tix-empty">Tap an available section on the map.</p>}
+    {picked && <Link className="fc-tix-cta is-big" to="/tickets/$league/$id/checkout" params={{ league, id }} search={{ section: picked.id, qty }}><Ticket aria-hidden="true" />Continue to Checkout</Link>}
+    <p className="fc-tix-note"><CircleAlert aria-hidden="true" />Seating map is illustrative, not {venue?.name ?? "the venue"}’s official chart. Sample seats and prices; live tickets are on SeatGeek.</p>
+  </>; }}</Shell>;
 }
 
-/** The stadium from the scores feed; never passed off as the view from a particular seat. */
+/** Stadium pictures for a chosen section; never passed off as the view from a particular seat. */
 export function SeatView({ league, id, search }: StepProps) {
   const sections = useMemo(() => stadiumSections(`${league}/${id}`), [league, id]);
-  const qty = clampQty(search.qty ?? 2), picked = sectionById(sections, search.section), seats = picked ? sampleSeats(picked.id, qty) : null;
-  return <Shell league={league} id={id}>{(game, venue) => <>
-    <header className="fc-tix-top"><h1>View From Seat</h1><p>{matchupTitle(game)}</p></header>
-    <figure className="fc-tix-view">{venue?.image ? <img src={venue.image} alt={`Inside ${venue.name}`} /> : <div className="fc-tix-view-none">No stadium photo for this venue yet.</div>}
-      <figcaption>{venue?.image ? `${venue.name} · stadium photo, not the exact view from this seat` : "Seat views appear once verified photos exist."}</figcaption></figure>
+  const qty = clampQty(search.qty ?? 2), section = sectionById(sections, search.section);
+  const picked: Picked | null = section ? { id: section.id, price: section.level.price, ...sampleSeats(section.id, qty) } : null;
+  const seatsSearch = { ...(picked ? { section: picked.id } : {}), qty };
+  return <Shell league={league} id={id}>{(game, venue) => { const views = stadiumViews(game, venue, true); return <>
+    <h1 className="sr-only">View From Seat</h1>
+    <MatchBanner game={game} venue={venue} />
+    <Steps at={0} />
+    <SeatViewer tall views={views} picked={picked} back={<Link className="fc-tix-round is-plain" aria-label="Back to Map" to="/tickets/$league/$id/seats" params={{ league, id }} search={seatsSearch}><ChevronLeft aria-hidden="true" /></Link>} />
+    {picked ? <><PickedCard picked={picked} thumb={views[0]?.src} />
+      <Link className="fc-tix-cta is-big" to="/tickets/$league/$id/checkout" params={{ league, id }} search={{ section: picked.id, qty }}><Ticket aria-hidden="true" />Select This Seat</Link></>
+      : <Link className="fc-tix-cta is-big" to="/tickets/$league/$id/seats" params={{ league, id }} search={{ qty }}>Choose a Section</Link>}
     <p className="fc-tix-note"><CircleAlert aria-hidden="true" />360° and per-seat views switch on when verified panoramic photos are available for this venue.</p>
-    {picked && seats ? <><div className="fc-tix-panel"><div className="fc-tix-seat"><div><small>Section</small><strong>{picked.id}</strong></div><div><small>Row</small><strong>{seats.row}</strong></div><div><small>{qty === 1 ? "Seat" : "Seats"}</small><strong>{seats.seats.replace(/^Seats? /, "")}</strong></div><div><small>Each</small><strong>{money(picked.level.price)}</strong></div></div></div>
-      <div className="fc-tix-actions is-stack"><Link className="fc-tix-cta" to="/tickets/$league/$id/checkout" params={{ league, id }} search={{ section: picked.id, qty }}>Select This Seat</Link>
-        <Link className="fc-tix-ghost" to="/tickets/$league/$id/seats" params={{ league, id }} search={{ section: picked.id, qty }}>Back to Map</Link></div></>
-      : <Link className="fc-tix-cta" to="/tickets/$league/$id/seats" params={{ league, id }} search={{ qty }}>Choose a Section</Link>}
-  </>}</Shell>;
+  </>; }}</Shell>;
 }
 
 function OrderCard({ league, id, search }: { league: string; id: string; search: TicketSearch }) {

@@ -1,23 +1,37 @@
-import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { Minus, Plus, RotateCcw } from "lucide-react";
 import type { SeatSection, TicketLevelId } from "@/lib/fancircle/tickets";
 
-const W = 340, H = 290, CX = 170, CY = 145, MIN = 1, MAX = 4;
-const RINGS: Record<TicketLevelId, [number, number, number, number]> = { lower: [62, 44, 98, 78], club: [101, 81, 122, 101], upper: [125, 104, 162, 138] };
+const W = 340, H = 236, CX = 170, CY = 118, MIN = 1, MAX = 4, BOWL = 3.2, STEPS = 240;
+/** Each level's ring as inner and outer half-widths and half-heights of a rounded-rectangle bowl. */
+const RINGS: Record<TicketLevelId, [number, number, number, number]> = { lower: [70, 40, 98, 60], club: [101, 63, 124, 80], upper: [127, 83, 158, 106] };
 type View = { k: number; x: number; y: number };
 const clamp = (v: View): View => { const k = Math.min(MAX, Math.max(MIN, v.k)); return { k, x: Math.min(0, Math.max(W * (1 - k), v.x)), y: Math.min(0, Math.max(H * (1 - k), v.y)) }; };
 /** Zooms to `k` keeping the map point under (px, py) where it is. */
 const zoomAt = (v: View, k: number, px: number, py: number): View => { const next = Math.min(MAX, Math.max(MIN, k)), r = next / v.k; return clamp({ k: next, x: px - (px - v.x) * r, y: py - (py - v.y) * r }); };
 
+const curve = (a: number, b: number, t: number): [number, number] => { const c = Math.cos(t), n = Math.sin(t); return [CX + a * Math.sign(c) * Math.abs(c) ** (2 / BOWL), CY + b * Math.sign(n) * Math.abs(n) ** (2 / BOWL)]; };
+const cutCache = new Map<string, number[]>();
+/** Angles that split a ring into sections of equal length along the stand, starting at the north end. */
+function cuts(level: TicketLevelId, count: number): number[] {
+  const key = `${level}:${count}`, saved = cutCache.get(key); if (saved) return saved;
+  const [ai, bi, ao, bo] = RINGS[level], a = (ai + ao) / 2, b = (bi + bo) / 2, at = (i: number) => -Math.PI / 2 + (i / STEPS) * Math.PI * 2;
+  const run = [0]; let last = curve(a, b, at(0));
+  for (let i = 1; i <= STEPS; i++) { const p = curve(a, b, at(i)); run.push((run[i - 1] ?? 0) + Math.hypot(p[0] - last[0], p[1] - last[1])); last = p; }
+  const total = run[STEPS] ?? 1, out: number[] = []; let i = 0;
+  for (let k = 0; k <= count; k++) { const want = (k / count) * total; while (i < STEPS - 1 && (run[i + 1] ?? total) < want) i++; const lo = run[i] ?? 0, hi = run[i + 1] ?? total; out.push(at(i + (hi > lo ? (want - lo) / (hi - lo) : 0))); }
+  cutCache.set(key, out); return out;
+}
 function wedge(section: SeatSection) {
-  const [rxi, ryi, rxo, ryo] = RINGS[section.level.id], step = (Math.PI * 2) / section.level.count, gap = step * .06;
-  const a0 = -Math.PI / 2 + section.index * step + gap, a1 = a0 + step - gap * 2, mid = (a0 + a1) / 2;
-  const p = (rx: number, ry: number, a: number) => `${(CX + rx * Math.cos(a)).toFixed(1)} ${(CY + ry * Math.sin(a)).toFixed(1)}`;
-  return { d: `M${p(rxo, ryo, a0)}A${rxo} ${ryo} 0 0 1 ${p(rxo, ryo, a1)}L${p(rxi, ryi, a1)}A${rxi} ${ryi} 0 0 0 ${p(rxi, ryi, a0)}Z`, lx: CX + ((rxi + rxo) / 2) * Math.cos(mid), ly: CY + ((ryi + ryo) / 2) * Math.sin(mid) };
+  const [ai, bi, ao, bo] = RINGS[section.level.id], list = cuts(section.level.id, section.level.count);
+  const from = list[section.index] ?? 0, to = list[section.index + 1] ?? from, gap = (to - from) * .045, a0 = from + gap, a1 = to - gap, mid = (a0 + a1) / 2;
+  const arc = (a: number, b: number, back: boolean) => Array.from({ length: 7 }, (_, i) => { const [x, y] = curve(a, b, back ? a1 - ((a1 - a0) * i) / 6 : a0 + ((a1 - a0) * i) / 6); return `${x.toFixed(1)} ${y.toFixed(1)}`; }).join("L");
+  const [lx, ly] = curve((ai + ao) / 2, (bi + bo) / 2, mid);
+  return { d: `M${arc(ao, bo, false)}L${arc(ai, bi, true)}Z`, lx, ly };
 }
 
 /** An illustrative seating bowl: tap a section to pick it; pinch, Ctrl-scroll or the buttons zoom, and a zoomed map drags to pan. */
-export function SeatMap({ sections, selected, level, onSelect }: { sections: SeatSection[]; selected?: string; level?: TicketLevelId; onSelect: (id: string) => void }) {
+export function SeatMap({ sections, selected, level, onSelect, marks = [], children }: { sections: SeatSection[]; selected?: string; level?: TicketLevelId; onSelect: (id: string) => void; /** Up to three logos painted on the field: home, centre, away. */ marks?: (string | undefined)[]; children?: ReactNode }) {
   const [view, setView] = useState<View>({ k: 1, x: 0, y: 0 });
   const live = useRef(view); live.current = view;
   const svg = useRef<SVGSVGElement>(null);
@@ -53,10 +67,12 @@ export function SeatMap({ sections, selected, level, onSelect }: { sections: Sea
   const button = (k: number) => setView(v => zoomAt(v, k, W / 2, H / 2));
 
   return <div className="fc-tix-map">
-    <svg ref={svg} viewBox={`0 0 ${W} ${H}`} role="group" aria-label="Seating map" style={{ touchAction: view.k > 1 ? "none" : "pan-y" }} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+    <svg ref={svg} className="fc-tix-map-svg" viewBox={`0 0 ${W} ${H}`} role="group" aria-label="Seating map" style={{ touchAction: view.k > 1 ? "none" : "pan-y" }} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
       <g transform={`translate(${view.x} ${view.y}) scale(${view.k})`}>
-        <rect className="fc-tix-field" x={CX - 46} y={CY - 26} width="92" height="52" rx="5" />
-        <path className="fc-tix-field-lines" d={`M${CX} ${CY - 26}V${CY + 26}M${CX - 23} ${CY - 26}V${CY + 26}M${CX + 23} ${CY - 26}V${CY + 26}`} />
+        <rect className="fc-tix-field" x={CX - 56} y={CY - 27} width="112" height="54" rx="3" />
+        <path className="fc-tix-field-lines" d={[-42, -28, -14, 0, 14, 28, 42].map(x => `M${CX + x} ${CY - 27}V${CY + 27}`).join("")} />
+        {marks.map((src, i) => src && <image key={i} className={i === 1 ? "is-round" : undefined} href={src} x={CX + (i - 1) * 34 - 11} y={CY - 11} width="22" height="22" preserveAspectRatio="xMidYMid meet" aria-hidden="true" />)}
+        <g className="fc-tix-compass" aria-hidden="true"><text x={CX} y="6">NORTH</text><text x={CX} y={H - 4}>SOUTH</text><text transform={`translate(5 ${CY}) rotate(-90)`}>WEST</text><text transform={`translate(${W - 5} ${CY}) rotate(90)`}>EAST</text></g>
         {shapes.map(({ section, d, lx, ly }) => {
           const off = !!level && section.level.id !== level;
           return <g key={section.id} className={`fc-tix-sec is-${section.level.id}${section.available ? "" : " is-sold"}${selected === section.id ? " is-picked" : ""}${off ? " is-off" : ""}`}>
@@ -66,11 +82,13 @@ export function SeatMap({ sections, selected, level, onSelect }: { sections: Sea
         })}
       </g>
     </svg>
-    <div className="fc-tix-zoom">
-      <button type="button" aria-label="Zoom in" onClick={() => button(view.k * 1.5)} disabled={view.k >= MAX}><Plus /></button>
-      <button type="button" aria-label="Zoom out" onClick={() => button(view.k / 1.5)} disabled={view.k <= MIN}><Minus /></button>
-      <button type="button" aria-label="Reset map" onClick={() => setView({ k: 1, x: 0, y: 0 })} disabled={view.k === 1}><RotateCcw /></button>
+    <ul className="fc-tix-legend"><li className="is-picked">Selected</li><li className="is-open">Available</li><li className="is-sold">Unavailable</li><li className="is-club">Premium / Club</li></ul>
+    <div className="fc-tix-maptools">{children}
+      <div className="fc-tix-zoom">
+        <button type="button" aria-label="Zoom in" onClick={() => button(view.k * 1.5)} disabled={view.k >= MAX}><Plus /></button>
+        <button type="button" aria-label="Zoom out" onClick={() => button(view.k / 1.5)} disabled={view.k <= MIN}><Minus /></button>
+        <button type="button" aria-label="Reset map" onClick={() => setView({ k: 1, x: 0, y: 0 })} disabled={view.k === 1}><RotateCcw /></button>
+      </div>
     </div>
-    <ul className="fc-tix-legend"><li className="is-picked">Selected</li><li className="is-open">Available</li><li className="is-sold">Unavailable</li></ul>
   </div>;
 }

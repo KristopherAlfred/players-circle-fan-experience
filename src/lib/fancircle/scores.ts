@@ -20,7 +20,7 @@ export function playoffRound(note?: string): string | null {
   if (/championship/i.test(note)) return "National Championship";
   return "Playoff";
 }
-function side(c: any): ScoreSide { const rank = feedRank(c?.curatedRank?.current ?? c?.rank); return { ...(rank ? { rank } : {}), ...(c?.team?.location ? { short: String(c.team.location) } : {}), abbr: c?.team?.abbreviation ?? "—", name: c?.team?.displayName ?? "", score: c?.score ?? "", logo: c?.team?.logo, color: c?.team?.color }; }
+function side(c: any): ScoreSide { const rank = feedRank(c?.curatedRank?.current ?? c?.rank); return { ...(rank ? { rank } : {}), ...(c?.team?.location ? { short: String(c.team.location) } : {}), abbr: c?.team?.abbreviation ?? "—", name: c?.team?.displayName ?? "", score: c?.score ?? "", logo: c?.team?.logo ?? c?.team?.logos?.[0]?.href, color: c?.team?.color }; }
 function toGame(league: ScoreLeague, e: any): ScoreGame {
   const c = e.competitions?.[0]?.competitors ?? [];
   return { id: `${league}-${e.id}`, eventId: String(e.id), league, state: e.status?.type?.state ?? "pre", detail: e.status?.type?.shortDetail ?? "", date: e.date ?? e.competitions?.[0]?.date, note: e.competitions?.[0]?.notes?.[0]?.headline ?? e.gameNote, home: side(c.find((x: any) => x.homeAway === "home")), away: side(c.find((x: any) => x.homeAway === "away")) };
