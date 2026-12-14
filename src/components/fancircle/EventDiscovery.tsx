@@ -1,25 +1,21 @@
 import { useMemo, useState } from "react";
-import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, CalendarDays, ChevronLeft, ChevronRight, Compass, Crown, Info, List, LockKeyhole, Map as MapIcon, MapPin, Navigation, Search, SlidersHorizontal, Utensils } from "lucide-react";
+import { ArrowUpRight, CalendarDays, ChevronLeft, ChevronRight, Crown, Info, List, LockKeyhole, Map as MapIcon, MapPin, Navigation, Utensils } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DISCOVERY_EVENTS,
   DEFAULT_DISCOVERY_DATE,
   DISCOVERY_CITIES,
   DISCOVERY_DATE_OPTIONS,
-  DISCOVERY_SPORTS,
-  DISCOVERY_TEAMS,
   filterDiscoveryEvents,
   formatEventDate,
   type DiscoveryEvent,
   type DiscoveryFilters,
 } from "@/lib/fancircle/eventDiscovery";
-import { DiscoveryEventDestination, ReferenceEventCard } from "./ReferenceEventCard";
+import { DiscoveryEventDestination } from "./ReferenceEventCard";
 import { EmptyState } from "./SocialControls";
-import { TeamRail } from "./TeamProfiles";
 import { EventDiscoveryMap } from "./EventDiscoveryMap";
 
-type DiscoveryView = "Calendar" | "Explore" | "Map";
+type DiscoveryView = "Calendar" | "Map";
 
 function EventBadges({ event }: { event: DiscoveryEvent }) {
   return <div className="fc-discovery-badges">
@@ -53,10 +49,8 @@ function QuickFilters({ filters, onChange, onReset }: { filters: DiscoveryFilter
   </div>;
 }
 
-export function EventDiscoveryExperience() {
-  const [view, setView] = useState<DiscoveryView>("Explore");
+export function EventDiscoveryExperience({ view, onBack }: { view: DiscoveryView; onBack: () => void }) {
   const [filters, setFilters] = useState<DiscoveryFilters>({ kind: "all", city: "All cities", team: "All teams", sport: "All sports", date: "" });
-  const [filtersOpen, setFiltersOpen] = useState(false);
   const [selectedDate, setSelectedDate] = useState(DEFAULT_DISCOVERY_DATE);
   const [mapMode, setMapMode] = useState<"Map" | "List">("Map");
   const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
@@ -66,21 +60,16 @@ export function EventDiscoveryExperience() {
   const mappable = results.filter(event => event.location);
   const selectedMapEvent = mappable.find(event => event.id === selectedEventId) ?? mappable[0];
   const selectedDateIndex = Math.max(0, DISCOVERY_DATE_OPTIONS.indexOf(selectedDate));
-  const advancedCount = [filters.city && filters.city !== "All cities", filters.team && filters.team !== "All teams", filters.sport && filters.sport !== "All sports", filters.date].filter(Boolean).length;
 
   const updateFilter = <K extends keyof DiscoveryFilters>(key: K, value: DiscoveryFilters[K]) => setFilters(current => ({ ...current, [key]: value }));
   const resetQuickFilters = () => setFilters(current => ({ ...current, kind: "all", freeOnly: false, watchPartiesOnly: false, restaurantsOnly: false }));
-  const clearAll = () => setFilters({ kind: "all", city: "All cities", team: "All teams", sport: "All sports", date: "" });
   const moveDate = (direction: number) => {
     const next = DISCOVERY_DATE_OPTIONS[Math.min(DISCOVERY_DATE_OPTIONS.length - 1, Math.max(0, selectedDateIndex + direction))];
     if (next) setSelectedDate(next);
   };
 
   return <section className="fc-event-discovery">
-    <header className="fc-discovery-heading"><div><p className="fc-eyebrow">YOUR NEXT GAME DAY</p><h1>Discover</h1><p>Find your people. Find your moment.</p></div><span className="fc-discovery-count">{results.length}<small>previews</small></span></header>
-    <div className="fc-discovery-view-tabs" role="tablist" aria-label="Event discovery views">
-      {([{ label: "Calendar", icon: CalendarDays }, { label: "Explore", icon: Compass }, { label: "Map", icon: MapIcon }] as const).map(item => <Button key={item.label} variant="ghost" role="tab" aria-selected={view === item.label} className={view === item.label ? "fc-active" : ""} onClick={() => setView(item.label)}><item.icon size={16} />{item.label}</Button>)}
-    </div>
+    <header className="fc-disc-subhead"><button type="button" aria-label="Back to Discover" onClick={onBack}><ChevronLeft size={18} /></button><div><p>DISCOVER</p><h1>{view === "Map" ? "Explore Map" : "Event Calendar"}</h1></div></header>
     <p className="fc-discovery-sample"><Info size={12} />Sample events and previews · dates, locations and availability are not live</p>
     <QuickFilters filters={filters} onChange={updateFilter} onReset={resetQuickFilters} />
 
@@ -97,23 +86,6 @@ export function EventDiscoveryExperience() {
         <div className="fc-discovery-list">{calendarResults.map(event => <DiscoveryRow event={event} key={event.id} />)}</div>
         {!calendarResults.length && <EmptyState title="A quieter game day" text="No sample events match this date and your filters. Try another day or reset the filters." />}
         {!!pendingResults.length && <section className="fc-discovery-pending"><div className="fc-rail-heading"><h2>Date pending</h2><span>{pendingResults.length}</span></div><p>These previews have no confirmed or suggested date.</p><div className="fc-discovery-list">{pendingResults.map(event => <DiscoveryRow event={event} key={event.id} />)}</div></section>}
-      </>}
-
-      {view === "Explore" && <>
-        <div className="fc-discovery-search"><Search size={17} /><input aria-label="Search all discovery events" placeholder="Search teams, sports, events or cities" value={filters.query ?? ""} onChange={event => updateFilter("query", event.target.value)} /><Button variant="ghost" size="icon" aria-label="Toggle advanced event filters" aria-expanded={filtersOpen} onClick={() => setFiltersOpen(!filtersOpen)}><SlidersHorizontal size={17} />{advancedCount > 0 && <span>{advancedCount}</span>}</Button></div>
-        {filtersOpen && <div className="fc-discovery-advanced">
-          <label>City<select aria-label="Filter events by city" value={filters.city} onChange={event => updateFilter("city", event.target.value)}><option>All cities</option>{DISCOVERY_CITIES.map(city => <option key={city}>{city}</option>)}</select></label>
-          <label>Team<select aria-label="Filter events by team" value={filters.team} onChange={event => updateFilter("team", event.target.value)}><option>All teams</option>{DISCOVERY_TEAMS.map(team => <option key={team}>{team}</option>)}</select></label>
-          <label>Sport<select aria-label="Filter events by sport" value={filters.sport} onChange={event => updateFilter("sport", event.target.value)}><option>All sports</option>{DISCOVERY_SPORTS.map(sport => <option key={sport}>{sport}</option>)}</select></label>
-          <label>Date<select aria-label="Filter events by date" value={filters.date} onChange={event => updateFilter("date", event.target.value)}><option value="">All dates</option>{DISCOVERY_DATE_OPTIONS.map(date => <option value={date} key={date}>{formatEventDate(date)}</option>)}</select></label>
-          <Button variant="ghost" onClick={clearAll}>Clear all filters</Button>
-        </div>}
-        <div className="fc-discovery-results-heading"><div><p className="fc-eyebrow">CURATED FOR EVERY FAN</p><h2>Find your next experience</h2></div><span>{results.length} results</span></div>
-        <div className="fc-discovery-results">{results.map(event => <ReferenceEventCard event={event} key={event.id} />)}</div>
-        {!results.length && <EmptyState title="No matching experiences" text="Try another team, sport, city or date, or clear your filters." />}
-        <p className="fc-demo-note">Original sponsor cards and canonical event destinations preserved · no live availability</p>
-        <TeamRail />
-        <Button variant="outline" asChild className="fc-host-link"><Link to="/watch-parties/new"><CalendarDays size={17} />Host a watch party<ArrowUpRight size={15} /></Link></Button>
       </>}
 
       {view === "Map" && <>

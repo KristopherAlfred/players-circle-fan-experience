@@ -6409,3 +6409,190 @@ fc-sheen.is-leaving { opacity: 0; }
 .fc-hnext:not(.fc-hfeat) { box-shadow: inset 0 1px 0 oklch(1 0 0 / .18), inset 26px 0 34px -26px oklch(.6 .2 258 / .34), inset -26px 0 34px -26px oklch(.6 .24 350 / .32); }
 .fc-tix-hero:not(.is-featured) { box-shadow: inset 0 1px 0 oklch(1 0 0 / .22), inset 26px 0 34px -26px oklch(.6 .18 256 / .2), inset -26px 0 34px -26px oklch(.6 .24 22 / .22); }
 .fc-tix-ban { box-shadow: inset 0 1px 0 oklch(1 0 0 / .34), inset 24px 0 32px -24px color-mix(in oklab, var(--tix-home) 55%, transparent), inset -24px 0 32px -24px color-mix(in oklab, var(--tix-away) 55%, transparent); }
+
+/* ───────── Discover page (Dec 14 redesign): obsidian glass, red ambient light, a hint of blue ───────── */
+.fc-app .fc-disc {
+  --fcd-bg: oklch(.075 .004 20);
+  --fcd-text: oklch(.98 0 0);
+  --fcd-mute: oklch(.74 .012 260);
+  --fcd-dim: oklch(.58 .012 260);
+  --fcd-red: oklch(.6 .235 26);
+  --fcd-red-deep: oklch(.42 .19 26);
+  --fcd-blue: oklch(.74 .12 250);
+  --fcd-rim: oklch(1 0 0 / .13);
+  --fcd-rim-strong: oklch(1 0 0 / .26);
+  --fcd-glass: linear-gradient(160deg, oklch(1 0 0 / .1), oklch(1 0 0 / .025) 46%, oklch(.6 .235 26 / .07));
+  --fcd-inner: inset 0 1px 0 oklch(1 0 0 / .2), inset 0 -18px 30px -22px oklch(.6 .235 26 / .5), inset 0 0 0 1px oklch(1 0 0 / .03);
+  --fcd-drop: 0 18px 34px -22px oklch(0 0 0 / .9);
+  position: relative; isolation: isolate; min-height: 100%; padding: 22px 14px 118px; overflow-x: clip;
+  color: var(--fcd-text); font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  background:
+    radial-gradient(120% 34% at 0% 0%, oklch(.6 .235 26 / .2), transparent 62%),
+    radial-gradient(70% 22% at 100% 46%, oklch(.74 .12 250 / .07), transparent 70%),
+    radial-gradient(90% 20% at 0% 78%, oklch(.6 .235 26 / .09), transparent 70%),
+    var(--fcd-bg);
+}
+.fc-app .fc-disc::before {
+  content: ""; position: absolute; z-index: -1; top: -150px; right: -230px; width: 470px; height: 470px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle at 62% 38%, oklch(.075 .004 20) 0 61%, oklch(.72 .2 24 / .9) 63.5%, oklch(.6 .235 26 / .34) 66%, transparent 73%);
+  filter: blur(3px); opacity: .85;
+}
+
+.fc-disc-head { padding: 4px 4px 18px; }
+.fc-app .fc-disc-head h1 { margin: 0; font-family: inherit; font-size: 46px; font-weight: 200; line-height: 1; letter-spacing: -.045em; color: var(--fcd-text); }
+.fc-disc-head > p { margin: 9px 0 0; color: var(--fcd-mute); font-size: 14px; font-weight: 300; letter-spacing: .005em; }
+.fc-disc-city {
+  position: relative; display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; padding: 7px 12px 7px 10px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--fcd-rim); background: var(--fcd-glass); box-shadow: var(--fcd-inner); backdrop-filter: blur(18px) saturate(150%); font-size: 12px; color: var(--fcd-text);
+}
+.fc-disc-city > svg:first-child { color: var(--fcd-red); }
+.fc-disc-city strong { font-weight: 600; }
+.fc-disc-city span { color: var(--fcd-dim); font-weight: 300; padding-left: 6px; border-left: 1px solid var(--fcd-rim); }
+.fc-app .fc-disc-city select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0 !important; }
+.fc-disc-city:focus-within { border-color: var(--fcd-rim-strong); box-shadow: var(--fcd-inner), 0 0 0 3px oklch(1 0 0 / .1); }
+
+.fc-disc-search {
+  display: flex; align-items: center; gap: 11px; height: 54px; padding: 0 8px 0 18px; border-radius: 999px;
+  border: 1px solid var(--fcd-rim); background: var(--fcd-glass); box-shadow: var(--fcd-inner), var(--fcd-drop); backdrop-filter: blur(22px) saturate(150%);
+  transition: border-color .2s, box-shadow .2s;
+}
+.fc-disc-search > svg { flex: none; color: var(--fcd-mute); }
+.fc-app .fc-disc-search input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; color: var(--fcd-text); font: inherit; font-size: 15px; font-weight: 300; }
+.fc-app .fc-disc-search input::placeholder { color: var(--fcd-dim); }
+.fc-disc-search input::-webkit-search-cancel-button { display: none; }
+.fc-disc-search:focus-within { border-color: var(--fcd-rim-strong); box-shadow: var(--fcd-inner), var(--fcd-drop), 0 0 0 3px oklch(1 0 0 / .08); }
+.fc-app .fc-disc-search > button { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--fcd-rim); background: oklch(1 0 0 / .06); color: var(--fcd-text); box-shadow: none; }
+
+.fc-disc-views { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.fc-app .fc-disc-views > button {
+  display: flex; align-items: center; gap: 10px; height: 60px; padding: 0 12px; border-radius: 24px; text-align: left;
+  border: 1px solid var(--fcd-rim); background: var(--fcd-glass); box-shadow: var(--fcd-inner), var(--fcd-drop); backdrop-filter: blur(20px) saturate(150%);
+  color: var(--fcd-text); font: inherit; font-size: 13.5px; font-weight: 500; letter-spacing: -.01em;
+}
+.fc-disc-views > button > span { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(150deg, oklch(.6 .235 26 / .55), oklch(.42 .19 26 / .2)); box-shadow: inset 0 1px 0 oklch(1 0 0 / .3); }
+.fc-app .fc-disc-views > button:nth-child(2) > span { background: linear-gradient(150deg, oklch(1 0 0 / .18), oklch(.74 .12 250 / .16)); }
+.fc-app .fc-disc button:hover, .fc-app .fc-disc a:hover { border-color: var(--fcd-rim-strong); filter: brightness(1.1); }
+.fc-app .fc-disc button:focus-visible, .fc-app .fc-disc a:focus-visible { outline: 2px solid oklch(1 0 0 / .55); outline-offset: 2px; }
+.fc-app .fc-disc button:active, .fc-app .fc-disc a:active { scale: .975; }
+
+.fc-disc-cats { display: flex; gap: 8px; margin: 16px -14px 0; padding: 2px 14px 6px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+.fc-disc-cats::-webkit-scrollbar { display: none; }
+.fc-app .fc-disc-cats > button {
+  flex: none; display: inline-flex; align-items: center; gap: 7px; height: 40px; padding: 0 15px; border-radius: 999px; white-space: nowrap;
+  border: 1px solid var(--fcd-rim); background: oklch(1 0 0 / .045); box-shadow: inset 0 1px 0 oklch(1 0 0 / .14); backdrop-filter: blur(16px);
+  color: var(--fcd-mute); font: inherit; font-size: 12.5px; font-weight: 400;
+}
+.fc-app .fc-disc-cats > button.is-on {
+  color: var(--fcd-text); font-weight: 600; border-color: oklch(.75 .19 25 / .7);
+  background: linear-gradient(160deg, oklch(.6 .235 26), oklch(.4 .19 26)); box-shadow: inset 0 1px 0 oklch(1 0 0 / .4), 0 8px 20px -10px oklch(.6 .235 26 / .9);
+}
+
+.fc-disc-section { margin-top: 30px; animation: fc-rise .32s both; }
+.fc-disc-title { display: flex; flex-direction: column; gap: 4px; padding: 0 4px 12px; }
+.fc-app .fc-disc-title h2 { margin: 0; font-family: inherit; font-size: 23px; font-weight: 200; letter-spacing: -.03em; line-height: 1.1; color: var(--fcd-text); }
+.fc-disc-title h2 b { font-weight: 700; }
+.fc-disc-title small { color: var(--fcd-dim); font-size: 11px; font-weight: 300; }
+.fc-disc-rail { display: flex; gap: 12px; margin: 0 -14px; padding: 6px 14px 16px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; scroll-padding-inline: 14px; -webkit-overflow-scrolling: touch; }
+.fc-disc-rail::-webkit-scrollbar { display: none; }
+.fc-disc-rail.is-snap { scroll-snap-type: x mandatory; }
+.fc-disc-rail > * { flex: none; scroll-snap-align: start; }
+
+.fc-disc-pill { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--fcd-rim); background: oklch(.1 0 0 / .5); backdrop-filter: blur(14px); color: var(--fcd-text); font-size: 9.5px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; }
+.fc-disc-cta { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 15px; border-radius: 999px; border: 1px solid var(--fcd-rim-strong); background: oklch(1 0 0 / .1); box-shadow: inset 0 1px 0 oklch(1 0 0 / .25); color: var(--fcd-text); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.fc-disc-cta.is-red { border-color: oklch(.75 .19 25 / .6); background: linear-gradient(160deg, oklch(.6 .235 26), oklch(.42 .19 26)); box-shadow: inset 0 1px 0 oklch(1 0 0 / .4), 0 8px 18px -10px oklch(.6 .235 26 / .9); }
+
+/* Featured: tall photo card with a floating glass plate */
+.fc-app a.fc-disc-feature { position: relative; display: block; width: 88%; height: 348px; overflow: hidden; border-radius: 34px; border: 1px solid var(--fcd-rim); box-shadow: var(--fcd-drop), inset 0 1px 0 oklch(1 0 0 / .2); color: var(--fcd-text); text-decoration: none; background: oklch(.12 0 0); }
+.fc-disc-feature-photo { position: absolute; inset: 0 -8%; width: 116%; height: 100%; max-width: none; object-fit: cover; }
+.fc-disc-feature::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, oklch(0 0 0 / .35), transparent 30%, oklch(0 0 0 / .55) 78%), radial-gradient(80% 50% at 100% 100%, oklch(.6 .235 26 / .4), transparent 70%); }
+.fc-disc-feature > .fc-disc-pill { position: absolute; z-index: 2; top: 16px; left: 16px; }
+.fc-disc-feature-logo { position: absolute; z-index: 2; top: 14px; right: 14px; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 18px; border: 1px solid var(--fcd-rim-strong); background: linear-gradient(150deg, oklch(1 0 0 / .28), oklch(1 0 0 / .06)); backdrop-filter: blur(16px); box-shadow: inset 0 1px 0 oklch(1 0 0 / .4); }
+.fc-disc-feature-logo img { width: 34px; height: 34px; object-fit: contain; }
+.fc-disc-feature-plate { position: absolute; z-index: 2; left: 10px; right: 10px; bottom: 10px; padding: 15px 16px 14px; border-radius: 26px; border: 1px solid var(--fcd-rim); background: linear-gradient(160deg, oklch(.2 0 0 / .5), oklch(.08 0 0 / .62)); backdrop-filter: blur(22px) saturate(160%); box-shadow: inset 0 1px 0 oklch(1 0 0 / .22); }
+.fc-app .fc-disc-feature-plate h3 { margin: 0; font-family: inherit; font-size: 21px; font-weight: 600; letter-spacing: -.03em; line-height: 1.12; color: var(--fcd-text); }
+.fc-disc-feature-plate p { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin: 7px 0 12px; color: var(--fcd-mute); font-size: 12px; font-weight: 300; }
+.fc-disc-feature-plate p i { font-style: normal; opacity: .5; }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .fc-disc-feature-photo { animation: fc-disc-parallax linear both; animation-timeline: view(inline); }
+  }
+}
+@keyframes fc-disc-parallax { from { transform: translateX(6%); } to { transform: translateX(-6%); } }
+
+/* Watch parties: matchup cards */
+.fc-app a.fc-disc-watch { position: relative; display: flex; flex-direction: column; width: 232px; padding: 16px 16px 14px; overflow: hidden; border-radius: 30px; border: 1px solid var(--fcd-rim); background: var(--fcd-glass), oklch(.11 .004 20); box-shadow: var(--fcd-inner), var(--fcd-drop); color: var(--fcd-text); text-decoration: none; }
+.fc-disc-watch-teams { display: flex; align-items: center; justify-content: center; gap: 14px; height: 78px; margin: -4px -4px 12px; border-radius: 22px; background: radial-gradient(70% 90% at 50% 100%, oklch(.6 .235 26 / .3), transparent 70%), oklch(1 0 0 / .04); box-shadow: inset 0 1px 0 oklch(1 0 0 / .12); }
+.fc-disc-watch-teams img { width: 50px; height: 50px; object-fit: contain; filter: drop-shadow(0 6px 10px oklch(0 0 0 / .6)); }
+.fc-disc-watch-teams em { font-style: normal; font-size: 11px; font-weight: 300; letter-spacing: .12em; color: var(--fcd-dim); text-transform: uppercase; }
+.fc-disc-watch-teams span { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; border: 1px dashed var(--fcd-rim-strong); color: var(--fcd-dim); font-size: 18px; font-weight: 300; }
+.fc-disc-watch-match { color: var(--fcd-red); font-size: 10px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; filter: brightness(1.35); }
+.fc-app .fc-disc-watch h3, .fc-app .fc-disc-ticket h3, .fc-app .fc-disc-venue h3 { margin: 5px 0 8px; font-family: inherit; font-size: 17px; font-weight: 600; letter-spacing: -.025em; line-height: 1.15; color: var(--fcd-text); }
+.fc-disc-watch p, .fc-disc-ticket p { display: flex; align-items: center; gap: 6px; margin: 0 0 4px; color: var(--fcd-mute); font-size: 11.5px; font-weight: 300; }
+.fc-disc-watch p svg, .fc-disc-ticket p svg { flex: none; }
+.fc-disc-seats { display: flex; align-items: baseline; gap: 14px; margin: 10px 0 12px; padding-top: 11px; border-top: 1px solid var(--fcd-rim); color: var(--fcd-mute); font-size: 11px; font-weight: 300; }
+.fc-disc-seats b { margin-right: 4px; color: var(--fcd-text); font-size: 20px; font-weight: 200; letter-spacing: -.03em; }
+.fc-disc-seats i { margin-left: auto; font-style: normal; font-size: 9px; letter-spacing: .08em; text-transform: uppercase; color: var(--fcd-dim); }
+.fc-disc-watch > .fc-disc-cta { margin-top: auto; height: 40px; }
+
+/* Restaurants: photo-led cards */
+.fc-disc-venue { position: relative; width: 264px; overflow: hidden; border-radius: 30px; border: 1px solid var(--fcd-rim); background: oklch(.11 .004 20); box-shadow: var(--fcd-drop), inset 0 1px 0 oklch(1 0 0 / .16); }
+.fc-disc-venue-photo { position: relative; height: 150px; }
+.fc-disc-venue-photo img { width: 100%; height: 100%; object-fit: cover; }
+.fc-disc-venue-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, oklch(.11 .004 20)); }
+.fc-disc-venue-photo .fc-disc-pill { position: absolute; z-index: 1; top: 12px; left: 12px; }
+.fc-disc-venue-body { padding: 0 16px 16px; margin-top: -14px; position: relative; }
+.fc-app .fc-disc-venue h3 { margin: 0 0 3px; }
+.fc-disc-venue-body > p { margin: 0; color: var(--fcd-mute); font-size: 12px; font-weight: 300; }
+.fc-disc-venue ul { display: grid; gap: 5px; margin: 11px 0 13px; padding: 0; list-style: none; color: var(--fcd-dim); font-size: 11px; font-weight: 300; }
+.fc-disc-venue li { display: flex; align-items: center; gap: 6px; }
+.fc-disc-venue-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.fc-app .fc-disc-venue-actions > * { display: grid; place-items: center; height: 38px; border-radius: 999px; border: 1px solid var(--fcd-rim-strong); background: oklch(1 0 0 / .07); box-shadow: inset 0 1px 0 oklch(1 0 0 / .2); color: var(--fcd-text); font: inherit; font-size: 11.5px; font-weight: 600; text-decoration: none; }
+.fc-app .fc-disc-venue-actions > a { border-color: oklch(.75 .19 25 / .6); background: linear-gradient(160deg, oklch(.6 .235 26), oklch(.42 .19 26)); }
+
+/* Circles: big logo in reflective glass */
+.fc-app a.fc-disc-circle { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; width: 150px; padding: 14px 12px; overflow: hidden; border-radius: 30px; border: 1px solid var(--fcd-rim); background: var(--fcd-glass), oklch(.11 .004 20); box-shadow: var(--fcd-inner), var(--fcd-drop); color: var(--fcd-text); text-align: center; text-decoration: none; }
+.fc-disc-circle-logo { position: relative; display: grid; place-items: center; width: 96px; height: 96px; margin-bottom: 8px; border-radius: 28px; border: 1px solid var(--fcd-rim-strong); overflow: hidden;
+  background: linear-gradient(140deg, oklch(1 0 0 / .26), oklch(1 0 0 / .03) 45%, oklch(.74 .12 250 / .14)); box-shadow: inset 0 1px 0 oklch(1 0 0 / .5), inset 0 -14px 22px -14px oklch(.6 .235 26 / .55), 0 12px 22px -14px oklch(0 0 0 / .9); }
+.fc-disc-circle-logo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(120deg, oklch(1 0 0 / .32), transparent 34%); pointer-events: none; }
+.fc-disc-circle-logo img { width: 66px; height: 66px; object-fit: contain; filter: drop-shadow(0 6px 10px oklch(0 0 0 / .55)); }
+.fc-disc-circle strong { font-size: 13.5px; font-weight: 600; letter-spacing: -.02em; line-height: 1.15; min-height: 2.3em; display: grid; place-items: center; }
+.fc-disc-circle small { display: flex; align-items: center; gap: 4px; color: var(--fcd-mute); font-size: 10.5px; font-weight: 300; }
+.fc-disc-circle .fc-disc-cta { width: 100%; height: 34px; margin-top: 9px; }
+
+/* Events: date-led rows */
+.fc-disc-events { display: grid; gap: 10px; }
+.fc-app a.fc-disc-event { position: relative; display: grid; grid-template-columns: 54px minmax(0, 1fr) 74px; align-items: center; gap: 13px; padding: 10px; overflow: hidden; border-radius: 28px; border: 1px solid var(--fcd-rim); background: var(--fcd-glass), oklch(.11 .004 20); box-shadow: var(--fcd-inner), var(--fcd-drop); color: var(--fcd-text); text-decoration: none; }
+.fc-disc-event-date { display: grid; place-items: center; align-content: center; height: 64px; border-radius: 20px; border: 1px solid var(--fcd-rim); background: oklch(1 0 0 / .06); color: var(--fcd-mute); font-size: 10px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; }
+.fc-disc-event-date b { color: var(--fcd-text); font-size: 25px; font-weight: 200; letter-spacing: -.04em; line-height: 1; }
+.fc-disc-event-copy { display: grid; gap: 3px; min-width: 0; }
+.fc-disc-event-copy small { color: var(--fcd-dim); font-size: 9px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; }
+.fc-disc-event-copy strong { font-size: 14.5px; font-weight: 600; letter-spacing: -.02em; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.fc-disc-event-copy em { display: flex; align-items: center; gap: 4px; font-style: normal; color: var(--fcd-mute); font-size: 11px; font-weight: 300; }
+.fc-disc-event > img { width: 74px; height: 64px; border-radius: 20px; object-fit: cover; }
+
+/* Tickets: stub cards */
+.fc-app a.fc-disc-ticket { position: relative; display: flex; flex-direction: column; width: 250px; padding: 16px; overflow: hidden; border-radius: 30px; border: 1px solid var(--fcd-rim); background: linear-gradient(165deg, oklch(1 0 0 / .09), oklch(1 0 0 / .02) 50%, oklch(.74 .12 250 / .07)), oklch(.11 .004 20); box-shadow: inset 0 1px 0 oklch(1 0 0 / .2), var(--fcd-drop); color: var(--fcd-text); text-decoration: none; }
+.fc-disc-ticket-teams { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.fc-disc-ticket-teams img { width: 44px; height: 44px; object-fit: contain; filter: drop-shadow(0 5px 8px oklch(0 0 0 / .6)); }
+.fc-disc-ticket-teams em { font-style: normal; color: var(--fcd-dim); font-size: 10px; font-weight: 300; letter-spacing: .12em; text-transform: uppercase; }
+.fc-disc-ticket > small { color: var(--fcd-blue); font-size: 10px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.fc-disc-ticket-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 13px; border-top: 1px dashed var(--fcd-rim-strong); }
+.fc-disc-ticket > p:last-of-type { margin-bottom: 13px; }
+.fc-disc-ticket-foot > span:first-child { display: grid; font-size: 17px; font-weight: 300; letter-spacing: -.02em; }
+.fc-disc-ticket-foot i { font-style: normal; color: var(--fcd-dim); font-size: 9px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; }
+
+.fc-disc-quiet { margin: 0; padding: 22px 16px; border-radius: 26px; border: 1px solid var(--fcd-rim); background: oklch(1 0 0 / .035); color: var(--fcd-mute); font-size: 12.5px; font-weight: 300; text-align: center; }
+.fc-disc-none { display: grid; justify-items: center; gap: 6px; margin-top: 34px; padding: 34px 20px; border-radius: 32px; border: 1px solid var(--fcd-rim); background: var(--fcd-glass); box-shadow: var(--fcd-inner); color: var(--fcd-mute); text-align: center; }
+.fc-app .fc-disc-none h2 { margin: 6px 0 0; font-family: inherit; font-size: 20px; font-weight: 300; color: var(--fcd-text); }
+.fc-disc-none p { margin: 0; font-size: 12.5px; font-weight: 300; }
+.fc-app a.fc-disc-host { display: flex; align-items: center; gap: 12px; margin-top: 30px; padding: 12px 16px 12px 12px; border-radius: 26px; border: 1px solid var(--fcd-rim); background: var(--fcd-glass); box-shadow: var(--fcd-inner); color: var(--fcd-text); text-decoration: none; font-size: 14px; }
+.fc-disc-host > span { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: oklch(1 0 0 / .08); border: 1px solid var(--fcd-rim); }
+.fc-disc-host strong { flex: 1; font-weight: 500; }
+.fc-disc-foot { margin: 18px 6px 0; color: var(--fcd-dim); font-size: 10.5px; font-weight: 300; line-height: 1.5; text-align: center; }
+
+/* Map and calendar opened from Discover */
+.fc-disc-subhead { display: flex; align-items: center; gap: 12px; padding: 2px 2px 16px; }
+.fc-app .fc-disc-subhead > button { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; color: inherit; }
+.fc-disc-subhead p { margin: 0 0 3px; font-size: 9px; letter-spacing: .16em; color: var(--fc-muted); }
+.fc-app .fc-disc-subhead h1 { margin: 0; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 28px; font-weight: 200; letter-spacing: -.035em; line-height: 1; }
+@media (prefers-reduced-motion: reduce) { .fc-disc-section { animation: none; } }

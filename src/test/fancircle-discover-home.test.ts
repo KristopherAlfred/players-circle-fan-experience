@@ -1,0 +1,51 @@
+import { describe, expect, it } from "vitest";
+import { circlesNear, featuredNear, nearFirst, readCategory, sectionShown, ticketGames, upcomingEvents, watchPartiesNear } from "@/lib/fancircle/discoverHome";
+import { NO_INTERESTS } from "@/lib/fancircle/fanInterests";
+import type { ScoreGame } from "@/lib/fancircle/scores";
+
+const input = (city: string, extra = {}) => ({ city, query: "", today: "", teamNames: [] as string[], interests: NO_INTERESTS, ...extra });
+const game = (id: string, home: string, away: string, league: ScoreGame["league"], date: string): ScoreGame => ({ id, eventId: id, league, state: "pre", detail: "", date, home: { abbr: "H", name: home, score: "0" }, away: { abbr: "A", name: away, score: "0" } });
+
+describe("Discover page sections", () => {
+  it("never calls another city's events local", () => {
+    expect(nearFirst([{ c: "Dallas, TX" }, { c: "Chicago, IL" }], "Chicago", x => x.c)).toEqual({ items: [{ c: "Chicago, IL" }], local: true });
+    expect(nearFirst([{ c: "Dallas, TX" }], "Chicago", x => x.c).local).toBe(false);
+    const chicago = watchPartiesNear(input("Chicago"));
+    expect(chicago.local).toBe(true);
+    expect(chicago.items.every(c => c.party.city.startsWith("Chicago"))).toBe(true);
+    expect(watchPartiesNear(input("Nowhere")).local).toBe(false);
+  });
+  it("keeps athlete and Players Circle experiences out of Upcoming Events", () => {
+    for (const city of ["Chicago", "Dallas", "Nowhere"]) {
+      const events = upcomingEvents(input(city)).items;
+      expect(events.every(e => e.kind === "community" && e.category !== "Watch Party")).toBe(true);
+    }
+    expect(upcomingEvents(input("Chicago")).items.length).toBeGreaterThan(0);
+  });
+  it("puts the fan's teams first", () => {
+    expect(watchPartiesNear(input("Chicago", { teamNames: ["Detroit Lions"] })).items[0]?.party.team).toBe("Detroit Lions");
+    expect(featuredNear(input("Chicago", { teamNames: ["Chicago Cubs"] })).items[0]?.teams).toContain("Chicago Cubs");
+    expect(circlesNear({ city: "Chicago", query: "", teamNames: ["Chicago Sky"] }).items[0]?.name).toBe("Chicago Sky");
+    expect(circlesNear({ city: "Chicago", query: "", teamNames: [] }).items.every(t => t.place.startsWith("Chicago"))).toBe(true);
+  });
+  it("hides sample dates that have passed", () => {
+    const later = watchPartiesNear(input("Chicago", { today: "2026-12-14" })).items;
+    expect(later.every(c => !c.event.date || c.event.date >= "2026-12-14")).toBe(true);
+  });
+  it("orders ticket games by the fan's city, then teams, then leagues", () => {
+    const games = [game("1", "Boston Celtics", "Miami Heat", "NBA", "2026-12-15T00:00Z"), game("2", "Dallas Cowboys", "Philadelphia Eagles", "NFL", "2026-12-16T00:00Z"), game("3", "Chicago Bulls", "Atlanta Hawks", "NBA", "2026-12-17T00:00Z")];
+    const cards = ticketGames(games, "Chicago", ["Dallas Cowboys"], ["NBA"]);
+    expect(cards.map(c => c.game.id)).toEqual(["3", "2", "1"]);
+    expect(cards[0]).toMatchObject({ local: true, venue: "United Center" });
+    expect(cards[1]?.local).toBe(false);
+    expect(ticketGames([{ ...game("4", "Chicago Bulls", "Miami Heat", "NBA", "2026-12-15T00:00Z"), state: "post" }], "Chicago", [], [])).toEqual([]);
+  });
+  it("shows Featured only under All and each section under its own filter", () => {
+    expect(sectionShown("featured", "All")).toBe(true);
+    expect(sectionShown("featured", "Tickets")).toBe(false);
+    expect(sectionShown("tickets", "Tickets")).toBe(true);
+    expect(sectionShown("watch", "Circles")).toBe(false);
+    expect(readCategory("Circles")).toBe("Circles");
+    expect(readCategory("nope")).toBe("All");
+  });
+});
