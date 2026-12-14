@@ -63,7 +63,7 @@ export function FeaturedMatchup({ game }: { game: ScoreGame }) {
   return <span className="fc-featured-matchup">
     <span className="fc-featured-team"><img className="fc-featured-team-mark" src={miamiMark.url} width={30} height={30} alt="Miami Hurricanes logo" /><span>{sideLabel(game.home, game.league)}</span></span>
     <span className="fc-featured-vs">vs</span>
-    <span className="fc-featured-team"><img className="fc-featured-team-mark" src={texasTechMark.url} width={30} height={30} alt="Texas Tech Red Raiders logo" /><span>{sideLabel(game.away, game.league)}</span></span>
+    <span className="fc-featured-team"><span>{sideLabel(game.away, game.league)}</span><img className="fc-featured-team-mark" src={texasTechMark.url} width={30} height={30} alt="Texas Tech Red Raiders logo" /></span>
   </span>;
 }
 export const isFeatured = (league: string, eventId: string) => league === FEATURED_GAME.league && eventId === FEATURED_GAME.eventId;
