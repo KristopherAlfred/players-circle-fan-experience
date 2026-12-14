@@ -1,6 +1,6 @@
 # FanCircle presentation
 - Featured ticket and Home matchup cards share the original-pixel silhouette asset; keep the glass frame below the upper artwork and reserve space above it. Why: consistent pop-out artwork without regenerating athletes or clipping heads.
-- Featured matchup rims and sheen stay below both artwork layers; share FeaturedMarks for Miami, CFP and Texas Tech. Why: an independent foreground specular line must never cross athletes, and logos must match on Home and tickets.
+- Featured matchup rims and sheen stay below both artwork layers; share FeaturedMarks for CFP and FeaturedMatchup for inline team logos and score-feed names. Why: highlights must never cross athletes, and Home and tickets must keep each logo beside its team name.
 - Featured matchup team-colour lighting uses inset shadows only, with no outer glow or drop shadow on the card or its glass pseudo-element. Why: outer glow leaves a rectangular backdrop during tilt instead of a clean rounded card.
 - Home featured-card tilt tracks the stationary FeaturedGlass host with damped springs; never measure the moving article. Why: smooth carousel-like lift and reflections without hover feedback, touch interference or a line across athletes.
 - Ticket browsing reference styles stay in `.fc-tix-browse`; sport tiles update validated URL filters and sample venues remain explicitly labelled. Why: match the reference without changing Home, checkout or inventing partners.

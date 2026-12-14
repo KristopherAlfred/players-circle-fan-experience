@@ -5808,8 +5808,6 @@ select option,
     radial-gradient(52% 16% at 0% 44%, oklch(.5 .24 20 / .13), transparent 70%),
     radial-gradient(48% 15% at 100% 40%, oklch(.5 .2 262 / .15), transparent 70%),
     radial-gradient(60% 12% at 50% 47%, oklch(.42 .12 285 / .08), transparent 72%),
-    radial-gradient(70% 18% at 100% 100%, oklch(.42 .2 20 / .34), transparent 70%),
-    radial-gradient(60% 14% at 0% 92%, oklch(.4 .16 262 / .3), transparent 70%),
     linear-gradient(180deg, oklch(.11 .015 268), oklch(.06 .008 268) 38%, oklch(.075 .012 268) 60%, oklch(.085 .014 268));
 }
 .fc-home { font-family: var(--font-fc-body); color: var(--fch-white); padding: 0 0 20px; overflow: hidden; background: var(--fch-backdrop); }
@@ -6202,6 +6200,11 @@ a.fc-hlive-card:focus-visible::after { opacity: 1; background-position: 0 0; }
 .fc-featured-marks { display: flex; align-items: center; justify-content: center; gap: 24px; margin: 0 auto 9px; }
 .fc-featured-marks .fc-tix-cfp { margin: 0; flex: none; }
 .fc-featured-team-mark { display: block; width: 44px; height: 44px; object-fit: contain; filter: drop-shadow(0 4px 9px oklch(0 0 0 / .65)); }
+.fc-featured-matchup { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 5px 0 7px; }
+.fc-featured-team { display: inline-flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; }
+.fc-featured-matchup .fc-featured-team-mark { width: 28px; height: 28px; flex: none; }
+.fc-app :is(.fc-hfeat-copy h3, .fc-tix-hero.is-featured h1) .fc-featured-team { font: 600 16px/1.2 var(--font-fc-head); letter-spacing: -.025em; color: var(--fch-white); text-shadow: 0 1px 8px var(--fch-night); }
+.fc-featured-vs { font: 500 10px/1 var(--font-fc-body); letter-spacing: .08em; color: var(--fch-soft); }
 .fc-hfeat-host { margin: 76px 13px 0; perspective: 1100px; --feat-shine-x: 50%; --feat-shine-y: 30%; }
 .fc-hfeat-host > .fc-hnext.fc-hfeat { margin: 0; background: linear-gradient(115deg, oklch(1 0 0 / .075), transparent 38%, oklch(1 0 0 / .025) 70%), linear-gradient(100deg, oklch(.3 .13 150 / .35), oklch(.12 .015 268 / .9) 32%, oklch(.12 .015 268 / .9) 66%, oklch(.36 .17 24 / .46)), var(--fch-night); }
 .fc-hfeat-sheen { position: absolute; inset: 0; z-index: 0; border-radius: inherit; pointer-events: none; opacity: 0; background: radial-gradient(ellipse at var(--feat-shine-x) var(--feat-shine-y), oklch(1 0 0 / .15), transparent 58%), linear-gradient(115deg, transparent 24%, oklch(1 0 0 / .055) 41%, transparent 62%); box-shadow: inset 2px 0 1px oklch(1 0 0 / .25), inset -2px 0 1px oklch(1 0 0 / .2), inset 0 -2px 1px oklch(1 0 0 / .2); transition: opacity .3s ease; }
