@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { carouselOffset, carouselSnap, gameWhen, liveNowGames, matchupCounts, nickname, pickNextGame } from "@/lib/fancircle/homeScreen";
+import { carouselOffset, carouselSnap, carouselWheelDelta, gameWhen, liveNowGames, matchupCounts, nickname, pickNextGame } from "@/lib/fancircle/homeScreen";
 import type { ScoreGame } from "@/lib/fancircle/scores";
 
 const game = (id: string, league: ScoreGame["league"], state: string, home: string, away: string, date = "2026-12-13T20:00:00Z"): ScoreGame =>
@@ -46,5 +46,16 @@ describe("Home screen data", () => {
   it("keeps the current card for a tap or tiny movement", () => {
     expect(carouselSnap(0, .05)).toBe(0);
     expect(carouselSnap(2, 1.9)).toBe(2);
+  });
+  it("follows horizontal two-finger gestures without taking over vertical scrolling or pinch zoom", () => {
+    expect(carouselWheelDelta(80, 4, 0, false, false)).toBe(80);
+    expect(carouselWheelDelta(-80, -4, 0, false, false)).toBe(-80);
+    expect(carouselWheelDelta(4, 80, 0, false, false)).toBeNull();
+    expect(carouselWheelDelta(0, 80, 0, true, false)).toBe(80);
+    expect(carouselWheelDelta(80, 0, 0, false, true)).toBeNull();
+  });
+  it("normalizes line and page wheel units", () => {
+    expect(carouselWheelDelta(2, 0, 1, false, false)).toBe(32);
+    expect(carouselWheelDelta(-1, 0, 2, false, false)).toBe(-280);
   });
 });

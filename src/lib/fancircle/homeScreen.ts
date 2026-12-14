@@ -68,3 +68,12 @@ export function carouselSnap(from: number, position: number): number {
   const target = Math.round(position);
   return target === start ? start + Math.sign(moved) : target;
 }
+
+/** Pixel travel for a horizontal trackpad gesture. Vertical scrolling and pinch zoom stay with the page. */
+export function carouselWheelDelta(deltaX: number, deltaY: number, deltaMode: number, shiftKey: boolean, ctrlKey: boolean): number | null {
+  if (ctrlKey) return null;
+  const delta = Math.abs(deltaX) > Math.abs(deltaY) ? deltaX : shiftKey && deltaX === 0 ? deltaY : 0;
+  if (!delta) return null;
+  const unit = deltaMode === 1 ? 16 : deltaMode === 2 ? 280 : 1;
+  return delta * unit;
+}

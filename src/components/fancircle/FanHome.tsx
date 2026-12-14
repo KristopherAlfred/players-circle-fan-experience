@@ -10,7 +10,7 @@ import { loadGame, loadScores, type ScoreGame, type ScoreLeague } from "@/lib/fa
 import { loadTeamSchedule, scheduleLeague } from "@/lib/fancircle/teamSchedule";
 import { teamById } from "@/lib/fancircle/teamCatalog";
 import { feedLeagues, useFanInterests, NO_INTERESTS } from "@/lib/fancircle/fanInterests";
-import { carouselOffset, carouselSnap, gameWhen, liveNowGames, matchupCounts, nextScheduled, nickname, pickNextGame } from "@/lib/fancircle/homeScreen";
+import { carouselOffset, carouselSnap, carouselWheelDelta, gameWhen, liveNowGames, matchupCounts, nextScheduled, nickname, pickNextGame } from "@/lib/fancircle/homeScreen";
 import { useFanCirclePreview } from "./PreviewContext";
 
 type Card = { key: string; title: string; lines: [string, string]; text: string; Icon: LucideIcon; image: string; to: "/discover" | "/circles"; focus: string };
@@ -56,14 +56,50 @@ function GlassCarousel() {
   const position = useMotionValue(0); // keeps counting past the ends, so the loop never rewinds
   const [active, setActive] = useState(0);
   const still = useReducedMotion();
+  const stage = useRef<HTMLDivElement>(null);
   const from = useRef(0);
   const swiped = useRef(false);
   const gesture = useRef<{ id: number; x: number; y: number } | null>(null);
+  const wheel = useRef<{ active: boolean; from: number; timer: ReturnType<typeof setTimeout> | null }>({ active: false, from: 0, timer: null });
   useMotionValueEvent(position, "change", p => setActive(((Math.round(p) % COUNT) + COUNT) % COUNT));
   const settle = (target: number, velocity = 0) => { if (still) position.set(target); else animate(position, target, { ...SPRING, velocity }); };
   const show = (index: number) => settle(position.get() + carouselOffset(index, position.get(), COUNT));
+
+  // React's wheel delegation is passive; this listener can contain only horizontal trackpad gestures.
+  useEffect(() => {
+    const el = stage.current;
+    if (!el) return;
+    const finish = () => {
+      wheel.current.active = false;
+      wheel.current.timer = null;
+      const target = carouselSnap(wheel.current.from, position.get());
+      if (still) position.set(target); else animate(position, target, SPRING);
+    };
+    const onWheel = (event: WheelEvent) => {
+      const delta = carouselWheelDelta(event.deltaX, event.deltaY, event.deltaMode, event.shiftKey, event.ctrlKey);
+      if (delta === null || gesture.current) return;
+      event.preventDefault();
+      if (!wheel.current.active) {
+        position.stop();
+        wheel.current.active = true;
+        wheel.current.from = position.get();
+      }
+      position.set(position.get() + delta / STEP);
+      if (wheel.current.timer) clearTimeout(wheel.current.timer);
+      wheel.current.timer = setTimeout(finish, 140);
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => {
+      el.removeEventListener("wheel", onWheel);
+      if (wheel.current.timer) clearTimeout(wheel.current.timer);
+    };
+  }, [position, still]);
+
   const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (!event.isPrimary || event.button !== 0) return;
+    if (wheel.current.timer) clearTimeout(wheel.current.timer);
+    wheel.current.active = false;
+    wheel.current.timer = null;
     swiped.current = false;
     gesture.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
   };
@@ -90,7 +126,7 @@ function GlassCarousel() {
   };
   const onClickCapture = (event: ReactMouseEvent) => { if (!swiped.current) return; swiped.current = false; event.preventDefault(); event.stopPropagation(); };
   return <section className="fc-h3d" aria-roledescription="carousel" aria-label="What’s on FanCircle">
-    <div className="fc-h3d-stage" role="group" aria-label="Swipe through FanCircle experiences" tabIndex={0} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd} onClickCapture={onClickCapture} onKeyDown={event => {
+    <div ref={stage} className="fc-h3d-stage" role="group" aria-label="Swipe through FanCircle experiences" tabIndex={0} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd} onClickCapture={onClickCapture} onKeyDown={event => {
       if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
       event.preventDefault(); settle(Math.round(position.get()) + (event.key === "ArrowRight" ? 1 : -1));
     }}>
@@ -101,7 +137,7 @@ function GlassCarousel() {
       <div className="fc-h3d-dots">{CARDS.map((card, index) => <button type="button" key={card.key} className={index === active ? "is-active" : ""} aria-label={`Show ${card.title}`} aria-current={index === active ? "true" : undefined} onClick={() => show(index)} />)}</div>
       <button type="button" className="fc-h3d-arrow" aria-label="Next experience" onClick={() => settle(Math.round(position.get()) + 1)}><ChevronRight size={16} /></button>
     </div>
-    <p className="fc-h3d-hint">Swipe to explore</p>
+    <p className="fc-h3d-hint">Swipe or two-finger scroll</p>
   </section>;
 }
 

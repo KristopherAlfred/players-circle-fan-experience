@@ -3,6 +3,8 @@
 Home carousel refinement (December 14):
 - [x] Taller glass cards, larger captions, stable horizontal drag/swipe, looping and previous/next controls
 - [x] Verify repeated desktop drags and phone-emulated swipes both ways, arrow navigation and card taps; physical phones not checked; not published
+- [x] Subtle silver/lavender glass rims and mirrored floor reflections from the owner's close-up reference
+- [x] Add and verify direct two-finger horizontal trackpad navigation without capturing vertical scroll or pinch zoom; desktop simulation and phone-sized browser checks passed, physical trackpad not checked
 
 Home top redesign (December 13):
 - [x] Header, finger-following 3D carousel, continuously sliding Live Now, Your Next Game and floating navigation above the unchanged feed; swipes, looping and navigation checked at phone size; not published
