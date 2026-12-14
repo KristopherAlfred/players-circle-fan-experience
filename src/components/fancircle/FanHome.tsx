@@ -18,10 +18,11 @@ import { FEATURED_ART, FEATURED_HEADS, FeaturedMarks, FeaturedMatchup } from "./
 /** Track on a stationary host; the artwork, glass and controls move together. */
 function FeaturedGlass({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate();
+  const reduceMotion = useReducedMotion();
   const rx = useSpring(0, { stiffness: 220, damping: 28, mass: .6 });
   const ry = useSpring(0, { stiffness: 220, damping: 28, mass: .6 });
   const lift = useSpring(0, { stiffness: 220, damping: 28, mass: .6 });
-  const open = () => { void navigate({ to: "/tickets/$league/$id", params: { league: FEATURED_GAME.league, id: FEATURED_GAME.eventId }, search: {} }); };
+  const open = () => { void navigate({ to: "/tickets/$league/$id", params: { league: FEATURED_GAME.league, id: FEATURED_GAME.eventId }, search: {}, viewTransition: !reduceMotion }); };
   const click = (e: ReactMouseEvent<HTMLElement>) => {
     if (e.target instanceof Element && e.target.closest("a, button")) return;
     open();
@@ -32,7 +33,7 @@ function FeaturedGlass({ children }: { children: React.ReactNode }) {
   };
   const reset = () => { rx.set(0); ry.set(0); lift.set(0); };
   const follow = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (e.pointerType !== "mouse" || e.buttons || !window.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)").matches) { reset(); return; }
+    if (e.pointerType !== "mouse" || !window.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)").matches) { reset(); return; }
     const b = e.currentTarget.getBoundingClientRect();
     const x = Math.max(0, Math.min(1, (e.clientX - b.left) / b.width));
     const y = Math.max(0, Math.min(1, (e.clientY - b.top) / b.height));
@@ -40,7 +41,7 @@ function FeaturedGlass({ children }: { children: React.ReactNode }) {
     e.currentTarget.style.setProperty("--feat-shine-x", `${x * 100}%`);
     e.currentTarget.style.setProperty("--feat-shine-y", `${y * 100}%`);
   };
-  return <div className="fc-hfeat-host" onPointerMove={follow} onPointerLeave={reset} onPointerDown={reset} onPointerCancel={reset}>
+  return <div className="fc-hfeat-host" onPointerMove={follow} onPointerLeave={reset} onPointerCancel={reset}>
     <motion.article className="fc-hnext fc-hfeat" role="link" tabIndex={0} aria-label="View Miami vs Texas Tech tickets" onClick={click} onKeyDown={key} style={{ rotateX: rx, rotateY: ry, y: lift }}>{children}<i className="fc-hfeat-sheen" aria-hidden="true" /></motion.article>
   </div>;
 }

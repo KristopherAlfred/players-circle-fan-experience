@@ -6211,6 +6211,10 @@ a.fc-hlive-card:focus-visible::after { opacity: 1; background-position: 0 0; }
 .fc-hfeat-sheen { position: absolute; inset: 0; z-index: 0; border-radius: inherit; pointer-events: none; opacity: 0; background: radial-gradient(ellipse at var(--feat-shine-x) var(--feat-shine-y), oklch(1 0 0 / .15), transparent 58%), linear-gradient(115deg, transparent 24%, oklch(1 0 0 / .055) 41%, transparent 62%); box-shadow: inset 2px 0 1px oklch(1 0 0 / .25), inset -2px 0 1px oklch(1 0 0 / .2), inset 0 -2px 1px oklch(1 0 0 / .2); transition: opacity .3s ease; }
 @media (hover: hover) and (pointer: fine) { .fc-hfeat-host:hover .fc-hfeat-sheen { opacity: 1; } }
 .fc-hfeat-host:focus-within .fc-hfeat-sheen { opacity: 1; }
+.fc-hfeat-host, .fc-tix-tilt:has(> .fc-tix-hero.is-featured) { view-transition-name: featured-game; }
+::view-transition-group(featured-game) { animation-duration: .52s; animation-timing-function: cubic-bezier(.22, 1, .36, 1); }
+::view-transition-old(featured-game), ::view-transition-new(featured-game) { animation-duration: .32s; }
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
 @media (hover: hover) and (pointer: fine) { .fc-tix-tilt:hover > .fc-tix-hero { translate: 0 -6px; } .fc-tix-tilt:hover .fc-tix-hero-sheen::after { opacity: 1; transform: translateX(0); } }
 @media (prefers-reduced-motion: reduce) { .fc-tix-hero { transition: none; translate: none !important; } .fc-tix-hero-sheen::after { transition: none; transform: none; } }
 .fc-tix-browse .fc-tix-hero-copy { padding-bottom: 17px; }
