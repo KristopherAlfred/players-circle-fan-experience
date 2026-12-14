@@ -2,10 +2,10 @@ import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointer
 import { Link } from "@tanstack/react-router";
 import { animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform, type MotionValue, type PanInfo } from "motion/react";
 import { ChevronRight, Layers, MapPin, Martini, Play, Ticket, Users, UsersRound, Utensils, type LucideIcon } from "lucide-react";
-import ticketPhoto from "@/assets/fancircle/home/tickets-bengals-player.png.asset.json";
-import watchPhoto from "@/assets/fancircle/events/reaction-watch-party.jpg.asset.json";
-import barPhoto from "@/assets/fancircle/events/steakhouse-watch-party.jpg.asset.json";
-import circlePhoto from "@/assets/fancircle/events/tailgate.jpg.asset.json";
+import ticketPhoto from "@/assets/fancircle/home/chiefs-quarterback-portrait.jpg.asset.json";
+import watchPhoto from "@/assets/fancircle/home/cowboys-fans-cheering.jpg.asset.json";
+import barPhoto from "@/assets/fancircle/home/sports-bar-screens.jpg.asset.json";
+import circlePhoto from "@/assets/fancircle/home/longhorns-student-fans.jpg.asset.json";
 import { loadGame, loadScores, type ScoreGame, type ScoreLeague } from "@/lib/fancircle/scores";
 import { loadTeamSchedule, scheduleLeague } from "@/lib/fancircle/teamSchedule";
 import { teamById } from "@/lib/fancircle/teamCatalog";
@@ -16,15 +16,17 @@ import { useFanCirclePreview } from "./PreviewContext";
 type Card = { key: string; title: string; lines: [string, string]; text: string; Icon: LucideIcon; image: string; to: "/discover" | "/circles"; focus: string };
 // Circular order: the first card opens in the centre, the last sits on its left and the second on its right.
 const CARDS: Card[] = [
-  { key: "tickets", title: "Game Tickets", lines: ["Game", "Tickets"], text: "Buy tickets, go with your circle, and experience the game together.", Icon: Ticket, image: ticketPhoto.url, to: "/discover", focus: "58% 8%" },
-  { key: "restaurants", title: "Restaurants & Bars", lines: ["Restaurants", "& Bars"], text: "Find the best spots showing the game near you.", Icon: Utensils, image: barPhoto.url, to: "/discover", focus: "50% 40%" },
-  { key: "circles", title: "Fan Circles", lines: ["Fan", "Circles"], text: "Find your people for every team and every city.", Icon: Users, image: circlePhoto.url, to: "/circles", focus: "50% 40%" },
-  { key: "watch", title: "Watch Parties", lines: ["Watch", "Parties"], text: "Join fans near you and watch the game together.", Icon: UsersRound, image: watchPhoto.url, to: "/discover", focus: "50% 35%" },
+  { key: "tickets", title: "Game Tickets", lines: ["Game", "Tickets"], text: "Buy tickets, go with your circle, and experience the game together.", Icon: Ticket, image: ticketPhoto.url, to: "/discover", focus: "50% 18%" },
+  { key: "restaurants", title: "Restaurants & Bars", lines: ["Restaurants", "& Bars"], text: "Find the best spots showing the game near you.", Icon: Utensils, image: barPhoto.url, to: "/discover", focus: "52% 50%" },
+  { key: "circles", title: "Fan Circles", lines: ["Fan", "Circles"], text: "Find your people for every team and every city.", Icon: Users, image: circlePhoto.url, to: "/circles", focus: "46% 40%" },
+  { key: "watch", title: "Watch Parties", lines: ["Watch", "Parties"], text: "Join fans near you and watch the game together.", Icon: UsersRound, image: watchPhoto.url, to: "/discover", focus: "57% 50%" },
 ];
 const COUNT = CARDS.length;
-const SIDE_X = 147; // how far a side panel stands from the centre, leaving a clear gap beside the front panel
+const SIDE_X = 166; // how far a side panel stands from the centre, leaving a clear gap beside the front panel
 const STEP = 142; // finger travel, in px, that moves the carousel by one card
 const SPRING = { type: "spring", stiffness: 190, damping: 26, mass: .9 } as const;
+const GLIDE = { duration: 1.15, ease: [.65, 0, .35, 1] } as const; // the unhurried slide the carousel makes on its own
+const DWELL = 3800; // ms the carousel rests on a card before sliding to the next one
 // Where a panel sits for each distance from the centre: -2 (out of sight past the left side) … 0 (front) … 2 (out of sight past the right side).
 // Panels leave and arrive past the sides rather than behind the front panel, so their lit edges never cross.
 const mix = (d: number, values: number[]) => { const at = Math.min(3, Math.max(0, Math.floor(d + 2))); const t = d + 2 - at; return (values[at] ?? 0) + ((values[at + 1] ?? 0) - (values[at] ?? 0)) * t; };
@@ -33,8 +35,8 @@ function Panel({ card, index, position, front, onShow }: { card: Card; index: nu
   const d = useTransform(position, p => carouselOffset(index, p, COUNT));
   const x = useTransform(d, v => mix(v, [-SIDE_X * 1.9, -SIDE_X, 0, SIDE_X, SIDE_X * 1.9]));
   const rotateY = useTransform(d, v => mix(v, [-62, -49, 0, 49, 62]));
-  const width = useTransform(d, v => mix(v, [96, 112, 200, 112, 96]));
-  const height = useTransform(d, v => mix(v, [236, 264, 292, 264, 236]));
+  const width = useTransform(d, v => mix(v, [104, 120, 228, 120, 104]));
+  const height = useTransform(d, v => mix(v, [270, 304, 336, 304, 270]));
   const y = useTransform(d, v => mix(v, [22, 13, 0, 13, 22]));
   const opacity = useTransform(d, v => Math.min(1, Math.max(0, 2.4 - Math.abs(v) * 1.4)));
   const zIndex = useTransform(d, v => Math.round(30 - Math.abs(v) * 10));
@@ -42,8 +44,10 @@ function Panel({ card, index, position, front, onShow }: { card: Card; index: nu
   const bigCopy = useTransform(d, v => Math.min(1, Math.max(0, 1.4 - Math.abs(v) * 3.2)));
   const smallCopy = useTransform(d, v => Math.min(1, Math.max(0, Math.abs(v) * 3.2 - 1.8)));
   // Each caption shrinks and grows with its panel, so it is never clipped by the glass edge.
-  const bigScale = useTransform(width, w => w / 200);
+  const bigScale = useTransform(width, w => w / 212);
   const smallScale = useTransform(width, w => w / 112);
+  // Side panels run a little past the screen edge, so their captions lean toward the centre to stay readable.
+  const smallX = useTransform(d, v => mix(v, [20, 20, 0, -20, -20]));
   const [hidden, setHidden] = useState(() => Math.abs(carouselOffset(index, position.get(), COUNT)) > 1.5);
   useMotionValueEvent(d, "change", v => setHidden(Math.abs(v) > 1.5));
   return <motion.div className="fc-h3d-slot" style={{ zIndex }}>
@@ -51,7 +55,7 @@ function Panel({ card, index, position, front, onShow }: { card: Card; index: nu
       <div className="fc-h3d-face">
         <img src={card.image} alt="" draggable={false} style={{ objectPosition: card.focus }} loading={index === 0 ? "eager" : "lazy"} fetchPriority={index === 0 ? "high" : "auto"} />
         <motion.div className="fc-h3d-copy is-big" style={{ opacity: bigCopy, scale: bigScale }}><card.Icon aria-hidden="true" strokeWidth={1.7} /><strong>{card.title}</strong></motion.div>
-        <motion.div className="fc-h3d-copy is-small" style={{ opacity: smallCopy, scale: smallScale }} aria-hidden="true"><card.Icon strokeWidth={1.7} /><strong>{card.lines[0]}<br />{card.lines[1]}</strong></motion.div>
+        <motion.div className="fc-h3d-copy is-small" style={{ opacity: smallCopy, scale: smallScale, x: smallX }} aria-hidden="true"><card.Icon strokeWidth={1.7} /><strong>{card.lines[0]}<br />{card.lines[1]}</strong></motion.div>
         <span className="fc-h3d-glass" aria-hidden="true" />
         {front
           ? <Link className="fc-h3d-hit" to={card.to} aria-label={`Open ${card.title}`} draggable={false} />
@@ -74,8 +78,26 @@ function GlassCarousel() {
   const speed = useRef({ x: 0, t: 0, v: 0 }); // finger speed in px/ms, for flick snapping
   const wheel = useRef({ swipe: newWheelSwipe(), started: false, from: 0, timer: null as ReturnType<typeof setTimeout> | null });
   useMotionValueEvent(position, "change", p => setActive(((Math.round(p) % COUNT) + COUNT) % COUNT));
-  const settle = (target: number, velocity = 0) => { if (still) position.set(target); else animate(position, target, { ...SPRING, velocity }); };
-  const show = (index: number) => settle(position.get() + carouselOffset(index, position.get(), COUNT));
+  // The carousel slides left on its own and rests on each card. Swiping only postpones the next slide; choosing a card
+  // with a dot, a side card or the keyboard stops it. It never starts for visitors who prefer reduced motion.
+  const auto = useRef({ on: true, last: 0 });
+  const touched = () => { auto.current.last = performance.now(); };
+  const stopAuto = () => { auto.current.on = false; };
+  useEffect(() => {
+    if (still) return;
+    auto.current.last = performance.now();
+    const timer = setInterval(() => {
+      const a = auto.current, el = section.current;
+      if (!a.on || !el || document.hidden || gesture.current || wheel.current.started || performance.now() - a.last < DWELL) return;
+      const box = el.getBoundingClientRect();
+      if (box.bottom < 0 || box.top > window.innerHeight) return;
+      a.last = performance.now() + GLIDE.duration * 1000;
+      animate(position, Math.round(position.get()) + 1, GLIDE);
+    }, 250);
+    return () => clearInterval(timer);
+  }, [position, still]);
+  const settle = (target: number, velocity = 0) => { touched(); if (still) position.set(target); else animate(position, target, { ...SPRING, velocity }); };
+  const show = (index: number) => { stopAuto(); settle(position.get() + carouselOffset(index, position.get(), COUNT)); };
   const dropWheel = () => { const w = wheel.current; if (w.timer) clearTimeout(w.timer); w.timer = null; w.started = false; w.swipe = newWheelSwipe(); };
 
   // Two-finger trackpad swipes. React's own wheel handler is passive, so this native one can keep a horizontal
@@ -87,7 +109,7 @@ function GlassCarousel() {
     const finish = () => {
       const w = wheel.current;
       if (w.started) { const target = carouselSnap(w.from, position.get()); if (still) position.set(target); else animate(position, target, SPRING); }
-      w.timer = null; w.started = false; w.swipe = newWheelSwipe();
+      w.timer = null; w.started = false; w.swipe = newWheelSwipe(); auto.current.last = performance.now();
     };
     const onWheel = (event: WheelEvent) => {
       if (event.ctrlKey || gesture.current) return;
@@ -108,7 +130,7 @@ function GlassCarousel() {
 
   const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (!event.isPrimary || event.button !== 0) return;
-    dropWheel();
+    dropWheel(); touched();
     swiped.current = false;
     speed.current = { x: event.clientX, t: event.timeStamp, v: 0 };
     gesture.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
@@ -144,7 +166,7 @@ function GlassCarousel() {
   return <section ref={section} className="fc-h3d" aria-roledescription="carousel" aria-label="What’s on FanCircle">
     <div ref={stage} className="fc-h3d-stage" role="group" aria-label="Swipe through FanCircle experiences" tabIndex={0} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd} onClickCapture={onClickCapture} onKeyDown={event => {
       if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
-      event.preventDefault(); settle(Math.round(position.get()) + (event.key === "ArrowRight" ? 1 : -1));
+      event.preventDefault(); stopAuto(); settle(Math.round(position.get()) + (event.key === "ArrowRight" ? 1 : -1));
     }}>
       {CARDS.map((card, index) => <Panel key={card.key} card={card} index={index} position={position} front={index === active} onShow={() => show(index)} />)}
     </div>
