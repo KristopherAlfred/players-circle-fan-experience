@@ -149,7 +149,7 @@ function DiscoverBrowse({ category = "All", onView, onCategory }: Props) {
   const input = useMemo(() => ({ city, query, today, teamNames, interests }), [city, query, today, teamNames, interests]);
   const featured = useMemo(() => featuredNear(input), [input]);
   const watch = useMemo(() => watchPartiesNear(input), [input]);
-  const events = useMemo(() => upcomingEvents(input, 12), [input]);
+  const events = useMemo(() => upcomingEvents(input, 40), [input]);
   const circles = useMemo(() => circlesNear(input), [input]);
   const tickets = useMemo(() => games ? ticketGames(games, city, teamNames, feedLeagues(interests).mine, query) : null, [games, city, teamNames, interests, query]);
 
@@ -208,7 +208,7 @@ function DiscoverBrowse({ category = "All", onView, onCategory }: Props) {
       <div className="fc-disc-rail">{venues.map(venue => <VenueTile key={venue.id} venue={venue} />)}</div>
     </Section>}
     {show.events && <Section title={events.local ? "Upcoming Local Events" : "Upcoming Events"} note={near ? "Samples · dates are not live" : away(events.local) ?? "Samples · dates are not live"} label="upcoming events" onAll={category === "Events" ? undefined : go("Events")}>
-      <div className="fc-disc-events">{events.items.slice(0, category === "Events" ? 12 : 3).map(event => <EventRow key={event.id} event={event} />)}</div>
+      <div className="fc-disc-events">{(category === "Events" ? events.items : events.items.slice(0, 8)).map(event => <EventRow key={event.id} event={event} />)}</div>
     </Section>}
     {category === "Watch Parties" && <Link to="/watch-parties/new" className="fc-dx-link"><span><Tv size={15} aria-hidden="true" /></span><strong>Host a watch party</strong><ArrowRight size={14} aria-hidden="true" /></Link>}
     {category === "Events" && <button type="button" className="fc-dx-link" onClick={() => onView?.("calendar")}><span><CalendarDays size={15} aria-hidden="true" /></span><strong>Open the Event Calendar</strong><ArrowRight size={14} aria-hidden="true" /></button>}

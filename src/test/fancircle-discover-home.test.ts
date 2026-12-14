@@ -55,4 +55,11 @@ describe("Discover page sections", () => {
     expect(items.length).toBeGreaterThan(0);
     expect(items.every(e => e.kind !== "premium")).toBe(true);
   });
+  it("includes the expanded Chicago collection with unique IDs and individual photos", () => {
+    const added = ["preview-bears-coat-drive", "preview-cubs-cinema-night", "preview-white-sox-supper", "preview-bulls-bowling-bash", "preview-blackhawks-classic-screening", "preview-sky-wellness-morning", "preview-fire-matchday-breakfast", "preview-bears-new-year-tailgate"];
+    const items = upcomingEvents(input("Chicago", { today: "2026-12-14" }), 40).items.filter(event => added.includes(event.id));
+    expect(items.map(event => event.id)).toEqual(added);
+    expect(new Set(items.map(event => event.image)).size).toBe(added.length);
+    expect(items.every(event => event.kind === "community" && event.image.length > 0)).toBe(true);
+  });
 });
