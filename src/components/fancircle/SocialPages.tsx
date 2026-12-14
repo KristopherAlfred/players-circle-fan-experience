@@ -27,6 +27,8 @@ import { ReferenceEventCard } from "./ReferenceEventCard";
 import { TeamRail, TeamRow } from "./TeamProfiles";
 import { TeamLogoMarquee } from "./TeamLogoMarquee";
 import { ProfileEventCollection } from "./ProfileEventCollection";
+import { ReservationCard } from "./ReservationCard";
+import { nextReservation } from "@/lib/fancircle/reservations";
 
 export function FeedPage() {
   return <FanCircleHome />;
@@ -36,17 +38,33 @@ export function ProfilePage({ handle }: { handle?: string }) {
   if (handle && !fan) return <EmptyState title="Profile unavailable" text="This fan profile isn’t connected yet." />;
   const path = own ? "/profile" : `/profiles/${handle}`;
   const moments = own || person.handle === PREVIEW_FAN.handle || !fan ? PREVIEW_PROFILE_MOMENTS.map(m => ({ id: m.id, image: m.image, text: m.text })) : fanMoments(fan);
-  return <><div className="fc-cover fc-ig-cover" aria-hidden="true"><img src={person.cover} alt="" /></div><section className="fc-profile fc-ig-profile">
-    <div className="fc-ig-head"><span className="fc-ig-ring">{person.avatar ? <Avatar src={person.avatar} large /> : <span className="fc-avatar fc-avatar-large fc-fan-initials" aria-hidden="true">{fanInitials(person.name)}</span>}</span>
-      <dl className="fc-ig-stats"><div><dd>{moments.length}</dd><dt>Moments</dt></div><div><dd>—</dd><dt>Followers</dt></div><div><dd>—</dd><dt>Following</dt></div></dl></div>
-    <h1>{person.name}</h1><p className="fc-ig-handle">@{person.handle}</p><p className="fc-ig-bio">{person.bio}</p>
+  const booked = own ? nextReservation(p.reservations) : undefined;
+  const plans = p.reservations.length + Object.keys(p.eventRsvps).length;
+  const stats: [string | number, string][] = own ? [[moments.length, "Moments"], [p.joined.length, "Circles"], [p.followedTeams.length, "Teams"]] : [[moments.length, "Moments"], ["—", "Followers"], ["—", "Following"]];
+  return <><div className="fc-pf">
+    <div className="fc-pf-stage">
+      <article className="fc-pf-card">
+        <img className="fc-pf-cover" src={person.cover} alt="" />
+        <span className="fc-pf-glass" aria-hidden="true" />
+        <div className="fc-pf-id"><span className="fc-ig-ring">{person.avatar ? <Avatar src={person.avatar} large /> : <span className="fc-avatar fc-avatar-large fc-fan-initials" aria-hidden="true">{fanInitials(person.name)}</span>}</span>
+          <div><h1>{person.name}</h1><p className="fc-ig-handle">@{person.handle}</p></div></div>
+      </article>
+      <div className="fc-pf-reflect" aria-hidden="true"><img src={person.cover} alt="" /></div>
+    </div>
+    <section className="fc-pf-body">
+    <dl className="fc-pf-stats">{stats.map(([value, label]) => <div className="fc-pf-stat" key={label}><dd>{value}</dd><dt>{label}</dt></div>)}</dl>
+    <p className="fc-pf-bio">{person.bio}</p>
     <div className="fc-ig-actions">{own ? <Button variant="outline" onClick={() => { setDraft(p.profile); setEditing(!editing); }}><Settings2 />Edit profile</Button> : <FollowButton id={person.id} />}<ShareButton title={person.name} path={path} label="Share" /></div>
     {editing && <form className="fc-form" onSubmit={e => { e.preventDefault(); p.setProfile(draft); setEditing(false); p.setNotice("Profile preview updated for this session. Nothing was saved to an account."); }}><label>Display name<input required value={draft.name} onChange={e => setDraft({ ...draft, name: e.target.value })} /></label><label>Username<input required pattern="[a-zA-Z0-9_]+" value={draft.handle} onChange={e => setDraft({ ...draft, handle: e.target.value })} /></label><label>Biography<textarea value={draft.bio} onChange={e => setDraft({ ...draft, bio: e.target.value })} /></label><label>Favorite teams<input value={draft.teams.join(", ")} onChange={e => setDraft({ ...draft, teams: e.target.value.split(",").map(v => v.trim()) })} /></label><Button type="submit"><Check />Save preview</Button></form>}
+    {own && <div className="fc-pf-links">
+      <Link className="fc-pf-link" to="/my-events"><span className="fc-pf-link-icon"><CalendarCheck size={17} aria-hidden="true" /></span><strong>My Events</strong><small>{plans ? `${plans} ${plans === 1 ? "plan" : "plans"} · reservations and RSVPs` : "Reservations and RSVPs"}</small><ArrowUpRight size={15} aria-hidden="true" /></Link>
+      <Link className="fc-pf-link" to="/membership"><span className="fc-pf-link-icon"><Crown size={17} aria-hidden="true" /></span><strong>Membership</strong><small>{MEMBERSHIP_LABELS[p.membership]}</small><ArrowUpRight size={15} aria-hidden="true" /></Link>
+    </div>}
+    {booked && <div className="fc-pf-next"><h2>Next reservation</h2><ReservationCard reservation={booked} /></div>}
     {own && <LocationControl compact />}
     <TeamLogoMarquee names={person.teams} label="Favorite teams" />
-    {own && <Link className="fc-membership-link" to="/membership"><Crown size={18} />{MEMBERSHIP_LABELS[p.membership]}<ArrowUpRight size={16} /></Link>}{own && <Link className="fc-membership-link fc-my-events-link" to="/my-events"><CalendarCheck size={18} /><span>My Events<small>Your going and waitlist previews</small></span><ArrowUpRight size={16} /></Link>}
     <span className="fc-fixture-label">{own ? "Your profile · design preview · follower counts pending" : "Sample fan profile · follower counts pending"}</span>
-  </section><ProfileGallery person={{ name: person.name, handle: person.handle, avatar: person.avatar }} moments={moments} own={own} />{own && <ProfileEventCollection />}{own && <ThemeSettings />}{own && <section className="fc-section"><TeamRail ids={p.followedTeams} title="Teams you follow" /></section>}<section className="fc-section"><h2>{own ? "Your circles" : "Fan circles"}</h2>{(own ? allPreviewCircles(p.createdCircles).filter(c => p.joined.includes(c.id)) : PREVIEW_CIRCLES).map(c => <div className="fc-circle-row" key={c.id}><Link to="/circles/$id" params={{ id: c.id }}><img src={c.image} alt="" /><div><strong>{c.name}</strong><small>Member count pending</small></div></Link><JoinButton id={c.id} /></div>)}{own && !p.joined.length && <EmptyState title="Find your circle" text="Your joined communities will appear here." />}</section></>;
+  </section></div><ProfileGallery person={{ name: person.name, handle: person.handle, avatar: person.avatar }} moments={moments} own={own} />{own && <ProfileEventCollection />}{own && <ThemeSettings />}{own && <section className="fc-section"><TeamRail ids={p.followedTeams} title="Teams you follow" /></section>}<section className="fc-section"><h2>{own ? "Your circles" : "Fan circles"}</h2>{(own ? allPreviewCircles(p.createdCircles).filter(c => p.joined.includes(c.id)) : PREVIEW_CIRCLES).map(c => <div className="fc-circle-row" key={c.id}><Link to="/circles/$id" params={{ id: c.id }}><img src={c.image} alt="" /><div><strong>{c.name}</strong><small>Member count pending</small></div></Link><JoinButton id={c.id} /></div>)}{own && !p.joined.length && <EmptyState title="Find your circle" text="Your joined communities will appear here." />}</section></>;
 }
 export function CirclesPage({ embedded }: { embedded?: { query: string } } = {}) {
   const [ownQuery, setQuery] = useState("");

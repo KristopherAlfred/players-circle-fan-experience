@@ -7035,3 +7035,60 @@ fc-sheen.is-leaving { opacity: 0; }
 .fc-dx-party.is-compact .fc-dx-party-copy > strong { font-size: 14.5px; }
 .fc-dx-party.is-compact .fc-dx-party-copy > span { font-size: 10.5px; }
 .fc-app .fc-watch-hero > .fc-watch-team-logo.is-second { right: 96px; top: 196px; width: 104px; height: 104px; transform: rotate(7deg); }
+
+/* ===== Glass fan profile: the Home carousel's glass, rim, sheen and floor reflection ===== */
+.fc-pf { --pf-rim: linear-gradient(135deg, oklch(1 0 0 / .96), oklch(.96 .015 250 / .6) 13%, oklch(1 0 0 / .18) 40%, oklch(1 0 0 / .1) 64%, oklch(1 0 0 / .42) 87%, oklch(.84 .09 22 / .8)); padding: 10px 12px 0; }
+.fc-pf-stage { position: relative; isolation: isolate; padding-bottom: 30px; }
+.fc-app .fc-pf-card { position: relative; display: block; height: 272px; overflow: hidden; border-radius: 28px; color: oklch(1 0 0); background: oklch(.1 .01 268); box-shadow: 0 0 0 .5px oklch(1 0 0 / .2), 7px 9px 18px -10px oklch(.62 .22 22 / .45), 0 22px 36px -14px oklch(0 0 0 / .8); }
+.fc-pf-cover, .fc-pf-reflect > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; filter: saturate(1.08) contrast(1.05); }
+.fc-pf-card::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, oklch(.07 .02 268 / .25), transparent 30%, oklch(.08 .02 268 / .55) 62%, oklch(.07 .02 268 / .95) 94%); }
+.fc-pf-card::after { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: inherit; padding: 1.5px; background: var(--pf-rim); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.fc-pf-glass { position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: inherit; box-shadow: inset 0 1.5px 1px oklch(1 0 0 / .62), inset 1.5px 0 1px oklch(1 0 0 / .34), inset 0 -1.5px 1px oklch(1 0 0 / .2), inset -1.5px 0 1px oklch(1 0 0 / .18), inset 0 0 0 6px oklch(1 0 0 / .05); background: radial-gradient(30% 2.5px at 30% 2px, oklch(1 0 0 / .95), transparent), radial-gradient(2.5px 20% at 2px 22%, oklch(1 0 0 / .8), transparent), radial-gradient(22% 2px at 74% calc(100% - 2px), oklch(1 0 0 / .55), transparent), radial-gradient(58% 30% at 100% 100%, oklch(.64 .22 22 / .34), transparent 72%), radial-gradient(46% 22% at 0 0, oklch(.9 .04 250 / .2), transparent 72%), linear-gradient(118deg, oklch(1 0 0 / .14), oklch(1 0 0 / .03) 16%, transparent 29%); }
+.fc-pf-glass::before { content: ""; position: absolute; inset: 6px; border-radius: 22px; border: 1px solid oklch(1 0 0 / .2); border-bottom-color: oklch(1 0 0 / .07); border-right-color: oklch(1 0 0 / .08); box-shadow: 0 0 5px oklch(0 0 0 / .32), inset 0 0 7px oklch(0 0 0 / .3); }
+.fc-pf-id { position: absolute; left: 18px; right: 18px; bottom: 18px; z-index: 2; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: 13px; }
+.fc-pf-id .fc-ig-ring { width: 78px; height: 78px; box-shadow: 0 10px 22px oklch(0 0 0 / .55); }
+.fc-app .fc-pf-id .fc-ig-ring > .fc-avatar-large { position: static; margin: 0; width: 100%; height: 100%; border: 3px solid oklch(.1 .01 268); font-size: 22px; background-color: oklch(.14 .012 268); }
+.fc-app .fc-pf-id h1 { margin: 0; font-size: 26px; font-style: italic; font-weight: 800; line-height: 1.08; letter-spacing: -.025em; color: oklch(1 0 0); text-shadow: 0 2px 12px oklch(0 0 0 / .6); overflow-wrap: anywhere; }
+.fc-pf-id .fc-ig-handle { margin: 4px 0 6px; color: oklch(1 0 0 / .78); opacity: 1; }
+.fc-pf-reflect { position: absolute; left: 0; right: 0; bottom: 30px; z-index: -1; height: 272px; overflow: hidden; border-radius: 28px; transform-origin: 50% 100%; transform: translateY(4px) scaleY(-.3); opacity: .5; filter: blur(2.6px) saturate(90%); mask-image: linear-gradient(0deg, oklch(0 0 0 / .9), oklch(0 0 0 / .4) 28%, oklch(0 0 0 / .1) 60%, transparent 82%); pointer-events: none; }
+.fc-pf-body { position: relative; padding: 0 0 16px; }
+.fc-pf-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; }
+.fc-pf-stat, .fc-app a.fc-pf-link { position: relative; overflow: hidden; border: 1px solid color-mix(in oklab, currentColor 15%, transparent); background: linear-gradient(180deg, color-mix(in oklab, currentColor 10%, transparent), color-mix(in oklab, currentColor 3%, transparent) 60%, color-mix(in oklab, currentColor 6%, transparent)); box-shadow: inset 0 1px 0 oklch(1 0 0 / .22), inset 0 -10px 18px oklch(0 0 0 / .12), 0 12px 24px -18px oklch(0 0 0 / .7); backdrop-filter: blur(16px) saturate(150%); }
+.fc-pf-stat { padding: 13px 4px 11px; border-radius: 20px; text-align: center; }
+.fc-pf-stat dd { margin: 0; font-size: 25px; font-weight: 300; line-height: 1; letter-spacing: -.02em; }
+.fc-pf-stat dt { margin-top: 6px; font-size: 9px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; opacity: .64; }
+.fc-pf-bio { margin: 14px 4px 0; font-size: 13.5px; line-height: 1.5; }
+.fc-pf-body .fc-ig-actions { margin: 14px 0; }
+.fc-pf-body .fc-form { margin-bottom: 14px; }
+.fc-pf-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+.fc-app a.fc-pf-link { display: grid; gap: 3px; padding: 13px 13px 14px; border-radius: 22px; color: inherit; text-decoration: none; }
+.fc-pf-link-icon { display: grid; place-items: center; width: 36px; height: 36px; margin-bottom: 9px; border-radius: 50%; border: 1px solid color-mix(in oklab, currentColor 18%, transparent); background: radial-gradient(120% 120% at 30% 0%, oklch(.72 .2 25), oklch(.55 .22 27) 55%, oklch(.38 .16 27)); color: oklch(1 0 0); box-shadow: inset 0 1px 0 oklch(1 0 0 / .45), 0 8px 16px -8px oklch(.55 .22 27 / .8); }
+.fc-pf-link strong { font-size: 14px; font-weight: 700; letter-spacing: -.01em; }
+.fc-pf-link small { font-size: 10.5px; line-height: 1.35; opacity: .66; }
+.fc-pf-link > svg:last-child { position: absolute; top: 14px; right: 13px; opacity: .6; }
+.fc-pf-next { margin-bottom: 12px; }
+.fc-app .fc-pf-next h2 { margin: 0 2px 8px; font-size: 13px; font-weight: 700; letter-spacing: -.005em; }
+.fc-pf-body > .fc-fixture-label { display: block; margin-top: 12px; font-size: 9px; }
+.fc-pf + .fc-ig-gallery .fc-ig-grid { gap: 5px; overflow: visible; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.fc-app .fc-pf + .fc-ig-gallery .fc-ig-grid > button.fc-ig-tile { border-radius: 16px; box-shadow: 0 0 0 .5px oklch(1 0 0 / .22), inset 0 1px 0 oklch(1 0 0 / .3), 0 10px 18px -12px oklch(0 0 0 / .7); }
+@media (hover: hover) and (pointer: fine) { .fc-pf-stat:hover, .fc-app a.fc-pf-link:hover { border-color: color-mix(in oklab, currentColor 32%, transparent); } }
+
+/* ===== Reservation card (Home, calendar, profile, My Events) ===== */
+.fc-app .fc-resv { position: relative; display: grid; grid-template-columns: 54px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 12px; overflow: hidden; border-radius: 22px; color: inherit; border: 1px solid color-mix(in oklab, currentColor 16%, transparent); background: radial-gradient(80% 130% at 100% 100%, oklch(.64 .22 22 / .2), transparent 64%), linear-gradient(180deg, color-mix(in oklab, currentColor 10%, transparent), color-mix(in oklab, currentColor 3%, transparent)); box-shadow: inset 0 1px 0 oklch(1 0 0 / .22), 0 14px 28px -18px oklch(0 0 0 / .7); backdrop-filter: blur(18px) saturate(150%); }
+.fc-resv-day { display: grid; place-items: center; align-content: center; gap: 1px; width: 54px; height: 64px; border-radius: 17px; border: 1px solid color-mix(in oklab, currentColor 16%, transparent); background: color-mix(in oklab, currentColor 8%, transparent); box-shadow: inset 0 1px 0 oklch(1 0 0 / .2); }
+.fc-resv-day small { font-size: 8.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; opacity: .68; }
+.fc-resv-day strong { font-size: 24px; font-weight: 300; line-height: 1; }
+.fc-resv-copy { min-width: 0; }
+.fc-resv-copy > .fc-resv-kind { display: block; margin-bottom: 3px; font-size: 8.5px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: oklch(.74 .17 24); }
+.fc-resv-copy > strong { display: block; overflow: hidden; font-size: 14.5px; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; text-overflow: ellipsis; }
+.fc-app .fc-resv-copy > p { display: flex; align-items: center; gap: 5px; margin: 4px 0 0; font-size: 11px; line-height: 1.3; opacity: .74; }
+.fc-resv-copy > p > svg { flex: none; }
+.fc-resv-actions { display: grid; gap: 6px; }
+.fc-app .fc-resv > .fc-resv-actions > a, .fc-app .fc-resv > .fc-resv-actions > button { display: grid; place-items: center; width: 32px; height: 32px; min-height: 0; padding: 0; border-radius: 50%; color: inherit; border: 1px solid color-mix(in oklab, currentColor 18%, transparent); background: color-mix(in oklab, currentColor 8%, transparent); background-image: none; box-shadow: inset 0 1px 0 oklch(1 0 0 / .2); }
+.fc-hresv { display: grid; gap: 8px; padding: 0 15px; }
+.fc-cal-resv { display: grid; gap: 8px; margin: 0 0 14px; }
+.fc-app .fc-cal-resv > h3 { margin: 0 2px; font-size: 12px; font-weight: 700; }
+.fc-calendar-strip > button > .fc-cal-mine { position: absolute; top: 7px; right: 9px; width: 6px; height: 6px; border-radius: 50%; background: oklch(.7 .21 25); box-shadow: 0 0 0 2px oklch(1 0 0 / .85); }
+.fc-my-events-summary.is-three, .fc-my-events-tabs.is-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.fc-my-events-tabs.is-three button { gap: 5px; padding-inline: 4px; font-size: 10.5px; }
+.fc-my-events-list > .fc-resv + .fc-resv { margin-top: 10px; }

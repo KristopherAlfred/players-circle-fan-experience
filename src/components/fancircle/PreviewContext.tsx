@@ -2,6 +2,7 @@ import { createContext, useContext, useState, type ReactNode } from "react";
 import { PREVIEW_BOOKING, PREVIEW_FAN } from "@/lib/fancircle/previewFixtures";
 import type { MembershipState, PreviewBooking } from "@/lib/fancircle/contracts";
 import type { TeamCommunity } from "@/lib/fancircle/teamContent";
+import { removeReservation as dropReservation, saveReservation as keepReservation, type Reservation } from "@/lib/fancircle/reservations";
 
 export type EventRsvpStatus = "going" | "waitlist";
 
@@ -16,12 +17,14 @@ function usePreviewState() {
   const [notice, setNotice] = useState("");
   const [createdCircles, setCreatedCircles] = useState<TeamCommunity[]>([]);
   const [eventRsvps, setEventRsvps] = useState<Record<string, EventRsvpStatus>>({});
+  const [reservations, setReservations] = useState<Reservation[]>([]);
   const toggle = (values: string[], id: string) => values.includes(id) ? values.filter(v => v !== id) : [...values, id];
   const setEventRsvp = (id: string, status: EventRsvpStatus | "none") => setEventRsvps(current => {
     if (status === "none") { const next = { ...current }; delete next[id]; return next; }
     return { ...current, [id]: status };
   });
-  return { followed, followedTeams, joined, profile, setProfile, watchPartyCity, setWatchPartyCity, booking, setBooking, membership, setMembership, notice, setNotice, createdCircles, setCreatedCircles, eventRsvps, setEventRsvp,
+  return { followed, followedTeams, joined, profile, setProfile, watchPartyCity, setWatchPartyCity, booking, setBooking, membership, setMembership, notice, setNotice, createdCircles, setCreatedCircles, eventRsvps, setEventRsvp, reservations,
+    saveReservation: (r: Reservation) => setReservations(list => keepReservation(list, r)), removeReservation: (id: string) => setReservations(list => dropReservation(list, id)),
     toggleTeamFollow: (id: string) => {
       const mainCircleId = `fan-circle-${id}`;
       const following = followedTeams.includes(id);

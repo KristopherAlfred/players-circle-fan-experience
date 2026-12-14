@@ -11,6 +11,7 @@ import { loadTeamSchedule, scheduleLeague } from "@/lib/fancircle/teamSchedule";
 import { teamById } from "@/lib/fancircle/teamCatalog";
 import { feedLeagues, useFanInterests, NO_INTERESTS } from "@/lib/fancircle/fanInterests";
 import { carouselOffset, carouselSnap, gameWhen, liveNowGames, matchupCounts, newWheelSwipe, nextScheduled, nickname, pickNextGame, wheelSwipeStep } from "@/lib/fancircle/homeScreen";
+import { HomeReservations } from "./ReservationCard";
 import { useFanCirclePreview } from "./PreviewContext";
 import { FEATURED_GAME, gameTimeET, matchupTitle } from "@/lib/fancircle/tickets";
 import { FEATURED_ART, FEATURED_HEADS, FeaturedMarks, FeaturedMatchup } from "./TicketPages";
@@ -393,6 +394,8 @@ export function FanHomeTop() {
         : row.length ? <ScoreMarquee games={row} />
         : <p className="fc-hempty">No games today.</p>}
     </section>
+
+    <HomeReservations />
 
     <section className="fc-hsec" aria-label="Your next game">
       <div className="fc-hsec-head"><h2>Your Next Game</h2>{scheduleTeam ? <Link className="fc-hsec-more" to="/teams/$id" params={{ id: scheduleTeam }} search={{ tab: "Posts" }}>See All Games<ChevronRight aria-hidden="true" /></Link> : <Link className="fc-hsec-more" to="/teams" search={{ q: "", league: "All", following: false }}>See All Games<ChevronRight aria-hidden="true" /></Link>}</div>

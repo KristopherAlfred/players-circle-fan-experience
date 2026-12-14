@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpRight, CalendarDays, ChevronLeft, ChevronRight, Crown, Info, List, LockKeyhole, Map as MapIcon, MapPin, Navigation, Utensils } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -14,6 +14,9 @@ import {
 import { DiscoveryEventDestination } from "./ReferenceEventCard";
 import { EmptyState } from "./SocialControls";
 import { EventDiscoveryMap } from "./EventDiscoveryMap";
+import { nextReservation, reservationDates, reservationsOn } from "@/lib/fancircle/reservations";
+import { useFanCirclePreview } from "./PreviewContext";
+import { ReservationCard } from "./ReservationCard";
 
 type DiscoveryView = "Calendar" | "Map";
 
@@ -51,7 +54,14 @@ function QuickFilters({ filters, onChange, onReset }: { filters: DiscoveryFilter
 
 export function EventDiscoveryExperience({ view, onBack }: { view: DiscoveryView; onBack: () => void }) {
   const [filters, setFilters] = useState<DiscoveryFilters>({ kind: "all", city: "All cities", team: "All teams", sport: "All sports", date: "" });
-  const [selectedDate, setSelectedDate] = useState(DEFAULT_DISCOVERY_DATE);
+  const p = useFanCirclePreview();
+  const booked = useMemo(() => reservationDates(p.reservations), [p.reservations]);
+  const dates = useMemo(() => [...new Set([...DISCOVERY_DATE_OPTIONS, ...booked])].sort(), [booked]);
+  const [selectedDate, setSelectedDate] = useState(() => nextReservation(p.reservations)?.date ?? DEFAULT_DISCOVERY_DATE);
+  const strip = useRef<HTMLDivElement>(null);
+  // Keep the chosen day in view inside the date strip without moving the page.
+  useEffect(() => { const row = strip.current, on = row?.querySelector<HTMLElement>("button.fc-active"); if (row && on) row.scrollTo({ left: on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2 }); }, [selectedDate, view]);
+  const dayReservations = reservationsOn(p.reservations, selectedDate), undated = p.reservations.filter(r => !r.date);
   const [mapMode, setMapMode] = useState<"Map" | "List">("Map");
   const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
   const results = useMemo(() => filterDiscoveryEvents(filters), [filters]);
@@ -59,12 +69,12 @@ export function EventDiscoveryExperience({ view, onBack }: { view: DiscoveryView
   const pendingResults = useMemo(() => filterDiscoveryEvents({ ...filters, date: "" }).filter(event => !event.date), [filters]);
   const mappable = results.filter(event => event.location);
   const selectedMapEvent = mappable.find(event => event.id === selectedEventId) ?? mappable[0];
-  const selectedDateIndex = Math.max(0, DISCOVERY_DATE_OPTIONS.indexOf(selectedDate));
+  const selectedDateIndex = Math.max(0, dates.indexOf(selectedDate));
 
   const updateFilter = <K extends keyof DiscoveryFilters>(key: K, value: DiscoveryFilters[K]) => setFilters(current => ({ ...current, [key]: value }));
   const resetQuickFilters = () => setFilters(current => ({ ...current, kind: "all", freeOnly: false, watchPartiesOnly: false, restaurantsOnly: false }));
   const moveDate = (direction: number) => {
-    const next = DISCOVERY_DATE_OPTIONS[Math.min(DISCOVERY_DATE_OPTIONS.length - 1, Math.max(0, selectedDateIndex + direction))];
+    const next = dates[Math.min(dates.length - 1, Math.max(0, selectedDateIndex + direction))];
     if (next) setSelectedDate(next);
   };
 
@@ -75,16 +85,19 @@ export function EventDiscoveryExperience({ view, onBack }: { view: DiscoveryView
 
     <div className="fc-discovery-view-panel" role="tabpanel" aria-label={view} key={view}>
       {view === "Calendar" && <>
-        <div className="fc-calendar-strip" aria-label="Choose an event date">{DISCOVERY_DATE_OPTIONS.map(date => {
+        <div className="fc-calendar-strip" ref={strip} aria-label="Choose an event date">{dates.map(date => {
           const value = new Date(`${date}T12:00:00Z`);
           const weekday = new Intl.DateTimeFormat("en-US", { weekday: "short", timeZone: "UTC" }).format(value);
           const month = new Intl.DateTimeFormat("en-US", { month: "short", timeZone: "UTC" }).format(value);
           const count = DISCOVERY_EVENTS.filter(event => event.date === date).length;
-          return <button type="button" key={date} className={selectedDate === date ? "fc-active" : ""} aria-pressed={selectedDate === date} onClick={() => setSelectedDate(date)}><small>{weekday}</small><strong>{value.getUTCDate()}</strong><span>{month}</span><i aria-label={`${count} events`}>{count}</i></button>;
+          const mine = booked.includes(date);
+          return <button type="button" key={date} className={`${selectedDate === date ? "fc-active" : ""}${mine ? " has-resv" : ""}`} aria-pressed={selectedDate === date} onClick={() => setSelectedDate(date)}><small>{weekday}</small><strong>{value.getUTCDate()}</strong><span>{month}</span><i aria-label={`${count} events`}>{count}</i>{mine && <b className="fc-cal-mine" aria-label="You have a reservation" />}</button>;
         })}</div>
-        <div className="fc-calendar-day-heading"><Button variant="ghost" size="icon" aria-label="Previous event date" disabled={selectedDateIndex === 0} onClick={() => moveDate(-1)}><ChevronLeft /></Button><div><p>SELECTED DAY</p><h2>{formatEventDate(selectedDate, true)}</h2></div><Button variant="ghost" size="icon" aria-label="Next event date" disabled={selectedDateIndex === DISCOVERY_DATE_OPTIONS.length - 1} onClick={() => moveDate(1)}><ChevronRight /></Button></div>
+        <div className="fc-calendar-day-heading"><Button variant="ghost" size="icon" aria-label="Previous event date" disabled={selectedDateIndex === 0} onClick={() => moveDate(-1)}><ChevronLeft /></Button><div><p>SELECTED DAY</p><h2>{formatEventDate(selectedDate, true)}</h2></div><Button variant="ghost" size="icon" aria-label="Next event date" disabled={selectedDateIndex === dates.length - 1} onClick={() => moveDate(1)}><ChevronRight /></Button></div>
+        {!!dayReservations.length && <section className="fc-cal-resv" aria-label="Your reservations on this day"><h3>Your reservations</h3>{dayReservations.map(r => <ReservationCard key={r.id} reservation={r} />)}</section>}
         <div className="fc-discovery-list">{calendarResults.map(event => <DiscoveryRow event={event} key={event.id} />)}</div>
-        {!calendarResults.length && <EmptyState title="A quieter game day" text="No sample events match this date and your filters. Try another day or reset the filters." />}
+        {!!undated.length && <section className="fc-cal-resv" aria-label="Your reservations without a date"><h3>Your reservations · date not set</h3>{undated.map(r => <ReservationCard key={r.id} reservation={r} />)}</section>}
+        {!calendarResults.length && !dayReservations.length && <EmptyState title="A quieter game day" text="No sample events match this date and your filters. Try another day or reset the filters." />}
         {!!pendingResults.length && <section className="fc-discovery-pending"><div className="fc-rail-heading"><h2>Date pending</h2><span>{pendingResults.length}</span></div><p>These previews have no confirmed or suggested date.</p><div className="fc-discovery-list">{pendingResults.map(event => <DiscoveryRow event={event} key={event.id} />)}</div></section>}
       </>}
 

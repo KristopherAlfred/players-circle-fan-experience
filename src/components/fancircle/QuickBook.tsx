@@ -5,6 +5,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { CalendarDays, Check, ChevronLeft, Clock, MapPin, Search, Star, Tv, Users, UtensilsCrossed, Volume2, X } from "lucide-react";
 import { NO_INTERESTS, feedLeagues, useFanInterests } from "@/lib/fancircle/fanInterests";
 import { ARRIVALS, GUEST_CHOICES, arrivalTime, bookingDays, confirmQuickBooking, firstOpenStep, searchGames, slotLabel, tableTimes, type BookMode } from "@/lib/fancircle/quickBook";
+import { gameDay } from "@/lib/fancircle/reservations";
 import { teamById } from "@/lib/fancircle/teamCatalog";
 import { gameTimeET, matchupTitle } from "@/lib/fancircle/tickets";
 import { findVenues } from "@/lib/fancircle/venues.functions";
@@ -53,6 +54,8 @@ export function QuickBookPage({ mode, place: startPlace, game: startGame, onMode
   const confirm = () => {
     if (!place || guests === null) return;
     if (mode === "party") p.setBooking(confirmQuickBooking(p.booking, { venue: place.name, game: chosenGame ? matchupTitle(chosenGame) : null, guests, sound }));
+    p.saveReservation({ id: mode === "party" ? "party" : `table-${Date.now()}`, mode, venue: place.name, mapsUrl: place.mapsUrl, game: chosenGame ? matchupTitle(chosenGame) : null, guests,
+      date: mode === "table" ? day : gameDay(chosenGame?.date), time: mode === "table" ? (time === null ? null : slotLabel(time)) : when, eventId: mode === "party" ? p.booking.eventId : null });
     setStep("done");
   };
   const restart = () => { setPlace(null); setGame(null); setGuests(null); setDay(null); setTime(null); setEarly(null); setStep("place"); };
@@ -68,12 +71,13 @@ export function QuickBookPage({ mode, place: startPlace, game: startGame, onMode
     <div className="fc-qb-done" role="status">
       <span className="fc-qb-check" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" /><path d="M19 33.5l9 9 18-20" /></svg></span>
       <h1>Confirmed</h1>
-      <p>{mode === "party" ? "Your watch party is set. Time to invite your circle." : "Your table request is set."}</p>
+      <p>{mode === "party" ? "Your watch party is set. Time to invite your circle." : "Your table request is set."} It’s now on your calendar, Home and My Events.</p>
       <ul className="fc-qb-ticket">{summary.map(s => <li key={s.to}>{s.icon}<span>{s.label}</span></li>)}{mode === "party" && <li><Volume2 size={12} aria-hidden="true" /><span>{sound ? "Game sound requested" : "No game sound"}</span></li>}</ul>
       <small>Preview booking · the restaurant has not been contacted, no table is held and nothing is charged.</small>
       <div className="fc-qb-actions">
         {mode === "party" ? <Link to="/watch-parties/$id" params={{ id: p.booking.eventId }} className="fc-disc-cta is-red">View your watch party</Link>
           : place?.mapsUrl ? <a className="fc-disc-cta is-red" href={place.mapsUrl} target="_blank" rel="noopener noreferrer">Get directions</a> : null}
+        <Link to="/my-events" className="fc-disc-cta">See it in My Events</Link>
         <Link to="/where-to-watch" className="fc-disc-cta">Done</Link>
         <button type="button" className="fc-qb-again" onClick={restart}>Book another</button>
       </div>
