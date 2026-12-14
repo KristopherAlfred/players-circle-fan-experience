@@ -6986,17 +6986,9 @@ fc-sheen.is-leaving { opacity: 0; }
 .fc-qb-search { height: 44px; margin-bottom: 10px; }
 
 /* Event cards, "open picture" pass: no caption box and no round button. The words sit straight on the photo, a colour wash
-   (red, blue, silver or wine per event) tints it, and a soft glow of that colour pools along the bottom. Light stays inside the card. */
-.fc-reference-event-media, .fc-restaurant-card { --tone: oklch(.6 .24 25); }
-.fc-reference-event-media[data-tone="blue"], .fc-restaurant-card:nth-child(4n + 2) { --tone: oklch(.62 .19 258); }
-.fc-reference-event-media[data-tone="silver"], .fc-restaurant-card:nth-child(4n + 3) { --tone: oklch(.84 .025 262); }
-.fc-reference-event-media[data-tone="wine"], .fc-restaurant-card:nth-child(4n + 4) { --tone: oklch(.5 .2 8); }
+   photographs keep their own colours (no wash over them); a plain dark fade at the top and bottom keeps the words readable. */
 .fc-app .fc-reference-event:not(.fc-sponsored-reference) { border: 1px solid oklch(1 0 0 / .17); border-radius: 26px; background: oklch(.08 .01 268); box-shadow: inset 0 1px 0 oklch(1 0 0 / .34), inset 0 0 0 1px oklch(1 0 0 / .05); }
 .fc-app .fc-reference-event:not(.fc-sponsored-reference) .fc-reference-event-media { inset: 0; height: 100%; background: oklch(.08 .01 268); }
-.fc-app .fc-reference-event:not(.fc-sponsored-reference) .fc-reference-event-media img { filter: saturate(.92) contrast(1.04); }
-.fc-app .fc-reference-event:not(.fc-sponsored-reference) .fc-reference-event-media::after { inset: 0; background:
-  linear-gradient(180deg, color-mix(in oklab, var(--tone) 30%, oklch(.07 .01 268 / .84)) 0%, color-mix(in oklab, var(--tone) 22%, oklch(.07 .01 268 / .3)) 46%, color-mix(in oklab, var(--tone) 26%, oklch(.06 .01 268 / .72)) 100%); }
-.fc-reference-event-glow { position: absolute; z-index: 1; left: 4%; right: 4%; bottom: -34%; height: 78%; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in oklab, var(--tone) 82%, transparent), color-mix(in oklab, var(--tone) 34%, transparent) 52%, transparent); pointer-events: none; }
 .fc-app .fc-reference-event:not(.fc-sponsored-reference)::after { background: linear-gradient(140deg, oklch(1 0 0 / .2), transparent 28%); box-shadow: inset 0 1px 0 oklch(1 0 0 / .3); opacity: .5; }
 .fc-app .fc-reference-event:not(.fc-sponsored-reference) .fc-reference-event-copy,
 .fc-app .fc-reference-featured:not(.fc-sponsored-reference) .fc-reference-event-copy { inset: 0; display: flex; flex-direction: column; justify-content: flex-start; min-height: 0; padding: 36px 18px 14px; border: 0; border-radius: 0; background: none; box-shadow: none; backdrop-filter: none; color: oklch(.98 0 0); }
@@ -7010,10 +7002,9 @@ fc-sheen.is-leaving { opacity: 0; }
 .fc-app .fc-reference-event:not(.fc-sponsored-reference) > .fc-public-badge { top: 15px; left: 18px; min-height: 0; padding: 0; border: 0; border-radius: 0; color: oklch(1 0 0 / .7); background: none; box-shadow: none; backdrop-filter: none; font-size: 8.5px; font-weight: 600; letter-spacing: .16em; }
 
 .fc-app .fc-restaurant-card { border: 1px solid oklch(1 0 0 / .17); border-radius: 26px; box-shadow: inset 0 1px 0 oklch(1 0 0 / .34); }
-.fc-app .fc-restaurant-card img { filter: saturate(.92) contrast(1.04); }
-.fc-app .fc-restaurant-card::before { content: ""; position: absolute; z-index: 1; inset: 0; pointer-events: none; background:
-  radial-gradient(70% 34% at 50% 108%, color-mix(in oklab, var(--tone) 80%, transparent), transparent),
-  linear-gradient(180deg, color-mix(in oklab, var(--tone) 30%, oklch(.07 .01 268 / .84)) 0%, color-mix(in oklab, var(--tone) 16%, transparent) 42%, color-mix(in oklab, var(--tone) 26%, oklch(.06 .01 268 / .7)) 100%); }
 .fc-app .fc-restaurant-card > div { z-index: 2; inset: 0; display: flex; flex-direction: column; gap: 0; padding: 18px 18px 16px; border: 0; border-radius: 0; background: none; backdrop-filter: none; color: oklch(.98 0 0); }
 .fc-app .fc-restaurant-card strong { width: 88%; font-size: 20px; font-weight: 400; line-height: 1.14; letter-spacing: -.03em; text-wrap: balance; text-shadow: 0 1px 14px oklch(0 0 0 / .45); }
 .fc-app .fc-restaurant-card small { margin-top: auto; color: oklch(1 0 0 / .78); font-size: 10.5px; line-height: 1.25; }
+.fc-app .fc-reference-event:not(.fc-sponsored-reference) .fc-reference-event-media::after,
+.fc-app .fc-restaurant-card::before { content: ""; position: absolute; z-index: 1; inset: 0; pointer-events: none; background: linear-gradient(180deg, oklch(.05 0 0 / .66) 0%, oklch(.05 0 0 / .3) 34%, oklch(.05 0 0 / .04) 56%, oklch(.05 0 0 / .62) 100%); }
+.fc-app .fc-reference-event:not(.fc-sponsored-reference) .fc-reference-event-media img { filter: none; }
