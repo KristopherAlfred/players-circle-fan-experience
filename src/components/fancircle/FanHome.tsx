@@ -196,6 +196,25 @@ function ScoreMarquee({ games }: { games: ScoreGame[] }) {
   const view = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const state = useRef({ offset: 0, speed: DRIFT, drift: DRIFT, held: false, moved: false, x: 0, y: 0, lastX: 0, lastT: 0, pointer: -1, loop: 0 });
+  useEffect(() => {
+    const el = view.current; if (!el) return;
+    let swipe = newWheelSwipe();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const wheel = (event: WheelEvent) => {
+      if (event.ctrlKey) return; // browser pinch zoom stays with the browser
+      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? el.clientWidth : 1;
+      const dx = event.shiftKey && !event.deltaX ? event.deltaY : event.deltaX;
+      const dy = event.shiftKey && !event.deltaX ? 0 : event.deltaY;
+      const delta = wheelSwipeStep(swipe, dx * unit, dy * unit);
+      clearTimeout(timer);
+      timer = setTimeout(() => { swipe = newWheelSwipe(); }, 160);
+      if (delta === null) return;
+      event.preventDefault();
+      state.current.offset += delta; // trackpad travel adds to, never stops, the continuous leftward drift
+    };
+    el.addEventListener("wheel", wheel, { passive: false });
+    return () => { el.removeEventListener("wheel", wheel); clearTimeout(timer); };
+  }, []);
   // Enough copies that the row is always wider than the phone, then the whole set twice for a seamless loop.
   const set = useMemo(() => Array.from({ length: Math.max(1, Math.ceil(5 / games.length)) }, () => games).flat(), [games]);
   useEffect(() => {
@@ -233,7 +252,7 @@ function ScoreMarquee({ games }: { games: ScoreGame[] }) {
   };
   const up = () => { const s = state.current; if (!s.moved || performance.now() - s.lastT > 90) s.speed = s.moved ? 0 : s.drift; s.held = false; s.pointer = -1; };
   const click = (e: ReactMouseEvent) => { const s = state.current; if (!s.moved) return; s.moved = false; e.preventDefault(); e.stopPropagation(); };
-  return <div className="fc-hlive-view" ref={view} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onClickCapture={click}>
+  return <div className="fc-hlive-view" ref={view} role="group" aria-label="Scroll through live scores" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onClickCapture={click}>
     <div className="fc-hlive-track" ref={track}>{[...set, ...set].map((game, i) => <ScoreCard key={`${game.id}-${i}`} game={game} copy={i >= games.length} />)}</div>
   </div>;
 }
