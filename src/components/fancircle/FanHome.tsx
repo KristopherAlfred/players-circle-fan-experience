@@ -44,7 +44,7 @@ function Panel({ card, index, position, front, onShow }: { card: Card; index: nu
     <motion.div className={`fc-h3d-card ${front ? "is-center" : hidden ? "is-back" : "is-side"}`} style={{ x, y, rotateY, width, height, opacity }} aria-hidden={hidden ? true : undefined}>
       <div className="fc-h3d-face">
         <img src={card.image} alt="" draggable={false} style={{ objectPosition: card.focus }} loading={index === 0 ? "eager" : "lazy"} fetchPriority={index === 0 ? "high" : "auto"} />
-        <div className="fc-h3d-copy"><card.Icon aria-hidden="true" strokeWidth={1.7} /><strong>{card.lines[0]} <br />{card.lines[1]}</strong><p>{card.text}</p></div>
+        <div className="fc-h3d-copy"><card.Icon aria-hidden="true" strokeWidth={1.7} /><strong>{card.lines[0]} <br />{card.lines[1]}</strong></div>
         <span className="fc-h3d-glass" aria-hidden="true" />
         {front
           ? <Link className="fc-h3d-hit" to={card.to} aria-label={`Open ${card.title}`} draggable={false} />
