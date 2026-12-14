@@ -6270,3 +6270,67 @@ fc-sheen.is-leaving { opacity: 0; }
 /* Room above the side-scrolling rails so a lifted card is not cut off. */
 .fc-restaurant-rail, .fc-tix-venue-rail { padding-top: 9px; margin-top: -9px; }
 @media (prefers-reduced-motion: reduce) { .fc-app [data-fc-tilt] { transform: none !important; transition: none !important; } fc-sheen { animation: none; } }
+
+
+/* Premium frosted pass (owner references, Dec 14): frosted plates over full photos, soft colour wash behind sheets,
+   big light numerals, dotted meters, round glass docks with a white active control. Presentation only. */
+.fc-app .fc-reference-event:not(.fc-sponsored-reference) { border-radius: 28px; backdrop-filter: none; }
+.fc-app .fc-reference-event:not(.fc-sponsored-reference) .fc-reference-event-media::after { inset: 0; background: linear-gradient(180deg, oklch(.06 0 0 / .16), transparent 32%, oklch(.07 .02 27 / .5)); }
+.fc-app .fc-reference-event:not(.fc-sponsored-reference) .fc-reference-event-copy,
+.fc-app .fc-reference-featured:not(.fc-sponsored-reference) .fc-reference-event-copy { inset: auto 8px 8px; padding: 12px 56px 12px 14px; border: 1px solid oklch(1 0 0 / .2); border-radius: 21px; background: linear-gradient(150deg, oklch(1 0 0 / .2), oklch(.17 .035 27 / .52) 52%, oklch(.1 .02 27 / .66)); box-shadow: inset 0 1px 0 oklch(1 0 0 / .32), 0 14px 28px -18px oklch(0 0 0 / .8); backdrop-filter: blur(18px) saturate(170%); }
+.fc-app .fc-reference-event:not(.fc-sponsored-reference) .fc-reference-event-action { right: 20px; bottom: 21px; width: 36px; height: 36px; border-color: transparent; color: oklch(.14 0 0); background: oklch(.97 0 0); box-shadow: 0 10px 22px -10px oklch(0 0 0 / .8), inset 0 -2px 4px oklch(0 0 0 / .08); backdrop-filter: none; }
+.fc-app .fc-reference-event:not(.fc-sponsored-reference) > .fc-public-badge { min-height: 27px; padding: 6px 11px; border: 1px solid oklch(1 0 0 / .24); border-radius: 999px; color: var(--fc-light); background: oklch(.1 0 0 / .4); box-shadow: inset 0 1px 0 oklch(1 0 0 / .22); backdrop-filter: blur(12px) saturate(160%); }
+
+/* Watch party: photo, then a frosted sheet lit by the photo's own colours. */
+.fc-app .fc-watch-detail .fc-watch-hero { height: 396px; }
+.fc-app .fc-watch-detail .fc-watch-hero::after { background: linear-gradient(180deg, transparent 32%, oklch(.07 .02 27 / .45) 60%, oklch(.07 .02 27 / .92)); }
+.fc-watch-topbar { padding-bottom: 50px; background: linear-gradient(180deg, oklch(0 0 0) 0 72px, transparent); }
+.fc-app .fc-watch-hero > .fc-watch-team-logo { top: 150px; }
+.fc-watch-hero-copy { bottom: 50px; }
+.fc-app .fc-watch-event-meta { flex-wrap: wrap; gap: 6px; }
+.fc-app .fc-watch-event-meta > span, .fc-app .fc-watch-hero-copy > p { display: inline-flex; align-items: center; gap: 5px; width: fit-content; max-width: 100%; padding: 6px 11px; border: 1px solid oklch(1 0 0 / .2); border-radius: 999px; color: var(--fc-light); background: oklch(1 0 0 / .12); box-shadow: inset 0 1px 0 oklch(1 0 0 / .26); backdrop-filter: blur(14px) saturate(160%); font-size: 10px; line-height: 1.2; }
+.fc-app .fc-watch-hero-copy > p { margin-top: 6px; }
+.fc-app .fc-watch-detail-body { margin-top: -30px; padding: 26px 14px 104px; overflow: hidden; isolation: isolate; border-top: 1px solid oklch(1 0 0 / .22); border-radius: 32px 32px 0 0; background: linear-gradient(180deg, oklch(.17 .03 27), oklch(.09 .012 27) 240px, var(--fc-black) 460px); box-shadow: inset 0 1px 0 oklch(1 0 0 / .26), 0 -18px 40px -18px oklch(0 0 0 / .7); }
+.fc-app .fc-watch-detail-body::before { content: ""; position: absolute; top: 9px; left: 50%; width: 38px; height: 4px; margin-left: -19px; border-radius: 999px; background: oklch(1 0 0 / .3); }
+.fc-watch-ambient { position: absolute; z-index: -1; top: -30px; left: -20%; width: 140%; height: 560px; object-fit: cover; opacity: .42; filter: blur(56px) saturate(190%); pointer-events: none; mask-image: linear-gradient(oklch(0 0 0) 25%, transparent); }
+.fc-app .fc-capacity-card { padding: 20px 14px 17px; border-color: oklch(1 0 0 / .18); border-radius: 28px; background: linear-gradient(150deg, oklch(1 0 0 / .15), oklch(.32 .1 27 / .2) 45%, oklch(.1 .01 27 / .5)); box-shadow: inset 0 1px 0 oklch(1 0 0 / .3), 0 24px 44px -28px oklch(0 0 0 / .9); }
+.fc-app .fc-capacity-card .fc-capacity-preview > div + div { border-left-color: oklch(1 0 0 / .12); }
+.fc-app .fc-capacity-card .fc-capacity-preview strong { font-size: 42px; font-weight: 400; line-height: 1; letter-spacing: -.05em; }
+.fc-app .fc-capacity-card .fc-capacity-preview small { margin-top: 8px; color: var(--fc-muted); font-size: 8px; text-transform: uppercase; letter-spacing: .1em; }
+.fc-capacity-dots { display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); gap: 4px; margin: 18px 4px 0; }
+.fc-capacity-dots > span { aspect-ratio: 1; border-radius: 50%; background: oklch(1 0 0 / .16); }
+.fc-capacity-dots > span.is-on { background: var(--fc-red); box-shadow: 0 0 8px color-mix(in oklab, var(--fc-red) 70%, transparent); }
+.fc-app .fc-watch-booking { grid-template-columns: 44px minmax(0,1fr) 20px; padding: 14px; border-color: oklch(1 0 0 / .16); border-radius: 26px; background: linear-gradient(150deg, oklch(1 0 0 / .13), oklch(.12 .01 27 / .55)); box-shadow: inset 0 1px 0 oklch(1 0 0 / .26); }
+.fc-app .fc-watch-booking > svg:first-child { width: 44px; height: 44px; padding: 11px; border: 1px solid oklch(1 0 0 / .18); border-radius: 50%; background: oklch(1 0 0 / .1); box-shadow: inset 0 1px 0 oklch(1 0 0 / .28); }
+.fc-app .fc-watch-detail-grid > div { min-height: 106px; gap: 7px; border-color: oklch(1 0 0 / .15); border-radius: 24px; background: linear-gradient(160deg, oklch(1 0 0 / .12), oklch(.11 .01 27 / .55)); box-shadow: inset 0 1px 0 oklch(1 0 0 / .24); }
+.fc-app .fc-watch-detail-grid > div > svg { width: 38px; height: 38px; padding: 9px; border: 1px solid oklch(1 0 0 / .18); border-radius: 50%; background: oklch(1 0 0 / .1); box-shadow: inset 0 1px 0 oklch(1 0 0 / .28); }
+.fc-app .fc-watch-primary-actions > button { min-height: 52px; border-radius: 999px; }
+.fc-app .fc-watch-notify { border-color: oklch(1 0 0 / .18); color: var(--fc-light); background: linear-gradient(150deg, oklch(1 0 0 / .15), oklch(.12 .01 27 / .55)); box-shadow: inset 0 1px 0 oklch(1 0 0 / .28); }
+.fc-app .fc-watch-rsvp:not(:disabled) { min-height: 52px; border-radius: 999px; box-shadow: inset 0 1px 0 oklch(1 0 0 / .35), 0 16px 30px -16px var(--fc-red); }
+.fc-app .fc-watch-event-actions { grid-template-columns: repeat(3, 78px); gap: 12px; width: fit-content; margin: 20px auto 0; padding: 12px 16px 10px; border: 1px solid oklch(1 0 0 / .16); border-radius: 36px; background: linear-gradient(150deg, oklch(1 0 0 / .13), oklch(.12 .01 27 / .5)); box-shadow: inset 0 1px 0 oklch(1 0 0 / .26), 0 22px 40px -28px oklch(0 0 0 / .9); }
+.fc-app .fc-watch-event-actions > button { height: auto; padding: 0; gap: 7px; border: 0; border-radius: 0; color: var(--fc-light); background: none; box-shadow: none; backdrop-filter: none; font-size: 9px; }
+.fc-app .fc-watch-event-actions > button svg { width: 52px; height: 52px; padding: 15px; border: 1px solid oklch(1 0 0 / .2); border-radius: 50%; background: oklch(1 0 0 / .1); box-shadow: inset 0 1px 0 oklch(1 0 0 / .3); transition: background .25s ease, color .25s ease, transform .25s ease; }
+.fc-app .fc-watch-event-actions > button:active svg { transform: scale(.94); }
+.fc-app .fc-watch-event-actions > button[aria-pressed="true"] { color: var(--fc-light); }
+.fc-app .fc-watch-event-actions > button[aria-pressed="true"] svg { border-color: transparent; color: oklch(.14 0 0); background: oklch(.97 0 0); box-shadow: 0 10px 22px -10px oklch(0 0 0 / .8); }
+
+/* Discover, My Events and Host Studio: light numerals and white active controls in frosted docks. */
+.fc-discovery-count { width: 64px; height: 64px; border-radius: 24px; font-size: 26px; font-weight: 400; letter-spacing: -.04em; background: linear-gradient(150deg, oklch(1 0 0 / .16), oklch(.3 .1 27 / .22) 50%, oklch(.1 .01 27 / .5)); box-shadow: inset 0 1px 0 oklch(1 0 0 / .3); }
+.fc-discovery-view-tabs { border-radius: 999px; background: linear-gradient(150deg, oklch(1 0 0 / .12), oklch(.12 .01 27 / .5)); box-shadow: inset 0 1px 0 oklch(1 0 0 / .26); }
+.fc-app .fc-discovery-view-tabs > button { border-radius: 999px; }
+.fc-app .fc-discovery-view-tabs > button.fc-active { color: oklch(.14 0 0); background: oklch(.97 0 0); box-shadow: 0 10px 22px -12px oklch(0 0 0 / .8), inset 0 -2px 4px oklch(0 0 0 / .08); }
+.fc-app .fc-discovery-row { border-radius: 26px; background: linear-gradient(150deg, oklch(1 0 0 / .12), oklch(.12 .012 27 / .55)); box-shadow: inset 0 1px 0 oklch(1 0 0 / .24), 0 20px 36px -28px oklch(0 0 0 / .9); }
+.fc-app .fc-discovery-row > img { border-radius: 19px; }
+.fc-discovery-row-action { width: 26px; height: 26px; border-color: transparent; color: oklch(.14 0 0); background: oklch(.97 0 0); }
+.fc-my-events-hero { border-radius: 30px; background: radial-gradient(120% 90% at 100% 0, oklch(.55 .2 27 / .34), transparent 55%), linear-gradient(150deg, oklch(1 0 0 / .1), oklch(.09 .01 27 / .9)); box-shadow: inset 0 1px 0 oklch(1 0 0 / .26), 0 24px 44px -26px oklch(0 0 0 / .9); }
+.fc-my-events-hero-icon { border-radius: 50%; }
+.fc-my-events-summary > span { padding: 13px 14px; border-color: oklch(1 0 0 / .14); border-radius: 20px; background: oklch(1 0 0 / .07); box-shadow: inset 0 1px 0 oklch(1 0 0 / .2); letter-spacing: .08em; text-transform: uppercase; }
+.fc-my-events-summary strong { font-size: 34px; font-weight: 400; letter-spacing: -.04em; }
+.fc-my-events-tabs { border-radius: 999px; background: linear-gradient(150deg, oklch(1 0 0 / .11), oklch(.12 .01 27 / .5)); box-shadow: inset 0 1px 0 oklch(1 0 0 / .22); }
+.fc-app .fc-my-events-tabs button { border-radius: 999px; }
+.fc-app .fc-my-events-tabs button.fc-active { color: oklch(.14 0 0); background: oklch(.97 0 0); background-image: none; box-shadow: 0 10px 22px -12px oklch(0 0 0 / .8); }
+.fc-app .fc-my-events-tabs button.fc-active > span { color: oklch(.97 0 0); background: oklch(.14 0 0); }
+.fc-host-stepper { padding: 12px 6px 10px; border: 1px solid oklch(1 0 0 / .15); border-radius: 30px; background: linear-gradient(150deg, oklch(1 0 0 / .11), oklch(.12 .01 27 / .5)); box-shadow: inset 0 1px 0 oklch(1 0 0 / .24); }
+.fc-host-stepper::before { top: 31px; }
+.fc-app .fc-host-stepper button > span { width: 38px; height: 38px; background: oklch(.16 .01 27); }
+.fc-app .fc-host-stepper button.fc-current > span { border-color: transparent; color: oklch(.14 0 0); background: oklch(.97 0 0); box-shadow: 0 10px 22px -10px oklch(0 0 0 / .8); }

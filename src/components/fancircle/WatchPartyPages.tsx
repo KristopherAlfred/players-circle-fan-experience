@@ -176,9 +176,10 @@ export function WatchPartyPage({ id }: { id: string }) {
       </div>
     </div>
     <section className="fc-watch-detail-body">
+      <img className="fc-watch-ambient" src={party.image} alt="" aria-hidden="true" />
       <div className="fc-capacity-card">
         <div className="fc-capacity-preview">{[{ title: "Reserved Seats", value: capacity.reserved }, { title: "RSVPs", value: capacity.rsvps }, { title: "Spots Left", value: capacity.available }].map(item => <div key={item.title}><strong>{item.value}</strong><small>{item.title}</small></div>)}</div>
-        <div className="fc-capacity-meter" aria-hidden="true" />
+        <div className="fc-capacity-dots" aria-hidden="true">{Array.from({ length: 24 }, (_, i) => <span key={i} className={i < Math.round(24 * Math.min(1, capacity.reserved > 0 ? capacity.rsvps / capacity.reserved : 0)) ? "is-on" : undefined} />)}</div>
       </div>
       <p className="fc-watch-demo"><Info size={12} />Illustrative demo only. Not a live RSVP or confirmed booking.</p>
       <Link to="/watch-parties/new" className="fc-watch-booking">
