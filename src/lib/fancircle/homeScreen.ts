@@ -61,19 +61,43 @@ export function carouselOffset(index: number, position: number, count: number): 
   return d > count / 2 ? d - count : d;
 }
 
-/** Deliberate short swipes turn a card; tiny movements settle back. No velocity-based skips. */
-export function carouselSnap(from: number, position: number): number {
+/** Where a released swipe settles: a deliberate drag or a quick flick (velocity in cards per second) turns a card; tiny slow movements settle back. */
+export function carouselSnap(from: number, position: number, velocity = 0): number {
   const start = Math.round(from), moved = position - from;
-  if (Math.abs(moved) <= .16) return start;
+  if (Math.abs(moved) <= .16) return Math.abs(velocity) > 2.2 && moved * velocity > 0 ? start + Math.sign(velocity) : start;
   const target = Math.round(position);
   return target === start ? start + Math.sign(moved) : target;
 }
 
-/** Pixel travel for a horizontal trackpad gesture. Vertical scrolling and pinch zoom stay with the page. */
-export function carouselWheelDelta(deltaX: number, deltaY: number, deltaMode: number, shiftKey: boolean, ctrlKey: boolean): number | null {
-  if (ctrlKey) return null;
-  const delta = Math.abs(deltaX) > Math.abs(deltaY) ? deltaX : shiftKey && deltaX === 0 ? deltaY : 0;
-  if (!delta) return null;
-  const unit = deltaMode === 1 ? 16 : deltaMode === 2 ? 280 : 1;
-  return delta * unit;
+/** One two-finger trackpad gesture over the carousel, from its first wheel event until the wheel goes quiet. */
+export type WheelSwipe = { axis: "x" | "y" | null; sumX: number; sumY: number; travel: number; done: boolean; last: number };
+export const newWheelSwipe = (): WheelSwipe => ({ axis: null, sumX: 0, sumY: 0, travel: 0, done: false, last: 0 });
+export type WheelSwipeStep = { capture: boolean; move: number | null; turn: -1 | 0 | 1; restart: boolean };
+
+/**
+ * Feeds one wheel event (in px) into the gesture. The gesture locks to its dominant axis: vertical ones stay with the page
+ * (capture false); horizontal ones are captured whole, follow the fingers (move, in cards, never past one card) and turn
+ * exactly one card. The momentum tail after a turn is swallowed; only a clearly stronger push starts another swipe (restart).
+ */
+export function wheelSwipeStep(s: WheelSwipe, dx: number, dy: number, step: number): WheelSwipeStep {
+  const idle: WheelSwipeStep = { capture: false, move: null, turn: 0, restart: false };
+  if (!s.axis) {
+    s.sumX += dx; s.sumY += dy;
+    if (Math.max(Math.abs(s.sumX), Math.abs(s.sumY)) < 3) return idle;
+    s.axis = Math.abs(s.sumX) > Math.abs(s.sumY) ? "x" : "y";
+    if (s.axis === "x") dx = s.sumX;
+  }
+  if (s.axis === "y") return idle;
+  const size = Math.abs(dx);
+  let restart = false;
+  if (s.done) {
+    const fresh = size > s.last * 1.6 + 6;
+    s.last = size;
+    if (!fresh) return { capture: true, move: null, turn: 0, restart: false };
+    s.done = false; s.travel = 0; restart = true;
+  }
+  s.last = size;
+  s.travel = Math.max(-1, Math.min(1, s.travel + dx / step));
+  if (Math.abs(s.travel) >= 1) { s.done = true; return { capture: true, move: null, turn: s.travel > 0 ? 1 : -1, restart }; }
+  return { capture: true, move: s.travel, turn: 0, restart };
 }

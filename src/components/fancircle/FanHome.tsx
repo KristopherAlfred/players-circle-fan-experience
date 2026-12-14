@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type MouseEvent as ReactMouseEvent } from "react";
 import { Link } from "@tanstack/react-router";
 import { animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform, type MotionValue, type PanInfo } from "motion/react";
-import { ChevronLeft, ChevronRight, Layers, MapPin, Martini, Play, Ticket, Users, UsersRound, Utensils, type LucideIcon } from "lucide-react";
+import { ChevronRight, Layers, MapPin, Martini, Play, Ticket, Users, UsersRound, Utensils, type LucideIcon } from "lucide-react";
 import ticketPhoto from "@/assets/fancircle/home/tickets-bengals-player.png.asset.json";
 import watchPhoto from "@/assets/fancircle/events/reaction-watch-party.jpg.asset.json";
 import barPhoto from "@/assets/fancircle/events/steakhouse-watch-party.jpg.asset.json";
@@ -10,7 +10,7 @@ import { loadGame, loadScores, type ScoreGame, type ScoreLeague } from "@/lib/fa
 import { loadTeamSchedule, scheduleLeague } from "@/lib/fancircle/teamSchedule";
 import { teamById } from "@/lib/fancircle/teamCatalog";
 import { feedLeagues, useFanInterests, NO_INTERESTS } from "@/lib/fancircle/fanInterests";
-import { carouselOffset, carouselSnap, carouselWheelDelta, gameWhen, liveNowGames, matchupCounts, nextScheduled, nickname, pickNextGame } from "@/lib/fancircle/homeScreen";
+import { carouselOffset, carouselSnap, gameWhen, liveNowGames, matchupCounts, newWheelSwipe, nextScheduled, nickname, pickNextGame, wheelSwipeStep } from "@/lib/fancircle/homeScreen";
 import { useFanCirclePreview } from "./PreviewContext";
 
 type Card = { key: string; title: string; lines: [string, string]; text: string; Icon: LucideIcon; image: string; to: "/discover" | "/circles"; focus: string };
@@ -22,17 +22,19 @@ const CARDS: Card[] = [
   { key: "watch", title: "Watch Parties", lines: ["Watch", "Parties"], text: "Join fans near you and watch the game together.", Icon: UsersRound, image: watchPhoto.url, to: "/discover", focus: "50% 35%" },
 ];
 const COUNT = CARDS.length;
+const SIDE_X = 153; // how far a side panel stands from the centre, leaving a clear gap beside the front panel
 const STEP = 142; // finger travel, in px, that moves the carousel by one card
 const SPRING = { type: "spring", stiffness: 190, damping: 26, mass: .9 } as const;
-// Where a panel sits for each distance from the centre: -2 (hidden behind) … 0 (front) … 2 (hidden behind).
+// Where a panel sits for each distance from the centre: -2 (out of sight past the left side) … 0 (front) … 2 (out of sight past the right side).
+// Panels leave and arrive past the sides rather than behind the front panel, so their lit edges never cross.
 const mix = (d: number, values: number[]) => { const at = Math.min(3, Math.max(0, Math.floor(d + 2))); const t = d + 2 - at; return (values[at] ?? 0) + ((values[at + 1] ?? 0) - (values[at] ?? 0)) * t; };
 
 function Panel({ card, index, position, front, onShow }: { card: Card; index: number; position: MotionValue<number>; front: boolean; onShow: () => void }) {
   const d = useTransform(position, p => carouselOffset(index, p, COUNT));
-  const x = useTransform(d, v => mix(v, [0, -158, 0, 158, 0]));
-  const rotateY = useTransform(d, v => mix(v, [0, -38, 0, 38, 0]));
-  const width = useTransform(d, v => mix(v, [112, 144, 216, 144, 112]));
-  const height = useTransform(d, v => mix(v, [228, 264, 292, 264, 228]));
+  const x = useTransform(d, v => mix(v, [-SIDE_X * 1.9, -SIDE_X, 0, SIDE_X, SIDE_X * 1.9]));
+  const rotateY = useTransform(d, v => mix(v, [-56, -42, 0, 42, 56]));
+  const width = useTransform(d, v => mix(v, [96, 112, 200, 112, 96]));
+  const height = useTransform(d, v => mix(v, [236, 264, 292, 264, 236]));
   const y = useTransform(d, v => mix(v, [22, 13, 0, 13, 22]));
   const opacity = useTransform(d, v => Math.min(1, Math.max(0, 2.4 - Math.abs(v) * 1.4)));
   const zIndex = useTransform(d, v => Math.round(30 - Math.abs(v) * 10));
@@ -43,11 +45,12 @@ function Panel({ card, index, position, front, onShow }: { card: Card; index: nu
       <div className="fc-h3d-face">
         <img src={card.image} alt="" draggable={false} style={{ objectPosition: card.focus }} loading={index === 0 ? "eager" : "lazy"} fetchPriority={index === 0 ? "high" : "auto"} />
         <div className="fc-h3d-copy"><card.Icon aria-hidden="true" strokeWidth={1.7} /><strong>{card.lines[0]} <br />{card.lines[1]}</strong><p>{card.text}</p></div>
+        <span className="fc-h3d-glass" aria-hidden="true" />
         {front
           ? <Link className="fc-h3d-hit" to={card.to} aria-label={`Open ${card.title}`} draggable={false} />
           : <button type="button" className="fc-h3d-hit" tabIndex={hidden ? -1 : 0} aria-label={`Show ${card.title}`} onClick={onShow} />}
       </div>
-      <div className="fc-h3d-reflect" aria-hidden="true"><img src={card.image} alt="" draggable={false} style={{ objectPosition: card.focus }} loading="lazy" /></div>
+      <div className="fc-h3d-face fc-h3d-reflect" aria-hidden="true"><img src={card.image} alt="" draggable={false} style={{ objectPosition: card.focus }} loading="lazy" /><span className="fc-h3d-glass" /></div>
     </motion.div>
   </motion.div>;
 }
@@ -60,47 +63,49 @@ function GlassCarousel() {
   const from = useRef(0);
   const swiped = useRef(false);
   const gesture = useRef<{ id: number; x: number; y: number } | null>(null);
-  const wheel = useRef<{ active: boolean; from: number; timer: ReturnType<typeof setTimeout> | null }>({ active: false, from: 0, timer: null });
+  const section = useRef<HTMLElement>(null);
+  const speed = useRef({ x: 0, t: 0, v: 0 }); // finger speed in px/ms, for flick snapping
+  const wheel = useRef({ swipe: newWheelSwipe(), started: false, from: 0, target: 0, timer: null as ReturnType<typeof setTimeout> | null });
   useMotionValueEvent(position, "change", p => setActive(((Math.round(p) % COUNT) + COUNT) % COUNT));
   const settle = (target: number, velocity = 0) => { if (still) position.set(target); else animate(position, target, { ...SPRING, velocity }); };
   const show = (index: number) => settle(position.get() + carouselOffset(index, position.get(), COUNT));
+  const dropWheel = () => { const w = wheel.current; if (w.timer) clearTimeout(w.timer); w.timer = null; w.started = false; w.swipe = newWheelSwipe(); };
 
-  // React's wheel delegation is passive; this listener can contain only horizontal trackpad gestures.
+  // Two-finger trackpad swipes. React's own wheel handler is passive, so this native one can keep a horizontal
+  // gesture from scrolling the page or triggering the browser's back/forward swipe; vertical gestures pass through.
   useEffect(() => {
-    const el = stage.current;
+    const el = section.current;
     if (!el) return;
+    const go = (target: number) => { if (still) position.set(target); else animate(position, target, SPRING); };
     const finish = () => {
-      wheel.current.active = false;
-      wheel.current.timer = null;
-      const target = carouselSnap(wheel.current.from, position.get());
-      if (still) position.set(target); else animate(position, target, SPRING);
+      const w = wheel.current;
+      if (w.started && !w.swipe.done) { if (Math.abs(w.swipe.travel) > .16) w.target += Math.sign(w.swipe.travel); go(w.target); }
+      w.timer = null; w.started = false; w.swipe = newWheelSwipe();
     };
     const onWheel = (event: WheelEvent) => {
-      const delta = carouselWheelDelta(event.deltaX, event.deltaY, event.deltaMode, event.shiftKey, event.ctrlKey);
-      if (delta === null || gesture.current) return;
+      if (event.ctrlKey || gesture.current) return;
+      const w = wheel.current;
+      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 280 : 1;
+      const sideways = event.shiftKey && event.deltaX === 0;
+      const step = wheelSwipeStep(w.swipe, (sideways ? event.deltaY : event.deltaX) * unit, sideways ? 0 : event.deltaY * unit, STEP);
+      if (w.timer) clearTimeout(w.timer);
+      w.timer = setTimeout(finish, 140);
+      if (!step.capture) return;
       event.preventDefault();
-      if (!wheel.current.active) {
-        position.stop();
-        wheel.current.active = true;
-        wheel.current.from = position.get();
-      }
-      position.set(position.get() + delta / STEP);
-      if (wheel.current.timer) clearTimeout(wheel.current.timer);
-      wheel.current.timer = setTimeout(finish, 140);
+      if (!w.started) { w.started = true; w.target = Math.round(position.get()); position.stop(); w.from = position.get(); }
+      else if (step.restart) { position.stop(); w.from = position.get(); }
+      if (step.turn) { w.target += step.turn; go(w.target); }
+      else if (step.move !== null) position.set(w.from + step.move);
     };
     el.addEventListener("wheel", onWheel, { passive: false });
-    return () => {
-      el.removeEventListener("wheel", onWheel);
-      if (wheel.current.timer) clearTimeout(wheel.current.timer);
-    };
+    return () => { el.removeEventListener("wheel", onWheel); if (wheel.current.timer) clearTimeout(wheel.current.timer); };
   }, [position, still]);
 
   const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (!event.isPrimary || event.button !== 0) return;
-    if (wheel.current.timer) clearTimeout(wheel.current.timer);
-    wheel.current.active = false;
-    wheel.current.timer = null;
+    dropWheel();
     swiped.current = false;
+    speed.current = { x: event.clientX, t: event.timeStamp, v: 0 };
     gesture.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
   };
   const onPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -116,16 +121,22 @@ function GlassCarousel() {
       // Keep the gesture on the stable stage when the front card changes from a button to a link.
       event.currentTarget.setPointerCapture(event.pointerId);
     }
+    const dt = event.timeStamp - speed.current.t;
+    if (dt > 0) speed.current = { x: event.clientX, t: event.timeStamp, v: speed.current.v * .4 + ((event.clientX - speed.current.x) / dt) * .6 };
     position.set(from.current - dx / STEP);
   };
   const onPointerEnd = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (gesture.current?.id !== event.pointerId) return;
     gesture.current = null;
-    if (swiped.current) settle(carouselSnap(from.current, position.get()));
+    if (swiped.current) {
+      // A finger that paused before lifting carries no flick.
+      const v = event.timeStamp - speed.current.t > 90 ? 0 : Math.max(-6, Math.min(6, (-speed.current.v * 1000) / STEP));
+      settle(carouselSnap(from.current, position.get(), v), v);
+    }
     if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
   };
   const onClickCapture = (event: ReactMouseEvent) => { if (!swiped.current) return; swiped.current = false; event.preventDefault(); event.stopPropagation(); };
-  return <section className="fc-h3d" aria-roledescription="carousel" aria-label="What’s on FanCircle">
+  return <section ref={section} className="fc-h3d" aria-roledescription="carousel" aria-label="What’s on FanCircle">
     <div ref={stage} className="fc-h3d-stage" role="group" aria-label="Swipe through FanCircle experiences" tabIndex={0} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd} onClickCapture={onClickCapture} onKeyDown={event => {
       if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
       event.preventDefault(); settle(Math.round(position.get()) + (event.key === "ArrowRight" ? 1 : -1));
@@ -133,11 +144,8 @@ function GlassCarousel() {
       {CARDS.map((card, index) => <Panel key={card.key} card={card} index={index} position={position} front={index === active} onShow={() => show(index)} />)}
     </div>
     <div className="fc-h3d-controls">
-      <button type="button" className="fc-h3d-arrow" aria-label="Previous experience" onClick={() => settle(Math.round(position.get()) - 1)}><ChevronLeft size={16} /></button>
       <div className="fc-h3d-dots">{CARDS.map((card, index) => <button type="button" key={card.key} className={index === active ? "is-active" : ""} aria-label={`Show ${card.title}`} aria-current={index === active ? "true" : undefined} onClick={() => show(index)} />)}</div>
-      <button type="button" className="fc-h3d-arrow" aria-label="Next experience" onClick={() => settle(Math.round(position.get()) + 1)}><ChevronRight size={16} /></button>
     </div>
-    <p className="fc-h3d-hint">Swipe or two-finger scroll</p>
   </section>;
 }
 

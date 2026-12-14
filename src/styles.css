@@ -5801,16 +5801,16 @@ select option,
   --fch-blue: oklch(.7 .19 256);
   --fch-violet: oklch(.58 .22 300);
   --fch-edge: oklch(1 0 0 / .2);
-  --fch-glass-rim: linear-gradient(135deg, oklch(1 0 0 / .88), oklch(.88 .055 255 / .58) 24%, oklch(1 0 0 / .2) 52%, oklch(.82 .055 300 / .3) 76%, oklch(.74 .09 20 / .46));
-  --fch-glass-rim-soft: linear-gradient(135deg, oklch(1 0 0 / .6), oklch(.88 .04 255 / .34) 38%, oklch(1 0 0 / .13) 72%, oklch(.78 .06 20 / .28));
+  --fch-glass-rim: linear-gradient(135deg, oklch(.8 .15 250), oklch(1 0 0 / .92) 16%, oklch(1 0 0 / .42) 40%, oklch(1 0 0 / .3) 60%, oklch(.9 .06 20 / .7) 84%, oklch(.68 .23 22));
+  --fch-glass-rim-soft: linear-gradient(135deg, oklch(.8 .13 250 / .85), oklch(1 0 0 / .7) 18%, oklch(1 0 0 / .26) 50%, oklch(.9 .05 20 / .5) 84%, oklch(.68 .2 22 / .8));
   --fch-glass: linear-gradient(180deg, oklch(1 0 0 / .085), oklch(1 0 0 / .025) 55%, oklch(1 0 0 / .05));
   --fch-backdrop:
-    radial-gradient(52% 16% at 0% 44%, oklch(.5 .24 20 / .5), transparent 70%),
-    radial-gradient(48% 15% at 100% 40%, oklch(.5 .2 262 / .5), transparent 70%),
-    radial-gradient(60% 12% at 50% 47%, oklch(.42 .12 285 / .32), transparent 72%),
+    radial-gradient(52% 16% at 0% 44%, oklch(.5 .24 20 / .13), transparent 70%),
+    radial-gradient(48% 15% at 100% 40%, oklch(.5 .2 262 / .15), transparent 70%),
+    radial-gradient(60% 12% at 50% 47%, oklch(.42 .12 285 / .08), transparent 72%),
     radial-gradient(70% 18% at 100% 100%, oklch(.42 .2 20 / .34), transparent 70%),
     radial-gradient(60% 14% at 0% 92%, oklch(.4 .16 262 / .3), transparent 70%),
-    linear-gradient(180deg, oklch(.11 .015 268), oklch(.075 .012 268) 55%, oklch(.085 .014 268));
+    linear-gradient(180deg, oklch(.11 .015 268), oklch(.06 .008 268) 38%, oklch(.075 .012 268) 60%, oklch(.085 .014 268));
 }
 .fc-home { font-family: var(--font-fc-body); color: var(--fch-white); padding: 0 0 20px; overflow: hidden; background: var(--fch-backdrop); }
 .fc-device-screen .fc-app:has(.fc-home) .fc-layout { padding-top: 86px; padding-bottom: 96px; }
@@ -5842,26 +5842,31 @@ select option,
 .fc-app .fc-home-intro h1 { margin: 0; font: 600 20px/1.2 var(--font-fc-head); letter-spacing: -.01em; color: var(--fch-white); text-shadow: 0 0 18px oklch(1 0 0 / .25); white-space: nowrap; }
 .fc-home-intro p { margin: 1px 0 0; font: 400 12.5px/1.3 var(--font-fc-body); color: var(--fch-soft); }
 
-/* 3D carousel: physical glass panels in a dark room. */
-.fc-h3d { position: relative; margin-top: 14px; }
-.fc-h3d-stage { position: relative; height: 312px; perspective: 740px; perspective-origin: 50% 46%; touch-action: pan-y; user-select: none; cursor: grab; }
+/* 3D carousel: thick transparent glass panels standing on a polished black floor. */
+.fc-h3d { position: relative; margin-top: 14px; padding-bottom: 16px; overscroll-behavior-x: contain; }
+.fc-h3d-stage { position: relative; height: 304px; perspective: 760px; perspective-origin: 50% 46%; touch-action: pan-y; overscroll-behavior-x: contain; user-select: none; cursor: grab; }
 .fc-h3d-stage:focus-visible { outline: 1px solid var(--fch-edge); outline-offset: -2px; border-radius: 28px; }
 .fc-h3d-stage:active { cursor: grabbing; }
-.fc-h3d-slot { position: absolute; top: 0; left: 50%; width: 0; display: flex; justify-content: center; transform-style: preserve-3d; }
+/* The floor: a faint horizon line where the panels stand, then gloss fading into black. */
+.fc-h3d-stage::after { content: ""; position: absolute; left: 0; right: 0; top: 293px; height: 84px; pointer-events: none; background: radial-gradient(46% 1.5px at 50% 0, oklch(1 0 0 / .3), transparent), linear-gradient(180deg, oklch(1 0 0 / .045), transparent 62%); }
+.fc-h3d-slot { position: absolute; top: 0; left: 50%; width: 0; display: flex; justify-content: center; transform-style: preserve-3d; pointer-events: none; }
 .fc-h3d-card { position: relative; flex: none; transform-style: preserve-3d; will-change: transform; }
 .fc-h3d-card.is-back { pointer-events: none; }
-.fc-h3d-slot { pointer-events: none; }
 .fc-h3d-card:not(.is-back) { pointer-events: auto; }
-.fc-h3d-face { position: absolute; inset: 0; overflow: hidden; border-radius: 27px; background: var(--fch-night); box-shadow: 0 0 0 1px oklch(1 0 0 / .12), -4px -5px 18px oklch(.78 .1 256 / .3), 0 -2px 12px oklch(1 0 0 / .16), 5px 8px 20px oklch(.63 .2 22 / .3), 0 22px 40px oklch(0 0 0 / .7); transition: border-radius .4s ease; }
-.fc-h3d-card:not(.is-center) > .fc-h3d-face { border-radius: 20px; box-shadow: 0 0 0 1px oklch(1 0 0 / .1), 0 0 13px oklch(.78 .08 256 / .2), 0 18px 30px oklch(0 0 0 / .7); }
-.fc-h3d-card.is-side > .fc-h3d-face { box-shadow: 0 0 0 1px oklch(1 0 0 / .1), -3px 7px 17px oklch(.63 .18 22 / .26), 0 -3px 12px oklch(.78 .08 256 / .22), 0 18px 30px oklch(0 0 0 / .7); }
+/* Tight edge light only: blue from the upper left, red from the lower right, so neighbouring panels never bleed into each other. */
+.fc-h3d-face { position: absolute; inset: 0; overflow: hidden; border-radius: 25px; background: var(--fch-night); box-shadow: -1px -1px 5px oklch(.74 .16 252 / .5), 1px 2px 6px oklch(.64 .22 22 / .42), 0 0 2px oklch(1 0 0 / .5), 0 20px 34px oklch(0 0 0 / .75); transition: border-radius .4s ease; }
+.fc-h3d-card:not(.is-center) > .fc-h3d-face { border-radius: 19px; box-shadow: -1px -1px 4px oklch(.74 .14 252 / .34), 1px 2px 5px oklch(.64 .2 22 / .3), 0 0 2px oklch(1 0 0 / .35), 0 16px 28px oklch(0 0 0 / .75); }
 .fc-h3d-face > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
-/* Darkening toward the caption plus the glossy top-left glare. */
-.fc-h3d-face::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(118deg, oklch(1 0 0 / .2), transparent 24%), linear-gradient(180deg, oklch(.08 .02 268 / .1), transparent 30%, oklch(.08 .02 268 / .62) 60%, oklch(.07 .02 268 / .96) 88%); }
-/* The reference's restrained silver/lavender glass rim, with only a faint red accent at the foot. */
-.fc-h3d-face::after { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: inherit; padding: 1.15px; background: var(--fch-glass-rim); opacity: .86; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
-.fc-h3d-card:not(.is-center) > .fc-h3d-face::after { padding: 1px; background: var(--fch-glass-rim-soft); opacity: .72; }
-.fc-h3d-copy { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 0 14px 22px; display: flex; flex-direction: column; align-items: center; text-align: center; pointer-events: none; }
+/* Darkening toward the caption only; the photograph itself stays clear. */
+.fc-h3d-face::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, transparent 34%, oklch(.08 .02 268 / .58) 62%, oklch(.07 .02 268 / .95) 90%); }
+/* Outer rim of the pane: electric blue at the upper left, white along the edges, red at the lower right. */
+.fc-h3d-face::after { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: inherit; padding: 1.4px; background: var(--fch-glass-rim); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.fc-h3d-card:not(.is-center) > .fc-h3d-face::after { padding: 1.1px; background: var(--fch-glass-rim-soft); }
+/* The glass itself: a bevel that catches light inside the rim, a second inner edge for thickness, and a sheen across the surface. */
+.fc-h3d-glass { position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: inherit; box-shadow: inset 0 1.5px 1px oklch(1 0 0 / .5), inset 1.5px 0 1px oklch(1 0 0 / .26), inset 0 -1.5px 1px oklch(1 0 0 / .16), inset -1.5px 0 1px oklch(1 0 0 / .14), inset 9px 9px 16px -11px oklch(.76 .17 252 / .95), inset -9px -9px 16px -11px oklch(.66 .23 22 / .9); background: linear-gradient(122deg, oklch(1 0 0 / .17), oklch(1 0 0 / .04) 17%, transparent 30%, transparent 70%, oklch(1 0 0 / .05) 86%, oklch(1 0 0 / .1)); }
+.fc-h3d-glass::before { content: ""; position: absolute; inset: 4px; border-radius: 21px; border: 1px solid oklch(1 0 0 / .1); border-bottom-color: oklch(1 0 0 / .04); border-right-color: oklch(1 0 0 / .05); transition: border-radius .4s ease; }
+.fc-h3d-card:not(.is-center) .fc-h3d-glass::before { border-radius: 15px; }
+.fc-h3d-copy { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 0 8px 22px; display: flex; flex-direction: column; align-items: center; text-align: center; pointer-events: none; }
 .fc-h3d-copy > svg { width: 30px; height: 30px; margin-bottom: 4px; color: var(--fch-white); transform: rotate(-18deg); filter: drop-shadow(0 2px 6px oklch(0 0 0 / .6)); transition: width .4s ease, height .4s ease; }
 .fc-h3d-copy > strong { font: 600 20px/1.15 var(--font-fc-head); letter-spacing: -.025em; color: var(--fch-white); text-shadow: 0 2px 10px oklch(0 0 0 / .7); transition: font-size .25s ease; }
 .fc-h3d-copy > p { width: 184px; max-width: 100%; margin: 8px 0 0; font: 400 10.5px/1.45 var(--font-fc-body); color: var(--fch-soft); transition: opacity .2s ease; }
@@ -5873,16 +5878,11 @@ select option,
 .fc-h3d-card:not(.is-center) .fc-h3d-copy > strong > br { display: inline; }
 .fc-h3d-face > .fc-h3d-hit, .fc-app .fc-h3d-face > button.fc-h3d-hit { position: absolute; inset: 0; z-index: 4; width: 100%; height: 100%; padding: 0; border: 0; border-radius: inherit; background: transparent; background-image: none; backdrop-filter: none; box-shadow: none; cursor: pointer; transform: none; filter: none; }
 .fc-app .fc-h3d-face > .fc-h3d-hit:focus-visible { outline: 2px solid var(--fch-white); outline-offset: -4px; }
-/* A mirror of the card's lower edge fades into a softly lit glass floor. */
-.fc-h3d-card::after { content: ""; position: absolute; z-index: -1; left: 7%; right: 7%; top: calc(100% + 2px); height: 28px; border-radius: 50%; background: radial-gradient(ellipse, oklch(.82 .08 260 / .25), oklch(.63 .18 22 / .13) 48%, transparent 74%); filter: blur(9px); pointer-events: none; }
-.fc-h3d-reflect { position: absolute; left: 1%; right: 1%; top: calc(100% + 3px); height: 62px; overflow: hidden; border-radius: 24px; opacity: .32; filter: blur(2.2px) saturate(88%); transform: scaleY(-1); mask-image: linear-gradient(180deg, oklch(0 0 0 / .82), transparent 88%); pointer-events: none; }
-.fc-h3d-reflect > img { position: absolute; left: 0; bottom: 0; width: 100%; height: 292px; object-fit: cover; }
-.fc-h3d-reflect::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, oklch(.78 .08 256 / .24), transparent 44%, oklch(.63 .16 22 / .25)); }
-.fc-h3d-card:not(.is-center) > .fc-h3d-reflect { height: 44px; opacity: .17; filter: blur(2.8px) saturate(82%); }
-.fc-h3d-controls { position: relative; z-index: 4; display: flex; align-items: center; justify-content: center; gap: 18px; }
-.fc-app .fc-h3d-controls > .fc-h3d-arrow { display: grid; place-items: center; width: 32px; height: 32px; min-height: 0; padding: 0; border: 1px solid var(--fch-edge); border-radius: 50%; background: var(--fch-glass); color: var(--fch-soft); box-shadow: inset 0 1px 0 var(--fch-edge); }
+/* Each panel's own mirror image on the floor: the same photo, rim and glass, flipped, softened and fading to black. It is part of the panel, so it turns and travels with it. */
+.fc-h3d-card > .fc-h3d-reflect { z-index: -1; transform: translateY(calc(100% + 5px)) scaleY(-1); box-shadow: none; opacity: .66; filter: blur(1.4px) saturate(92%); mask-image: linear-gradient(0deg, oklch(0 0 0 / .95), oklch(0 0 0 / .42) 13%, transparent 33%); pointer-events: none; }
+.fc-h3d-card:not(.is-center) > .fc-h3d-reflect { box-shadow: none; opacity: .5; }
+.fc-h3d-controls { position: relative; z-index: 4; display: flex; align-items: center; justify-content: center; margin-top: 24px; }
 .fc-h3d-dots { position: relative; z-index: 4; display: flex; align-items: center; justify-content: center; gap: 10px; }
-.fc-h3d-hint { margin: 5px 0 0; color: var(--fch-dim); text-align: center; font: 400 9px/1.4 var(--font-fc-body); letter-spacing: .06em; }
 .fc-app .fc-h3d-dots > button { position: relative; width: 6px; height: 6px; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: oklch(1 0 0 / .32); background-image: none; backdrop-filter: none; box-shadow: none; transform: none; transition: background .25s ease, scale .25s ease; }
 .fc-app .fc-h3d-dots > button::before { content: ""; position: absolute; inset: -9px -4px; }
 .fc-app .fc-h3d-dots > button.is-active { background: var(--fch-white); scale: 1.15; box-shadow: 0 0 8px oklch(1 0 0 / .7); }

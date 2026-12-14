@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { carouselOffset, carouselSnap, carouselWheelDelta, gameWhen, liveNowGames, matchupCounts, nickname, pickNextGame } from "@/lib/fancircle/homeScreen";
+import { carouselOffset, carouselSnap, newWheelSwipe, wheelSwipeStep, gameWhen, liveNowGames, matchupCounts, nickname, pickNextGame } from "@/lib/fancircle/homeScreen";
 import type { ScoreGame } from "@/lib/fancircle/scores";
 
 const game = (id: string, league: ScoreGame["league"], state: string, home: string, away: string, date = "2026-12-13T20:00:00Z"): ScoreGame =>
@@ -47,15 +47,34 @@ describe("Home screen data", () => {
     expect(carouselSnap(0, .05)).toBe(0);
     expect(carouselSnap(2, 1.9)).toBe(2);
   });
-  it("follows horizontal two-finger gestures without taking over vertical scrolling or pinch zoom", () => {
-    expect(carouselWheelDelta(80, 4, 0, false, false)).toBe(80);
-    expect(carouselWheelDelta(-80, -4, 0, false, false)).toBe(-80);
-    expect(carouselWheelDelta(4, 80, 0, false, false)).toBeNull();
-    expect(carouselWheelDelta(0, 80, 0, true, false)).toBe(80);
-    expect(carouselWheelDelta(80, 0, 0, false, true)).toBeNull();
+  it("turns a card on a quick short flick, but not on a slow tiny movement", () => {
+    expect(carouselSnap(0, .1, 4)).toBe(1);
+    expect(carouselSnap(0, -.1, -4)).toBe(-1);
+    expect(carouselSnap(0, .1, .5)).toBe(0);
   });
-  it("normalizes line and page wheel units", () => {
-    expect(carouselWheelDelta(2, 0, 1, false, false)).toBe(32);
-    expect(carouselWheelDelta(-1, 0, 2, false, false)).toBe(-280);
+  it("leaves a vertical two-finger scroll to the page for the whole gesture", () => {
+    const s = newWheelSwipe();
+    expect(wheelSwipeStep(s, 1, 12, 142).capture).toBe(false);
+    expect(wheelSwipeStep(s, 30, 4, 142).capture).toBe(false);
+  });
+  it("captures a horizontal two-finger swipe and follows the fingers", () => {
+    const s = newWheelSwipe();
+    const first = wheelSwipeStep(s, 20, 3, 142);
+    expect(first.capture).toBe(true);
+    expect(first.move).toBeCloseTo(20 / 142);
+    expect(wheelSwipeStep(s, 2, 40, 142).capture).toBe(true);
+  });
+  it("turns exactly one card per swipe, however long the momentum runs", () => {
+    const s = newWheelSwipe();
+    let turns = 0;
+    for (const dx of [20, 60, 90, 80, 70, 60, 50, 40, 30, 22, 16, 11, 7, 4, 2, 1]) turns += wheelSwipeStep(s, dx, 0, 142).turn;
+    expect(turns).toBe(1);
+  });
+  it("starts another swipe when the fingers push again during the momentum", () => {
+    const s = newWheelSwipe();
+    for (const dx of [80, 80, 40, 20, 10]) wheelSwipeStep(s, dx, 0, 142);
+    const again = wheelSwipeStep(s, 60, 0, 142);
+    expect(again.restart).toBe(true);
+    expect(again.move).toBeCloseTo(60 / 142);
   });
 });
