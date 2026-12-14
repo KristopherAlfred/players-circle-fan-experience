@@ -22,7 +22,7 @@ const CARDS: Card[] = [
   { key: "watch", title: "Watch Parties", lines: ["Watch", "Parties"], text: "Join fans near you and watch the game together.", Icon: UsersRound, image: watchPhoto.url, to: "/discover", focus: "57% 50%" },
 ];
 const COUNT = CARDS.length;
-const SIDE_X = 166; // how far a side panel stands from the centre, leaving a clear gap beside the front panel
+const SIDE_X = 156; // how far a side panel stands from the centre, leaving a clear gap beside the front panel
 const STEP = 142; // finger travel, in px, that moves the carousel by one card
 const SPRING = { type: "spring", stiffness: 190, damping: 26, mass: .9 } as const;
 const GLIDE = { duration: 1.15, ease: [.65, 0, .35, 1] } as const; // the unhurried slide the carousel makes on its own
@@ -35,8 +35,8 @@ function Panel({ card, index, position, front, onShow }: { card: Card; index: nu
   const d = useTransform(position, p => carouselOffset(index, p, COUNT));
   const x = useTransform(d, v => mix(v, [-SIDE_X * 1.9, -SIDE_X, 0, SIDE_X, SIDE_X * 1.9]));
   const rotateY = useTransform(d, v => mix(v, [-62, -49, 0, 49, 62]));
-  const width = useTransform(d, v => mix(v, [104, 120, 228, 120, 104]));
-  const height = useTransform(d, v => mix(v, [270, 304, 336, 304, 270]));
+  const width = useTransform(d, v => mix(v, [96, 112, 212, 112, 96]));
+  const height = useTransform(d, v => mix(v, [250, 282, 312, 282, 250]));
   const y = useTransform(d, v => mix(v, [22, 13, 0, 13, 22]));
   const opacity = useTransform(d, v => Math.min(1, Math.max(0, 2.4 - Math.abs(v) * 1.4)));
   const zIndex = useTransform(d, v => Math.round(30 - Math.abs(v) * 10));
