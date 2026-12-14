@@ -4,6 +4,7 @@ import { motion, useReducedMotion, useSpring } from "motion/react";
 import { BellPlus, CalendarDays, Check, ChevronLeft, Clock3, Maximize, SlidersHorizontal, ChevronRight, CircleAlert, Layers, MoreHorizontal, Utensils, ExternalLink, MapPin, Minus, Plus, Share2, ShieldCheck, Ticket, UsersRound } from "lucide-react";
 import playoffLogo from "@/assets/fancircle/college-football-playoff-logo.jpg.asset.json";
 import matchupArt from "@/assets/fancircle/miami-texas-tech-popout.webp.asset.json";
+import matchupHeads from "@/assets/fancircle/miami-texas-tech-heads.webp.asset.json";
 import { loadGame, loadScores, playoffRound, type GameVenue, type ScoreGame, type ScoreLeague } from "@/lib/fancircle/scores";
 import { matchupCounts } from "@/lib/fancircle/homeScreen";
 import { communitiesForTeam } from "@/lib/fancircle/teamContent";
@@ -48,6 +49,8 @@ function SportTile({ name, label, photo, logo, tab, on, onPick }: { name: string
 }
 
 export const FEATURED_ART = matchupArt.url;
+/** Same artwork, top strip only, with the backdrop removed where the card edge runs: it sits above the glass rim so the rim shows only between players. */
+export const FEATURED_HEADS = matchupHeads.url;
 /** The official College Football Playoff mark (owner upload), shown on playoff games only. */
 export const PLAYOFF_LOGO = playoffLogo.url;
 export const isFeatured = (league: string, eventId: string) => league === FEATURED_GAME.league && eventId === FEATURED_GAME.eventId;
@@ -80,7 +83,7 @@ function Tilt({ children, className }: { children: ReactNode; className: string 
 function Hero({ game, venue, children }: { game: ScoreGame; venue?: GameVenue | undefined; children?: ReactNode }) {
   const featured = isFeatured(game.league, game.eventId), round = playoffRound(game.note);
   return <Tilt className={`fc-tix-hero${featured ? " is-featured" : ""}`}>
-    {featured ? <><img className="fc-tix-hero-art" width={1672} height={941} fetchPriority="high" src={FEATURED_ART} alt="Miami Hurricanes and Texas Tech Red Raiders players" /><img className="fc-tix-hero-pop" width={1672} height={941} src={FEATURED_ART} alt="" aria-hidden="true" /></>
+    {featured ? <><img className="fc-tix-hero-art" width={1672} height={941} fetchPriority="high" src={FEATURED_ART} alt="Miami Hurricanes and Texas Tech Red Raiders players" /><img className="fc-tix-hero-pop" width={1672} height={352} src={FEATURED_HEADS} alt="" aria-hidden="true" /></>
       : <div className="fc-tix-hero-logos" style={{ ["--tix-home" as string]: hex(game.home.color) ?? "transparent", ["--tix-away" as string]: hex(game.away.color) ?? "transparent" }}>{game.home.logo && <img src={game.home.logo} alt={game.home.name} />}<i>VS</i>{game.away.logo && <img src={game.away.logo} alt={game.away.name} />}</div>}
     <div className="fc-tix-hero-copy">
       {round && <img className="fc-tix-cfp" src={PLAYOFF_LOGO} alt="College Football Playoff" />}

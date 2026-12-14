@@ -13,7 +13,7 @@ import { feedLeagues, useFanInterests, NO_INTERESTS } from "@/lib/fancircle/fanI
 import { carouselOffset, carouselSnap, gameWhen, liveNowGames, matchupCounts, newWheelSwipe, nextScheduled, nickname, pickNextGame, wheelSwipeStep } from "@/lib/fancircle/homeScreen";
 import { useFanCirclePreview } from "./PreviewContext";
 import { FEATURED_GAME, gameTimeET, matchupTitle } from "@/lib/fancircle/tickets";
-import { FEATURED_ART, PLAYOFF_LOGO } from "./TicketPages";
+import { FEATURED_ART, FEATURED_HEADS, PLAYOFF_LOGO } from "./TicketPages";
 
 type Card = { key: string; title: string; lines: [string, string]; text: string; Icon: LucideIcon; image: string; to: "/discover" | "/circles" | "/tickets"; focus: string };
 // Circular order: the first card opens in the centre, the last sits on its left and the second on its right.
@@ -365,7 +365,7 @@ export function FanHomeTop() {
       <div className="fc-hsec-head"><h2>Your Next Game</h2>{scheduleTeam ? <Link className="fc-hsec-more" to="/teams/$id" params={{ id: scheduleTeam }} search={{ tab: "Posts" }}>See All Games<ChevronRight aria-hidden="true" /></Link> : <Link className="fc-hsec-more" to="/teams" search={{ q: "", league: "All", following: false }}>See All Games<ChevronRight aria-hidden="true" /></Link>}</div>
       {featured && counts ? <article className="fc-hnext fc-hfeat">
         <img className="fc-hfeat-art" width={1672} height={941} loading="lazy" src={FEATURED_ART} alt="Miami Hurricanes and Texas Tech Red Raiders players" />
-        <img className="fc-hfeat-pop" width={1672} height={941} loading="lazy" src={FEATURED_ART} alt="" aria-hidden="true" />
+        <img className="fc-hfeat-pop" width={1672} height={352} loading="lazy" src={FEATURED_HEADS} alt="" aria-hidden="true" />
         <div className="fc-hfeat-copy">
           {playoffRound(featured.note) && <img className="fc-tix-cfp" src={PLAYOFF_LOGO} alt="College Football Playoff" />}
           <span className="fc-hnext-league">{playoffRound(featured.note) ? `College Football Playoff · ${playoffRound(featured.note)}` : featured.league}</span>
