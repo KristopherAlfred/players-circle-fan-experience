@@ -39,7 +39,7 @@ function Section({ title, note, label, onAll, children }: { title: string; note?
 function SlideBody({ pill, title, meta, cta, logo, photo, first }: { pill: string; title: string; meta: string; cta: ReactNode; logo?: string | undefined; photo?: string | undefined; first: boolean }) {
   const cut = title.lastIndexOf(" "), short = cut > 0 && title.length <= 26;
   return <>
-    {photo && <img className="fc-dx-slide-photo" src={photo} alt="" loading={first ? "eager" : "lazy"} />}
+    {photo && <img className="fc-dx-slide-photo" src={photo} alt="" width={1536} height={1024} loading={first ? "eager" : "lazy"} fetchPriority={first ? "high" : "auto"} />}
     <span className="fc-dx-slide-pill"><i aria-hidden="true" />{pill}</span>
     <span className="fc-dx-slide-copy">
       <strong>{short ? <><em>{title.slice(0, cut)}</em>{title.slice(cut + 1)}</> : title}</strong>
@@ -122,7 +122,7 @@ function EventRow({ event }: { event: DiscoveryEvent }) {
   return <DiscoveryEventDestination event={event} className="fc-disc-event">
     <span className="fc-disc-event-date">{date ? <><b>{date.getUTCDate()}</b>{new Intl.DateTimeFormat("en-US", { month: "short", timeZone: "UTC" }).format(date)}</> : <b>—</b>}</span>
     <span className="fc-disc-event-copy"><small>Sample · {event.category}</small><strong>{event.title}</strong><em><MapPin size={10} aria-hidden="true" />{event.city}{event.time ? ` · ${event.time}` : ""}</em></span>
-    <img src={event.image} alt="" loading="lazy" />
+    <img src={event.image} alt="" width={1536} height={1024} loading="lazy" />
   </DiscoveryEventDestination>;
 }
 
@@ -165,7 +165,7 @@ function DiscoverBrowse({ category = "All", onView, onCategory }: Props) {
   const gameCards = (tickets ?? []).filter(t => !near || t.local).slice(0, 6);
   const away = (local: boolean) => local ? undefined : `Nothing in ${city} yet · showing other cities`;
   const show = {
-    featured: sections.includes("featured") && (circles.items.length > 0 || featured.items.length > 0),
+    featured: sections.includes("featured") && ((circles.local && circles.items.length > 0) || featured.items.length > 0),
     circles: sections.includes("circles") && circles.items.length > 0 && (!near || circles.local),
     tickets: sections.includes("tickets") && gameCards.length > 0,
     watch: sections.includes("watch") && watch.items.length > 0 && (!near || watch.local),
@@ -195,7 +195,7 @@ function DiscoverBrowse({ category = "All", onView, onCategory }: Props) {
     {near && <p className="fc-dx-note is-lead"><MapPin size={11} aria-hidden="true" />Only what's in {city}, the city on your profile.</p>}
 
     {show.featured && <section className="fc-dx-section is-first" aria-label="Featured experiences">
-      <FeaturedCarousel team={circles.items[0]} joined={!!circles.items[0] && p.joined.includes(`fan-circle-${circles.items[0].id}`)} events={featured.items.slice(0, 4)} />
+      <FeaturedCarousel key={city} team={circles.local ? circles.items[0] : undefined} joined={circles.local && !!circles.items[0] && p.joined.includes(`fan-circle-${circles.items[0].id}`)} events={featured.items.slice(0, 4)} />
     </section>}
     {show.circles && <Section title={circles.local ? "Circles Near You" : "Circles"} note={circles.local ? undefined : `No team circles in ${city} yet · showing others`} label="circles near you" onAll={go("Circles")}>
       <div className="fc-disc-rail">{circles.items.map(team => <CircleTile key={team.id} team={team} joined={p.joined.includes(`fan-circle-${team.id}`)} />)}</div>

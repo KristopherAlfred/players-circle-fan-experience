@@ -41,12 +41,11 @@ const byDate = (a: string | null, b: string | null) => (a ?? "9999").localeCompa
 
 export type DiscoverInput = { city: string; query: string; today: string; teamNames: string[]; interests: FanInterests };
 
-/** Featured: public experiences only (never athlete or Players Circle exclusives), the fan's teams first, then what they said they like, then soonest. */
+/** Featured: public experiences in the selected city only, the fan's teams first, then what they said they like, then soonest. */
 export function featuredNear({ city, query, today, teamNames, interests }: DiscoverInput, limit = 6) {
-  const pool = stillAhead(DISCOVERY_EVENTS.filter(e => e.kind !== "premium" && e.image && hit(query, e.title, e.city, e.category, ...e.teams)), e => e.date, today);
-  const near = nearFirst(pool, city, e => e.city);
+  const pool = stillAhead(DISCOVERY_EVENTS.filter(e => e.kind !== "premium" && e.image && same(cityOf(e.city), city) && hit(query, e.title, e.city, e.category, ...e.teams)), e => e.date, today);
   const score = (e: DiscoveryEvent) => (e.teams.some(t => teamNames.includes(t)) ? 2 : 0) + (eventFits(interests, e) ? 1 : 0);
-  return { local: near.local, items: [...near.items].sort((a, b) => score(b) - score(a) || byDate(a.date, b.date)).slice(0, limit) };
+  return { local: pool.length > 0, items: [...pool].sort((a, b) => score(b) - score(a) || byDate(a.date, b.date)).slice(0, limit) };
 }
 
 export type WatchPartyCard = { party: WatchPartyPreview; event: DiscoveryEvent };

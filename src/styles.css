@@ -6699,7 +6699,7 @@ fc-sheen.is-leaving { opacity: 0; }
   background: radial-gradient(70% 90% at 100% 100%, oklch(.6 .235 26 / .34), transparent 70%), radial-gradient(60% 70% at 0% 0%, oklch(.74 .12 250 / .08), transparent 70%), linear-gradient(160deg, oklch(.17 .01 20), oklch(.085 .004 20));
   box-shadow: inset 0 1px 0 oklch(1 0 0 / .32), inset 0 0 0 1px oklch(1 0 0 / .04), inset 0 -22px 30px -22px oklch(.6 .235 26 / .7), var(--fcd-drop);
 }
-.fc-dx-slide-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .3; mask-image: linear-gradient(90deg, transparent 18%, oklch(0 0 0) 78%); }
+.fc-dx-slide-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .48; filter: saturate(.96) contrast(1.06); mask-image: linear-gradient(90deg, transparent 14%, oklch(0 0 0) 76%); }
 .fc-dx-slide-pill { position: absolute; z-index: 2; top: 13px; left: 14px; display: inline-flex; align-items: center; gap: 6px; max-width: 58%; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--fcd-rim-strong); background: linear-gradient(160deg, oklch(1 0 0 / .2), oklch(1 0 0 / .05)); box-shadow: inset 0 1px 0 oklch(1 0 0 / .3); font-size: 8.5px; font-weight: 600; letter-spacing: .13em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fc-dx-slide-pill i { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--fcd-red); box-shadow: 0 0 8px var(--fcd-red); }
 .fc-dx-slide-copy { position: absolute; z-index: 2; left: 16px; bottom: 14px; display: grid; justify-items: start; gap: 5px; width: 56%; }
@@ -6763,7 +6763,7 @@ fc-sheen.is-leaving { opacity: 0; }
 .fc-dx .fc-disc-event-date b { font-size: 21px; }
 .fc-dx .fc-disc-event-copy strong { font-size: 12.5px; }
 .fc-dx .fc-disc-event-copy em { font-size: 10px; }
-.fc-dx .fc-disc-event > img { width: 62px; height: 54px; border-radius: 15px; }
+.fc-dx .fc-disc-event > img { width: 62px; height: 54px; border-radius: 15px; border: 1px solid oklch(1 0 0 / .14); box-shadow: inset 0 1px 0 oklch(1 0 0 / .2), 0 8px 16px -10px oklch(0 0 0 / .8); filter: saturate(.96) contrast(1.05); }
 .fc-app .fc-dx-link { display: flex; align-items: center; gap: 11px; width: 100%; margin-top: 12px; padding: 9px 14px 9px 9px; border-radius: 21px; font: inherit; font-size: 12.5px; text-align: left; }
 .fc-dx-link > span { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--fcd-rim-strong); background: linear-gradient(150deg, oklch(.6 .235 26 / .5), oklch(.42 .19 26 / .16)); box-shadow: inset 0 1px 0 oklch(1 0 0 / .3); }
 .fc-dx-link strong { flex: 1; font-weight: 500; }

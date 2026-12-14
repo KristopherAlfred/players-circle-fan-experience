@@ -62,9 +62,17 @@ describe("Discover page sections", () => {
     expect(readCategory("nope")).toBe("All");
   });
   it("never features athlete or Players Circle exclusives", () => {
-    const items = featuredNear(input("Dallas"), 50).items;
+    const items = featuredNear(input("Chicago"), 50).items;
     expect(items.length).toBeGreaterThan(0);
     expect(items.every(e => e.kind !== "premium")).toBe(true);
+  });
+  it("features only the selected city, with no other-city fallback", () => {
+    const chicago = featuredNear(input("Chicago", { today: "2026-12-14" }), 50);
+    expect(chicago.local).toBe(true);
+    expect(chicago.items.length).toBeGreaterThan(0);
+    expect(chicago.items.every(event => event.city === "Chicago")).toBe(true);
+    expect(featuredNear(input("Waco", { today: "2026-12-14" }), 50)).toEqual({ local: false, items: [] });
+    expect(featuredNear(input("Kansas City", { today: "2026-12-14" }), 50).items.every(event => event.city === "Kansas City")).toBe(true);
   });
   it("includes the expanded Chicago collection with unique IDs and individual photos", () => {
     const added = ["preview-bears-coat-drive", "preview-cubs-cinema-night", "preview-white-sox-supper", "preview-bulls-bowling-bash", "preview-blackhawks-classic-screening", "preview-sky-wellness-morning", "preview-fire-matchday-breakfast", "preview-bears-new-year-tailgate"];
