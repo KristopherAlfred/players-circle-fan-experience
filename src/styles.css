@@ -5978,7 +5978,8 @@ a.fc-hlive-card:focus-visible::after { opacity: 1; background-position: 0 0; }
 
 
 /* ───────── Game Tickets (Dec 14): featured matchup card on Home plus the ticket screens ───────── */
-.fc-hfeat { display: flow-root; padding-top: 0; overflow: visible; isolation: isolate; }
+.fc-hfeat { display: flow-root; padding-top: 0; overflow: visible; isolation: isolate; cursor: pointer; }
+.fc-hfeat:focus-visible { outline: 2px solid oklch(1 0 0 / .72); outline-offset: 4px; }
 .fc-hfeat-art { position: relative; z-index: 2; display: block; width: calc(100% + 20px); max-width: none; margin: -60px -10px 0; aspect-ratio: 1672 / 941; object-fit: contain; mask-image: linear-gradient(180deg, #000 62%, transparent); pointer-events: none; }
 .fc-hfeat-copy { position: relative; z-index: 3; margin-top: -40px; text-align: center; }
 .fc-app .fc-hfeat-copy h3 { margin: 6px 0 3px; font: 600 16.5px/1.2 var(--font-fc-head); letter-spacing: -.01em; color: var(--fch-white); text-shadow: 0 2px 12px oklch(0 0 0 / .9); }

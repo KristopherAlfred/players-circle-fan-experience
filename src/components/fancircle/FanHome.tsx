@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type MouseEvent as ReactMouseEvent } from "react";
-import { Link } from "@tanstack/react-router";
+import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type MouseEvent as ReactMouseEvent, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion, useSpring, useTransform, type MotionValue, type PanInfo } from "motion/react";
 import { ChevronRight, Layers, MapPin, Martini, Play, Ticket, Users, UsersRound, Utensils, type LucideIcon } from "lucide-react";
 import ticketPhoto from "@/assets/fancircle/home/chiefs-quarterback-portrait.jpg.asset.json";
@@ -17,9 +17,19 @@ import { FEATURED_ART, FEATURED_HEADS, FeaturedMarks, FeaturedMatchup } from "./
 
 /** Track on a stationary host; the artwork, glass and controls move together. */
 function FeaturedGlass({ children }: { children: React.ReactNode }) {
+  const navigate = useNavigate();
   const rx = useSpring(0, { stiffness: 220, damping: 28, mass: .6 });
   const ry = useSpring(0, { stiffness: 220, damping: 28, mass: .6 });
   const lift = useSpring(0, { stiffness: 220, damping: 28, mass: .6 });
+  const open = () => { void navigate({ to: "/tickets/$league/$id", params: { league: FEATURED_GAME.league, id: FEATURED_GAME.eventId }, search: {} }); };
+  const click = (e: ReactMouseEvent<HTMLElement>) => {
+    if (e.target instanceof Element && e.target.closest("a, button")) return;
+    open();
+  };
+  const key = (e: ReactKeyboardEvent<HTMLElement>) => {
+    if (e.target !== e.currentTarget || e.key !== "Enter") return;
+    e.preventDefault(); open();
+  };
   const reset = () => { rx.set(0); ry.set(0); lift.set(0); };
   const follow = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (e.pointerType !== "mouse" || e.buttons || !window.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)").matches) { reset(); return; }
@@ -31,7 +41,7 @@ function FeaturedGlass({ children }: { children: React.ReactNode }) {
     e.currentTarget.style.setProperty("--feat-shine-y", `${y * 100}%`);
   };
   return <div className="fc-hfeat-host" onPointerMove={follow} onPointerLeave={reset} onPointerDown={reset} onPointerCancel={reset}>
-    <motion.article className="fc-hnext fc-hfeat" style={{ rotateX: rx, rotateY: ry, y: lift }}>{children}<i className="fc-hfeat-sheen" aria-hidden="true" /></motion.article>
+    <motion.article className="fc-hnext fc-hfeat" role="link" tabIndex={0} aria-label="View Miami vs Texas Tech tickets" onClick={click} onKeyDown={key} style={{ rotateX: rx, rotateY: ry, y: lift }}>{children}<i className="fc-hfeat-sheen" aria-hidden="true" /></motion.article>
   </div>;
 }
 
