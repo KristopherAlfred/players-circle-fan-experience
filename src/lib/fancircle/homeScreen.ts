@@ -61,43 +61,29 @@ export function carouselOffset(index: number, position: number, count: number): 
   return d > count / 2 ? d - count : d;
 }
 
-/** Where a released swipe settles: a deliberate drag or a quick flick (velocity in cards per second) turns a card; tiny slow movements settle back. */
+/** Where a released swipe settles: it carries on with its speed (velocity in cards per second), then lands on a card; a deliberate drag turns at least one card and tiny slow movements settle back. */
 export function carouselSnap(from: number, position: number, velocity = 0): number {
-  const start = Math.round(from), moved = position - from;
-  if (Math.abs(moved) <= .16) return Math.abs(velocity) > 2.2 && moved * velocity > 0 ? start + Math.sign(velocity) : start;
-  const target = Math.round(position);
+  const start = Math.round(from), end = position + (Math.abs(velocity) > 1 ? velocity * .25 : 0), moved = end - from;
+  if (Math.abs(moved) <= .16) return start;
+  const target = Math.round(end);
   return target === start ? start + Math.sign(moved) : target;
 }
 
 /** One two-finger trackpad gesture over the carousel, from its first wheel event until the wheel goes quiet. */
-export type WheelSwipe = { axis: "x" | "y" | null; sumX: number; sumY: number; travel: number; done: boolean; last: number };
-export const newWheelSwipe = (): WheelSwipe => ({ axis: null, sumX: 0, sumY: 0, travel: 0, done: false, last: 0 });
-export type WheelSwipeStep = { capture: boolean; move: number | null; turn: -1 | 0 | 1; restart: boolean };
+export type WheelSwipe = { axis: "x" | "y" | null; sumX: number; sumY: number };
+export const newWheelSwipe = (): WheelSwipe => ({ axis: null, sumX: 0, sumY: 0 });
 
 /**
- * Feeds one wheel event (in px) into the gesture. The gesture locks to its dominant axis: vertical ones stay with the page
- * (capture false); horizontal ones are captured whole, follow the fingers (move, in cards, never past one card) and turn
- * exactly one card. The momentum tail after a turn is swallowed; only a clearly stronger push starts another swipe (restart).
+ * Feeds one wheel event (in px) into the gesture and returns how far the carousel should travel, or null when the event
+ * belongs to the page. The gesture locks to its dominant axis: vertical ones stay with the page for their whole length;
+ * horizontal ones are captured whole, momentum included, so the cards keep flowing until the trackpad stops.
  */
-export function wheelSwipeStep(s: WheelSwipe, dx: number, dy: number, step: number): WheelSwipeStep {
-  const idle: WheelSwipeStep = { capture: false, move: null, turn: 0, restart: false };
+export function wheelSwipeStep(s: WheelSwipe, dx: number, dy: number): number | null {
   if (!s.axis) {
     s.sumX += dx; s.sumY += dy;
-    if (Math.max(Math.abs(s.sumX), Math.abs(s.sumY)) < 3) return idle;
+    if (Math.max(Math.abs(s.sumX), Math.abs(s.sumY)) < 3) return null;
     s.axis = Math.abs(s.sumX) > Math.abs(s.sumY) ? "x" : "y";
     if (s.axis === "x") dx = s.sumX;
   }
-  if (s.axis === "y") return idle;
-  const size = Math.abs(dx);
-  let restart = false;
-  if (s.done) {
-    const fresh = size > s.last * 1.6 + 6;
-    s.last = size;
-    if (!fresh) return { capture: true, move: null, turn: 0, restart: false };
-    s.done = false; s.travel = 0; restart = true;
-  }
-  s.last = size;
-  s.travel = Math.max(-1, Math.min(1, s.travel + dx / step));
-  if (Math.abs(s.travel) >= 1) { s.done = true; return { capture: true, move: null, turn: s.travel > 0 ? 1 : -1, restart }; }
-  return { capture: true, move: s.travel, turn: 0, restart };
+  return s.axis === "x" ? dx : null;
 }

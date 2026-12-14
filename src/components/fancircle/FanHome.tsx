@@ -38,13 +38,17 @@ function Panel({ card, index, position, front, onShow }: { card: Card; index: nu
   const y = useTransform(d, v => mix(v, [22, 13, 0, 13, 22]));
   const opacity = useTransform(d, v => Math.min(1, Math.max(0, 2.4 - Math.abs(v) * 1.4)));
   const zIndex = useTransform(d, v => Math.round(30 - Math.abs(v) * 10));
+  // The front and side captions are separate fixed-size layers; one fades out before the other fades in, so the words never overlap, never re-wrap or jump mid-swipe.
+  const bigCopy = useTransform(d, v => Math.min(1, Math.max(0, 1.4 - Math.abs(v) * 3.2)));
+  const smallCopy = useTransform(d, v => Math.min(1, Math.max(0, Math.abs(v) * 3.2 - 1.8)));
   const [hidden, setHidden] = useState(() => Math.abs(carouselOffset(index, position.get(), COUNT)) > 1.5);
   useMotionValueEvent(d, "change", v => setHidden(Math.abs(v) > 1.5));
   return <motion.div className="fc-h3d-slot" style={{ zIndex }}>
     <motion.div className={`fc-h3d-card ${front ? "is-center" : hidden ? "is-back" : "is-side"}`} style={{ x, y, rotateY, width, height, opacity }} aria-hidden={hidden ? true : undefined}>
       <div className="fc-h3d-face">
         <img src={card.image} alt="" draggable={false} style={{ objectPosition: card.focus }} loading={index === 0 ? "eager" : "lazy"} fetchPriority={index === 0 ? "high" : "auto"} />
-        <div className="fc-h3d-copy"><card.Icon aria-hidden="true" strokeWidth={1.7} /><strong>{card.lines[0]} <br />{card.lines[1]}</strong></div>
+        <motion.div className="fc-h3d-copy is-big" style={{ opacity: bigCopy }}><card.Icon aria-hidden="true" strokeWidth={1.7} /><strong>{card.title}</strong></motion.div>
+        <motion.div className="fc-h3d-copy is-small" style={{ opacity: smallCopy }} aria-hidden="true"><card.Icon strokeWidth={1.7} /><strong>{card.lines[0]}<br />{card.lines[1]}</strong></motion.div>
         <span className="fc-h3d-glass" aria-hidden="true" />
         {front
           ? <Link className="fc-h3d-hit" to={card.to} aria-label={`Open ${card.title}`} draggable={false} />
@@ -65,7 +69,7 @@ function GlassCarousel() {
   const gesture = useRef<{ id: number; x: number; y: number } | null>(null);
   const section = useRef<HTMLElement>(null);
   const speed = useRef({ x: 0, t: 0, v: 0 }); // finger speed in px/ms, for flick snapping
-  const wheel = useRef({ swipe: newWheelSwipe(), started: false, from: 0, target: 0, timer: null as ReturnType<typeof setTimeout> | null });
+  const wheel = useRef({ swipe: newWheelSwipe(), started: false, from: 0, timer: null as ReturnType<typeof setTimeout> | null });
   useMotionValueEvent(position, "change", p => setActive(((Math.round(p) % COUNT) + COUNT) % COUNT));
   const settle = (target: number, velocity = 0) => { if (still) position.set(target); else animate(position, target, { ...SPRING, velocity }); };
   const show = (index: number) => settle(position.get() + carouselOffset(index, position.get(), COUNT));
@@ -76,10 +80,10 @@ function GlassCarousel() {
   useEffect(() => {
     const el = section.current;
     if (!el) return;
-    const go = (target: number) => { if (still) position.set(target); else animate(position, target, SPRING); };
+    // The cards flow with the trackpad for as long as its momentum runs, then glide onto the nearest card.
     const finish = () => {
       const w = wheel.current;
-      if (w.started && !w.swipe.done) { if (Math.abs(w.swipe.travel) > .16) w.target += Math.sign(w.swipe.travel); go(w.target); }
+      if (w.started) { const target = carouselSnap(w.from, position.get()); if (still) position.set(target); else animate(position, target, SPRING); }
       w.timer = null; w.started = false; w.swipe = newWheelSwipe();
     };
     const onWheel = (event: WheelEvent) => {
@@ -87,15 +91,13 @@ function GlassCarousel() {
       const w = wheel.current;
       const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 280 : 1;
       const sideways = event.shiftKey && event.deltaX === 0;
-      const step = wheelSwipeStep(w.swipe, (sideways ? event.deltaY : event.deltaX) * unit, sideways ? 0 : event.deltaY * unit, STEP);
+      const travel = wheelSwipeStep(w.swipe, (sideways ? event.deltaY : event.deltaX) * unit, sideways ? 0 : event.deltaY * unit);
       if (w.timer) clearTimeout(w.timer);
-      w.timer = setTimeout(finish, 140);
-      if (!step.capture) return;
+      w.timer = setTimeout(finish, 110);
+      if (travel === null) return;
       event.preventDefault();
-      if (!w.started) { w.started = true; w.target = Math.round(position.get()); position.stop(); w.from = position.get(); }
-      else if (step.restart) { position.stop(); w.from = position.get(); }
-      if (step.turn) { w.target += step.turn; go(w.target); }
-      else if (step.move !== null) position.set(w.from + step.move);
+      if (!w.started) { w.started = true; position.stop(); w.from = position.get(); }
+      position.set(position.get() + travel / STEP);
     };
     el.addEventListener("wheel", onWheel, { passive: false });
     return () => { el.removeEventListener("wheel", onWheel); if (wheel.current.timer) clearTimeout(wheel.current.timer); };

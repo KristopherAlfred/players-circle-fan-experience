@@ -5866,16 +5866,12 @@ select option,
 .fc-h3d-glass { position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: inherit; box-shadow: inset 0 1.5px 1px oklch(1 0 0 / .5), inset 1.5px 0 1px oklch(1 0 0 / .26), inset 0 -1.5px 1px oklch(1 0 0 / .16), inset -1.5px 0 1px oklch(1 0 0 / .14), inset 9px 9px 16px -11px oklch(.76 .17 252 / .95), inset -9px -9px 16px -11px oklch(.66 .23 22 / .9); background: linear-gradient(122deg, oklch(1 0 0 / .17), oklch(1 0 0 / .04) 17%, transparent 30%, transparent 70%, oklch(1 0 0 / .05) 86%, oklch(1 0 0 / .1)); }
 .fc-h3d-glass::before { content: ""; position: absolute; inset: 4px; border-radius: 21px; border: 1px solid oklch(1 0 0 / .1); border-bottom-color: oklch(1 0 0 / .04); border-right-color: oklch(1 0 0 / .05); transition: border-radius .4s ease; }
 .fc-h3d-card:not(.is-center) .fc-h3d-glass::before { border-radius: 15px; }
-.fc-h3d-copy { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 0 8px 22px; display: flex; flex-direction: column; align-items: center; text-align: center; pointer-events: none; }
-.fc-h3d-copy > svg { width: 30px; height: 30px; margin-bottom: 4px; color: var(--fch-white); transform: rotate(-18deg); filter: drop-shadow(0 2px 6px oklch(0 0 0 / .6)); transition: width .4s ease, height .4s ease; }
-.fc-h3d-copy > strong { font: 600 20px/1.15 var(--font-fc-head); letter-spacing: -.025em; color: var(--fch-white); text-shadow: 0 2px 10px oklch(0 0 0 / .7); transition: font-size .25s ease; }
-.fc-h3d-copy > p { width: 184px; max-width: 100%; margin: 8px 0 0; font: 400 10.5px/1.45 var(--font-fc-body); color: var(--fch-soft); transition: opacity .2s ease; }
-.fc-h3d-card:not(.is-center) .fc-h3d-copy { padding: 0 4px 22px; }
-.fc-h3d-card:not(.is-center) .fc-h3d-copy > svg { width: 24px; height: 24px; transform: none; }
-.fc-h3d-card:not(.is-center) .fc-h3d-copy > strong { font: 600 14px/1.12 "Saira", var(--font-fc-head); }
-.fc-h3d-card:not(.is-center) .fc-h3d-copy > p { position: absolute; opacity: 0; }
-.fc-h3d-copy > strong > br { display: none; }
-.fc-h3d-card:not(.is-center) .fc-h3d-copy > strong > br { display: inline; }
+.fc-h3d-copy { position: absolute; left: 50%; bottom: 0; z-index: 2; width: 200px; margin-left: -100px; padding: 0 8px 22px; display: flex; flex-direction: column; align-items: center; text-align: center; pointer-events: none; }
+.fc-h3d-copy > svg { width: 30px; height: 30px; margin-bottom: 4px; color: var(--fch-white); transform: rotate(-18deg); filter: drop-shadow(0 2px 6px oklch(0 0 0 / .6)); }
+.fc-h3d-copy > strong { font: 600 20px/1.15 var(--font-fc-head); letter-spacing: -.025em; color: var(--fch-white); text-shadow: 0 2px 10px oklch(0 0 0 / .7); white-space: nowrap; }
+.fc-h3d-copy.is-small { width: 112px; margin-left: -56px; padding: 0 4px 22px; }
+.fc-h3d-copy.is-small > svg { width: 24px; height: 24px; transform: none; }
+.fc-h3d-copy.is-small > strong { font: 600 14px/1.12 "Saira", var(--font-fc-head); }
 .fc-h3d-face > .fc-h3d-hit, .fc-app .fc-h3d-face > button.fc-h3d-hit { position: absolute; inset: 0; z-index: 4; width: 100%; height: 100%; padding: 0; border: 0; border-radius: inherit; background: transparent; background-image: none; backdrop-filter: none; box-shadow: none; cursor: pointer; transform: none; filter: none; }
 .fc-app .fc-h3d-face > .fc-h3d-hit:focus-visible { outline: 2px solid var(--fch-white); outline-offset: -4px; }
 /* Each panel's own mirror image on the floor: the same photo, rim and glass, flipped, softened and fading to black. It is part of the panel, so it turns and travels with it. */

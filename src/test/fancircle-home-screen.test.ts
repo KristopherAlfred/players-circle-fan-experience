@@ -52,29 +52,23 @@ describe("Home screen data", () => {
     expect(carouselSnap(0, -.1, -4)).toBe(-1);
     expect(carouselSnap(0, .1, .5)).toBe(0);
   });
+  it("carries a fast swipe on past the next card", () => {
+    expect(carouselSnap(0, .8, 6)).toBe(2);
+  });
   it("leaves a vertical two-finger scroll to the page for the whole gesture", () => {
     const s = newWheelSwipe();
-    expect(wheelSwipeStep(s, 1, 12, 142).capture).toBe(false);
-    expect(wheelSwipeStep(s, 30, 4, 142).capture).toBe(false);
+    expect(wheelSwipeStep(s, 1, 12)).toBeNull();
+    expect(wheelSwipeStep(s, 30, 4)).toBeNull();
   });
-  it("captures a horizontal two-finger swipe and follows the fingers", () => {
+  it("captures a horizontal two-finger swipe for the whole gesture", () => {
     const s = newWheelSwipe();
-    const first = wheelSwipeStep(s, 20, 3, 142);
-    expect(first.capture).toBe(true);
-    expect(first.move).toBeCloseTo(20 / 142);
-    expect(wheelSwipeStep(s, 2, 40, 142).capture).toBe(true);
+    expect(wheelSwipeStep(s, 20, 3)).toBe(20);
+    expect(wheelSwipeStep(s, 2, 40)).toBe(2);
   });
-  it("turns exactly one card per swipe, however long the momentum runs", () => {
+  it("keeps flowing with the trackpad's momentum instead of stopping after one card", () => {
     const s = newWheelSwipe();
-    let turns = 0;
-    for (const dx of [20, 60, 90, 80, 70, 60, 50, 40, 30, 22, 16, 11, 7, 4, 2, 1]) turns += wheelSwipeStep(s, dx, 0, 142).turn;
-    expect(turns).toBe(1);
-  });
-  it("starts another swipe when the fingers push again during the momentum", () => {
-    const s = newWheelSwipe();
-    for (const dx of [80, 80, 40, 20, 10]) wheelSwipeStep(s, dx, 0, 142);
-    const again = wheelSwipeStep(s, 60, 0, 142);
-    expect(again.restart).toBe(true);
-    expect(again.move).toBeCloseTo(60 / 142);
+    let travel = 0;
+    for (const dx of [20, 60, 90, 80, 70, 60, 50, 40, 30, 22, 16, 11, 7, 4, 2, 1]) travel += wheelSwipeStep(s, dx, 0) ?? 0;
+    expect(travel).toBe(563);
   });
 });
