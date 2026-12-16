@@ -3,7 +3,7 @@ export const SCORE_FEEDS = { NFL: "football/nfl", NBA: "basketball/nba", NHL: "h
 export type ScoreLeague = keyof typeof SCORE_FEEDS;
 /** `rank` is the team's national ranking or playoff seed as the scores feed reports it; absent when unranked. */
 export type ScoreSide = { abbr: string; name: string; score: string; logo?: string; color?: string; rank?: number; short?: string };
-export type ScoreGame = { id: string; eventId: string; league: ScoreLeague; state: string; detail: string; away: ScoreSide; home: ScoreSide; date?: string; note?: string };
+export type ScoreGame = { id: string; eventId: string; league: ScoreLeague; state: string; detail: string; away: ScoreSide; home: ScoreSide; date?: string; note?: string; venue?: string; city?: string };
 const ORDER: Record<string, number> = { in: 0, post: 1, pre: 2 };
 
 /** A ranking the feed reports, or undefined: it marks unranked teams with 99 or 0. */
@@ -22,8 +22,8 @@ export function playoffRound(note?: string): string | null {
 }
 function side(c: any): ScoreSide { const rank = feedRank(c?.curatedRank?.current ?? c?.rank); return { ...(rank ? { rank } : {}), ...(c?.team?.location ? { short: String(c.team.location) } : {}), abbr: c?.team?.abbreviation ?? "—", name: c?.team?.displayName ?? "", score: c?.score ?? "", logo: c?.team?.logo ?? c?.team?.logos?.[0]?.href, color: c?.team?.color }; }
 function toGame(league: ScoreLeague, e: any): ScoreGame {
-  const c = e.competitions?.[0]?.competitors ?? [];
-  return { id: `${league}-${e.id}`, eventId: String(e.id), league, state: e.status?.type?.state ?? "pre", detail: e.status?.type?.shortDetail ?? "", date: e.date ?? e.competitions?.[0]?.date, note: e.competitions?.[0]?.notes?.[0]?.headline ?? e.gameNote, home: side(c.find((x: any) => x.homeAway === "home")), away: side(c.find((x: any) => x.homeAway === "away")) };
+  const c = e.competitions?.[0]?.competitors ?? [], v = e.competitions?.[0]?.venue;
+  return { ...(v?.fullName ? { venue: String(v.fullName) } : {}), ...(v?.address?.city ? { city: [v.address.city, v.address.state].filter(Boolean).join(", ") } : {}), id: `${league}-${e.id}`, eventId: String(e.id), league, state: e.status?.type?.state ?? "pre", detail: e.status?.type?.shortDetail ?? "", date: e.date ?? e.competitions?.[0]?.date, note: e.competitions?.[0]?.notes?.[0]?.headline ?? e.gameNote, home: side(c.find((x: any) => x.homeAway === "home")), away: side(c.find((x: any) => x.homeAway === "away")) };
 }
 
 /** Every College Football Playoff game of the current season, in date order; matchups not decided yet come back as TBD. */
@@ -54,6 +54,21 @@ export async function loadScores(): Promise<ScoreGame[]> {
   const today = all.flat();
   const playoff = tickerPlayoffGames(await loadPlayoffGames()).filter(g => !today.some(t => t.id === g.id));
   return [...today, ...playoff].sort((a, b) => (ORDER[a.state] ?? 3) - (ORDER[b.state] ?? 3));
+}
+
+/** Games on the given days (`YYYYMMDD`), every league, one day per request because the feed rejects date ranges. Kept for five minutes. */
+let upcomingCache: { at: number; key: string; games: Promise<ScoreGame[]> } | null = null;
+export function loadUpcomingGames(days: string[]): Promise<ScoreGame[]> {
+  const key = days.join();
+  if (upcomingCache && upcomingCache.key === key && Date.now() - upcomingCache.at < 300_000) return upcomingCache.games;
+  const games = Promise.all((Object.keys(SCORE_FEEDS) as ScoreLeague[]).flatMap(league => days.map(async day => {
+    try {
+      const r = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${SCORE_FEEDS[league]}/scoreboard?dates=${day}`);
+      return r.ok ? ((await r.json()).events ?? []).map((e: any) => toGame(league, e)) as ScoreGame[] : [];
+    } catch { return []; }
+  }))).then(all => all.flat());
+  upcomingCache = { at: Date.now(), key, games };
+  return games;
 }
 
 /** Where a game is played, as the scores feed reports it. */

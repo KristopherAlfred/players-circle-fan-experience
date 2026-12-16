@@ -90,6 +90,29 @@ export function upcomingTicketGames(games: ScoreGame[], league?: string): ScoreG
   return games.filter(g => g.state === "pre" && g.home.abbr !== "TBD" && g.away.abbr !== "TBD" && g.home.name && g.away.name && (!league || league === "All" || g.league === league)).sort((a, b) => time(a) - time(b));
 }
 
+/** How many days ahead the ticket search looks. */
+export const TICKET_SEARCH_DAYS = 7;
+/** The days the ticket search covers, as the scores feed names them (`YYYYMMDD`, Eastern time), today first. */
+export function ticketSearchDays(now: number, days = TICKET_SEARCH_DAYS): string[] {
+  return Array.from({ length: days }, (_, i) => new Date(now + i * 86400_000).toLocaleDateString("en-CA", { timeZone: "America/New_York" }).replaceAll("-", ""));
+}
+/** One list from several feed reads, each game once. */
+export function mergeGames(...lists: ScoreGame[][]): ScoreGame[] {
+  const seen = new Map<string, ScoreGame>();
+  for (const g of lists.flat()) if (!seen.has(g.id)) seen.set(g.id, g);
+  return [...seen.values()];
+}
+const SPORT_WORDS: Record<ScoreLeague, string> = { NFL: "nfl football", NBA: "nba basketball", NHL: "nhl hockey", WNBA: "wnba basketball", MLB: "mlb baseball", CFB: "ncaa college football cfb", CBB: "ncaa college basketball cbb", MLS: "mls soccer" };
+/** Upcoming games matching every word typed: team, city, venue, sport, playoff round or date ("sat", "dec 19"). Soonest first. */
+export function searchTicketGames(games: ScoreGame[], text: string): ScoreGame[] {
+  const words = text.toLowerCase().split(/[^a-z0-9&'.]+/).filter(Boolean);
+  if (!words.length) return [];
+  return upcomingTicketGames(games).filter(g => {
+    const hay = ` ${[g.home.name, g.home.abbr, g.home.short, g.away.name, g.away.abbr, g.away.short, SPORT_WORDS[g.league], g.venue, g.city, g.note, gameTimeET(g.date)].filter(Boolean).join(" ").toLowerCase().replace(/[,•]/g, " ").replace(/\s+/g, " ")}`;
+    return words.every(w => hay.includes(` ${w}`));
+  });
+}
+
 export type TicketSearch = { section?: string; level?: string; qty?: number };
 /** Reads the seat choice carried in the address from one ticket step to the next. */
 export function readTicketSearch(search: Record<string, unknown>): TicketSearch {

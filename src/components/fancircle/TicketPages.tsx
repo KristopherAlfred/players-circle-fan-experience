@@ -1,16 +1,16 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { motion, useReducedMotion, useSpring } from "motion/react";
-import { BellPlus, CalendarDays, Check, ChevronLeft, Clock3, Maximize, SlidersHorizontal, ChevronRight, CircleAlert, Layers, MoreHorizontal, Utensils, ExternalLink, MapPin, Minus, Plus, Share2, ShieldCheck, Ticket, UsersRound } from "lucide-react";
+import { BellPlus, CalendarDays, Check, ChevronLeft, Clock3, Maximize, SlidersHorizontal, ChevronRight, CircleAlert, Layers, MoreHorizontal, Utensils, Search, X, ExternalLink, MapPin, Minus, Plus, Share2, ShieldCheck, Ticket, UsersRound } from "lucide-react";
 import playoffLogo from "@/assets/fancircle/college-football-playoff-logo.jpg.asset.json";
 import matchupArt from "@/assets/fancircle/miami-texas-tech-popout.webp.asset.json";
 import matchupHeads from "@/assets/fancircle/miami-texas-tech-heads.webp.asset.json";
 import miamiMark from "@/assets/teams/team-miami-hurricanes-logo.png.asset.json";
 import texasTechMark from "@/assets/teams/team-texas-tech-red-raiders-logo.png.asset.json";
-import { loadGame, loadScores, playoffRound, type GameVenue, type ScoreGame, type ScoreLeague } from "@/lib/fancircle/scores";
+import { loadGame, loadScores, loadUpcomingGames, playoffRound, type GameVenue, type ScoreGame, type ScoreLeague } from "@/lib/fancircle/scores";
 import { matchupCounts } from "@/lib/fancircle/homeScreen";
 import { communitiesForTeam } from "@/lib/fancircle/teamContent";
-import { FEATURED_GAME, MAX_TICKETS, TICKET_INVENTORY_VERIFIED, TICKET_LEVELS, clampQty, firstOpenSection, gameTimeET, groupTicketRequest, isScoreLeague, levelById, matchupTitle, money, sideLabel, purchaseOutcome, sampleSeats, seatGeekUrl, sectionById, stadiumSections, ticketTotals, upcomingTicketGames, ticketSportMatches, ticketSportConnected, type TicketLevelId, type TicketSearch } from "@/lib/fancircle/tickets";
+import { FEATURED_GAME, MAX_TICKETS, TICKET_INVENTORY_VERIFIED, TICKET_LEVELS, clampQty, firstOpenSection, gameTimeET, groupTicketRequest, isScoreLeague, levelById, matchupTitle, money, sideLabel, purchaseOutcome, sampleSeats, seatGeekUrl, sectionById, stadiumSections, ticketTotals, upcomingTicketGames, searchTicketGames, ticketSearchDays, mergeGames, TICKET_SEARCH_DAYS, ticketSportMatches, ticketSportConnected, type TicketLevelId, type TicketSearch } from "@/lib/fancircle/tickets";
 import { useFanCirclePreview } from "./PreviewContext";
 import { useShareSheet } from "./ShareSheet";
 import { SeatMap } from "./SeatMap";
@@ -135,22 +135,30 @@ function Shell({ league, id, children }: { league: string; id: string; children:
 }
 
 /** Game Tickets: the featured game, then every upcoming game from the scores feed. */
-export function TicketsHome({ league, onLeague, query = "" }: { league: string; onLeague: (league: string) => void; query?: string }) {
+export function TicketsHome({ league, onLeague, query = "", onQuery }: { league: string; onLeague: (league: string) => void; query?: string; onQuery?: (query: string) => void }) {
   const [games, setGames] = useState<ScoreGame[] | null>(null);
   useEffect(() => { let on = true; loadScores().then(g => { if (on) setGames(g); }).catch(() => { if (on) setGames([]); }); return () => { on = false; }; }, []);
   const all = useMemo(() => upcomingTicketGames(games ?? []), [games]);
+  /** The coming week is read only once the fan starts a search, then kept. */
+  const [week, setWeek] = useState<ScoreGame[] | null>(null);
+  const [text, setText] = useState(query);
+  useEffect(() => { setText(query); }, [query]);
+  const searching = !!text.trim();
+  useEffect(() => { if (!searching || week) return; let on = true; loadUpcomingGames(ticketSearchDays(Date.now())).then(g => { if (on) setWeek(g); }).catch(() => { if (on) setWeek([]); }); return () => { on = false; }; }, [searching, week]);
+  const found = useMemo(() => searchTicketGames(mergeGames(games ?? [], week ?? []), text).filter(g => ticketSportMatches(g.league, league)), [games, week, text, league]);
+  const type = (value: string) => { setText(value); onQuery?.(value); };
   const lead = useMemo(() => all.find(g => isFeatured(g.league, g.eventId)) ?? games?.find(g => isFeatured(g.league, g.eventId) && g.state === "in") ?? all[0], [all, games]);
   const [moreSports, setMoreSports] = useState(false);
   const [reminderNote, setReminderNote] = useState(false);
   const gamesRef = useRef<HTMLElement>(null);
   /** Choosing a sport filters the games and brings that sport's list into view. */
   const pickSport = (name: string) => { onLeague(name); if (name !== "All") requestAnimationFrame(() => gamesRef.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" })); };
-  const find = query.trim().toLowerCase();
-  const shown = all.filter(g => ticketSportMatches(g.league, league) && (!find || `${g.home.name} ${g.away.name} ${g.league}`.toLowerCase().includes(find)));
+  const shown = all.filter(g => ticketSportMatches(g.league, league));
   const venue = useTicketGame(lead?.league ?? "", lead?.eventId ?? "").venue;
   return <section className="fc-tix fc-tix-browse">
     <header className="fc-tix-top"><h1>Game Tickets</h1><p>NBA, NFL, College, and More — Get In the Game.</p></header>
-    {lead ? <Hero game={lead} venue={venue}><div className="fc-tix-actions fc-tix-feature-actions">
+    {onQuery && <div className="fc-tix-search" role="search"><Search aria-hidden="true" /><input type="search" aria-label="Search games and tickets" placeholder="Search teams, cities, venues or dates" value={text} onChange={e => type(e.target.value)} enterKeyHint="search" autoComplete="off" />{text && <button type="button" aria-label="Clear search" onClick={() => type("")}><X aria-hidden="true" /></button>}</div>}
+    {searching ? null : lead ? <Hero game={lead} venue={venue}><div className="fc-tix-actions fc-tix-feature-actions">
       <Link className="fc-tix-cta" to="/tickets/$league/$id" params={{ league: lead.league, id: lead.eventId }} search={{}}><Ticket aria-hidden="true" />Get Tickets</Link>
       <Link className="fc-tix-ghost" to="/tickets/$league/$id/circle" params={{ league: lead.league, id: lead.eventId }} search={{}}><UsersRound aria-hidden="true" />Go With My Circle</Link>
       <button type="button" className="fc-tix-ghost" onClick={() => setReminderNote(v => !v)} aria-expanded={reminderNote}><BellPlus aria-hidden="true" />Set Reminder</button>
@@ -160,19 +168,33 @@ export function TicketsHome({ league, onLeague, query = "" }: { league: string; 
       <div className="fc-tix-sport-tiles" role="tablist" aria-label="Choose a sport">{TICKET_SPORTS.map(sport => <SportTile key={sport.name} {...sport} tab on={league === sport.name} onPick={() => pickSport(sport.name)} />)}<SportTile name="More" label="More sports" on={moreSports} onPick={() => setMoreSports(v => !v)} /></div>
       {moreSports && <div className="fc-tix-chips" role="tablist" aria-label="More ticket sports">{MORE_SPORTS.map(name => <button key={name} type="button" role="tab" aria-selected={league === name} className={league === name ? "is-on" : ""} onClick={() => pickSport(name)}>{name}</button>)}</div>}
     </section>
-    <section className="fc-tix-browse-section" aria-label="Restaurants and bars">
+    {searching && <section ref={gamesRef} className="fc-tix-browse-section" aria-label="Ticket search results">
+      <div className="fc-tix-section-head"><h2><Ticket aria-hidden="true" />{week ? `${found.length} ${found.length === 1 ? "Game" : "Games"} Found` : "Searching…"}</h2>{league !== "All" && <button type="button" onClick={() => onLeague("All")}>All Sports<ChevronRight aria-hidden="true" /></button>}</div>
+      {found.length ? <ul className="fc-tix-results">{found.slice(0, 40).map(g => <li key={g.id}>
+        <Link className="fc-tix-result-main" to="/tickets/$league/$id" params={{ league: g.league, id: g.eventId }} search={{}}>
+          <span className="fc-tix-game-logos">{g.home.logo && <img src={g.home.logo} alt="" loading="lazy" />}{g.away.logo && <img src={g.away.logo} alt="" loading="lazy" />}</span>
+          <span className="fc-tix-game-copy"><small>{playoffRound(g.note) ? `CFP · ${playoffRound(g.note)}` : g.league}</small><strong>{matchupTitle(g)}</strong><em>{gameTimeET(g.date)}</em>{g.venue && <i><MapPin aria-hidden="true" />{[g.venue, g.city].filter(Boolean).join(" · ")}</i>}</span>
+        </Link>
+        <div className="fc-tix-result-actions">
+          <Link className="fc-tix-cta" to="/tickets/$league/$id" params={{ league: g.league, id: g.eventId }} search={{}} aria-label={`Get tickets for ${matchupTitle(g)}`}><Ticket aria-hidden="true" />Get Tickets</Link>
+          <a className="fc-tix-ghost" href={seatGeekUrl(g.home.name, g.away.name)} target="_blank" rel="noopener noreferrer" aria-label={`Buy ${matchupTitle(g)} on SeatGeek`}><ExternalLink aria-hidden="true" />Buy on SeatGeek</a>
+        </div>
+      </li>)}</ul> : <p className="fc-tix-empty">{!week ? `Looking through the next ${TICKET_SEARCH_DAYS} days of games…` : `No upcoming ${league === "All" ? "" : `${league} `}games match “${text.trim()}” in the next ${TICKET_SEARCH_DAYS} days.`}</p>}
+      {week && <p className="fc-tix-venue-note">Real games from the live scores feed · purchases are completed on SeatGeek</p>}
+    </section>}
+    {!searching && <section className="fc-tix-browse-section" aria-label="Restaurants and bars">
       <div className="fc-tix-section-head"><h2><Utensils aria-hidden="true" />Restaurants &amp; Bars</h2><Link to="/discover">Explore<ChevronRight aria-hidden="true" /></Link></div>
       <p className="fc-tix-venue-note">Sample venue ideas · not confirmed partners or reservations</p>
       <div className="fc-tix-venue-rail">{SAMPLE_RESTAURANTS.map(r => <Link key={r.name} to="/watch-parties/new" className="fc-tix-venue-card"><img src={r.image} alt="" width={220} height={180} loading="lazy" /><div><strong>{r.name}</strong><small>Sample venue</small></div></Link>)}</div>
-    </section>
-    <section ref={gamesRef} className="fc-tix-browse-section fc-tix-upcoming" aria-label="Upcoming ticket games">
+    </section>}
+    {!searching && <section ref={gamesRef} className="fc-tix-browse-section fc-tix-upcoming" aria-label="Upcoming ticket games">
       <div className="fc-tix-section-head"><h2><CalendarDays aria-hidden="true" />Upcoming Games</h2>{league !== "All" && <button type="button" onClick={() => onLeague("All")}>See All<ChevronRight aria-hidden="true" /></button>}</div>
       {!!shown.length ? <ul className="fc-tix-games">{shown.slice(0, 30).map(g => <li key={g.id}><Link to="/tickets/$league/$id" params={{ league: g.league, id: g.eventId }} search={{}}>
         <span className="fc-tix-game-logos">{g.home.logo && <img src={g.home.logo} alt="" loading="lazy" />}{g.away.logo && <img src={g.away.logo} alt="" loading="lazy" />}</span>
         <span className="fc-tix-game-copy"><small>{playoffRound(g.note) ? `CFP · ${playoffRound(g.note)}` : g.league}</small><strong>{matchupTitle(g)}</strong><em>{gameTimeET(g.date)}</em></span>
         <Ticket aria-hidden="true" />
       </Link></li>)}</ul> : <p className="fc-tix-empty">{!games ? "Loading games…" : !ticketSportConnected(league) ? `${league} ticket events are not connected yet.` : `No upcoming ${league === "All" ? "" : `${league} `}games in the current feed.`}</p>}
-    </section>
+    </section>}
     <p className="fc-tix-foot">Games, teams, seeds and times come from the live scores feed.</p>
   </section>;
 }

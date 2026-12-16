@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clampQty, gameTimeET, groupTicketRequest, matchupTitle, purchaseOutcome, readTicketSearch, sampleSeats, seatGeekUrl, stadiumSections, ticketTotals, upcomingTicketGames, ticketSportMatches, ticketSportConnected, TICKET_INVENTORY_VERIFIED, TICKET_LEVELS } from "@/lib/fancircle/tickets";
+import { clampQty, gameTimeET, groupTicketRequest, matchupTitle, purchaseOutcome, readTicketSearch, sampleSeats, seatGeekUrl, stadiumSections, ticketTotals, upcomingTicketGames, searchTicketGames, ticketSearchDays, mergeGames, ticketSportMatches, ticketSportConnected, TICKET_INVENTORY_VERIFIED, TICKET_LEVELS } from "@/lib/fancircle/tickets";
 import type { ScoreGame } from "@/lib/fancircle/scores";
 
 const game = (id: string, state: string, date: string, home = "Miami Hurricanes", away = "Texas Tech Red Raiders"): ScoreGame =>
@@ -43,6 +43,22 @@ describe("Game tickets", () => {
     const list = upcomingTicketGames([game("late", "pre", "2026-12-22T00:00Z"), game("done", "post", "2026-12-10T00:00Z"), game("soon", "pre", "2026-12-20T00:00Z"), game("tbd", "pre", "2026-12-19T00:00Z", "TBD")].map(g => g.id === "tbd" ? { ...g, home: { ...g.home, abbr: "TBD" } } : g));
     expect(list.map(g => g.id)).toEqual(["soon", "late"]);
     expect(upcomingTicketGames([game("a", "pre", "2026-12-20T00:00Z")], "NBA")).toEqual([]);
+  });
+  it("finds upcoming games by team, venue, city, sport or date and never a finished one", () => {
+    const miami = { ...game("m", "pre", "2026-12-20T00:30Z"), venue: "Hard Rock Stadium", city: "Miami Gardens, FL" };
+    const bulls: ScoreGame = { id: "b", eventId: "b", league: "NBA", state: "pre", detail: "", date: "2026-12-18T01:00Z", home: { abbr: "CHI", name: "Chicago Bulls", score: "" }, away: { abbr: "NY", name: "New York Knicks", score: "" } };
+    const done = { ...game("d", "post", "2026-12-10T00:00Z"), venue: "Hard Rock Stadium" };
+    const all = [miami, bulls, done];
+    expect(searchTicketGames(all, "texas tech").map(g => g.id)).toEqual(["m"]);
+    expect(searchTicketGames(all, "Hard Rock").map(g => g.id)).toEqual(["m"]);
+    expect(searchTicketGames(all, "basketball").map(g => g.id)).toEqual(["b"]);
+    expect(searchTicketGames(all, "dec 19").map(g => g.id)).toEqual(["m"]);
+    expect(searchTicketGames(all, "bulls miami")).toEqual([]);
+    expect(searchTicketGames(all, "  ")).toEqual([]);
+    expect(mergeGames([miami], [miami, bulls]).map(g => g.id)).toEqual(["m", "b"]);
+  });
+  it("searches seven days ahead, counted in Eastern time", () => {
+    expect(ticketSearchDays(Date.parse("2026-12-17T03:00Z"))).toEqual(["20261216", "20261217", "20261218", "20261219", "20261220", "20261221", "20261222"]);
   });
   it("gives the same game the same sample sections and seats every time", () => {
     const a = stadiumSections("CFB/1"), b = stadiumSections("CFB/1");
