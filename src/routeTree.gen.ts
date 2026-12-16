@@ -16,6 +16,7 @@ import { Route as CirclesRouteImport } from './routes/circles'
 import { Route as DiscoverRouteImport } from './routes/discover'
 import { Route as FeedRouteImport } from './routes/feed'
 import { Route as MembershipRouteImport } from './routes/membership'
+import { Route as MyDealsRouteImport } from './routes/my-deals'
 import { Route as MyEventsRouteImport } from './routes/my-events'
 import { Route as PlayerCircleRouteImport } from './routes/player-circle'
 import { Route as ProfileRouteImport } from './routes/profile'
@@ -27,6 +28,7 @@ import { Route as AppSlugRouteImport } from './routes/app.$slug'
 import { Route as BioLinkHandleRouteImport } from './routes/bio-link.$handle'
 import { Route as CirclesIndexRouteImport } from './routes/circles.index'
 import { Route as CirclesIdRouteImport } from './routes/circles.$id'
+import { Route as DealsOfferIdRouteImport } from './routes/deals.$offerId'
 import { Route as EIdRouteImport } from './routes/e.$id'
 import { Route as FanAppSlugRouteImport } from './routes/fan-app.$slug'
 import { Route as PlayerCircleExperienceRouteImport } from './routes/player-circle_.experience'
@@ -80,6 +82,11 @@ const FeedRoute = FeedRouteImport.update({
 const MembershipRoute = MembershipRouteImport.update({
   id: '/membership',
   path: '/membership',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MyDealsRoute = MyDealsRouteImport.update({
+  id: '/my-deals',
+  path: '/my-deals',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MyEventsRoute = MyEventsRouteImport.update({
@@ -136,6 +143,11 @@ const CirclesIdRoute = CirclesIdRouteImport.update({
   id: '/$id',
   path: '/$id',
   getParentRoute: () => CirclesRoute,
+} as any)
+const DealsOfferIdRoute = DealsOfferIdRouteImport.update({
+  id: '/deals/$offerId',
+  path: '/deals/$offerId',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const EIdRoute = EIdRouteImport.update({
   id: '/e/$id',
@@ -242,6 +254,7 @@ export interface FileRoutesByFullPath {
   '/discover': typeof DiscoverRoute
   '/feed': typeof FeedRoute
   '/membership': typeof MembershipRoute
+  '/my-deals': typeof MyDealsRoute
   '/my-events': typeof MyEventsRoute
   '/player-circle': typeof PlayerCircleRoute
   '/profile': typeof ProfileRoute
@@ -252,6 +265,7 @@ export interface FileRoutesByFullPath {
   '/app/$slug': typeof AppSlugRoute
   '/bio-link/$handle': typeof BioLinkHandleRoute
   '/circles/$id': typeof CirclesIdRoute
+  '/deals/$offerId': typeof DealsOfferIdRoute
   '/e/$id': typeof EIdRoute
   '/fan-app/$slug': typeof FanAppSlugRoute
   '/player-circle/experience': typeof PlayerCircleExperienceRoute
@@ -280,6 +294,7 @@ export interface FileRoutesByTo {
   '/discover': typeof DiscoverRoute
   '/feed': typeof FeedRoute
   '/membership': typeof MembershipRoute
+  '/my-deals': typeof MyDealsRoute
   '/my-events': typeof MyEventsRoute
   '/player-circle': typeof PlayerCircleRoute
   '/profile': typeof ProfileRoute
@@ -289,6 +304,7 @@ export interface FileRoutesByTo {
   '/app/$slug': typeof AppSlugRoute
   '/bio-link/$handle': typeof BioLinkHandleRoute
   '/circles/$id': typeof CirclesIdRoute
+  '/deals/$offerId': typeof DealsOfferIdRoute
   '/e/$id': typeof EIdRoute
   '/fan-app/$slug': typeof FanAppSlugRoute
   '/player-circle/experience': typeof PlayerCircleExperienceRoute
@@ -319,6 +335,7 @@ export interface FileRoutesById {
   '/discover': typeof DiscoverRoute
   '/feed': typeof FeedRoute
   '/membership': typeof MembershipRoute
+  '/my-deals': typeof MyDealsRoute
   '/my-events': typeof MyEventsRoute
   '/player-circle': typeof PlayerCircleRoute
   '/profile': typeof ProfileRoute
@@ -329,6 +346,7 @@ export interface FileRoutesById {
   '/app/$slug': typeof AppSlugRoute
   '/bio-link/$handle': typeof BioLinkHandleRoute
   '/circles/$id': typeof CirclesIdRoute
+  '/deals/$offerId': typeof DealsOfferIdRoute
   '/e/$id': typeof EIdRoute
   '/fan-app/$slug': typeof FanAppSlugRoute
   '/player-circle_/experience': typeof PlayerCircleExperienceRoute
@@ -360,6 +378,7 @@ export interface FileRouteTypes {
     | '/discover'
     | '/feed'
     | '/membership'
+    | '/my-deals'
     | '/my-events'
     | '/player-circle'
     | '/profile'
@@ -370,6 +389,7 @@ export interface FileRouteTypes {
     | '/app/$slug'
     | '/bio-link/$handle'
     | '/circles/$id'
+    | '/deals/$offerId'
     | '/e/$id'
     | '/fan-app/$slug'
     | '/player-circle/experience'
@@ -398,6 +418,7 @@ export interface FileRouteTypes {
     | '/discover'
     | '/feed'
     | '/membership'
+    | '/my-deals'
     | '/my-events'
     | '/player-circle'
     | '/profile'
@@ -407,6 +428,7 @@ export interface FileRouteTypes {
     | '/app/$slug'
     | '/bio-link/$handle'
     | '/circles/$id'
+    | '/deals/$offerId'
     | '/e/$id'
     | '/fan-app/$slug'
     | '/player-circle/experience'
@@ -436,6 +458,7 @@ export interface FileRouteTypes {
     | '/discover'
     | '/feed'
     | '/membership'
+    | '/my-deals'
     | '/my-events'
     | '/player-circle'
     | '/profile'
@@ -446,6 +469,7 @@ export interface FileRouteTypes {
     | '/app/$slug'
     | '/bio-link/$handle'
     | '/circles/$id'
+    | '/deals/$offerId'
     | '/e/$id'
     | '/fan-app/$slug'
     | '/player-circle_/experience'
@@ -476,6 +500,7 @@ export interface RootRouteChildren {
   DiscoverRoute: typeof DiscoverRoute
   FeedRoute: typeof FeedRoute
   MembershipRoute: typeof MembershipRoute
+  MyDealsRoute: typeof MyDealsRoute
   MyEventsRoute: typeof MyEventsRoute
   PlayerCircleRoute: typeof PlayerCircleRoute
   ProfileRoute: typeof ProfileRoute
@@ -485,6 +510,7 @@ export interface RootRouteChildren {
   WhereToWatchRoute: typeof WhereToWatchRoute
   AppSlugRoute: typeof AppSlugRoute
   BioLinkHandleRoute: typeof BioLinkHandleRoute
+  DealsOfferIdRoute: typeof DealsOfferIdRoute
   EIdRoute: typeof EIdRoute
   FanAppSlugRoute: typeof FanAppSlugRoute
   PlayerCircleExperienceRoute: typeof PlayerCircleExperienceRoute
@@ -553,6 +579,13 @@ declare module '@tanstack/react-router' {
       path: '/membership'
       fullPath: '/membership'
       preLoaderRoute: typeof MembershipRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/my-deals': {
+      id: '/my-deals'
+      path: '/my-deals'
+      fullPath: '/my-deals'
+      preLoaderRoute: typeof MyDealsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/my-events': {
@@ -631,6 +664,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/circles/$id'
       preLoaderRoute: typeof CirclesIdRouteImport
       parentRoute: typeof CirclesRoute
+    }
+    '/deals/$offerId': {
+      id: '/deals/$offerId'
+      path: '/deals/$offerId'
+      fullPath: '/deals/$offerId'
+      preLoaderRoute: typeof DealsOfferIdRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/e/$id': {
       id: '/e/$id'
@@ -801,6 +841,7 @@ const rootRouteChildren: RootRouteChildren = {
   DiscoverRoute: DiscoverRoute,
   FeedRoute: FeedRoute,
   MembershipRoute: MembershipRoute,
+  MyDealsRoute: MyDealsRoute,
   MyEventsRoute: MyEventsRoute,
   PlayerCircleRoute: PlayerCircleRoute,
   ProfileRoute: ProfileRoute,
@@ -810,6 +851,7 @@ const rootRouteChildren: RootRouteChildren = {
   WhereToWatchRoute: WhereToWatchRoute,
   AppSlugRoute: AppSlugRoute,
   BioLinkHandleRoute: BioLinkHandleRoute,
+  DealsOfferIdRoute: DealsOfferIdRoute,
   EIdRoute: EIdRoute,
   FanAppSlugRoute: FanAppSlugRoute,
   PlayerCircleExperienceRoute: PlayerCircleExperienceRoute,

@@ -6,7 +6,7 @@ const CARDS = [
   ".fc-watch-card", ".fc-featured-event", ".fc-cinematic-poster", ".fc-exclusive-card", ".fc-team-tile", ".fc-group-row",
   ".fc-gameday-card", ".fc-discovery-row", ".fc-memory-card", ".fc-reward-card", ".fc-ig-tile", ".fc-profile-tile", ".fc-feed-event", ".fc-team-row",
   ".fc-disc-feature", ".fc-disc-watch", ".fc-dx-party", ".fc-disc-event", ".fc-dx-slide", ".fc-dx-tile", ".fc-dx-game", ".fc-dx-venue", ".fc-w2w-game", ".fc-w2w-top", ".fc-w2w-row", ".fc-w2w-host", ".fc-w2w-panel",
-  ".fc-pf-card", ".fc-pf-stat", ".fc-pf-link", ".fc-resv",
+  ".fc-pf-card", ".fc-pf-stat", ".fc-pf-link", ".fc-resv", ".fc-dl-card", ".fc-dl-pass",
 ].join(",");
 /** Cards that already run their own tilt. */
 const OWN_TILT = ".fc-h3d, .fc-hfeat-host, .fc-tix-tilt, .fc-tix-sport-tile";

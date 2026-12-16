@@ -19,6 +19,7 @@ import { CirclesPage } from "./SocialPages";
 import { TicketsHome } from "./TicketPages";
 import { useScores } from "./TeamLiveGame";
 import { WhereToWatchPage } from "./WhereToWatch";
+import type { PromoFilter } from "@/lib/fancircle/offers";
 
 export type DiscoverView = "map" | "calendar";
 type Props = { view?: DiscoverView | undefined; category?: DiscoverCategory; onView?: (view?: DiscoverView) => void; onCategory?: (category: DiscoverCategory) => void };
@@ -137,6 +138,7 @@ function DiscoverBrowse({ category = "All", onView, onCategory }: Props) {
   // The pages opened inside Discover keep their own filters here while the fan moves between categories.
   const [league, setLeague] = useState("All");
   const [watchFilter, setWatchFilter] = useState<WatchFilter>("For You");
+  const [watchMore, setWatchMore] = useState<{ promo: PromoFilter; cuisine?: string; miles?: number }>({ promo: "All" });
   const [watchGame, setWatchGame] = useState<string | undefined>(undefined);
   useEffect(() => { setToday(localDay(new Date())); }, []);
   // Keep the chosen category fully in view inside its own row, without moving the page.
@@ -218,7 +220,13 @@ function DiscoverBrowse({ category = "All", onView, onCategory }: Props) {
     {category === "Events" && <button type="button" className="fc-dx-link" onClick={() => onView?.("calendar")}><span><CalendarDays size={15} aria-hidden="true" /></span><strong>Open the Event Calendar</strong><ArrowRight size={14} aria-hidden="true" /></button>}
 
     {category === "Circles" && <div className="fc-dx-embed"><CirclesPage embedded={embed} /></div>}
-    {category === "Restaurants & Bars" && <div className="fc-dx-embed"><WhereToWatchPage embedded={embed} filter={watchFilter} game={watchGame} onFilter={setWatchFilter} onGame={setWatchGame}
+    {category === "Restaurants & Bars" && <div className="fc-dx-embed"><WhereToWatchPage embedded={embed} filter={watchFilter} promo={watchMore.promo} cuisine={watchMore.cuisine} miles={watchMore.miles} game={watchGame} onRefine={patch => { if (patch.filter !== undefined) setWatchFilter(patch.filter); setWatchMore(prev => {
+      const next = { ...prev };
+      if (patch.promo !== undefined) next.promo = patch.promo;
+      if (patch.cuisine !== undefined) { if (patch.cuisine === null) delete next.cuisine; else next.cuisine = patch.cuisine; }
+      if (patch.miles !== undefined) { if (patch.miles === null) delete next.miles; else next.miles = patch.miles; }
+      return next;
+    }); }} onGame={setWatchGame}
       onView={next => { if (next) void navigate({ to: "/where-to-watch", search: { view: "map" } }); }} /></div>}
     {category === "Tickets" && <div className="fc-dx-embed"><TicketsHome league={league} onLeague={setLeague} query={query} /></div>}
 

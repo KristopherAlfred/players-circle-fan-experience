@@ -92,3 +92,8 @@ export function rankVenues(venues: Venue[], steady = 150): RankedVenue[] {
 }
 /** 2,072 reviews reads "2k", as on the score badge. */
 export const compactCount = (n: number) => n >= 1_000_000 ? `${Math.floor(n / 100_000) / 10}m` : n >= 1000 ? `${Math.floor(n / 1000)}k` : String(n);
+
+/** The sections of a restaurant's page. */
+export const VENUE_TABS = [["overview", "Overview"], ["games", "Upcoming Games"], ["parties", "Watch Parties"], ["deals", "Deals & Coupons"], ["info", "Location & Information"]] as const;
+export type VenueTab = typeof VENUE_TABS[number][0];
+export const readVenueTab = (value: unknown): VenueTab => VENUE_TABS.find(t => t[0] === value)?.[0] ?? "overview";

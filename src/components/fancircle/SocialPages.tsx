@@ -4,7 +4,7 @@ import { CircleChat } from "./CircleChat";
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ThemeSettings } from "./ThemeSettings";
-import { Globe, MapPin, Settings2, Users, Plus, ArrowUpRight, Check, Crown, Search, CalendarCheck } from "lucide-react";
+import { Globe, MapPin, Settings2, Users, Plus, ArrowUpRight, Check, Crown, Search, CalendarCheck, Tag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PREVIEW_CIRCLES, PREVIEW_POSTS, PREVIEW_FAN, PREVIEW_PROFILE_MOMENTS } from "@/lib/fancircle/previewFixtures";
 import { MEMBERSHIP_LABELS } from "@/lib/fancircle/contracts";
@@ -58,6 +58,7 @@ export function ProfilePage({ handle }: { handle?: string }) {
     {editing && <form className="fc-form" onSubmit={e => { e.preventDefault(); p.setProfile(draft); setEditing(false); p.setNotice("Profile preview updated for this session. Nothing was saved to an account."); }}><label>Display name<input required value={draft.name} onChange={e => setDraft({ ...draft, name: e.target.value })} /></label><label>Username<input required pattern="[a-zA-Z0-9_]+" value={draft.handle} onChange={e => setDraft({ ...draft, handle: e.target.value })} /></label><label>Biography<textarea value={draft.bio} onChange={e => setDraft({ ...draft, bio: e.target.value })} /></label><label>Favorite teams<input value={draft.teams.join(", ")} onChange={e => setDraft({ ...draft, teams: e.target.value.split(",").map(v => v.trim()) })} /></label><Button type="submit"><Check />Save preview</Button></form>}
     {own && <div className="fc-pf-links">
       <Link className="fc-pf-link" to="/my-events"><span className="fc-pf-link-icon"><CalendarCheck size={17} aria-hidden="true" /></span><strong>My Events</strong><small>{plans ? `${plans} ${plans === 1 ? "plan" : "plans"} · reservations and RSVPs` : "Reservations and RSVPs"}</small><ArrowUpRight size={15} aria-hidden="true" /></Link>
+      <Link className="fc-pf-link fc-pf-link-wide" to="/my-deals"><span className="fc-pf-link-icon"><Tag size={17} aria-hidden="true" /></span><strong>My Deals &amp; Rewards</strong><small>{p.wallet.length ? `${p.wallet.length} saved or active · demo offers` : "Saved deals and coupons"}</small><ArrowUpRight size={15} aria-hidden="true" /></Link>
       <Link className="fc-pf-link" to="/membership"><span className="fc-pf-link-icon"><Crown size={17} aria-hidden="true" /></span><strong>Membership</strong><small>{MEMBERSHIP_LABELS[p.membership]}</small><ArrowUpRight size={15} aria-hidden="true" /></Link>
     </div>}
     {booked && <div className="fc-pf-next"><h2>Next reservation</h2><ReservationCard reservation={booked} /></div>}
