@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { circlesNear, featuredNear, nearFirst, readCategory, discoverSections, ticketGames, upcomingEvents, watchPartiesNear } from "@/lib/fancircle/discoverHome";
+import { DISCOVER_CATEGORIES, circlesNear, featuredNear, nearFirst, readCategory, discoverSections, ticketGames, upcomingEvents, watchPartiesNear } from "@/lib/fancircle/discoverHome";
 import { NO_INTERESTS } from "@/lib/fancircle/fanInterests";
 import type { ScoreGame } from "@/lib/fancircle/scores";
 
@@ -52,14 +52,16 @@ describe("Discover page sections", () => {
     expect(ticketGames([{ ...game("4", "Chicago Bulls", "Miami Heat", "NBA", "2026-12-15T00:00Z"), state: "post" }], "Chicago", [], [])).toEqual([]);
   });
   it("draws every section under All, drops Featured under Near You, and leaves the page categories to their own pages", () => {
-    expect(discoverSections("All")).toEqual(["featured", "circles", "tickets", "watch", "restaurants", "events"]);
+    expect(discoverSections("All")).toEqual(["featured", "deals", "circles", "tickets", "watch", "restaurants", "events"]);
     expect(discoverSections("Near You")).not.toContain("featured");
-    expect(discoverSections("Near You")).toHaveLength(5);
+    expect(discoverSections("Near You")).toHaveLength(6);
     expect(discoverSections("Watch Parties")).toEqual(["watch"]);
     expect(discoverSections("Events")).toEqual(["events"]);
-    for (const page of ["Circles", "Restaurants & Bars", "Tickets", "More"] as const) expect(discoverSections(page)).toEqual([]);
+    for (const page of ["Circles", "Where to Watch", "Tickets", "More"] as const) expect(discoverSections(page)).toEqual([]);
     expect(readCategory("Near You")).toBe("Near You");
     expect(readCategory("nope")).toBe("All");
+    expect(DISCOVER_CATEGORIES[1]).toBe("Where to Watch");
+    expect(readCategory("Restaurants & Bars")).toBe("Where to Watch");
   });
   it("never features athlete or Players Circle exclusives", () => {
     const items = featuredNear(input("Chicago"), 50).items;

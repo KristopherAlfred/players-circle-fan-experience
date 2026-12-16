@@ -7,13 +7,14 @@ import { eventFits, type FanInterests } from "./fanInterests";
 import { upcomingTicketGames } from "./tickets";
 import type { ScoreGame, ScoreLeague } from "./scores";
 
-export const DISCOVER_CATEGORIES = ["All", "Circles", "Watch Parties", "Restaurants & Bars", "Tickets", "Events", "Near You", "More"] as const;
+export const DISCOVER_CATEGORIES = ["All", "Where to Watch", "Circles", "Watch Parties", "Tickets", "Events", "Near You", "More"] as const;
 export type DiscoverCategory = typeof DISCOVER_CATEGORIES[number];
-export const readCategory = (value: unknown): DiscoverCategory => DISCOVER_CATEGORIES.find(c => c === value) ?? "All";
+/** Links saved under the old tab name still open Where to Watch. */
+export const readCategory = (value: unknown): DiscoverCategory => value === "Restaurants & Bars" ? "Where to Watch" : DISCOVER_CATEGORIES.find(c => c === value) ?? "All";
 
-export type DiscoverSection = "featured" | "circles" | "tickets" | "watch" | "restaurants" | "events";
-const ALL_SECTIONS: DiscoverSection[] = ["featured", "circles", "tickets", "watch", "restaurants", "events"];
-/** Sections Discover draws itself. Circles, Restaurants & Bars and Tickets open their own existing page instead, and More is a list of links. */
+export type DiscoverSection = "featured" | "deals" | "circles" | "tickets" | "watch" | "restaurants" | "events";
+const ALL_SECTIONS: DiscoverSection[] = ["featured", "deals", "circles", "tickets", "watch", "restaurants", "events"];
+/** Sections Discover draws itself. Circles, Where to Watch and Tickets open their own existing page instead, and More is a list of links. */
 export function discoverSections(category: DiscoverCategory): DiscoverSection[] {
   if (category === "All") return ALL_SECTIONS;
   if (category === "Near You") return ALL_SECTIONS.filter(section => section !== "featured");

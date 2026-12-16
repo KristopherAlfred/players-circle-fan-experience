@@ -19,12 +19,14 @@ import { CirclesPage } from "./SocialPages";
 import { TicketsHome } from "./TicketPages";
 import { useScores } from "./TeamLiveGame";
 import { WhereToWatchPage } from "./WhereToWatch";
-import type { PromoFilter } from "@/lib/fancircle/offers";
+import { demoOffers, offerState, spreadOffers, type PromoFilter } from "@/lib/fancircle/offers";
+import { OfferCard } from "./Deals";
+import { DriftRail } from "./DriftRail";
 
 export type DiscoverView = "map" | "calendar";
 type Props = { view?: DiscoverView | undefined; category?: DiscoverCategory; onView?: (view?: DiscoverView) => void; onCategory?: (category: DiscoverCategory) => void };
 
-const CATEGORY_ICON: Record<DiscoverCategory, typeof Tv> = { All: LayoutGrid, Circles: Users, "Watch Parties": Tv, "Restaurants & Bars": Utensils, Tickets: Ticket, Events: CalendarDays, "Near You": MapPin, More: MoreHorizontal };
+const CATEGORY_ICON: Record<DiscoverCategory, typeof Tv> = { All: LayoutGrid, Circles: Users, "Watch Parties": Tv, "Where to Watch": Utensils, Tickets: Ticket, Events: CalendarDays, "Near You": MapPin, More: MoreHorizontal };
 const logoFor = (event: DiscoveryEvent) => WATCH_PARTIES.find(p => p.id === event.id)?.logo ?? TEAM_PROFILES.find(t => event.teams.includes(t.name))?.logo;
 const when = (event: DiscoveryEvent) => `${formatEventDate(event.date)}${event.time ? ` · ${event.time}` : ""}`;
 
@@ -160,14 +162,17 @@ function DiscoverBrowse({ category = "All", onView, onCategory }: Props) {
   const tickets = useMemo(() => games ? ticketGames(games, city, teamNames, feedLeagues(interests).mine, query) : null, [games, city, teamNames, interests, query]);
 
   const sections = discoverSections(category), near = category === "Near You";
-  // Same lookup the Restaurants & Bars page makes for this city, so the two share one Google request.
-  const venuesQ = useQuery({ queryKey: ["where-to-watch", city, ""], queryFn: () => find({ data: { city, query: "" } }), staleTime: 30 * 60_000, retry: false, enabled: sections.includes("restaurants") });
+  // Same lookup the Where to Watch page makes for this city, so the two share one Google request.
+  const venuesQ = useQuery({ queryKey: ["where-to-watch", city, ""], queryFn: () => find({ data: { city, query: "" } }), staleTime: 30 * 60_000, retry: false, enabled: sections.includes("restaurants") || sections.includes("deals") });
   const find_ = query.trim().toLowerCase();
   const venues = (venuesQ.data?.venues ?? []).filter(v => !find_ || `${v.name} ${v.kind ?? ""} restaurant bar`.toLowerCase().includes(find_)).slice(0, 8);
+  // Demo offers on this city's Google-listed places, only the ones still usable; the row loops left for ever.
+  const deals = useMemo(() => spreadOffers((venuesQ.data?.venues ?? []).flatMap(v => demoOffers(v, today)).filter(o => offerState(o, today) === "available" && (!find_ || `${o.title} ${o.venueName}`.toLowerCase().includes(find_)))).slice(0, 10), [venuesQ.data, today, find_]);
   const gameCards = (tickets ?? []).filter(t => !near || t.local).slice(0, 6);
   const away = (local: boolean) => local ? undefined : `Nothing in ${city} yet · showing other cities`;
   const show = {
     featured: sections.includes("featured") && ((circles.local && circles.items.length > 0) || featured.items.length > 0),
+    deals: sections.includes("deals") && !!today && deals.length > 0,
     circles: sections.includes("circles") && circles.items.length > 0 && (!near || circles.local),
     tickets: sections.includes("tickets") && gameCards.length > 0,
     watch: sections.includes("watch") && watch.items.length > 0 && (!near || watch.local),
@@ -199,6 +204,9 @@ function DiscoverBrowse({ category = "All", onView, onCategory }: Props) {
     {show.featured && <section className="fc-dx-section is-first" aria-label="Featured experiences">
       <FeaturedCarousel key={city} team={circles.local ? circles.items[0] : undefined} joined={circles.local && !!circles.items[0] && p.joined.includes(`fan-circle-${circles.items[0].id}`)} events={featured.items.slice(0, 4)} />
     </section>}
+    {show.deals && <Section title="Game Day Deals" note={`Demo offers in ${city} · nothing to buy or redeem yet`} label="game day deals" onAll={() => { setWatchMore(prev => ({ ...prev, promo: "Deals Available" })); onCategory?.("Where to Watch"); }}>
+      <DriftRail label="Game day deals" className="fc-dx-deals" count={deals.length} render={(copy, round) => deals.map(o => <div key={`${o.id}-${round}`} className="fc-dx-deal" aria-hidden={copy ? true : undefined} inert={copy}><OfferCard offer={o} today={today} compact /></div>)} />
+    </Section>}
     {show.circles && <Section title={circles.local ? "Circles Near You" : "Circles"} note={circles.local ? undefined : `No team circles in ${city} yet · showing others`} label="circles near you" onAll={go("Circles")}>
       <div className="fc-disc-rail">{circles.items.map(team => <CircleTile key={team.id} team={team} joined={p.joined.includes(`fan-circle-${team.id}`)} />)}</div>
     </Section>}
@@ -210,7 +218,7 @@ function DiscoverBrowse({ category = "All", onView, onCategory }: Props) {
         ? <div className="fc-dx-stack">{watch.items.map(card => <WatchCard key={card.party.id} card={card} games={games} going={p.eventRsvps[card.party.id] === "going"} />)}</div>
         : <div className="fc-disc-rail">{watch.items.slice(0, 8).map(card => <WatchCard key={card.party.id} compact card={card} games={games} going={p.eventRsvps[card.party.id] === "going"} />)}</div>}
     </Section>}
-    {show.restaurants && <Section title="Restaurants & Sports Bars" note="From Google · a venue shows a game only once it confirms it" label="restaurants and sports bars" onAll={go("Restaurants & Bars")}>
+    {show.restaurants && <Section title="Restaurants & Sports Bars" note="From Google · a venue shows a game only once it confirms it" label="restaurants and sports bars" onAll={go("Where to Watch")}>
       <div className="fc-disc-rail">{venues.map(venue => <VenueTile key={venue.id} venue={venue} />)}</div>
     </Section>}
     {show.events && <Section title={events.local ? "Upcoming Local Events" : "Upcoming Events"} note={near ? "Samples · dates are not live" : away(events.local) ?? "Samples · dates are not live"} label="upcoming events" onAll={category === "Events" ? undefined : go("Events")}>
@@ -220,7 +228,7 @@ function DiscoverBrowse({ category = "All", onView, onCategory }: Props) {
     {category === "Events" && <button type="button" className="fc-dx-link" onClick={() => onView?.("calendar")}><span><CalendarDays size={15} aria-hidden="true" /></span><strong>Open the Event Calendar</strong><ArrowRight size={14} aria-hidden="true" /></button>}
 
     {category === "Circles" && <div className="fc-dx-embed"><CirclesPage embedded={embed} /></div>}
-    {category === "Restaurants & Bars" && <div className="fc-dx-embed"><WhereToWatchPage embedded={embed} filter={watchFilter} promo={watchMore.promo} cuisine={watchMore.cuisine} miles={watchMore.miles} game={watchGame} onRefine={patch => { if (patch.filter !== undefined) setWatchFilter(patch.filter); setWatchMore(prev => {
+    {category === "Where to Watch" && <div className="fc-dx-embed"><WhereToWatchPage embedded={embed} filter={watchFilter} promo={watchMore.promo} cuisine={watchMore.cuisine} miles={watchMore.miles} game={watchGame} onRefine={patch => { if (patch.filter !== undefined) setWatchFilter(patch.filter); setWatchMore(prev => {
       const next = { ...prev };
       if (patch.promo !== undefined) next.promo = patch.promo;
       if (patch.cuisine !== undefined) { if (patch.cuisine === null) delete next.cuisine; else next.cuisine = patch.cuisine; }
