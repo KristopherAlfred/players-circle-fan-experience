@@ -146,4 +146,4 @@ Game Tickets reference refinement:
 Restaurant directory nearby update (December 18):
 - [x] Remove Top 10/rank presentation; radius-filter nearby restaurants and deals in the directory and Discover embed, nearest first.
 - [x] Verify radius rules and preview controls for the directory and Discover; nearest-first, radius boundary and missing-location tests passed.
-- [ ] Final default radius waits on owner choice (10 miles meanwhile).
+- [x] Owner confirmed the default radius is 10 miles.
