@@ -48,7 +48,7 @@ const WATCH_PARTY_DATES: Record<string, { date: string; time: string }> = {
   "preview-eagles-tavern": { date: "2026-12-20", time: "4:00 PM" },
 };
 
-function sourceCityLocation(city: string) {
+export function sourceCityLocation(city: string) {
   const short = city.split(",")[0]?.trim().toLowerCase() ?? city.toLowerCase();
   const sourceCity = COMMUNITY_CITIES.find(item => item.name.toLowerCase() === short);
   if (sourceCity) return { lat: sourceCity.lat, lng: sourceCity.lng };

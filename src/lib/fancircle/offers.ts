@@ -117,7 +117,7 @@ export function spreadOffers(offers: Offer[]): Offer[] {
   for (let i = 0; out.length < offers.length; i++) for (const list of lists) { const o = list[i]; if (o) out.push(o); }
   return out;
 }
-export const DISTANCE_CHOICES = [1, 3, 5, 10] as const;
+export const DISTANCE_CHOICES = [1, 3, 5, 10, 25] as const;
 
 // ───── The fan's wallet (session-only preview) ─────
 export type WalletEntry = { offer: Offer; saved: boolean; code: string | null; activatedOn: string | null; redeemedOn: string | null };

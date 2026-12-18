@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { HOST_MEMBERSHIP, REQUEST_LABEL, isConfirmedReservation, partySpots, venueStanding, venuesFor, watchGames, type Venue } from "@/lib/fancircle/whereToWatch";
+import { HOST_MEMBERSHIP, REQUEST_LABEL, nearbyVenues, milesBetween, isConfirmedReservation, partySpots, venueStanding, venuesFor, watchGames, type Venue } from "@/lib/fancircle/whereToWatch";
 import type { ScoreGame } from "@/lib/fancircle/scores";
 
 const venue = (id: string, extra: Partial<Venue> = {}): Venue => ({ id, name: id, address: "", kind: "Sports bar", location: null, rating: null, ratingCount: null, openNow: null, mapsUrl: null, photo: null, photoCredit: null, ...extra });
@@ -68,5 +68,27 @@ describe("restaurant rankings", () => {
   it("shortens review counts for the score badge", async () => {
     const { compactCount } = await import("@/lib/fancircle/whereToWatch");
     expect([compactCount(850), compactCount(2072), compactCount(7400)]).toEqual(["850", "2k", "7k"]);
+  });
+});
+
+describe("nearby restaurant directory", () => {
+  const center = { lat: 41.88, lng: -87.63 };
+  it("keeps only places within the selected radius, including the boundary", () => {
+    const near = venue("near", { location: { lat: 41.89, lng: -87.63 } });
+    const far = venue("far", { location: { lat: 42.5, lng: -87.63 } });
+    expect(nearbyVenues([near, far, venue("unknown")], center, 10).map(v => v.id)).toEqual(["near"]);
+    expect(nearbyVenues([near], center, milesBetween(center, near.location!))).toEqual([near]);
+    expect(nearbyVenues([near, far], center, 50)).toHaveLength(2);
+  });
+  it("puts closest first regardless of ratings or deal eligibility", () => {
+    const near = venue("near", { location: { lat: 41.89, lng: -87.63 }, rating: null });
+    const farther = venue("farther", { location: { lat: 41.95, lng: -87.63 }, rating: 5, ratingCount: 5000 });
+    expect(nearbyVenues([farther, near], center, 10).map(v => v.id)).toEqual(["near", "farther"]);
+  });
+  it("never claims nearby places without a center or valid radius", () => {
+    const v = venue("a", { location: center });
+    expect(nearbyVenues([v], null, 10)).toEqual([]);
+    expect(nearbyVenues([v], center, 0)).toEqual([]);
+    expect(nearbyVenues([v], center, NaN)).toEqual([]);
   });
 });

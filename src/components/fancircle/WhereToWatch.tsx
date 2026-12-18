@@ -3,14 +3,14 @@ import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { ArrowRight, CalendarDays, ChevronDown, ChevronLeft, Clock, Globe, Map as MapIcon, MapPin, Navigation, Phone, Search, ShieldCheck, SlidersHorizontal, Star, Tag, Tv, Users, Volume2, X } from "lucide-react";
-import { DISCOVERY_CITIES, formatEventDate } from "@/lib/fancircle/eventDiscovery";
+import { DISCOVERY_CITIES, formatEventDate, sourceCityLocation } from "@/lib/fancircle/eventDiscovery";
 import { circlesNear, localDay, watchPartiesNear, type WatchPartyCard } from "@/lib/fancircle/discoverHome";
 import { NO_INTERESTS, feedLeagues, useFanInterests } from "@/lib/fancircle/fanInterests";
 import { useFanLocation } from "@/lib/fancircle/fanLocation";
 import { teamById } from "@/lib/fancircle/teamCatalog";
 import { gameTimeET, matchupTitle } from "@/lib/fancircle/tickets";
 import { findVenues, getVenue } from "@/lib/fancircle/venues.functions";
-import { HOST_MEMBERSHIP, REQUEST_LABEL, STANDING_LABEL, compactCount, gameKey, milesBetween, milesLabel, partiesForGame, partySpots, rankVenues, venueStanding, venuesFor, watchGames, VENUE_TABS, type RankedVenue, type Venue, type VenueTab, type WatchFilter } from "@/lib/fancircle/whereToWatch";
+import { HOST_MEMBERSHIP, REQUEST_LABEL, STANDING_LABEL, compactCount, gameKey, milesBetween, milesLabel, partiesForGame, partySpots, nearbyVenues, DEFAULT_VENUE_RADIUS, venueStanding, venuesFor, watchGames, VENUE_TABS, type Venue, type VenueTab, type WatchFilter } from "@/lib/fancircle/whereToWatch";
 import { DISTANCE_CHOICES, PROMO_FILTERS, dealSummary, demoOffers, matchesPromo, offerState, spreadOffers, type DealSummary, type PromoFilter } from "@/lib/fancircle/offers";
 import { DealChips, OfferCard, useToday } from "./Deals";
 import { DriftRail } from "./DriftRail";
@@ -43,19 +43,19 @@ function Shot({ venue }: { venue: Venue }) {
 }
 const venueMeta = (venue: Venue, here: Here) => [venue.price, venue.kind, here && venue.location ? milesLabel(milesBetween(here, venue.location)) : null].filter(Boolean).join(" • ");
 const venueSearch = (game: string | undefined) => game ? { game } : {};
-/** A photo-first card in the Top 10 row: the name and facts sit on the picture. */
-function TopCard({ item, here, game, deals }: { item: RankedVenue; here: Here; game?: string | undefined; deals?: DealSummary | undefined }) {
-  const { venue, rank } = item;
-  return <Link to="/where-to-watch/$placeId" params={{ placeId: venue.id }} search={venueSearch(game)} className="fc-w2w-top" aria-label={`Number ${rank}: ${venue.name}`}>
-    <span className="fc-w2w-shot"><Shot venue={venue} /><b className="fc-w2w-tag" aria-hidden="true">#{rank}</b><Rating venue={venue} /></span>
+/** A photo-first nearby restaurant card. */
+function TopCard({ item, here, game, deals }: { item: { venue: Venue }; here: Here; game?: string | undefined; deals?: DealSummary | undefined }) {
+  const { venue } = item;
+  return <Link to="/where-to-watch/$placeId" params={{ placeId: venue.id }} search={venueSearch(game)} className="fc-w2w-top" aria-label={venue.name}>
+    <span className="fc-w2w-shot"><Shot venue={venue} /><Rating venue={venue} /></span>
     <span className="fc-w2w-info"><strong>{venue.name}</strong><small>{venueMeta(venue, here) || venue.address}</small><DealChips summary={deals} /></span>
   </Link>;
 }
-/** One place in the full ranking: a full-width picture with its name, facts, opening state and game standing on it. */
-function RankRow({ item, here, game, deals }: { item: RankedVenue; here: Here; game?: string | undefined; deals?: DealSummary | undefined }) {
-  const { venue, rank } = item, standing = venueStanding(venue.id);
+/** One place in the nearby directory: a full-width picture with its name, facts, opening state and game standing on it. */
+function RankRow({ item, here, game, deals }: { item: { venue: Venue }; here: Here; game?: string | undefined; deals?: DealSummary | undefined }) {
+  const { venue } = item, standing = venueStanding(venue.id);
   return <Link to="/where-to-watch/$placeId" params={{ placeId: venue.id }} search={venueSearch(game)} className="fc-w2w-row">
-    <span className="fc-w2w-shot"><Shot venue={venue} /><b className="fc-w2w-tag" aria-label={rank ? `Ranked ${rank}` : "Not ranked"}>{rank ? `#${rank}` : "–"}</b><Rating venue={venue} /></span>
+    <span className="fc-w2w-shot"><Shot venue={venue} /><Rating venue={venue} /></span>
     <span className="fc-w2w-info">
       <strong>{venue.name}</strong>
       <small>{venueMeta(venue, here) || venue.address}</small>
@@ -128,14 +128,17 @@ export function WhereToWatchPage({ view, filter, promo = "All", cuisine, miles, 
   const venuesQ = useQuery({ queryKey: ["where-to-watch", city, search], queryFn: () => find({ data: { city, query: search } }), staleTime: 30 * 60_000, retry: false });
   const games = useMemo(() => scores ? watchGames(scores, teamNames, feedLeagues(interests).mine).filter(g => !query.trim() || `${g.home.name} ${g.away.name} ${g.league}`.toLowerCase().includes(query.trim().toLowerCase())) : null, [scores, teamNames, interests, query]);
   const chosen = scores?.find(g => gameKey(g) === game);
-  const shownVenues = venuesFor(venuesQ.data?.venues ?? [], filter, chosen ? gameKey(chosen) : null, here);
-  const ranked = useMemo(() => rankVenues(venuesQ.data?.venues ?? []), [venuesQ.data]);
-  const shownIds = new Set(shownVenues.items.map(v => v.id));
+  const radius = miles ?? DEFAULT_VENUE_RADIUS;
+  const cityCenter = sourceCityLocation(city);
+  const center = cityCenter && here && milesBetween(cityCenter, here) <= 25 ? here : cityCenter;
+  const areaLabel = center === here && here ? "your location" : `${city} city center`;
+  const nearby = nearbyVenues(venuesQ.data?.venues ?? [], center, radius);
+  const shownVenues = venuesFor(nearby, filter, chosen ? gameKey(chosen) : null, center);
   // Demo deals are worked out per restaurant, so they follow the city the fan picked.
-  const offers = useMemo(() => new Map((venuesQ.data?.venues ?? []).map(v => [v.id, demoOffers(v, today)])), [venuesQ.data, today]);
+  const offers = useMemo(() => new Map(nearby.map(v => [v.id, demoOffers(v, today)])), [venuesQ.data, today, city, radius, here?.lat, here?.lng]);
   const summaries = useMemo(() => new Map([...offers].map(([id, list]) => [id, dealSummary(list, today)])), [offers, today]);
-  const passes = (v: Venue) => matchesPromo(summaries.get(v.id), promo) && (!cuisine || v.kind === cuisine) && (!miles || !here || (!!v.location && milesBetween(here, v.location) <= miles));
-  const listed = (filter === "Near Me" && here ? shownVenues.items.flatMap(v => ranked.find(r => r.venue.id === v.id) ?? []) : ranked.filter(r => shownIds.has(r.venue.id))).filter(r => passes(r.venue));
+  const passes = (v: Venue) => matchesPromo(summaries.get(v.id), promo) && (!cuisine || v.kind === cuisine);
+  const listed = nearby.filter(v => shownVenues.items.some(item => item.id === v.id) && passes(v)).map(venue => ({ venue }));
   const liveOffers = useMemo(() => [...offers.values()].flat().filter(o => offerState(o, today) === "available").sort((a, b) => b.savePercent - a.savePercent), [offers, today]);
   const gameDeals = spreadOffers(liveOffers.filter(o => o.gameDay)).slice(0, 8), exclusives = spreadOffers(liveOffers.filter(o => o.providerId === "fancircle")).slice(0, 8);
   const cuisines = useMemo(() => [...new Set((venuesQ.data?.venues ?? []).flatMap(v => v.kind ?? []))].sort(), [venuesQ.data]);
@@ -143,7 +146,7 @@ export function WhereToWatchPage({ view, filter, promo = "All", cuisine, miles, 
   const availability = filter === "Open Now" || filter === "Game Confirmed" ? filter : null;
   const pickChip = (name: PromoFilter) => onRefine(name === "Near You" ? { promo: "All", filter: "Near Me" } : name === "Watch Parties" ? { promo: "All", filter: "Watch Parties" } : { promo: name, filter: availability ?? "For You" });
   const extra = (cuisine ? 1 : 0) + (miles ? 1 : 0) + (availability ? 1 : 0);
-  const topTen = listed.filter(r => r.rank !== null).sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0)).slice(0, 10);
+
   const parties = useMemo(() => watchPartiesNear({ city, query: "", today, teamNames, interests }), [city, today, teamNames, interests]);
   const crowd = partiesForGame(parties.items, chosen);
   const circles = useMemo(() => circlesNear({ city, query: "", teamNames: chosen ? [chosen.home.name, chosen.away.name] : teamNames }, 5), [city, chosen, teamNames]);
@@ -151,11 +154,12 @@ export function WhereToWatchPage({ view, filter, promo = "All", cuisine, miles, 
   const cityPill = <label className="fc-disc-city"><MapPin size={13} aria-hidden="true" /><strong>{city}</strong><span>Change</span><ChevronDown size={12} aria-hidden="true" />
     <select aria-label="Change your city" value={city} onChange={e => p.setWatchPartyCity(e.target.value)}>{cities.map(c => <option key={c}>{c}</option>)}</select></label>;
 
-  if (view === "map") return <WatchMapView summaries={summaries} venues={venuesQ.data?.venues ?? []} parties={parties.local ? parties.items : []} teamNames={teamNames} here={here} cityPill={cityPill} onBack={() => onView(undefined)} />;
+  if (view === "map") return <WatchMapView summaries={summaries} venues={listed.map(item => item.venue)} parties={parties.local ? parties.items : []} teamNames={teamNames} here={center} cityPill={cityPill} onBack={() => onView(undefined)} />;
 
   const venueNote = venuesQ.isPending ? null : !venuesQ.data?.ok ? "Restaurant search isn't available right now. Please try again shortly."
+    : !center ? "We can’t determine this city’s search center. Choose another city to browse nearby places."
     : shownVenues.confirmedOnly && !shownVenues.items.length ? "No venue has confirmed a game with FanCircle yet."
-    : !shownVenues.items.length ? (filter === "Open Now" ? "Nothing here is open right now." : `No places found${search ? ` for “${search}”` : ""} in ${city}.`)
+    : !shownVenues.items.length ? (filter === "Open Now" ? "Nothing here is open right now." : `No places found${search ? ` for “${search}”` : ""} within ${radius} miles of ${areaLabel}.`)
     : !listed.length ? `No places match ${chip === "All" ? "these filters" : `“${chip}”`} in ${city}. Restaurants without deals still show under All.` : null;
 
   return <section className="fc-disc fc-w2w">
@@ -176,9 +180,9 @@ export function WhereToWatchPage({ view, filter, promo = "All", cuisine, miles, 
     </div>
     {more && <div className="fc-dl-filters">
       <div role="group" aria-label="Cuisine"><small>Cuisine</small><span><button type="button" aria-pressed={!cuisine} onClick={() => onRefine({ cuisine: null })}>Any</button>{cuisines.map(c => <button key={c} type="button" aria-pressed={cuisine === c} onClick={() => onRefine({ cuisine: cuisine === c ? null : c })}>{c}</button>)}</span></div>
-      <div role="group" aria-label="Distance"><small>Distance{!here && " · turn on location in Profile to use"}</small><span><button type="button" aria-pressed={!miles} onClick={() => onRefine({ miles: null })}>Any</button>{DISTANCE_CHOICES.map(m => <button key={m} type="button" disabled={!here} aria-pressed={miles === m} onClick={() => onRefine({ miles: miles === m ? null : m })}>Within {m} mi</button>)}</span></div>
       <div role="group" aria-label="Availability"><small>Availability</small><span><button type="button" aria-pressed={!availability} onClick={() => onRefine({ filter: "For You" })}>Any</button>{(["Open Now", "Game Confirmed"] as const).map(a => <button key={a} type="button" aria-pressed={availability === a} onClick={() => onRefine({ filter: availability === a ? "For You" : a })}>{a}</button>)}</span></div>
     </div>}
+    <div className="fc-dl-filters" role="group" aria-label="Search radius"><small>Within {radius} miles of {areaLabel} · nearest first</small><span>{DISTANCE_CHOICES.map(m => <button key={m} type="button" aria-pressed={radius === m} onClick={() => onRefine({ miles: m })}>{m} {m === 1 ? "mile" : "miles"}</button>)}</span></div>
     {filter === "Near Me" && !here && <p className="fc-w2w-hint">Turn on location in <Link to="/profile">Profile</Link> to sort by distance. It stays private to you.</p>}
 
     {filter !== "Watch Parties" && <>
@@ -187,14 +191,14 @@ export function WhereToWatchPage({ view, filter, promo = "All", cuisine, miles, 
           : gameDeals.length ? <div className="fc-disc-rail">{gameDeals.map(o => <OfferCard key={o.id} offer={o} today={today} compact />)}</div>
           : <p className="fc-disc-quiet">No game day deals in {city} right now.</p>}
       </Section>}
-      <Section lead={chosen ? "Places for" : "Top 10"} bold={chosen ? matchupTitle(chosen) : `in ${city}`} label="Top ranked restaurants and bars" note={!topTen.length ? undefined : chosen && !shownVenues.confirmed ? "No place has confirmed this game yet · ask one by hosting a watch party" : "Ranked by Google rating and number of reviews"}>
+      <Section lead={chosen ? "Places for" : "Nearby"} bold={chosen ? matchupTitle(chosen) : "Restaurants & Bars"} label="Nearby restaurants and bars" note={chosen && !shownVenues.confirmed ? "No place has confirmed this game yet · ask one by hosting a watch party" : `Within ${radius} miles · nearest first, not paid placement`}>
         {venuesQ.isPending ? <div className="fc-disc-rail" aria-hidden="true">{[0, 1, 2].map(i => <span key={i} className="fc-w2w-skeleton" />)}</div>
           : venueNote ? <p className="fc-disc-quiet">{venueNote}</p>
-          : topTen.length ? <div className="fc-disc-rail fc-w2w-toprail">{topTen.map(item => <TopCard key={item.venue.id} item={item} here={here} game={chosen ? game : undefined} deals={summaries.get(item.venue.id)} />)}</div>
-          : <p className="fc-disc-quiet">Google has no ratings for these places yet.</p>}
+          : listed.length ? <div className="fc-disc-rail fc-w2w-toprail">{listed.map(item => <TopCard key={item.venue.id} item={item} here={center} game={chosen ? game : undefined} deals={summaries.get(item.venue.id)} />)}</div>
+          : <p className="fc-disc-quiet">No places found within this radius. Try a wider distance.</p>}
       </Section>
-      {!venuesQ.isPending && !venueNote && !!listed.length && <Section lead="The" bold="Rankings" label="Full restaurant ranking" note={filter === "Near Me" && here ? "Nearest first · rank and score from Google ratings" : "A venue shows a game only once it confirms it with FanCircle"}>
-        <div className="fc-w2w-rows">{(showAll ? listed : listed.slice(0, 5)).map(item => <RankRow key={item.venue.id} item={item} here={here} game={chosen ? game : undefined} deals={summaries.get(item.venue.id)} />)}</div>
+      {!venuesQ.isPending && !venueNote && !!listed.length && <Section lead="All" bold="Nearby Places" label="Restaurant directory" note="Nearest first · Google ratings are reviews, not paid placement">
+        <div className="fc-w2w-rows">{(showAll ? listed : listed.slice(0, 5)).map(item => <RankRow key={item.venue.id} item={item} here={center} game={chosen ? game : undefined} deals={summaries.get(item.venue.id)} />)}</div>
         {listed.length > 5 && <button type="button" className="fc-w2w-more" aria-expanded={showAll} onClick={() => setShowAll(v => !v)}>{showAll ? "Show fewer" : `Show all ${listed.length}`}</button>}
       </Section>}
       {!!exclusives.length && filter !== "Game Confirmed" && <Section lead="FanCircle" bold="Exclusives" label="Exclusive FanCircle offers" note="Demo coupons you can activate to try the wallet">
@@ -225,7 +229,7 @@ export function WhereToWatchPage({ view, filter, promo = "All", cuisine, miles, 
       <Link to="/watch-parties/new" className="fc-disc-cta is-red">{p.booking.status === "draft" ? "Plan a Watch Party" : "Open your request"}<ArrowRight size={14} aria-hidden="true" /></Link>
       <em>Host membership · proposed ${HOST_MEMBERSHIP.price} a {HOST_MEMBERSHIP.period} · not active, nothing is charged</em>
     </section>
-    <p className="fc-disc-foot">Restaurants, ratings, prices and hours come from Google; the ranking weighs each rating by its number of reviews. Games and times come from the live scores feed. Watch parties marked Sample are illustrations, not live attendance or reservations. Deals marked Demo are examples only: no restaurant or provider has agreed to them and nothing can be bought.</p>
+    <p className="fc-disc-foot">Restaurants, ratings, prices and hours come from Google. Listings stay within your selected radius and appear nearest first, not by sponsorship. Distances are straight-line estimates; Google search may not return every nearby place. Games and times come from the live scores feed. Watch parties marked Sample are illustrations, not live attendance or reservations. Deals marked Demo are examples only: no restaurant or provider has agreed to them and nothing can be bought.</p>
   </section>;
 }
 

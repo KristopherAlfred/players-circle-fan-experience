@@ -39,6 +39,14 @@ export function milesBetween(a: { lat: number; lng: number }, b: { lat: number; 
   const h = Math.sin(rad(b.lat - a.lat) / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(rad(b.lng - a.lng) / 2) ** 2;
   return 7917.5 * Math.asin(Math.sqrt(h));
 }
+/** Directory radius applies to every listing; unknown coordinates never count as nearby. */
+export const DEFAULT_VENUE_RADIUS = 10;
+export function nearbyVenues(venues: Venue[], center: { lat: number; lng: number } | null, radius: number): Venue[] {
+  if (!center || !Number.isFinite(radius) || radius <= 0) return [];
+  return venues.filter(v => v.location && milesBetween(center, v.location) <= radius)
+    .sort((a, b) => milesBetween(center, a.location!) - milesBetween(center, b.location!) || a.name.localeCompare(b.name));
+}
+
 export const milesLabel = (miles: number) => miles < 10 ? `${miles.toFixed(1)} mi` : `${Math.round(miles)} mi`;
 
 /**

@@ -142,3 +142,8 @@ Official logo intro (updated to supplied six-stage storyboards):
 
 Game Tickets reference refinement:
 - [x] Match the ticket landing reference with the Miami–Texas Tech card, sport tiles, sample venue ideas and live upcoming games; desktop/phone sport filters and ticket navigation passed, 189 tests passed; not published
+
+Restaurant directory nearby update (December 18):
+- [x] Remove Top 10/rank presentation; radius-filter nearby restaurants and deals in the directory and Discover embed, nearest first.
+- [x] Verify radius rules and preview controls for the directory and Discover; nearest-first, radius boundary and missing-location tests passed.
+- [ ] Final default radius waits on owner choice (10 miles meanwhile).
