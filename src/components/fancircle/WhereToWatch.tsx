@@ -179,10 +179,10 @@ export function WhereToWatchPage({ view, filter, promo = "All", cuisine, miles, 
       <div className="fc-disc-cats" role="tablist" aria-label="Deal filters">{PROMO_FILTERS.map(name => <button key={name} type="button" role="tab" aria-selected={chip === name} className={chip === name ? "is-on" : ""} onClick={() => pickChip(name)}>{name}</button>)}</div>
     </div>
     {more && <div className="fc-dl-filters">
+      <div role="group" aria-label="Search radius"><small>Within {radius} miles of {areaLabel} · nearest first</small><span>{DISTANCE_CHOICES.map(m => <button key={m} type="button" aria-pressed={radius === m} onClick={() => onRefine({ miles: m })}>{m} {m === 1 ? "mile" : "miles"}</button>)}</span></div>
       <div role="group" aria-label="Cuisine"><small>Cuisine</small><span><button type="button" aria-pressed={!cuisine} onClick={() => onRefine({ cuisine: null })}>Any</button>{cuisines.map(c => <button key={c} type="button" aria-pressed={cuisine === c} onClick={() => onRefine({ cuisine: cuisine === c ? null : c })}>{c}</button>)}</span></div>
       <div role="group" aria-label="Availability"><small>Availability</small><span><button type="button" aria-pressed={!availability} onClick={() => onRefine({ filter: "For You" })}>Any</button>{(["Open Now", "Game Confirmed"] as const).map(a => <button key={a} type="button" aria-pressed={availability === a} onClick={() => onRefine({ filter: availability === a ? "For You" : a })}>{a}</button>)}</span></div>
     </div>}
-    <div className="fc-dl-filters" role="group" aria-label="Search radius"><small>Within {radius} miles of {areaLabel} · nearest first</small><span>{DISTANCE_CHOICES.map(m => <button key={m} type="button" aria-pressed={radius === m} onClick={() => onRefine({ miles: m })}>{m} {m === 1 ? "mile" : "miles"}</button>)}</span></div>
     {filter === "Near Me" && !here && <p className="fc-w2w-hint">Turn on location in <Link to="/profile">Profile</Link> to sort by distance. It stays private to you.</p>}
 
     {filter !== "Watch Parties" && <>
