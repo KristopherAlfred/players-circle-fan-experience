@@ -86,11 +86,13 @@ const Face = memo(function Face({ way, front, plain }: { way: Way; front: boolea
 const Panel = memo(function Panel({ way, index, count, position, front, hidden, onOpen, onShow }: { way: Way; index: number; count: number; position: SharedValue<number>; front: boolean; hidden: boolean; onOpen: () => void; onShow: () => void }) {
   const g = useStageGlass();
   const depth = g.slab;
+  const [side, drop] = g.slabFront;
   const d = useDerivedValue(() => carouselOffset(index, position.value, count));
   // The pane's side wall: it shows on the edge a turned card faces the middle with, and as a lip under the front card.
   const wall = useAnimatedStyle(() => {
     const turn = Math.max(-1, Math.min(1, d.value));
-    return { transform: [{ translateX: -turn * depth }, { translateY: 3 - Math.abs(turn) * 5 }] };
+    const facing = 1 - Math.abs(turn);
+    return { transform: [{ translateX: -turn * depth }, { translateY: -2 + facing * (drop + 2) }, { scaleX: 1 + (facing * side * 2) / mix(d.value, AT.width) }] };
   });
   const slot = useAnimatedStyle(() => ({
     zIndex: Math.round(30 - Math.abs(d.value) * 10),

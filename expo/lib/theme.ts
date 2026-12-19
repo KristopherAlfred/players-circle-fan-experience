@@ -180,6 +180,8 @@ const night = {
   floorShow: [0.62, 0.48],
   // How far the pane's side wall shows beside a turned card: smoked glass with a bright edge (owner request; the website has none).
   slab: 9,
+  // How far the wall shows beside and below the front card, which faces the fan head-on.
+  slabFront: [4, 8],
   slabFill: ["rgba(236,240,250,0.74)", "rgba(132,138,160,0.6)", "rgba(58,62,80,0.72)"],
   slabEdge: "rgba(255,255,255,0.62)",
   ink: "#ffffff",
@@ -230,6 +232,7 @@ const day: StageGlass = {
   rimW: [4, 3],
   floorShow: [0.5, 0.4],
   slab: 9,
+  slabFront: [0, 3],
   slabFill: ["rgba(255,255,255,0.98)", "rgba(214,218,229,0.96)", "rgba(176,182,200,0.96)"],
   slabEdge: "rgba(255,255,255,0.9)",
   ink: "#16171d",
