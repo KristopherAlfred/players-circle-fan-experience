@@ -3,10 +3,12 @@ import { LinearGradient } from "expo-linear-gradient";
 import { Link, router } from "expo-router";
 import { Pressable, ScrollView, Text, View } from "react-native";
 
-import { EventCard, glass, Logo, Screen, SectionTitle, useTabPadding } from "@/components/fc/parts";
+import { EventCard, glass, Icon, Logo, Screen, SectionTitle, useTabPadding } from "@/components/fc/parts";
+import { Tilt } from "@/components/fc/Tilt";
 import { eventById, FAN, img, teamById } from "@/lib/content";
 import { readable } from "@/lib/layout";
 import { useSession } from "@/lib/session";
+import { tone, useThemeColors } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
 const fill = { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 } as const;
@@ -20,10 +22,40 @@ function Start({ label, onPress }: { label: string; onPress: () => void }) {
 }
 function Stat({ value, label }: { value: number; label: string }) {
   return (
-    <View accessible accessibilityLabel={`${value} ${label}`} className={cn("h-[72px] flex-1 items-center justify-center rounded-card", glass)}>
-      <Text className="font-headr text-[22px] leading-[28px] text-foreground">{value}</Text>
-      <Text className="font-bodys text-[9px] uppercase text-foreground/70" style={{ letterSpacing: 0.8 }}>{label}</Text>
+    <View className="flex-1">
+      <Tilt radius={20} max={6}>
+        <View accessible accessibilityLabel={`${value} ${label}`} className={cn("h-[70px] items-center justify-center rounded-[20px]", glass)}>
+          <Text className="font-headr text-[24px] leading-[30px] text-foreground">{value}</Text>
+          <Text className="font-bodys text-[9px] uppercase text-foreground/70" style={{ letterSpacing: 0.8 }}>{label}</Text>
+        </View>
+      </Tilt>
     </View>
+  );
+}
+
+/** A shortcut tile as on the website's profile: red badge, name, one line on what it holds. */
+function Shortcut({ label, note, sf, md, href }: { label: string; note: string; sf: Parameters<typeof Icon>[0]["sf"]; md?: Parameters<typeof Icon>[0]["md"]; href: "/my-deals" | "/calendar" | "/players" }) {
+  const c = useThemeColors();
+  return (
+    <Link href={href} asChild>
+      <Pressable accessibilityRole="link" accessibilityLabel={`${label}. ${note}`} className="active:opacity-80">
+        <Tilt radius={22} max={6}>
+          <View className={cn("min-h-[112px] gap-stack rounded-[22px] p-inset", glass)}>
+            <View className="flex-row items-start justify-between">
+              <View className="h-[34px] w-[34px] items-center justify-center overflow-hidden rounded-full">
+                <LinearGradient colors={[tone.redTop, tone.redDeep]} style={fill} />
+                <Icon sf={sf} md={md} size={16} />
+              </View>
+              <Icon sf="arrow.up.right" md="north_east" size={12} color={c.mutedForeground} />
+            </View>
+            <View>
+              <Text className="font-head text-[14px] leading-[19px] text-foreground">{label}</Text>
+              <Text className="font-body text-[11.5px] leading-[16px] text-foreground/70">{note}</Text>
+            </View>
+          </View>
+        </Tilt>
+      </Pressable>
+    </Link>
   );
 }
 
@@ -36,9 +68,12 @@ export default function ProfileScreen() {
   return (
     <Screen>
       <ScrollView className="flex-1" contentContainerStyle={[pad, readable]}>
-        <View className="mx-inset h-[270px] overflow-hidden rounded-hero border-2 border-foreground/30 bg-card">
+        <View className="mx-inset">
+        <Tilt radius={30} max={7}>
+        <View className="h-[270px] overflow-hidden rounded-[30px] border-2 border-foreground/40 bg-card">
           <Image source={img(FAN.cover)} style={fill} contentFit="cover" transition={200} />
-          <LinearGradient colors={["transparent", "rgba(9,9,11,0.9)"]} locations={[0.4, 1]} style={fill} />
+          <LinearGradient colors={[tone.none, tone.shade]} locations={[0.4, 1]} style={fill} />
+          <View pointerEvents="none" className="rounded-[24px] border border-foreground/25" style={{ position: "absolute", top: 5, left: 5, right: 5, bottom: 5 }} />
           <View className="flex-1 flex-row items-end gap-item p-inset">
             <View className="h-[76px] w-[76px] items-center justify-center rounded-full border-2 border-primary">
               <Image source={img(FAN.avatar)} style={{ width: 66, height: 66, borderRadius: 33 }} contentFit="cover" transition={200} accessibilityLabel={FAN.name} />
@@ -49,6 +84,8 @@ export default function ProfileScreen() {
             </View>
           </View>
         </View>
+        </Tilt>
+        </View>
 
         <View className="flex-row gap-stack px-inset pt-inset">
           <Stat value={events.length} label="Events" />
@@ -58,12 +95,11 @@ export default function ProfileScreen() {
         <Text className="px-inset pt-inset font-body text-[14px] leading-[20px] text-foreground">{FAN.bio}</Text>
         <Text className="px-inset pt-stack font-body text-[11px] leading-[16px] text-muted-foreground">Sample profile. Your own arrives when FanCircle accounts are connected.</Text>
 
-        <Link href="/my-deals" asChild>
-          <Pressable accessibilityRole="link" className={cn("mx-inset mt-inset min-h-[52px] flex-row items-center gap-item rounded-card px-inset active:opacity-70", glass)}>
-            <Text className="flex-1 font-bodys text-[14px] text-foreground">My Deals & Rewards</Text>
-            <Text className="font-body text-[12px] text-foreground/70">{wallet.length ? `${wallet.length} saved` : "Demo"}</Text>
-          </Pressable>
-        </Link>
+        <View className="gap-stack px-inset pt-inset">
+          <Shortcut label="My Events" note="Reservations and RSVPs" sf="calendar" md="calendar_month" href="/calendar" />
+          <Shortcut label="My Deals & Rewards" note={wallet.length ? `${wallet.length} saved · demo deals` : "Saved deals and coupons · demo"} sf="tag" md="sell" href="/my-deals" />
+          <Shortcut label="Membership" note="Players Circle · not signed in" sf="crown" md="crown" href="/players" />
+        </View>
 
         <View className="pt-group">
           <SectionTitle>My Events</SectionTitle>
@@ -82,7 +118,7 @@ export default function ProfileScreen() {
           <View className="gap-stack px-inset">
             {teams.length ? teams.map((t) => (
               <Link key={t.id} href={`/team/${t.id}`} asChild>
-                <Pressable accessibilityRole="link" accessibilityLabel={`${t.name}, ${t.place}`} className={cn("min-h-[64px] flex-row items-center gap-item rounded-card p-stack active:opacity-70", glass)}>
+                <Pressable accessibilityRole="link" accessibilityLabel={`${t.name}, ${t.place}`} className={cn("min-h-[64px] flex-row items-center gap-item rounded-[22px] p-stack active:opacity-70", glass)}>
                   <Logo uri={t.logo} size={48} square />
                   <View className="flex-1">
                     <Text className="font-head text-[14px] leading-[20px] text-foreground">{t.name}</Text>

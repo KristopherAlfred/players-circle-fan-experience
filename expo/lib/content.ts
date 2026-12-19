@@ -39,7 +39,7 @@ export type Restaurant = { id: string; name: string; detail: string; image: stri
 export type Athlete = { id: string; name: string; sport: string; photo: string; cover: string };
 
 type RawEvent = Omit<FanEvent, "locked"> & { kind: string };
-type RawPlayersEvent = { id: string; title: string; type: string; description: string; venue: string; city: string; startsAt: string | null; image: string; note: string | null };
+type RawPlayersEvent = { id: string; title: string; type: string; description: string; venue: string; city: string; startsAt: string | null; image: string; note: string | null; group: string };
 const data = raw as unknown as {
   events: RawEvent[];
   teams: Team[];
@@ -76,6 +76,10 @@ export function upcoming(events: FanEvent[], now = new Date()): FanEvent[] {
 
 export const EVENTS = allEvents.filter((e) => !e.locked);
 export const PLAYERS_EVENTS = playersEvents;
+export const PLAYERS_FILTERS = ["All", "Events", "Experiences", "Giveaways"] as const;
+const playersGroup = new Map(data.playersCircle.map((e) => [e.id, e.group]));
+/** Players Circle events under one chip, grouped as the website groups them. "All" never drops a card. */
+export const playersEventsIn = (filter: string) => (filter === "All" ? playersEvents : playersEvents.filter((e) => playersGroup.get(e.id) === filter));
 export const TEAMS = data.teams;
 export const ATHLETES = data.athletes;
 export const RESTAURANTS = data.restaurants;

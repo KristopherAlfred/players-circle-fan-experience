@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { FlatList, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 
 import { JoinButton } from "@/components/fc/JoinButton";
+import { Tilt } from "@/components/fc/Tilt";
 import { Chip, glass, Icon, Logo, Screen, useTabPadding } from "@/components/fc/parts";
 import { LEAGUES, searchTeams } from "@/lib/content";
 import { readable } from "@/lib/layout";
@@ -35,7 +36,9 @@ export default function CirclesScreen() {
           keyExtractor={(t) => t.id}
           contentContainerStyle={[pad, readable, { gap: space.stack }]}
           renderItem={({ item }) => (
-            <View className={cn("mx-inset flex-row items-center gap-item rounded-card p-stack", glass)}>
+            <View className="mx-inset">
+            <Tilt radius={22} max={5}>
+            <View className={cn("flex-row items-center gap-item rounded-[22px] p-stack", glass)}>
               <Link href={`/team/${item.id}`} asChild>
                 <Pressable accessibilityRole="link" accessibilityLabel={`${item.name}, ${item.place}`} className="min-h-[56px] flex-1 flex-row items-center gap-item active:opacity-70">
                   <Logo uri={item.logo} size={56} square />
@@ -47,10 +50,12 @@ export default function CirclesScreen() {
               </Link>
               <JoinButton teamId={item.id} name={item.name} />
             </View>
+            </Tilt>
+            </View>
           )}
           ListHeaderComponent={
             <View className="gap-inset pb-stack">
-              <Text accessibilityRole="header" className="px-inset font-headb text-[26px] leading-[32px] text-foreground">Communities</Text>
+              <Text accessibilityRole="header" className="px-inset font-headb text-[28px] leading-[34px] text-foreground" style={{ letterSpacing: -0.6 }}>Communities</Text>
               <View className={cn("mx-inset min-h-[48px] flex-row items-center gap-item rounded-full px-inset", glass)}>
                 <Icon sf="magnifyingglass" size={18} color={c.mutedForeground} />
                 <TextInput

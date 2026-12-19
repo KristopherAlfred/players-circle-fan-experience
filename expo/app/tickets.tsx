@@ -5,6 +5,7 @@ import { FlatList, KeyboardAvoidingView, Platform, Pressable, Text, TextInput, V
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { glass, Icon, Screen } from "@/components/fc/parts";
+import { Tilt } from "@/components/fc/Tilt";
 import { readable } from "@/lib/layout";
 import { type Game, loadScores, searchGames, seatGeekUrl } from "@/lib/scores";
 import { space, useThemeColors } from "@/lib/theme";
@@ -12,7 +13,9 @@ import { cn } from "@/lib/utils";
 
 function GameRow({ game }: { game: Game }) {
   return (
-    <View className={cn("mx-inset gap-item rounded-card p-inset", glass)}>
+    <View className="mx-inset">
+    <Tilt radius={22} max={5}>
+    <View className={cn("gap-item rounded-[22px] p-inset", glass)}>
       <View className="flex-row items-center gap-item">
         <Image source={game.away.logo} style={{ width: 36, height: 36 }} contentFit="contain" />
         <Image source={game.home.logo} style={{ width: 36, height: 36 }} contentFit="contain" />
@@ -30,6 +33,8 @@ function GameRow({ game }: { game: Game }) {
       >
         <Text className="font-bodys text-[14px] text-primary-foreground">Buy on SeatGeek</Text>
       </Pressable>
+    </View>
+    </Tilt>
     </View>
   );
 }

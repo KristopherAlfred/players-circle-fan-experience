@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { EVENTS, PLAYERS_EVENTS, dayLabel, eventById, searchEvents, upcoming } from "./content";
+import { EVENTS, PLAYERS_EVENTS, PLAYERS_FILTERS, dayLabel, eventById, playersEventsIn, searchEvents, upcoming } from "./content";
 import { searchGames, seatGeekUrl, sortGames, type Game } from "./scores";
 
 test("Players Circle member events stay locked and out of general discovery", () => {
@@ -28,4 +28,13 @@ test("live games sort first and tickets point to SeatGeek", () => {
   expect(sortGames([g("a", "post"), g("b", "pre"), g("c", "in")]).map((x) => x.id)).toEqual(["c", "b", "a"]);
   expect(searchGames([g("a", "pre")], "celtics nba").length).toBe(1);
   expect(seatGeekUrl("Boston Celtics", "New York Knicks")).toBe("https://seatgeek.com/search?search=Boston%20Celtics%20New%20York%20Knicks");
+});
+
+test("All keeps every Players Circle event and each chip only narrows", () => {
+  expect(playersEventsIn("All")).toEqual(PLAYERS_EVENTS);
+  const chips = PLAYERS_FILTERS.filter((f) => f !== "All");
+  const split = chips.flatMap((f) => playersEventsIn(f).map((e) => e.id));
+  // Every event sits under exactly one chip, and every event stays locked.
+  expect([...split].sort()).toEqual(PLAYERS_EVENTS.map((e) => e.id).sort());
+  expect(PLAYERS_EVENTS.every((e) => e.locked)).toBe(true);
 });

@@ -6,7 +6,7 @@ import { SAMPLE_RESTAURANTS, WATCH_PARTIES } from "@/lib/fancircle/watchParties"
 import { demoOffers, partyOffer, type Offer } from "@/lib/fancircle/offers";
 import { DISCOVERY_EVENTS } from "@/lib/fancircle/eventDiscovery";
 import { TEAM_PROFILES } from "@/lib/fancircle/teamCatalog";
-import { PLAYERS_CIRCLE_ATHLETES, playersCircleEvents } from "@/lib/fancircle/playersCircleAthletes";
+import { PLAYERS_CIRCLE_ATHLETES, playersCircleEvents, playersCircleKind } from "@/lib/fancircle/playersCircleAthletes";
 import { PREVIEW_FAN } from "@/lib/fancircle/previewFixtures";
 import ticketPhoto from "@/assets/fancircle/home/chiefs-quarterback-portrait.jpg.asset.json";
 import watchPhoto from "@/assets/fancircle/home/cowboys-fans-cheering.jpg.asset.json";
@@ -45,7 +45,7 @@ const out = {
   athletes: PLAYERS_CIRCLE_ATHLETES.map((a) => ({ id: a.id, name: a.name, sport: a.sport, photo: a.photo, cover: a.cover })),
   playersCircle: playersCircleEvents().map((e: any) => ({
     id: e.id, title: e.title, type: e.event_type, description: e.description, venue: e.venue, city: e.city,
-    startsAt: e.starts_at, image: e.hero_image_url, note: e.review_note ?? null,
+    startsAt: e.starts_at, image: e.hero_image_url, note: e.review_note ?? null, group: playersCircleKind(e),
   })),
   restaurants, offers,
   fan: PREVIEW_FAN,
