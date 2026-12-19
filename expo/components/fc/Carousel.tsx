@@ -1,7 +1,7 @@
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
-import { Animated, type ScrollViewInstance, Text, useWindowDimensions, View } from "react-native";
+import { Animated, type FlatList, Text, useWindowDimensions, View } from "react-native";
 import { Pressable } from "@/components/fc/Press";
 
 import { READABLE_WIDTH } from "@/lib/layout";
@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 import { Icon, scrim } from "./parts";
 import { Tilt } from "./Tilt";
 
-export type Way = { key: string; title: string; sf: Parameters<typeof symbolProps>[0]; md: NonNullable<Parameters<typeof symbolProps>[1]>["android"]; photo?: string; open: () => void };
+export type Way = { key: string; title: string; sf: Parameters<typeof symbolProps>[0]; md: NonNullable<Parameters<typeof symbolProps>[1]>["android"]; photo?: string; /** One line about what the card opens, shown when it is held down. */ about?: string; open: () => void };
 
 const edge = { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 } as const;
 const CARD = 214;
@@ -38,7 +38,7 @@ const Card = memo(function Card({ way, i, x, copy }: { way: Way; i: number; x: A
   const { scale, rotateY, translateX, translateY, opacity } = move;
   return (
             <Animated.View style={{ width: CARD, opacity, transform: [{ perspective: 900 }, { translateX }, { translateY }, { rotateY }, { scale }] }} accessibilityElementsHidden={copy} importantForAccessibility={copy ? "no-hide-descendants" : "auto"}>
-              <Pressable accessibilityRole="button" accessibilityLabel={way.title} onPress={way.open} className="active:opacity-80">
+              <Pressable accessibilityRole="button" accessibilityLabel={way.title} peek={{ title: way.title, lines: way.about ? [way.about] : undefined, photo: way.photo, action: "Open" }} onPress={way.open} className="active:opacity-80">
                 <Tilt radius={28} max={9}>
                 <View className="rounded-hero bg-card" style={{ height: HEIGHT, boxShadow: `7px 9px 18px -8px ${tone.redGlow}` }}>
                 <View className="flex-1 overflow-hidden rounded-hero">
@@ -66,40 +66,49 @@ const Card = memo(function Card({ way, i, x, copy }: { way: Way; i: number; x: A
   );
 });
 
-/** The website's Home carousel: one tall glass card in the middle, its neighbours turned away, sliding left on its own. */
+// The cards repeat this many times, resting on the middle run: a finger can keep flinging either way without reaching an end.
+const COPIES = 61;
+const MID = Math.floor(COPIES / 2);
+
+/** The website's Home carousel: one tall glass card in the middle, its neighbours turned away, sliding left on its own, round and round without an end. */
 export function Carousel({ ways }: { ways: readonly Way[] }) {
   const { width } = useWindowDimensions();
   const reduceMotion = useReduceMotion();
   const side = (Math.min(width, READABLE_WIDTH) - CARD) / 2;
   const x = useRef(new Animated.Value(0)).current;
-  const scroller = useRef<ScrollViewInstance>(null);
+  const scroller = useRef<FlatList<Way>>(null);
   const n = ways.length;
-  // Three copies in a row, resting on the middle one, so there is always a card on both sides.
-  const loop = [...ways, ...ways, ...ways];
-  const at = useRef(n);
-  const held = useRef(false);
+  const span = n * CARD;
+  const home = MID * span;
+  const loop = useMemo(() => Array.from({ length: COPIES * n }, (_, i) => ways[i % n]), [ways, n]);
+  const at = useRef(MID * n);
+  const offset = useRef(home);
+  const touching = useRef(false);
+  const moving = useRef(false);
+  const rest = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [index, setIndex] = useState(0);
 
-  const jump = (i: number) => {
-    at.current = i;
-    scroller.current?.scrollTo({ x: i * CARD, y: 0, animated: false });
-  };
-  // Back onto the middle copy, showing the same card, once the carousel rests on an outer one.
+  // Back onto the middle run by whole turns of the loop: the same cards land in the same places, so nothing is seen to move.
   const recenter = () => {
-    const i = at.current;
-    if (i < n || i >= 2 * n) jump((i % n) + n);
+    const turns = Math.floor(offset.current / span) - MID;
+    if (!turns) return;
+    offset.current -= turns * span;
+    at.current -= turns * n;
+    scroller.current?.scrollToOffset({ offset: offset.current, animated: false });
   };
   useEffect(() => {
-    jump(n);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [n]);
+    at.current = MID * n;
+    offset.current = home;
+    scroller.current?.scrollToOffset({ offset: home, animated: false });
+  }, [n, home]);
+  useEffect(() => () => { if (rest.current) clearTimeout(rest.current); }, []);
 
   useEffect(() => {
     if (reduceMotion) return;
     const timer = setInterval(() => {
-      if (held.current) return;
+      if (touching.current || moving.current) return;
       recenter();
-      scroller.current?.scrollTo({ x: (at.current + 1) * CARD, y: 0, animated: true });
+      scroller.current?.scrollToOffset({ offset: (at.current + 1) * CARD, animated: true });
     }, DWELL);
     return () => clearInterval(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -107,8 +116,16 @@ export function Carousel({ ways }: { ways: readonly Way[] }) {
 
   return (
     <View accessibilityLabel="What's on FanCircle">
-      <Animated.ScrollView
+      <Animated.FlatList
         ref={scroller}
+        data={loop}
+        keyExtractor={(_, i) => String(i)}
+        renderItem={({ item, index: i }) => <Card way={item} i={i} x={x} copy={Math.floor(i / n) !== MID} />}
+        getItemLayout={(_, i) => ({ length: CARD, offset: CARD * i, index: i })}
+        initialScrollIndex={MID * n}
+        initialNumToRender={7}
+        maxToRenderPerBatch={8}
+        windowSize={9}
         horizontal
         showsHorizontalScrollIndicator={false}
         snapToInterval={CARD}
@@ -118,21 +135,27 @@ export function Carousel({ ways }: { ways: readonly Way[] }) {
         onScroll={Animated.event([{ nativeEvent: { contentOffset: { x } } }], {
           useNativeDriver: true,
           listener: (e: { nativeEvent: { contentOffset: { x: number } } }) => {
-            const i = Math.round(e.nativeEvent.contentOffset.x / CARD);
+            const now = e.nativeEvent.contentOffset.x;
+            offset.current = now;
+            moving.current = true;
+            // Once the row has come to rest, quietly return to the middle run so there is always the same long way to go on both sides.
+            if (rest.current) clearTimeout(rest.current);
+            rest.current = setTimeout(() => {
+              moving.current = false;
+              if (!touching.current) recenter();
+            }, 160);
+            // A very long run of flings: turn back before the last cards. A browser keeps its momentum through this; a phone gets here only after dozens of swipes without a pause.
+            if (now < 2 * span || now > (COPIES - 3) * span) recenter();
+            const i = Math.round(now / CARD);
             if (i === at.current) return;
             at.current = i;
             setIndex(((i % n) + n) % n);
           },
         })}
-        onScrollBeginDrag={() => { held.current = true; }}
-        onMomentumScrollEnd={() => {
-          held.current = false;
-          recenter();
-        }}
+        onScrollBeginDrag={() => { touching.current = true; }}
+        onScrollEndDrag={() => { touching.current = false; }}
         contentContainerStyle={{ paddingHorizontal: side, paddingVertical: 8 }}
-      >
-        {loop.map((way, i) => <Card key={`${way.key}-${i}`} way={way} i={i} x={x} copy={i < n || i >= 2 * n} />)}
-      </Animated.ScrollView>
+      />
       <View className="flex-row items-center justify-center gap-item pt-stack" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
         {ways.map((way, i) => <View key={way.key} className={cn("h-[5px] w-[5px] rounded-full", i === index ? "bg-foreground" : "bg-foreground/30")} />)}
       </View>

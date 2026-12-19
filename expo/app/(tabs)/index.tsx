@@ -25,10 +25,10 @@ import { space, tone, useThemeColors } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
 const WAYS: Way[] = [
-  { key: "tickets", title: "Game Tickets", sf: "ticket", md: "confirmation_number", photo: img(HOME.tickets), open: () => router.push("/tickets") },
-  { key: "bars", title: "Restaurants & Bars", sf: "fork.knife", md: "restaurant", photo: img(HOME.bars), open: () => router.navigate({ pathname: "/discover", params: { show: "Where to Watch" } }) },
-  { key: "circles", title: "Fan Circles", sf: "person.2", md: "group", photo: img(HOME.circles), open: () => router.navigate("/circles") },
-  { key: "watch", title: "Watch Parties", sf: "tv", md: "tv", photo: img(HOME.watch), open: () => router.navigate({ pathname: "/discover", params: { show: "Watch Parties" } }) },
+  { key: "tickets", about: "Search upcoming games and find seats. Tickets are bought on SeatGeek.", title: "Game Tickets", sf: "ticket", md: "confirmation_number", photo: img(HOME.tickets), open: () => router.push("/tickets") },
+  { key: "bars", about: "Sports bars and restaurants showing the game, with game day deals.", title: "Restaurants & Bars", sf: "fork.knife", md: "restaurant", photo: img(HOME.bars), open: () => router.navigate({ pathname: "/discover", params: { show: "Where to Watch" } }) },
+  { key: "circles", about: "Join the fans of your teams: posts, schedules and events in one place.", title: "Fan Circles", sf: "person.2", md: "group", photo: img(HOME.circles), open: () => router.navigate("/circles") },
+  { key: "watch", about: "Sample watch parties near you, by team and by game.", title: "Watch Parties", sf: "tv", md: "tv", photo: img(HOME.watch), open: () => router.navigate({ pathname: "/discover", params: { show: "Watch Parties" } }) },
 ];
 
 const SCORE_W = 168;
@@ -42,6 +42,7 @@ function ScoreCard({ game }: { game: Game }) {
       <Pressable
         accessibilityRole="link"
         accessibilityHint="Opens the game page"
+        peek={{ title: `${game.away.name} at ${game.home.name}`, tag: live ? `${game.league} · Live` : game.league, lines: [game.state === "pre" ? game.detail : `${game.away.abbr} ${game.away.score} · ${game.home.abbr} ${game.home.score} · ${game.detail}`, ...(game.venue ? [game.venue] : []), "Open the game for win chance, highlights and team circles."], action: "Open game" }}
         onPress={() => router.push({ pathname: "/game/[league]/[id]", params: { league: game.league, id: game.eventId } })}
         accessibilityLabel={`${game.league}. ${game.away.name} ${game.away.score}, ${game.home.name} ${game.home.score}. ${game.detail}`}
         className="h-[62px] justify-center overflow-hidden rounded-[15px] border border-foreground/25 bg-card/70 pl-[13px] pr-[44px] active:opacity-80"
@@ -263,7 +264,7 @@ export default function HomeScreen() {
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={{ paddingHorizontal: space.inset, gap: space.item }}
             renderItem={({ item }) => (
-              <Pressable accessibilityRole="button" accessibilityLabel={`${item.name}. ${item.detail}. Sample`} onPress={() => router.navigate({ pathname: "/discover", params: { show: "Where to Watch" } })} style={{ width: 228 }}>
+              <Pressable accessibilityRole="button" accessibilityLabel={`${item.name}. ${item.detail}. Sample`} peek={{ title: item.name, tag: "Sample", lines: [item.detail], photo: img(item.image) }} onPress={() => router.navigate({ pathname: "/discover", params: { show: "Where to Watch" } })} style={{ width: 228 }}>
                 <Tilt radius={26}>
                   <View className="h-[286px] justify-between overflow-hidden rounded-[26px] border border-foreground/20 bg-card p-[18px]">
                     <Image cachePolicy="memory-disk" source={img(item.image)} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }} contentFit="cover" transition={200} />

@@ -22,7 +22,7 @@ export function Slide({ pill, title, meta, cta, logo, photo, onPress, width }: {
   const cut = title.lastIndexOf(" ");
   const split = cut > 0 && title.length <= 26;
   return (
-    <Pressable accessibilityRole="link" accessibilityLabel={`${pill}. ${title}. ${meta}`} onPress={onPress} style={{ width }}>
+    <Pressable accessibilityRole="link" accessibilityLabel={`${pill}. ${title}. ${meta}`} peek={{ title, tag: pill, lines: [meta], photo: img(photo ?? logo), logo: !photo }} onPress={onPress} style={{ width }}>
       <Tilt radius={26} lift={3}>
         <View className="h-[176px] overflow-hidden rounded-[26px] border border-foreground/25 bg-card">
           {photo ? <Image cachePolicy="memory-disk" source={img(photo)} style={[fill, { opacity: 0.48 }]} contentFit="cover" transition={200} /> : null}
@@ -70,7 +70,7 @@ export function CircleTile({ team }: { team: Team }) {
   const joined = useSession().circles.includes(team.id);
   return (
     <Link href={`/team/${team.id}`} asChild>
-      <Pressable accessibilityRole="link" accessibilityLabel={`${team.name} Fan Circle, ${team.place}${joined ? ", joined" : ""}`}>
+      <Pressable accessibilityRole="link" accessibilityLabel={`${team.name} Fan Circle, ${team.place}${joined ? ", joined" : ""}`} peek={{ title: `${team.name} Fan Circle`, lines: [team.place, joined ? "You joined this circle on this phone." : "Open the circle to join and see its posts, schedule and events."], photo: img(team.logo), logo: true }}>
         <Tilt radius={20} max={7}>
           <View className={cn("h-[112px] w-[92px] items-center justify-center gap-[3px] rounded-[20px] px-stack", glass)}>
             <Image cachePolicy="memory-disk" source={img(team.logo)} style={{ width: 40, height: 40 }} contentFit="contain" transition={200} />
@@ -90,7 +90,7 @@ export function CircleTile({ team }: { team: Team }) {
 export function GameCard({ game }: { game: Game }) {
   const name = (s: Game["home"]) => s.short ?? s.abbr;
   return (
-    <Pressable accessibilityRole="link" accessibilityLabel={`${game.home.name} vs ${game.away.name}, ${gameTimeET(game.date)}. Find tickets`} onPress={() => router.push("/tickets")}>
+    <Pressable accessibilityRole="link" accessibilityLabel={`${game.home.name} vs ${game.away.name}, ${gameTimeET(game.date)}. Find tickets`} peek={{ title: `${game.home.name} vs ${game.away.name}`, tag: game.league, lines: [gameTimeET(game.date), ...(game.venue ? [game.venue] : []), "Tickets are bought on SeatGeek."], action: "Find tickets" }} onPress={() => router.push("/tickets")}>
       <Tilt radius={20} max={6}>
         <View className={cn("h-[84px] w-[292px] flex-row items-center gap-item rounded-[20px] px-item", glass)}>
           <View className="flex-row items-center gap-[6px]">
@@ -117,7 +117,7 @@ export function PartyCard({ event, compact }: { event: FanEvent; compact?: boole
   const left = event.reserved != null && event.rsvps != null ? Math.max(0, event.reserved - event.rsvps) : null;
   return (
     <Link href={`/event/${event.id}`} asChild>
-      <Pressable accessibilityRole="link" accessibilityLabel={`Sample watch party. ${event.title}, ${event.venue ?? event.city}, ${when(event)}`} style={compact ? { width: 208 } : undefined}>
+      <Pressable accessibilityRole="link" accessibilityLabel={`Sample watch party. ${event.title}, ${event.venue ?? event.city}, ${when(event)}`} peek={{ title: event.title, tag: "Sample watch party", lines: [event.venue ?? "Venue pending", `${when(event)} · ${event.city}`], photo: img(event.image) }} style={compact ? { width: 208 } : undefined}>
         <Tilt radius={24}>
           <View className="justify-between overflow-hidden rounded-[24px] border border-foreground/20 bg-card" style={{ height: compact ? 218 : 250 }}>
             <Image cachePolicy="memory-disk" source={img(event.image)} style={fill} contentFit="cover" transition={200} />
@@ -155,7 +155,7 @@ export function PartyCard({ event, compact }: { event: FanEvent; compact?: boole
 /** A sample restaurant tile: photo over its name. */
 export function VenueTile({ place }: { place: Restaurant }) {
   return (
-    <Pressable accessibilityRole="link" accessibilityLabel={`${place.name}. ${place.detail}. Sample`} onPress={() => router.navigate({ pathname: "/discover", params: { show: "Where to Watch" } })}>
+    <Pressable accessibilityRole="link" accessibilityLabel={`${place.name}. ${place.detail}. Sample`} peek={{ title: place.name, tag: "Sample", lines: [place.detail], photo: img(place.image) }} onPress={() => router.navigate({ pathname: "/discover", params: { show: "Where to Watch" } })}>
       <Tilt radius={18} max={7}>
         <View className={cn("w-[136px] overflow-hidden rounded-[18px]", glass)}>
           <Image cachePolicy="memory-disk" source={img(place.image)} style={{ width: 136, height: 82 }} contentFit="cover" transition={200} />
@@ -174,7 +174,7 @@ export function EventRow({ event }: { event: FanEvent }) {
   const d = event.date ? new Date(`${event.date}T12:00:00Z`) : null;
   return (
     <Link href={`/event/${event.id}`} asChild>
-      <Pressable accessibilityRole="link" accessibilityLabel={`Sample ${event.category}. ${event.title}, ${when(event)}, ${event.city}`}>
+      <Pressable accessibilityRole="link" accessibilityLabel={`Sample ${event.category}. ${event.title}, ${when(event)}, ${event.city}`} peek={{ title: event.title, tag: `Sample ${event.category}`, lines: [when(event), event.venue ? `${event.venue} · ${event.city}` : event.city], photo: img(event.image) }}>
         <Tilt radius={24} max={4}>
           <View className={cn("flex-row items-center gap-item rounded-[24px] p-[10px]", glass)}>
             <View className="h-[64px] w-[54px] items-center justify-center rounded-[20px] border border-foreground/20 bg-foreground/5">

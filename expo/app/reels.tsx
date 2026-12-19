@@ -56,7 +56,7 @@ const Slide = memo(function Slide({ post, height, active, muted, bottom }: { pos
     <View style={{ height }} className="overflow-hidden bg-black">
       <ReelVideo uri={post.clip.video!} poster={post.clip.thumb} active={active} muted={muted} paused={paused} />
       <LinearGradient pointerEvents="none" colors={[tone.clear, tone.shade]} style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: "45%" }} />
-      <Pressable accessibilityRole="button" accessibilityLabel={stopped ? "Play video" : "Pause video"} onPress={() => setPaused((p) => !p)} style={fill} className="items-center justify-center">
+      <Pressable accessibilityRole="button" accessibilityLabel={stopped ? "Play video" : "Pause video"} peek={false} onPress={() => setPaused((p) => !p)} style={fill} className="items-center justify-center">
         {stopped ? (
           <View className="h-[64px] w-[64px] items-center justify-center rounded-full border border-foreground/25 bg-black/50">
             <Icon sf="play.fill" md="play_arrow" size={26} />

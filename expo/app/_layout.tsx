@@ -30,6 +30,7 @@ import { navigationThemes, useAppColorScheme } from "../lib/theme";
 import { ToastHost } from "../components/ui/Toast";
 import { SessionProvider } from "../lib/session";
 import { IntroSplash } from "../components/fc/IntroSplash";
+import { PeekHost } from "../components/fc/PeekHost";
 
 // Only Quick view has a document; the phone's type check has no DOM types.
 declare const document: {
@@ -110,6 +111,7 @@ export default function RootLayout() {
                     </Stack>
                   </SessionProvider>
                 </ExpandHost>
+                <PeekHost />
                 <ToastHost />
                 <IntroSplash />
               </ThemeProvider>
