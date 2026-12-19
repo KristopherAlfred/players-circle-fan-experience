@@ -79,9 +79,9 @@ const Panel = memo(function Panel({ way, index, count, position, front, hidden, 
     transform: [{ perspective: STAGE.perspective }, { translateX: mix(d.value, AT.x) }, { translateY: mix(d.value, AT.y) }, { rotateY: `${mix(d.value, AT.rotateY)}deg` }],
   }));
   const size = useAnimatedStyle(() => ({ width: mix(d.value, AT.width), height: mix(d.value, AT.height) }));
-  // The front and side captions are separate fixed-size layers; one fades out before the other fades in, and each shrinks with its panel.
-  const big = useAnimatedStyle(() => ({ opacity: clamp01(1.4 - Math.abs(d.value) * 3.2), transform: [{ scale: mix(d.value, AT.width) / 212 }] }));
-  const small = useAnimatedStyle(() => ({ opacity: clamp01(Math.abs(d.value) * 3.2 - 1.8), transform: [{ scale: mix(d.value, AT.width) / 128 }] }));
+  // The front and side captions are separate fixed-size layers that hand over to each other midway, so the words are never gone (owner request; the website leaves a short gap); each shrinks with its panel.
+  const big = useAnimatedStyle(() => ({ opacity: clamp01(3 - Math.abs(d.value) * 5), transform: [{ scale: mix(d.value, AT.width) / 212 }] }));
+  const small = useAnimatedStyle(() => ({ opacity: clamp01(Math.abs(d.value) * 5 - 2), transform: [{ scale: mix(d.value, AT.width) / 128 }] }));
   const Mark = way.Icon;
   return (
     <Animated.View pointerEvents="box-none" style={[{ position: "absolute", top: 0, left: 0, right: 0, height: STAGE.height, alignItems: "center", transformOrigin: `50% ${STAGE.originY}` }, slot]}>
