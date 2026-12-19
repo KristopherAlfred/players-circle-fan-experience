@@ -22,11 +22,20 @@ export type FanEvent = {
   sound?: string | null;
   reserved?: number | null;
   rsvps?: number | null;
+  /** An approximate sample city position, never a venue address. */
+  location?: { lat: number; lng: number } | null;
   /** Players Circle member events: shown, never opened without a verified membership. */
   locked: boolean;
   description?: string;
 };
 export type Team = { id: string; name: string; league: string; place: string; logo: string; cover: string; venue: string | null };
+/** A labelled demo offer: no restaurant or provider has agreed to it and nothing can be bought. */
+export type RawOffer = {
+  id: string; providerId: "fancircle" | "groupon" | "sponsor" | "loyalty"; kind: "coupon" | "voucher" | "external"; venueName: string; partyId: string | null;
+  gameDay: boolean; title: string; description: string; image: string; originalPrice: number | null; price: number | null; savePercent: number;
+  soldOut: boolean; eligibility: string[]; redemption: string[]; terms: string[];
+};
+export type Restaurant = { id: string; name: string; detail: string; image: string };
 export type Athlete = { id: string; name: string; sport: string; photo: string; cover: string };
 
 type RawEvent = Omit<FanEvent, "locked"> & { kind: string };
@@ -36,6 +45,8 @@ const data = raw as unknown as {
   teams: Team[];
   athletes: Athlete[];
   playersCircle: RawPlayersEvent[];
+  restaurants: Restaurant[];
+  offers: RawOffer[];
   fan: { name: string; handle: string; bio: string; city: string; teams: string[]; avatar: string; cover: string };
   home: { tickets: string; watch: string; bars: string; circles: string; logo: string };
 };
@@ -67,6 +78,8 @@ export const EVENTS = allEvents.filter((e) => !e.locked);
 export const PLAYERS_EVENTS = playersEvents;
 export const TEAMS = data.teams;
 export const ATHLETES = data.athletes;
+export const RESTAURANTS = data.restaurants;
+export const RAW_OFFERS = data.offers;
 export const FAN = data.fan;
 export const HOME = data.home;
 export const LEAGUES = ["All", "NFL", "NBA", "MLB", "NHL", "MLS", "WNBA", "College"] as const;

@@ -28,7 +28,9 @@
       "expo-status-bar",
       "expo-web-browser",
       "expo-image",
-      "expo-font"
+      "expo-font",
+      "expo-video",
+      "expo-maps"
     ],
     "android": {
       "package": "app.playerscirclelive.gdgnmm"

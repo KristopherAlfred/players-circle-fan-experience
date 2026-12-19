@@ -1,2 +1,5 @@
 
 - The phone app lives in `expo/` (Expo Router); it reads sample events, teams and photos only from `expo/lib/content.gen.json`, written by `bun run scripts/export-phone-content.ts` from the website's own modules; never hand-edit that file or copy content into `expo/`, and never give the phone app its own database. Why: the website stays the single source and the no-own-backend rule holds on phones too.
+- Newly added native parts (`expo-video`, `expo-maps`) load only behind `requireOptionalNativeModule` checks (`FeedVideo.tsx`, `EventMap.ios.tsx`), each with a visible fallback. Why: a phone that has not taken the new app build must not crash at launch.
+- Feed videos render only through `components/fc/FeedVideo`: the Home list picks the one playing video, and only that card mounts a player. Why: one playing video, as on the website, and no pile of players in memory.
+- The phone app never calls Google restaurant lookups until fans can sign in; Where to Watch shows the exported samples and demo offers (`lib/deals.ts`). Why: an open lookup route would let anyone spend the Google budget.

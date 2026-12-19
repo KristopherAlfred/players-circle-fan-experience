@@ -9,6 +9,7 @@ import type { symbolProps } from "@/lib/symbols";
 import { cn } from "@/lib/utils";
 
 import { Icon, scrim } from "./parts";
+import { Tilt } from "./Tilt";
 
 export type Way = { key: string; title: string; sf: Parameters<typeof symbolProps>[0]; md: NonNullable<Parameters<typeof symbolProps>[1]>["android"]; photo?: string; open: () => void };
 
@@ -91,6 +92,7 @@ export function Carousel({ ways }: { ways: readonly Way[] }) {
           return (
             <Animated.View key={`${way.key}-${i}`} style={{ width: CARD, opacity, transform: [{ perspective: 900 }, { rotateY }, { scale }] }} accessibilityElementsHidden={copy} importantForAccessibility={copy ? "no-hide-descendants" : "auto"}>
               <Pressable accessibilityRole="button" accessibilityLabel={way.title} onPress={way.open} className="active:opacity-80">
+                <Tilt radius={28}>
                 <View className="overflow-hidden rounded-hero border-2 border-foreground/40 bg-card" style={{ height: HEIGHT }}>
                   <Image source={way.photo} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }} contentFit="cover" transition={200} />
                   <LinearGradient colors={scrim} locations={[0.45, 0.75, 1]} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }} />
@@ -99,6 +101,7 @@ export function Carousel({ ways }: { ways: readonly Way[] }) {
                     <Text className="text-center font-head text-[20px] leading-[26px] text-foreground">{way.title}</Text>
                   </View>
                 </View>
+                </Tilt>
               </Pressable>
               {/* The card mirrored in the floor, fading into the black. */}
               <View pointerEvents="none" className="mt-inline overflow-hidden rounded-card" style={{ height: 52, opacity: 0.5 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">

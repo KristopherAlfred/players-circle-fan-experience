@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { FlatList, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, useWindowDimensions, View } from "react-native";
 
 import { JoinButton } from "@/components/fc/JoinButton";
+import { WhereToWatch } from "@/components/fc/WhereToWatch";
 import { EventCard, glass, Icon, Screen, SectionTitle, Tile, useTabPadding } from "@/components/fc/parts";
 import { Shelf } from "@/components/ui/Shelf";
 import { EVENTS, FAN, img, searchEvents, teamsIn, upcoming } from "@/lib/content";
@@ -62,18 +63,26 @@ export default function DiscoverScreen() {
                 </Text>
                 <Text className="font-body text-[13px] leading-[18px] text-foreground/80">Teams, events, and fandom all in one place.</Text>
               </View>
-              <View className={cn("mx-inset min-h-[48px] flex-row items-center gap-item rounded-full px-inset", glass)}>
+              <View className="flex-row items-center gap-stack px-inset">
+              <View className={cn("min-h-[48px] flex-1 flex-row items-center gap-item rounded-full px-inset", glass)}>
                 <Icon sf="magnifyingglass" size={18} color={c.mutedForeground} />
                 <TextInput
                   value={text}
                   onChangeText={setText}
-                  placeholder="Search teams, events, or circles..."
+                  placeholder="Search teams or events"
                   placeholderTextColor={c.mutedForeground}
                   returnKeyType="search"
                   autoCorrect={false}
                   accessibilityLabel="Search events"
                   className="min-h-[44px] flex-1 font-body text-[15px] text-foreground"
                 />
+              </View>
+                <Pressable accessibilityRole="button" accessibilityLabel="Explore map" onPress={() => router.push("/map")} className={cn("h-[48px] w-[48px] items-center justify-center rounded-full active:opacity-70", glass)}>
+                  <Icon sf="map" md="map" size={18} />
+                </Pressable>
+                <Pressable accessibilityRole="button" accessibilityLabel="Event calendar" onPress={() => router.push("/calendar")} className={cn("h-[48px] w-[48px] items-center justify-center rounded-full active:opacity-70", glass)}>
+                  <Icon sf="calendar" md="calendar_today" size={18} />
+                </Pressable>
               </View>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: space.inset, gap: space.stack }}>
                 <Tile label="All" sf="square.grid.2x2" md="grid_view" selected={show === "All"} onPress={() => setShow("All")} />
@@ -131,10 +140,7 @@ export default function DiscoverScreen() {
               ) : null}
 
               {show === "Where to Watch" ? (
-                <View className={cn("mx-inset gap-inline rounded-card p-inset", glass)}>
-                  <Text className="font-head text-[15px] text-foreground">Where to Watch</Text>
-                  <Text className="font-body text-[13px] leading-[18px] text-foreground/80">Restaurants, bars and deals are on the FanCircle website for now and are coming to this app.</Text>
-                </View>
+                <WhereToWatch />
               ) : (
                 <View className="px-inset pb-stack">
                   <Text accessibilityRole="header" className="font-head text-[17px] leading-[22px] text-foreground">{searching ? "Results" : show === "Events" ? "Events" : "Watch Parties"}</Text>

@@ -2,7 +2,8 @@
 // website stays the single source for sample events, teams and photos.
 // Run from the project root after changing that content: bun run scripts/export-phone-content.ts
 import { writeFileSync } from "node:fs";
-import { WATCH_PARTIES } from "@/lib/fancircle/watchParties";
+import { SAMPLE_RESTAURANTS, WATCH_PARTIES } from "@/lib/fancircle/watchParties";
+import { demoOffers, partyOffer, type Offer } from "@/lib/fancircle/offers";
 import { DISCOVERY_EVENTS } from "@/lib/fancircle/eventDiscovery";
 import { TEAM_PROFILES } from "@/lib/fancircle/teamCatalog";
 import { PLAYERS_CIRCLE_ATHLETES, playersCircleEvents } from "@/lib/fancircle/playersCircleAthletes";
@@ -20,9 +21,17 @@ const events = DISCOVERY_EVENTS.map((e) => {
     id: e.id, title: e.title, city: e.city, category: e.category, image: e.image, kind: e.kind,
     status: e.status, date: e.date, time: e.time, teams: e.teams, sport: e.sport, isWatchParty: e.isWatchParty,
     venue: p?.venue ?? null, host: p?.host ?? null, logo: p?.logo ?? null,
-    sound: p?.sound ?? null, reserved: p?.reserved ?? null, rsvps: p?.rsvps ?? null,
+    sound: p?.sound ?? null, reserved: p?.reserved ?? null, rsvps: p?.rsvps ?? null, location: e.location ?? null,
   };
 });
+// Demo offers travel without an end date: the phone works it out from today with the website's rule.
+const DAY = "2026-01-01";
+const bare = ({ expires: _expires, ...offer }: Offer) => offer;
+const restaurants = SAMPLE_RESTAURANTS.map((r) => ({ ...r, id: `sample-venue-${r.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}` }));
+const offers = [
+  ...WATCH_PARTIES.flatMap((p) => { const o = partyOffer(p, DAY); return o ? [bare(o)] : []; }),
+  ...restaurants.flatMap((r) => demoOffers(r, DAY).map(bare)),
+];
 const out = {
   events,
   teams: TEAM_PROFILES.map((t: any) => ({ id: t.id, name: t.name, league: t.league, place: t.place, logo: t.logo, cover: t.cover, venue: t.venue ?? null, color: t.color ?? null })),
@@ -31,8 +40,9 @@ const out = {
     id: e.id, title: e.title, type: e.event_type, description: e.description, venue: e.venue, city: e.city,
     startsAt: e.starts_at, image: e.hero_image_url, note: e.review_note ?? null,
   })),
+  restaurants, offers,
   fan: PREVIEW_FAN,
   home: { tickets: ticketPhoto.url, watch: watchPhoto.url, bars: barPhoto.url, circles: circlePhoto.url, logo: logo.url },
 };
 writeFileSync("expo/lib/content.gen.json", JSON.stringify(out));
-console.log(`events ${out.events.length}, teams ${out.teams.length}, players circle ${out.playersCircle.length}`);
+console.log(`events ${out.events.length}, teams ${out.teams.length}, players circle ${out.playersCircle.length}, offers ${out.offers.length}`);

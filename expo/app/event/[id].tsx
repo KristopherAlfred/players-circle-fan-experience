@@ -8,10 +8,12 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { EmptyState } from "@/components/native";
 import { glass, Icon, Screen, scrim } from "@/components/fc/parts";
+import { DealCard } from "@/components/fc/Deals";
 import { GlassButton } from "@/components/ui/GlassButton";
 import { useToast } from "@/components/ui/Toast";
 import { ZoomTarget } from "@/components/ui/ZoomLink";
 import { dayLabel, eventById, img } from "@/lib/content";
+import { offerForParty, today } from "@/lib/deals";
 import { success } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
 import { useEntrance } from "@/lib/motion";
@@ -93,6 +95,7 @@ export default function EventScreen() {
     );
   }
   const isGoing = going.includes(event.id);
+  const offer = event.isWatchParty ? offerForParty(event.id, today()) : undefined;
   const hasVenue = !!event.venue && event.venue !== "Venue pending";
   const when = event.date ? (event.time ? `${dayLabel(event.date)} at ${event.time}` : dayLabel(event.date)) : "Game date & time pending";
 
@@ -169,6 +172,12 @@ export default function EventScreen() {
               }}
             />
           )}
+          {offer ? (
+            <View className="gap-stack">
+              <Text accessibilityRole="header" className="font-head text-[15px] text-foreground">Watch party offer</Text>
+              <DealCard offer={offer} day={today()} />
+            </View>
+          ) : null}
           <Text className="font-body text-[12px] leading-[17px] text-muted-foreground">
             {event.locked ? event.status : "Sample event. Saying you're going keeps it on this phone; no booking is made and no one is contacted."}
           </Text>

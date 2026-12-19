@@ -7,11 +7,14 @@ import { Platform, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useTabBarClearance } from "@/components/floating-tab-bar";
+import { useToast } from "@/components/ui/Toast";
 import { ZoomLink } from "@/components/ui/ZoomLink";
 import { dayLabel, type FanEvent, FAN, HOME, img } from "@/lib/content";
 import { symbolProps } from "@/lib/symbols";
 import { space, useThemeColors } from "@/lib/theme";
 import { cn } from "@/lib/utils";
+
+import { Tilt } from "./Tilt";
 
 type Sf = Parameters<typeof symbolProps>[0];
 type Md = NonNullable<Parameters<typeof symbolProps>[1]>["android"];
@@ -34,8 +37,9 @@ export function Icon({ sf, md, size = 20, color }: { sf: Sf; md?: Md; size?: num
 }
 
 /** A tab screen as the website draws it: red-lit black ground under a fixed bar with the fan, the logo and alerts. */
-export function Screen({ children, search, back }: { children: ReactNode; search?: boolean; back?: boolean }) {
+export function Screen({ children, back }: { children: ReactNode; search?: boolean; back?: boolean }) {
   const insets = useSafeAreaInsets();
+  const toast = useToast();
   return (
     <View className="flex-1 bg-background">
       <LinearGradient
@@ -61,13 +65,15 @@ export function Screen({ children, search, back }: { children: ReactNode; search
         <View pointerEvents="none" className="items-center" style={{ position: "absolute", left: 0, right: 0, bottom: space.stack + 8 }}>
           <Image source={img(HOME.logo)} style={{ width: 124, height: 28 }} contentFit="contain" accessibilityLabel="FanCircle" />
         </View>
-        {search ? (
-          <Pressable accessibilityRole="button" accessibilityLabel="Search FanCircle" onPress={() => router.navigate("/discover")} className={cn("h-[44px] w-[44px] items-center justify-center rounded-control active:opacity-70", glass)}>
+        <View className="flex-row gap-stack">
+          <Pressable accessibilityRole="button" accessibilityLabel="Notifications" onPress={() => toast.show({ message: "No live notifications yet. Account connection is pending." })} className="h-[44px] w-[44px] items-center justify-center rounded-full active:opacity-70">
+            <Icon sf="bell" md="notifications" size={20} />
+            <View pointerEvents="none" className="absolute right-[11px] top-[11px] h-[7px] w-[7px] rounded-full bg-primary" />
+          </Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel="Search FanCircle" onPress={() => router.navigate("/discover")} className="h-[44px] w-[44px] items-center justify-center rounded-full active:opacity-70">
             <Icon sf="magnifyingglass" size={20} />
           </Pressable>
-        ) : (
-          <View className="h-[44px] w-[44px]" />
-        )}
+        </View>
       </View>
       {children}
     </View>
@@ -142,6 +148,7 @@ export function EventCard({ event, width }: { event: FanEvent; width?: number })
   const when = event.time && event.date ? `${dayLabel(event.date)} · ${event.time}` : dayLabel(event.date);
   return (
     <ZoomLink href={`/event/${event.id}`} accessibilityLabel={`${event.title}, ${when}, ${event.city}`} style={{ width }}>
+      <Tilt>
       <View className="overflow-hidden rounded-card border border-foreground/15 bg-card" style={{ height: 220 }}>
         <Image source={img(event.image)} style={fill} contentFit="cover" transition={200} />
         <LinearGradient colors={["rgba(9,9,11,0.82)", "rgba(9,9,11,0.15)", "rgba(9,9,11,0.9)"]} locations={[0, 0.5, 1]} style={fill} />
@@ -167,6 +174,7 @@ export function EventCard({ event, width }: { event: FanEvent; width?: number })
           </View>
         </View>
       </View>
+      </Tilt>
     </ZoomLink>
   );
 }

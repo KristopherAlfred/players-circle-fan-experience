@@ -29,7 +29,7 @@ function Stat({ value, label }: { value: number; label: string }) {
 
 export default function ProfileScreen() {
   const pad = useTabPadding();
-  const { going, circles } = useSession();
+  const { going, circles, wallet } = useSession();
   const events = going.map(eventById).filter((e) => e !== undefined);
   const teams = circles.map(teamById).filter((t) => t !== undefined);
 
@@ -57,6 +57,13 @@ export default function ProfileScreen() {
         </View>
         <Text className="px-inset pt-inset font-body text-[14px] leading-[20px] text-foreground">{FAN.bio}</Text>
         <Text className="px-inset pt-stack font-body text-[11px] leading-[16px] text-muted-foreground">Sample profile. Your own arrives when FanCircle accounts are connected.</Text>
+
+        <Link href="/my-deals" asChild>
+          <Pressable accessibilityRole="link" className={cn("mx-inset mt-inset min-h-[52px] flex-row items-center gap-item rounded-card px-inset active:opacity-70", glass)}>
+            <Text className="flex-1 font-bodys text-[14px] text-foreground">My Deals & Rewards</Text>
+            <Text className="font-body text-[12px] text-foreground/70">{wallet.length ? `${wallet.length} saved` : "Demo"}</Text>
+          </Pressable>
+        </Link>
 
         <View className="pt-group">
           <SectionTitle>My Events</SectionTitle>
