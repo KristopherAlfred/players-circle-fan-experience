@@ -119,6 +119,8 @@ export const tone = {
   redWash: "rgba(224,40,45,0.22)",
   floor: "rgba(9,9,11,0.3)",
   black: "rgba(9,9,11,1)",
+  // The intro film's own black, so no seam shows around it.
+  pitch: "rgba(0,0,0,1)",
   shade: "rgba(9,9,11,0.92)",
   shadeSoft: "rgba(9,9,11,0.5)",
 } as const;

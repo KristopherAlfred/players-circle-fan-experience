@@ -13,6 +13,8 @@ const hasVideo = Platform.OS === "web" || requireOptionalNativeModule("ExpoVideo
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const video = hasVideo ? (require("expo-video") as typeof import("expo-video")) : null;
 const fill = { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 } as const;
+// A browser sizes a video by its own shape unless told both sides, which left a band under the film.
+const whole = { position: "absolute", top: 0, left: 0, width: "100%", height: "100%" } as const;
 const START_MS = 15000;
 const STALL_MS = 5000;
 // Once per opening of the app, never again on moving between screens.
@@ -63,10 +65,10 @@ function Film({ onDone }: { onDone: () => void }) {
     };
   }, [player]);
   const Film_ = video!.VideoView;
-  return <Film_ player={player} style={fill} contentFit="contain" nativeControls={false} allowsPictureInPicture={false} />;
+  return <Film_ player={player} style={whole} contentFit="cover" nativeControls={false} allowsPictureInPicture={false} />;
 }
 
-/** The FanCircle intro film, shown over the app as it opens and gone when it ends. Skipped under Reduce Motion. */
+/** The FanCircle intro film, filling the whole screen as the app opens (its centred logo stays inside the crop) and gone when it ends. Skipped under Reduce Motion. */
 export function IntroSplash() {
   const reduceMotion = useReduceMotion();
   const [show, setShow] = useState(() => hasVideo && !played && !!HOME.intro);
@@ -78,7 +80,7 @@ export function IntroSplash() {
   return (
     <Animated.View exiting={FadeOut.duration(350)} style={fill} accessible accessibilityLabel="FanCircle intro" accessibilityViewIsModal>
       {/* The colour sits on a plain view: an animated one drops its styling on the phone. */}
-      <View style={[fill, { backgroundColor: tone.black }]}><Film onDone={() => setShow(false)} /></View>
+      <View style={[fill, { backgroundColor: tone.pitch }]}><Film onDone={() => setShow(false)} /></View>
     </Animated.View>
   );
 }
