@@ -32,16 +32,16 @@ export default function TeamScreen() {
       <ZoomTarget style={{ height: 360 }}>
         <Image source={img(team.cover)} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }} contentFit="cover" transition={200} />
         <LinearGradient colors={scrim} locations={[0.35, 0.68, 1]} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }} />
-        <View className="flex-1 flex-row items-end gap-item px-margin pb-inset" style={readable}>
+        <View className="flex-1 flex-row items-end gap-item px-inset pb-inset" style={readable}>
           <Logo uri={team.logo} size={64} />
           <View className="flex-1">
-            <Text accessibilityRole="header" className="text-[28px] font-bold leading-[34px] text-foreground">{team.name}</Text>
-            <Text className="text-[15px] leading-[20px] text-foreground/80">{team.league}</Text>
+            <Text accessibilityRole="header" className="text-[28px] font-headb leading-[34px] text-foreground">{team.name}</Text>
+            <Text className="font-body text-[15px] leading-[20px] text-foreground/80">{team.league}</Text>
           </View>
         </View>
       </ZoomTarget>
 
-      <View className="flex-row items-center gap-item px-margin pt-inset" style={readable}>
+      <View className="flex-row items-center gap-item px-inset pt-inset" style={readable}>
         <View className="flex-1 gap-item">
           <Fact symbol="mappin">{team.place}</Fact>
           {team.venue ? <Fact symbol="sportscourt" android="stadium">{team.venue}</Fact> : null}
@@ -51,9 +51,9 @@ export default function TeamScreen() {
 
       <View className="pt-group" style={readable}>
         <SectionTitle>Events</SectionTitle>
-        <View className="gap-item px-margin">
+        <View className="gap-item px-inset">
           {events.length ? events.map((e) => <EventCard key={e.id} event={e} />) : (
-            <Text className="text-[17px] leading-[22px] text-muted-foreground">No fan events for {team.name} yet.</Text>
+            <Text className="font-body text-[17px] leading-[22px] text-muted-foreground">No fan events for {team.name} yet.</Text>
           )}
         </View>
       </View>

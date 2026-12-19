@@ -25,7 +25,7 @@ const events = DISCOVERY_EVENTS.map((e) => {
 const out = {
   events,
   teams: TEAM_PROFILES.map((t: any) => ({ id: t.id, name: t.name, league: t.league, place: t.place, logo: t.logo, cover: t.cover, venue: t.venue ?? null, color: t.color ?? null })),
-  athletes: PLAYERS_CIRCLE_ATHLETES.map((a) => ({ id: a.id, name: a.name, sport: a.sport, photo: a.photo })),
+  athletes: PLAYERS_CIRCLE_ATHLETES.map((a) => ({ id: a.id, name: a.name, sport: a.sport, photo: a.photo, cover: a.cover })),
   playersCircle: playersCircleEvents().map((e: any) => ({
     id: e.id, title: e.title, type: e.event_type, description: e.description, venue: e.venue, city: e.city,
     startsAt: e.starts_at, image: e.hero_image_url, note: e.review_note ?? null,

@@ -37,7 +37,7 @@ export function FloatingTabBar({
   const glass = {
     backgroundColor: dark ? "rgba(36,36,38,0.82)" : "rgba(255,255,255,0.86)",
     borderWidth: 0.5,
-    borderColor: dark ? "rgba(255,255,255,0.10)" : "rgba(0,0,0,0.06)",
+    borderColor: dark ? "rgba(255,255,255,0.25)" : "rgba(0,0,0,0.06)",
     ...(Platform.OS === "web"
       ? ({
           backdropFilter: "blur(24px) saturate(180%)",
@@ -139,11 +139,8 @@ export function FloatingTabBar({
                     alignItems: "center",
                     justifyContent: "center",
                     gap: 2,
-                    backgroundColor: focused
-                      ? dark
-                        ? "rgba(255,255,255,0.12)"
-                        : "rgba(0,0,0,0.06)"
-                      : "transparent",
+                    // The website's red-lit selected tab.
+                    backgroundColor: focused ? "rgba(224,40,45,0.24)" : "transparent",
                   }}
                 >
                   <View>

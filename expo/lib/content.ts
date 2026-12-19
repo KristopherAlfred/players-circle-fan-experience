@@ -23,7 +23,7 @@ export type FanEvent = {
   description?: string;
 };
 export type Team = { id: string; name: string; league: string; place: string; logo: string; cover: string; venue: string | null };
-export type Athlete = { id: string; name: string; sport: string; photo: string };
+export type Athlete = { id: string; name: string; sport: string; photo: string; cover: string };
 
 type RawEvent = Omit<FanEvent, "locked"> & { kind: string };
 type RawPlayersEvent = { id: string; title: string; type: string; description: string; venue: string; city: string; startsAt: string | null; image: string; note: string | null };
@@ -32,7 +32,7 @@ const data = raw as unknown as {
   teams: Team[];
   athletes: Athlete[];
   playersCircle: RawPlayersEvent[];
-  fan: { name: string; handle: string; bio: string; city: string; avatar: string; cover: string };
+  fan: { name: string; handle: string; bio: string; city: string; teams: string[]; avatar: string; cover: string };
   home: { tickets: string; watch: string; bars: string; circles: string; logo: string };
 };
 
@@ -93,3 +93,6 @@ export function searchTeams(league: string, text: string): Team[] {
   const q = text.trim().toLowerCase();
   return TEAMS.filter((t) => (league === "All" || t.league === league) && (!q || `${t.name} ${t.place}`.toLowerCase().includes(q)));
 }
+
+/** Teams based in a city, for "Circles Near You". */
+export const teamsIn = (city: string) => TEAMS.filter((t) => t.place.toLowerCase().startsWith(city.toLowerCase()));

@@ -40,26 +40,26 @@ export default function EventScreen() {
       <ZoomTarget style={{ height: 440 }}>
         <Image source={img(event.image)} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }} contentFit="cover" transition={200} />
         <LinearGradient colors={scrim} locations={[0.4, 0.7, 1]} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }} />
-        <View className="flex-1 justify-end gap-stack px-margin pb-inset" style={readable}>
-          <Text className="text-[15px] font-semibold text-foreground/80">{event.category}</Text>
-          <Text accessibilityRole="header" className="text-[34px] font-bold leading-[40px] text-foreground">{event.title}</Text>
+        <View className="flex-1 justify-end gap-stack px-inset pb-inset" style={readable}>
+          <Text className="font-body text-[15px] font-head text-foreground/80">{event.category}</Text>
+          <Text accessibilityRole="header" className="text-[34px] font-headb leading-[40px] text-foreground">{event.title}</Text>
         </View>
       </ZoomTarget>
 
-      <View className="gap-item px-margin pt-inset" style={readable}>
+      <View className="gap-item px-inset pt-inset" style={readable}>
         <Fact symbol="calendar">{event.time && event.date ? `${dayLabel(event.date)} at ${event.time}` : dayLabel(event.date)}</Fact>
         <Fact symbol="mappin">{place}</Fact>
         {event.host ? <Fact symbol="person.3">Hosted by {event.host}</Fact> : null}
-        {event.description ? <Text className="pt-stack text-[17px] leading-[24px] text-foreground">{event.description}</Text> : null}
+        {event.description ? <Text className="pt-stack font-body text-[17px] leading-[24px] text-foreground">{event.description}</Text> : null}
       </View>
 
-      <View className="gap-item px-margin pt-group" style={readable}>
+      <View className="gap-item px-inset pt-group" style={readable}>
         {event.locked ? (
           <View className="flex-row items-center gap-item rounded-card bg-card p-inset">
             <SymbolView {...symbolProps("lock.fill")} size={24} tintColor={c.primary} />
             <View className="flex-1 gap-inline">
-              <Text className="text-[17px] font-bold leading-[22px] text-foreground">Players Circle members only</Text>
-              <Text className="text-[15px] leading-[20px] text-muted-foreground">Membership opens when FanCircle accounts are connected.</Text>
+              <Text className="font-body text-[17px] font-headb leading-[22px] text-foreground">Players Circle members only</Text>
+              <Text className="font-body text-[15px] leading-[20px] text-muted-foreground">Membership opens when FanCircle accounts are connected.</Text>
             </View>
           </View>
         ) : (
@@ -74,7 +74,7 @@ export default function EventScreen() {
             }}
           />
         )}
-        <Text className="text-[13px] leading-[18px] text-muted-foreground">
+        <Text className="font-body text-[13px] leading-[18px] text-muted-foreground">
           {event.locked ? event.status : "Sample event. Saying you're going keeps it on this phone; no booking is made and no one is contacted."}
         </Text>
       </View>

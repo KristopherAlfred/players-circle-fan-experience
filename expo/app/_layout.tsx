@@ -4,7 +4,14 @@ import "../global.css";
 import Constants from "expo-constants";
 import { Stack, ThemeProvider } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { PlayfairDisplay_700Bold_Italic } from "@expo-google-fonts/playfair-display/700Bold_Italic";
+import { Inter_400Regular } from "@expo-google-fonts/inter/400Regular";
+import { Inter_500Medium } from "@expo-google-fonts/inter/500Medium";
+import { Inter_600SemiBold } from "@expo-google-fonts/inter/600SemiBold";
+import { Poppins_400Regular } from "@expo-google-fonts/poppins/400Regular";
+import { Poppins_500Medium_Italic } from "@expo-google-fonts/poppins/500Medium_Italic";
+import { Poppins_600SemiBold } from "@expo-google-fonts/poppins/600SemiBold";
+import { Poppins_700Bold } from "@expo-google-fonts/poppins/700Bold";
+import { Poppins_700Bold_Italic } from "@expo-google-fonts/poppins/700Bold_Italic";
 import { useFonts } from "expo-font";
 import { colorScheme } from "nativewind";
 import { useLayoutEffect } from "react";
@@ -60,8 +67,8 @@ export const unstable_settings = {
 export default function RootLayout() {
   const scheme = useAppColorScheme();
   const entranceReady = useEntranceReady();
-  // The headline face; a failed load falls back to the system face rather than holding the app.
-  const [fontsLoaded, fontsError] = useFonts({ PlayfairDisplay_700Bold_Italic });
+  // The website's faces (Poppins headings, Inter text); a failed load falls back to the system face rather than holding the app.
+  const [fontsLoaded, fontsError] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Poppins_400Regular, Poppins_500Medium_Italic, Poppins_600SemiBold, Poppins_700Bold, Poppins_700Bold_Italic });
 
   useLayoutEffect(() => {
     // Native applies app.json's userInterfaceStyle itself; on web nothing reads it, so seed NativeWind's store.
@@ -101,7 +108,7 @@ export default function RootLayout() {
                       <Stack.Screen name="(tabs)" />
                       <Stack.Screen
                         name="tickets"
-                        options={{ headerShown: true, title: "Game Tickets", headerBackButtonDisplayMode: "minimal", headerShadowVisible: false }}
+                        options={{ headerShown: true, title: "Game Tickets", headerBackButtonDisplayMode: "minimal", headerShadowVisible: false, headerTitleStyle: { fontFamily: "Poppins_600SemiBold" } }}
                       />
                     </Stack>
                   </SessionProvider>

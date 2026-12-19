@@ -1,0 +1,112 @@
+import { Image } from "expo-image";
+import { LinearGradient } from "expo-linear-gradient";
+import { useEffect, useRef, useState } from "react";
+import { Animated, Pressable, type ScrollViewInstance, Text, useWindowDimensions, View } from "react-native";
+
+import { READABLE_WIDTH } from "@/lib/layout";
+import { useReduceMotion } from "@/lib/motion";
+import type { symbolProps } from "@/lib/symbols";
+import { cn } from "@/lib/utils";
+
+import { Icon, scrim } from "./parts";
+
+export type Way = { key: string; title: string; sf: Parameters<typeof symbolProps>[0]; md: NonNullable<Parameters<typeof symbolProps>[1]>["android"]; photo?: string; open: () => void };
+
+const CARD = 214;
+const HEIGHT = 312;
+const DWELL = 4200;
+
+/** The website's Home carousel: one tall glass card in the middle, its neighbours turned away, sliding left on its own. */
+export function Carousel({ ways }: { ways: readonly Way[] }) {
+  const { width } = useWindowDimensions();
+  const reduceMotion = useReduceMotion();
+  const side = (Math.min(width, READABLE_WIDTH) - CARD) / 2;
+  const x = useRef(new Animated.Value(0)).current;
+  const scroller = useRef<ScrollViewInstance>(null);
+  const n = ways.length;
+  // Three copies in a row, resting on the middle one, so there is always a card on both sides.
+  const loop = [...ways, ...ways, ...ways];
+  const at = useRef(n);
+  const held = useRef(false);
+  const [index, setIndex] = useState(0);
+
+  const jump = (i: number) => {
+    at.current = i;
+    scroller.current?.scrollTo({ x: i * CARD, y: 0, animated: false });
+  };
+  // Back onto the middle copy, showing the same card, once the carousel rests on an outer one.
+  const recenter = () => {
+    const i = at.current;
+    if (i < n || i >= 2 * n) jump((i % n) + n);
+  };
+  useEffect(() => {
+    jump(n);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [n]);
+
+  useEffect(() => {
+    if (reduceMotion) return;
+    const timer = setInterval(() => {
+      if (held.current) return;
+      recenter();
+      scroller.current?.scrollTo({ x: (at.current + 1) * CARD, y: 0, animated: true });
+    }, DWELL);
+    return () => clearInterval(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reduceMotion, n]);
+
+  return (
+    <View accessibilityLabel="What's on FanCircle">
+      <Animated.ScrollView
+        ref={scroller}
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        snapToInterval={CARD}
+        decelerationRate="fast"
+        scrollsToTop={false}
+        scrollEventThrottle={16}
+        onScroll={Animated.event([{ nativeEvent: { contentOffset: { x } } }], {
+          useNativeDriver: true,
+          listener: (e: { nativeEvent: { contentOffset: { x: number } } }) => {
+            const i = Math.round(e.nativeEvent.contentOffset.x / CARD);
+            if (i === at.current) return;
+            at.current = i;
+            setIndex(((i % n) + n) % n);
+          },
+        })}
+        onScrollBeginDrag={() => { held.current = true; }}
+        onMomentumScrollEnd={() => {
+          held.current = false;
+          recenter();
+        }}
+        contentContainerStyle={{ paddingHorizontal: side, paddingVertical: 8 }}
+      >
+        {loop.map((way, i) => {
+          const range = [(i - 1) * CARD, i * CARD, (i + 1) * CARD];
+          const scale = x.interpolate({ inputRange: range, outputRange: [0.8, 1, 0.8], extrapolate: "clamp" });
+          const rotateY = x.interpolate({ inputRange: range, outputRange: ["42deg", "0deg", "-42deg"], extrapolate: "clamp" });
+          const opacity = x.interpolate({ inputRange: range, outputRange: [0.7, 1, 0.7], extrapolate: "clamp" });
+          // Only the middle copy is read out; the outer ones are the same cards again.
+          const copy = i < n || i >= 2 * n;
+          return (
+            <Animated.View key={`${way.key}-${i}`} style={{ width: CARD, opacity, transform: [{ perspective: 900 }, { rotateY }, { scale }] }} accessibilityElementsHidden={copy} importantForAccessibility={copy ? "no-hide-descendants" : "auto"}>
+              <Pressable accessibilityRole="button" accessibilityLabel={way.title} onPress={way.open} className="active:opacity-80">
+                <View className="overflow-hidden rounded-hero border-2 border-foreground/40 bg-card" style={{ height: HEIGHT }}>
+                  <Image source={way.photo} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }} contentFit="cover" transition={200} />
+                  <LinearGradient colors={scrim} locations={[0.45, 0.75, 1]} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }} />
+                  <View className="flex-1 items-center justify-end gap-inline p-inset">
+                    <Icon sf={way.sf} md={way.md} size={26} />
+                    <Text className="text-center font-head text-[20px] leading-[26px] text-foreground">{way.title}</Text>
+                  </View>
+                </View>
+              </Pressable>
+            </Animated.View>
+          );
+        })}
+      </Animated.ScrollView>
+      <View className="flex-row items-center justify-center gap-item pt-stack" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        {ways.map((way, i) => <View key={way.key} className={cn("h-[5px] w-[5px] rounded-full", i === index ? "bg-foreground" : "bg-foreground/30")} />)}
+      </View>
+    </View>
+  );
+}

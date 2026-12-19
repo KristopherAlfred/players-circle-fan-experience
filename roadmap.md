@@ -155,5 +155,7 @@ Restaurant directory nearby update (December 18):
 
 Phone app (iPhone and Android), started December 18:
 - [x] First version: Home with live scores, Discover, Circles, Players Circle (members-only), Profile, event and team pages, Game Tickets via SeatGeek; checked in Quick view only
+- [x] Restyled the five tabs to match the website (top bar, fonts, glass cards, looping carousel); compared side by side in Quick view
+- [ ] Match the event, team and ticket pages to the website
 - [ ] Bring over Where to Watch with deals, quick booking, the video feed, seat maps and the intro video
 - [ ] Sign-in and real data (waits on the company backend connection); store publishing (waits on Apple and Google developer accounts)

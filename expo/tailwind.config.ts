@@ -27,6 +27,11 @@ export default {
       },
       // Spacing steps (Space and rhythm): gap-item, px-margin, mt-group, pt-pause, …; mirrored as `space` in lib/theme.ts.
       spacing: { inline: "4px", stack: "8px", item: "12px", inset: "16px", margin: "20px", group: "32px", pause: "48px", hero: "96px" },
+      // The website's faces: Poppins for headings, Inter for text. One class per weight; never pair with font-bold.
+      fontFamily: {
+        head: ["Poppins_600SemiBold"], headb: ["Poppins_700Bold"], headi: ["Poppins_700Bold_Italic"], headli: ["Poppins_500Medium_Italic"], headr: ["Poppins_400Regular"],
+        body: ["Inter_400Regular"], bodym: ["Inter_500Medium"], bodys: ["Inter_600SemiBold"],
+      },
       borderWidth: { hairline: hairlineWidth() },
       height: { hairline: hairlineWidth() },
       borderRadius: {

@@ -1,17 +1,29 @@
 import { Image } from "expo-image";
+import { LinearGradient } from "expo-linear-gradient";
 import { Link, router } from "expo-router";
 import { Pressable, ScrollView, Text, View } from "react-native";
 
-import { EventCard, Logo, SectionTitle, useTabPadding } from "@/components/fc/parts";
+import { EventCard, glass, Logo, Screen, SectionTitle, useTabPadding } from "@/components/fc/parts";
 import { eventById, FAN, img, teamById } from "@/lib/content";
 import { readable } from "@/lib/layout";
 import { useSession } from "@/lib/session";
+import { cn } from "@/lib/utils";
+
+const fill = { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 } as const;
 
 function Start({ label, onPress }: { label: string; onPress: () => void }) {
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} className="min-h-[44px] items-center justify-center self-start rounded-full bg-secondary px-margin active:opacity-70">
-      <Text className="text-[17px] font-semibold text-foreground">{label}</Text>
+    <Pressable accessibilityRole="button" onPress={onPress} className={cn("min-h-[44px] items-center justify-center self-start rounded-full px-margin active:opacity-70", glass)}>
+      <Text className="font-bodys text-[14px] text-foreground">{label}</Text>
     </Pressable>
+  );
+}
+function Stat({ value, label }: { value: number; label: string }) {
+  return (
+    <View accessible accessibilityLabel={`${value} ${label}`} className={cn("h-[72px] flex-1 items-center justify-center rounded-card", glass)}>
+      <Text className="font-headr text-[22px] leading-[28px] text-foreground">{value}</Text>
+      <Text className="font-bodys text-[9px] uppercase text-foreground/70" style={{ letterSpacing: 0.8 }}>{label}</Text>
+    </View>
   );
 }
 
@@ -22,50 +34,64 @@ export default function ProfileScreen() {
   const teams = circles.map(teamById).filter((t) => t !== undefined);
 
   return (
-    <ScrollView className="flex-1 bg-background" contentInsetAdjustmentBehavior="automatic" contentContainerStyle={[pad, readable]}>
-      <View className="flex-row items-center gap-inset px-margin">
-        <Image source={img(FAN.avatar)} style={{ width: 84, height: 84, borderRadius: 42 }} contentFit="cover" transition={200} accessibilityLabel={FAN.name} />
-        <View className="flex-1 gap-inline">
-          <Text accessibilityRole="header" className="text-[28px] font-bold leading-[34px] text-foreground">{FAN.name}</Text>
-          <Text className="text-[15px] leading-[20px] text-muted-foreground">@{FAN.handle}</Text>
-        </View>
-      </View>
-      <Text className="px-margin pt-item text-[17px] leading-[22px] text-foreground">{FAN.bio}</Text>
-      <Text className="px-margin pt-stack text-[13px] leading-[18px] text-muted-foreground">Sample profile. Your own arrives when FanCircle accounts are connected.</Text>
-
-      <View className="pt-group">
-        <SectionTitle>My Events</SectionTitle>
-        <View className="gap-item px-margin">
-          {events.length ? events.map((e) => <EventCard key={e.id} event={e} />) : (
-            <>
-              <Text className="text-[17px] leading-[22px] text-muted-foreground">Events you say you're going to appear here.</Text>
-              <Start label="Find an event" onPress={() => router.navigate("/discover")} />
-            </>
-          )}
-        </View>
-      </View>
-
-      <View className="pt-group">
-        <SectionTitle>My Circles</SectionTitle>
-        <View className="px-margin">
-          {teams.length ? teams.map((t) => (
-            <Link key={t.id} href={`/team/${t.id}`} asChild>
-              <Pressable accessibilityRole="link" className="min-h-[64px] flex-row items-center gap-item active:opacity-70">
-                <Logo uri={t.logo} />
-                <View className="flex-1">
-                  <Text className="text-[17px] font-semibold leading-[22px] text-foreground">{t.name}</Text>
-                  <Text className="text-[15px] leading-[20px] text-muted-foreground">{t.place}</Text>
-                </View>
-              </Pressable>
-            </Link>
-          )) : (
-            <View className="gap-item">
-              <Text className="text-[17px] leading-[22px] text-muted-foreground">Circles you join appear here.</Text>
-              <Start label="Join a circle" onPress={() => router.navigate("/circles")} />
+    <Screen>
+      <ScrollView className="flex-1" contentContainerStyle={[pad, readable]}>
+        <View className="mx-inset h-[270px] overflow-hidden rounded-hero border-2 border-foreground/30 bg-card">
+          <Image source={img(FAN.cover)} style={fill} contentFit="cover" transition={200} />
+          <LinearGradient colors={["transparent", "rgba(9,9,11,0.9)"]} locations={[0.4, 1]} style={fill} />
+          <View className="flex-1 flex-row items-end gap-item p-inset">
+            <View className="h-[76px] w-[76px] items-center justify-center rounded-full border-2 border-primary">
+              <Image source={img(FAN.avatar)} style={{ width: 66, height: 66, borderRadius: 33 }} contentFit="cover" transition={200} accessibilityLabel={FAN.name} />
             </View>
-          )}
+            <View className="flex-1 pb-stack">
+              <Text accessibilityRole="header" className="font-headi text-[22px] leading-[28px] text-foreground">{FAN.name}</Text>
+              <Text className="font-body text-[12px] text-foreground/80">@{FAN.handle}</Text>
+            </View>
+          </View>
         </View>
-      </View>
-    </ScrollView>
+
+        <View className="flex-row gap-stack px-inset pt-inset">
+          <Stat value={events.length} label="Events" />
+          <Stat value={teams.length} label="Circles" />
+          <Stat value={FAN.teams.length} label="Teams" />
+        </View>
+        <Text className="px-inset pt-inset font-body text-[14px] leading-[20px] text-foreground">{FAN.bio}</Text>
+        <Text className="px-inset pt-stack font-body text-[11px] leading-[16px] text-muted-foreground">Sample profile. Your own arrives when FanCircle accounts are connected.</Text>
+
+        <View className="pt-group">
+          <SectionTitle>My Events</SectionTitle>
+          <View className="gap-item px-inset">
+            {events.length ? events.map((e) => <EventCard key={e.id} event={e} />) : (
+              <>
+                <Text className="font-body text-[14px] leading-[20px] text-muted-foreground">Events you say you're going to appear here.</Text>
+                <Start label="Find an event" onPress={() => router.navigate("/discover")} />
+              </>
+            )}
+          </View>
+        </View>
+
+        <View className="pt-group">
+          <SectionTitle>My Circles</SectionTitle>
+          <View className="gap-stack px-inset">
+            {teams.length ? teams.map((t) => (
+              <Link key={t.id} href={`/team/${t.id}`} asChild>
+                <Pressable accessibilityRole="link" accessibilityLabel={`${t.name}, ${t.place}`} className={cn("min-h-[64px] flex-row items-center gap-item rounded-card p-stack active:opacity-70", glass)}>
+                  <Logo uri={t.logo} size={48} square />
+                  <View className="flex-1">
+                    <Text className="font-head text-[14px] leading-[20px] text-foreground">{t.name}</Text>
+                    <Text className="font-body text-[11px] text-foreground/70">{t.place}</Text>
+                  </View>
+                </Pressable>
+              </Link>
+            )) : (
+              <>
+                <Text className="font-body text-[14px] leading-[20px] text-muted-foreground">Circles you join appear here.</Text>
+                <Start label="Join a circle" onPress={() => router.navigate("/circles")} />
+              </>
+            )}
+          </View>
+        </View>
+      </ScrollView>
+    </Screen>
   );
 }
