@@ -9,7 +9,7 @@ import Animated from "react-native-reanimated";
 
 import { Carousel, type Way } from "@/components/fc/Carousel";
 import { DriftRow } from "@/components/fc/DriftRow";
-import { FeedVideo } from "@/components/fc/FeedVideo";
+import { CLIP_SHAPE, FeedVideo } from "@/components/fc/FeedVideo";
 import { FeaturedGame, isFeatured, NextGame } from "@/components/fc/NextGame";
 import { Tilt } from "@/components/fc/Tilt";
 import { EventCard, glass, Icon, Screen, SectionTitle, useBarHeight, useTabPadding } from "@/components/fc/parts";
@@ -328,14 +328,14 @@ export default function HomeScreen() {
             </View>
           ) : posts === null ? (
             <View className="gap-inset">
-              {[0, 1].map((i) => <View key={i} className="bg-muted" style={{ aspectRatio: 4 / 5 }} />)}
+              {[0, 1].map((i) => <View key={i} className="bg-muted" style={{ aspectRatio: CLIP_SHAPE }} />)}
             </View>
           ) : (
             <Quiet>No highlights right now. Pull down to look again.</Quiet>
           )
         }
         ListFooterComponent={
-          more === "loading" ? <View className="bg-muted" style={{ aspectRatio: 4 / 5 }} /> : more === "done" && rows.length ? <Text className="px-inset text-center font-body text-[12px] text-muted-foreground">You're all caught up.</Text> : undefined
+          more === "loading" ? <View className="bg-muted" style={{ aspectRatio: CLIP_SHAPE }} /> : more === "done" && rows.length ? <Text className="px-inset text-center font-body text-[12px] text-muted-foreground">You're all caught up.</Text> : undefined
         }
       />
 

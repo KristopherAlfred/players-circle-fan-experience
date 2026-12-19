@@ -11,7 +11,12 @@ import { Icon } from "./parts";
 const hasVideo = Platform.OS === "web" || requireOptionalNativeModule("ExpoVideo") != null;
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const video = hasVideo ? (require("expo-video") as typeof import("expo-video")) : null;
-const fill = { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 } as const;
+// Width and height are spelled out: a browser otherwise sizes a video by its own shape.
+const fill = { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, width: "100%", height: "100%" } as const;
+/** The shape a feed clip is shown in until its picture reports its own: broadcast clips are wide. */
+export const CLIP_SHAPE = 16 / 9;
+/** A clip keeps its own shape so nothing is cropped, within the tallest and widest a feed post may be. */
+export const clipShape = (w?: number, h?: number) => (w && h ? Math.min(1.91, Math.max(4 / 5, w / h)) : CLIP_SHAPE);
 
 function Playing({ uri, muted }: { uri: string; muted: boolean }) {
   const player = video!.useVideoPlayer(uri, (p) => {
@@ -30,12 +35,13 @@ function Playing({ uri, muted }: { uri: string; muted: boolean }) {
     player.muted = muted;
   }, [player, muted]);
   const View_ = video!.VideoView;
-  return <View_ player={player} style={fill} contentFit="cover" nativeControls={false} />;
+  return <View_ player={player} style={fill} contentFit="contain" nativeControls={false} />;
 }
 
 /** A feed video as the website plays it: only the one in the middle of the screen plays, silent until tapped, with no player controls. */
 export function FeedVideo({ uri, poster, link, title, active, tag }: { uri: string; poster?: string; link?: string; title: string; active: boolean; tag?: string }) {
   const [muted, setMuted] = useState(true);
+  const [shape, setShape] = useState(CLIP_SHAPE);
   useEffect(() => {
     if (!active) setMuted(true);
   }, [active]);
@@ -45,9 +51,9 @@ export function FeedVideo({ uri, poster, link, title, active, tag }: { uri: stri
       accessibilityLabel={hasVideo ? `${title}. ${muted ? "Turn sound on" : "Turn sound off"}` : `${title}. Watch in the browser`}
       onPress={() => (hasVideo ? setMuted((m) => !m) : link ? WebBrowser.openBrowserAsync(link).catch(() => {}) : undefined)}
       className="overflow-hidden bg-card"
-      style={{ aspectRatio: 4 / 5 }}
+      style={{ aspectRatio: shape }}
     >
-      <Image cachePolicy="memory-disk" source={poster} style={fill} contentFit="cover" transition={200} />
+      <Image cachePolicy="memory-disk" source={poster} style={fill} contentFit="cover" transition={200} onLoad={(e) => setShape(clipShape(e.source?.width, e.source?.height))} />
       {hasVideo && active ? <Playing uri={uri} muted={muted} /> : null}
       {tag ? (
         <View pointerEvents="none" className="absolute right-item top-item min-h-[24px] flex-row items-center gap-inline rounded-full bg-background/70 px-item">
