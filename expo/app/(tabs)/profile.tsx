@@ -1,7 +1,8 @@
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { Link, router } from "expo-router";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { ScrollView, Text, View } from "react-native";
+import { Pressable } from "@/components/fc/Press";
 
 import { EventCard, glass, Icon, Logo, Screen, SectionTitle, useTabPadding } from "@/components/fc/parts";
 import { Tilt } from "@/components/fc/Tilt";

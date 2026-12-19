@@ -1,6 +1,7 @@
 import { Link } from "expo-router";
 import { useMemo, useState } from "react";
-import { FlatList, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { FlatList, KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } from "react-native";
+import { Pressable } from "@/components/fc/Press";
 
 import { JoinButton } from "@/components/fc/JoinButton";
 import { Tilt } from "@/components/fc/Tilt";

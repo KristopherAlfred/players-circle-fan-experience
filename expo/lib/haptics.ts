@@ -2,7 +2,12 @@ import * as Haptics from "expo-haptics";
 import { Platform } from "react-native";
 
 /** A light detent for a scrub step or a value change. Never `selectionAsync` on Android: that is a 50 ms buzz. */
+let lastTick = 0;
 export function tick() {
+  // One tap, one tick: a button that ticks itself and its handler do not double up.
+  const now = Date.now();
+  if (now - lastTick < 60) return;
+  lastTick = now;
   if (Platform.OS !== "android") {
     Haptics.selectionAsync().catch(() => {});
     return;

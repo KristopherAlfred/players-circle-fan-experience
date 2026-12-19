@@ -1,6 +1,7 @@
 import { router } from "expo-router";
 import { useState } from "react";
-import { FlatList, Pressable, ScrollView, Text, View } from "react-native";
+import { FlatList, ScrollView, Text, View } from "react-native";
+import { Pressable } from "@/components/fc/Press";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { DealCard } from "@/components/fc/Deals";

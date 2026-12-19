@@ -3,7 +3,8 @@ import { LinearGradient } from "expo-linear-gradient";
 import { router, useLocalSearchParams } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { useState } from "react";
-import { FlatList, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { FlatList, KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } from "react-native";
+import { Pressable } from "@/components/fc/Press";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ClipPlayer } from "@/components/fc/FeedVideo";

@@ -2,7 +2,8 @@ import { useIsFocused } from "expo-router";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { type ReactNode, useEffect, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
+import { Pressable } from "@/components/fc/Press";
 
 import { type GameDetail, isLeague, loadGame } from "@/lib/scores";
 import { tone } from "@/lib/theme";

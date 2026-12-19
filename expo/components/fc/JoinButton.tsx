@@ -1,4 +1,5 @@
-import { Pressable, Text } from "react-native";
+import { Text } from "react-native";
+import { Pressable } from "@/components/fc/Press";
 
 import { useToast } from "@/components/ui/Toast";
 import { tick } from "@/lib/haptics";

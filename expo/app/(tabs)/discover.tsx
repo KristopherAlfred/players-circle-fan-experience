@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
-import { FlatList, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, useWindowDimensions, View } from "react-native";
+import { FlatList, KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, useWindowDimensions, View } from "react-native";
+import { Pressable } from "@/components/fc/Press";
 
 import { DealCard } from "@/components/fc/Deals";
 import { CircleTile, EventRow, GameCard, LinkRow, PartyCard, Slide, SlideCta, VenueTile } from "@/components/fc/DiscoverCards";

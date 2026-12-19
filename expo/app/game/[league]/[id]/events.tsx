@@ -2,7 +2,8 @@ import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { Linking, Pressable, ScrollView, Text, View } from "react-native";
+import { Linking, ScrollView, Text, View } from "react-native";
+import { Pressable } from "@/components/fc/Press";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { GameCta, GameNotice, GameRowLink, GameSkeleton, useGame } from "@/components/fc/GameParts";

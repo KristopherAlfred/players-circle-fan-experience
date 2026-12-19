@@ -1,7 +1,8 @@
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
-import { Animated, Pressable, type ScrollViewInstance, Text, useWindowDimensions, View } from "react-native";
+import { Animated, type ScrollViewInstance, Text, useWindowDimensions, View } from "react-native";
+import { Pressable } from "@/components/fc/Press";
 
 import { READABLE_WIDTH } from "@/lib/layout";
 import { useReduceMotion } from "@/lib/motion";

@@ -1,5 +1,6 @@
 import { Link, Stack } from "expo-router";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
+import { Pressable } from "@/components/fc/Press";
 
 import { Text } from "@/components/ui/Text";
 

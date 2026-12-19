@@ -1,7 +1,8 @@
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { Link } from "expo-router";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
+import { Pressable } from "@/components/fc/Press";
 
 import { KIND_LABEL, money, type Offer, offerState, PROVIDER_LABEL, STATE_LABEL } from "@/lib/deals";
 import { img } from "@/lib/content";

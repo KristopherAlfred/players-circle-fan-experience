@@ -2,7 +2,8 @@ import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { type ElementType, type ReactNode, useState } from "react";
-import { type LayoutChangeEvent, Pressable, Text, View } from "react-native";
+import { type LayoutChangeEvent, Text, View } from "react-native";
+import { Pressable } from "@/components/fc/Press";
 
 import { EVENTS, HOME, img, TEAMS } from "@/lib/content";
 import { type Game, gameTimeET, playoffRound } from "@/lib/scores";

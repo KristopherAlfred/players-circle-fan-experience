@@ -1,7 +1,8 @@
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { router, useLocalSearchParams } from "expo-router";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { ScrollView, Text, View } from "react-native";
+import { Pressable } from "@/components/fc/Press";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { glass, Icon, Screen, scrim } from "@/components/fc/parts";

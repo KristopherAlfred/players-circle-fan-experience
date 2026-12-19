@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
-import { FlatList, Linking, Platform, Pressable, ScrollView, Text, View } from "react-native";
+import { FlatList, Linking, Platform, ScrollView, Text, View } from "react-native";
+import { Pressable } from "@/components/fc/Press";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { EventMap, mapAvailable } from "@/components/fc/EventMap";

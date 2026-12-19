@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from "react";
-import { FlatList, Pressable, ScrollView, Text, View } from "react-native";
+import { FlatList, ScrollView, Text, View } from "react-native";
+import { Pressable } from "@/components/fc/Press";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { EventCard, glass, Icon, Screen, SectionTitle, useBarHeight } from "@/components/fc/parts";

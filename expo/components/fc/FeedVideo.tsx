@@ -2,7 +2,8 @@ import { requireOptionalNativeModule } from "expo";
 import { Image } from "expo-image";
 import * as WebBrowser from "expo-web-browser";
 import { useEffect, useState } from "react";
-import { Platform, Pressable, Text, View } from "react-native";
+import { Platform, Text, View } from "react-native";
+import { Pressable } from "@/components/fc/Press";
 
 import { Icon } from "./parts";
 

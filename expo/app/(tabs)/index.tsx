@@ -2,7 +2,8 @@ import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { FlatList, Pressable, RefreshControl, Share, Text, View } from "react-native";
+import { FlatList, RefreshControl, Share, Text, View } from "react-native";
+import { Pressable } from "@/components/fc/Press";
 
 import Animated from "react-native-reanimated";
 
