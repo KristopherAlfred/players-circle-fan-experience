@@ -15,6 +15,8 @@ import watchPhoto from "@/assets/fancircle/home/cowboys-fans-cheering.jpg.asset.
 import barPhoto from "@/assets/fancircle/home/sports-bar-screens.jpg.asset.json";
 import circlePhoto from "@/assets/fancircle/home/longhorns-student-fans.jpg.asset.json";
 import logo from "@/assets/fancircle/fancircle-logo-white.png.asset.json";
+// The same mark with dark lettering, for the phone app's light look.
+import logoDark from "@/assets/fancircle/fancircle-logo-dark.png.asset.json";
 import playoffLogo from "@/assets/fancircle/college-football-playoff-logo.jpg.asset.json";
 import matchupArt from "@/assets/fancircle/miami-texas-tech-popout.webp.asset.json";
 import matchupHeads from "@/assets/fancircle/miami-texas-tech-heads.webp.asset.json";
@@ -61,7 +63,7 @@ const out = {
   })),
   restaurants, offers,
   fan: PREVIEW_FAN,
-  home: { tickets: ticketPhoto.url, watch: watchPhoto.url, bars: barPhoto.url, circles: circlePhoto.url, logo: logo.url, intro: introVideo.url,
+  home: { tickets: ticketPhoto.url, watch: watchPhoto.url, bars: barPhoto.url, circles: circlePhoto.url, logo: logo.url, logoDark: logoDark.url, intro: introVideo.url,
     // Explore by Sport on the tickets page: the website's own stadium photos and league marks.
     sports: [{ name: "NFL", photo: nflVenue.url, logo: nflLogo.url }, { name: "NBA", photo: nbaVenue.url, logo: nbaLogo.url }, { name: "NCAA", photo: ncaaVenue.url, logo: ncaaLogo.url }, { name: "MLS", photo: mlsVenue.url, logo: mlsLogo.url }, { name: "UFC", photo: ufcVenue.url, logo: ufcLogo.url }],
     // The website's featured matchup card: the same artwork, marks and game.

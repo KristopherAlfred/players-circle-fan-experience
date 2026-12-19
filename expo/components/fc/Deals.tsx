@@ -1,3 +1,4 @@
+import { Dark } from "./Dark";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { Link } from "expo-router";
@@ -29,11 +30,11 @@ export function DealCard({ offer, day, width }: { offer: Offer; day: string; wid
     <Link href={`/deal/${encodeURIComponent(offer.id)}`} asChild>
       <Pressable accessibilityRole="link" accessibilityLabel={`Demo offer. ${offer.title} at ${offer.venueName}. ${price}. ${STATE_LABEL[state]}`} style={{ width }}>
         <Tilt radius={24}>
-          <View className="overflow-hidden rounded-[24px] border border-foreground/20 bg-card">
-            <View className="h-[132px] justify-between p-[10px]">
+          <View className="overflow-hidden rounded-[24px] border border-edge-20 bg-card">
+            <Dark className="h-[132px] justify-between p-[10px]">
               <Image cachePolicy="memory-disk" source={img(offer.image)} style={fill} contentFit="cover" transition={200} />
               <LinearGradient colors={[tone.shadeSoft, tone.clear, tone.shadeSoft]} locations={[0, 0.5, 1]} style={fill} />
-              <View className={cn("min-h-[22px] flex-row items-center gap-[5px] self-start overflow-hidden rounded-full border px-[9px]", own ? "border-primary" : "border-foreground/25 bg-background/75")}>
+              <View className={cn("min-h-[22px] flex-row items-center gap-[5px] self-start overflow-hidden rounded-full border px-[9px]", own ? "border-primary" : "border-edge-25 bg-background/75")}>
                 {own ? <LinearGradient colors={[tone.redTop, tone.redDeep]} style={fill} /> : null}
                 {offer.providerId === "groupon" ? (
                   <View className="h-[14px] w-[14px] items-center justify-center rounded-full bg-emerald-500">
@@ -45,7 +46,7 @@ export function DealCard({ offer, day, width }: { offer: Offer; day: string; wid
               <View className="min-h-[20px] justify-center self-end rounded-full bg-background/70 px-stack">
                 <Text className="font-bodym text-[9px] uppercase text-foreground/90" style={{ letterSpacing: 0.6 }}>Demo</Text>
               </View>
-            </View>
+            </Dark>
             <View className="gap-[5px] px-item pb-item pt-[10px]">
               <Text className="font-body text-[10px] text-foreground/60" numberOfLines={1}>{state === "available" ? offer.venueName : `${STATE_LABEL[state]} · ${offer.venueName}`}</Text>
               <Text className="font-head text-[14px] leading-[18px] text-foreground" numberOfLines={1}>{offer.title}</Text>
@@ -53,7 +54,7 @@ export function DealCard({ offer, day, width }: { offer: Offer; day: string; wid
                 {priced ? <Text className="font-headb text-[16px] leading-[20px] text-foreground">{money(offer.price!)}</Text> : null}
                 {priced ? <Text className="font-body text-[10.5px] text-foreground/60" style={{ textDecorationLine: "line-through" }}>{money(offer.originalPrice!)}</Text> : null}
                 <View className="min-h-[20px] justify-center rounded-full border border-emerald-400/50 bg-emerald-500/20 px-stack">
-                  <Text className="font-bodys text-[10px] text-emerald-300">Save {offer.savePercent}%</Text>
+                  <Text className="font-bodys text-[10px] text-emerald-700 dark:text-emerald-300">Save {offer.savePercent}%</Text>
                 </View>
               </View>
               <Text className="font-body text-[9.5px] leading-[13px] text-foreground/60" numberOfLines={1}>{KIND_LABEL[offer.kind]} · ends {endLabel(offer.expires)}</Text>

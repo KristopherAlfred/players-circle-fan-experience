@@ -59,7 +59,7 @@ export default function TeamScreen() {
 
         <Animated.View entering={enter(0)}>
         <View className="-mt-pause px-inset" style={readable}>
-          <View className={cn("gap-item rounded-[28px] bg-background/85 p-inset", "border border-foreground/15")}>
+          <View className={cn("gap-item rounded-[28px] bg-background/85 p-inset", "border border-edge-15")}>
             <View className="flex-row items-center gap-item">
               <View className="h-[84px] w-[84px] items-center justify-center rounded-full border-2 border-primary bg-white">
                 <Image cachePolicy="memory-disk" source={img(team.logo)} style={{ width: 58, height: 58 }} contentFit="contain" transition={200} accessibilityLabel={`${team.name} logo`} />
@@ -77,7 +77,7 @@ export default function TeamScreen() {
               <Text className="flex-1 font-body text-[12px] text-foreground/80">{team.venue ? `${team.venue} · ${team.place}` : team.place}</Text>
             </View>
             <View className="flex-row gap-stack pt-stack">
-              <Pressable
+              <Pressable dark={!following}
                 accessibilityRole="button"
                 accessibilityLabel={following ? `Unfollow ${team.name}` : `Follow ${team.name}`}
                 onPress={() => {

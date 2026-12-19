@@ -24,6 +24,9 @@ export default {
         destructive: { DEFAULT: semantic("destructive"), foreground: semantic("destructive-foreground") },
         border: semantic("border"),
         input: semantic("input"),
+        // Glass lines and fills that differ by appearance; whole colours, so they carry their own alpha.
+        edge: { 15: "var(--edge-15)", 20: "var(--edge-20)", 25: "var(--edge-25)", 30: "var(--edge-30)", 35: "var(--edge-35)", 40: "var(--edge-40)" },
+        pane: { 5: "var(--pane-5)", 10: "var(--pane-10)" },
       },
       // Spacing steps (Space and rhythm): gap-item, px-margin, mt-group, pt-pause, …; mirrored as `space` in lib/theme.ts.
       spacing: { inline: "4px", stack: "8px", item: "12px", inset: "16px", margin: "20px", group: "32px", pause: "48px", hero: "96px" },

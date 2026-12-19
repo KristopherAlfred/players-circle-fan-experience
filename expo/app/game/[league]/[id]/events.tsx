@@ -1,3 +1,4 @@
+import { Dark } from "@/components/fc/Dark";
 import { useParams } from "@/lib/params";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
@@ -33,7 +34,7 @@ function IdeaCard({ idea, added, onToggle }: { idea: GameDayIdea; added: boolean
   const gold = idea.premium;
   return (
     <Tilt radius={20} max={4}>
-      <View className={cn("flex-row items-center gap-[11px] overflow-hidden rounded-[20px] border p-item", gold ? "" : "border-foreground/15")} style={gold ? { borderColor: tone.goldWash } : undefined}>
+      <View className={cn("flex-row items-center gap-[11px] overflow-hidden rounded-[20px] border p-item", gold ? "" : "border-edge-15")} style={gold ? { borderColor: tone.goldWash } : undefined}>
         <LinearGradient colors={[gold ? tone.goldWash : tone.shine, tone.none]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={fill} />
         <View className={cn("h-[36px] w-[36px] items-center justify-center rounded-full", gold ? "" : "bg-primary/20")} style={gold ? { backgroundColor: tone.goldWash } : undefined}>
           <Icon {...ICONS[idea.kind]} size={17} color={gold ? tone.gold : tone.awayRim} />
@@ -49,7 +50,7 @@ function IdeaCard({ idea, added, onToggle }: { idea: GameDayIdea; added: boolean
             <Text className="font-bodys text-[11px]" style={{ color: tone.gold }}>Unlock</Text>
           </Pressable>
         ) : (
-          <Pressable accessibilityRole="button" accessibilityState={{ selected: added }} accessibilityLabel={`${added ? "Remove from" : "Add to"} game plan: ${idea.title}`} onPress={() => { tick(); onToggle(); }} className={cn("min-h-[44px] flex-row items-center justify-center gap-inline rounded-full px-item active:opacity-70", added ? "bg-primary" : "border border-foreground/20 bg-foreground/10")}>
+          <Pressable dark={added} accessibilityRole="button" accessibilityState={{ selected: added }} accessibilityLabel={`${added ? "Remove from" : "Add to"} game plan: ${idea.title}`} onPress={() => { tick(); onToggle(); }} className={cn("min-h-[44px] flex-row items-center justify-center gap-inline rounded-full px-item active:opacity-70", added ? "bg-primary" : "border border-edge-20 bg-pane-10")}>
             <Icon sf={added ? "checkmark" : "plus"} md={added ? "check" : "add"} size={14} />
             <Text className="font-bodys text-[11px] text-foreground">{added ? "Added" : "Add"}</Text>
           </Pressable>
@@ -88,7 +89,7 @@ export default function GameDayScreen() {
     const parties = teams.flatMap((t) => EVENTS.filter((e) => e.isWatchParty && e.teams.includes(t.name)).slice(0, 1));
     return (
       <>
-        <View className="min-h-[190px] justify-end overflow-hidden rounded-[26px] border border-foreground/15 bg-card">
+        <Dark className="min-h-[190px] justify-end overflow-hidden rounded-[26px] border border-edge-15 bg-card">
           <Image cachePolicy="memory-disk" source={data.venue?.image} style={fill} contentFit="cover" transition={200} />
           <LinearGradient colors={[tone.clear, tone.veil]} locations={[0, 0.62]} style={fill} />
           <View className="gap-[3px] px-inset pb-inset pt-[60px]">
@@ -108,7 +109,7 @@ export default function GameDayScreen() {
               </View>
             ) : null}
           </View>
-        </View>
+        </Dark>
 
         {game.state === "post" ? (
           <>
@@ -117,11 +118,11 @@ export default function GameDayScreen() {
           </>
         ) : (
           <>
-            <View accessibilityRole="tablist" accessibilityLabel="How are you watching?" className="flex-row gap-inline rounded-full border border-foreground/15 bg-foreground/5 p-[4px]">
+            <View accessibilityRole="tablist" accessibilityLabel="How are you watching?" className="flex-row gap-inline rounded-full border border-edge-15 bg-pane-5 p-[4px]">
               {MODES.map((m) => {
                 const on = mode === m.key;
                 return (
-                  <Pressable key={m.key} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => { tick(); setMode(m.key); }} className="min-h-[44px] flex-1 flex-row items-center justify-center gap-[6px] overflow-hidden rounded-full active:opacity-80">
+                  <Pressable dark={on} key={m.key} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => { tick(); setMode(m.key); }} className="min-h-[44px] flex-1 flex-row items-center justify-center gap-[6px] overflow-hidden rounded-full active:opacity-80">
                     {on ? <LinearGradient colors={[tone.redTop, tone.redDeep]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={fill} /> : null}
                     <Icon {...m.icon} size={14} />
                     <Text className={cn("font-bodys text-[12px]", on ? "text-foreground" : "text-foreground/70")}>{m.label}</Text>
@@ -132,7 +133,7 @@ export default function GameDayScreen() {
 
             <View className="flex-row gap-stack">
               {mode === "going" && directions ? (
-                <Pressable accessibilityRole="link" accessibilityLabel={`Directions to ${data.venue?.name}`} onPress={() => Linking.openURL(directions).catch(() => {})} className="min-h-[52px] flex-1 flex-row items-center gap-[9px] rounded-[18px] border border-foreground/15 bg-foreground/5 px-item py-[10px] active:opacity-70">
+                <Pressable accessibilityRole="link" accessibilityLabel={`Directions to ${data.venue?.name}`} onPress={() => Linking.openURL(directions).catch(() => {})} className="min-h-[52px] flex-1 flex-row items-center gap-[9px] rounded-[18px] border border-edge-15 bg-pane-5 px-item py-[10px] active:opacity-70">
                   <Icon sf="location.fill" md="navigation" size={15} color={tone.awayRim} />
                   <View className="flex-1">
                     <Text className="font-bodys text-[12px] leading-[16px] text-foreground">Directions</Text>
@@ -140,7 +141,7 @@ export default function GameDayScreen() {
                   </View>
                 </Pressable>
               ) : null}
-              <Pressable accessibilityRole="button" accessibilityState={{ selected: alertOn }} onPress={() => { tick(); switchAlert(gameId); }} className={cn("min-h-[52px] flex-1 flex-row items-center gap-[9px] rounded-[18px] border px-item py-[10px] active:opacity-70", alertOn ? "border-primary/60 bg-primary/15" : "border-foreground/15 bg-foreground/5")}>
+              <Pressable accessibilityRole="button" accessibilityState={{ selected: alertOn }} onPress={() => { tick(); switchAlert(gameId); }} className={cn("min-h-[52px] flex-1 flex-row items-center gap-[9px] rounded-[18px] border px-item py-[10px] active:opacity-70", alertOn ? "border-primary/60 bg-primary/15" : "border-edge-15 bg-pane-5")}>
                 <Icon sf={alertOn ? "bell.badge.fill" : "bell"} md={alertOn ? "notifications_active" : "notifications"} size={15} color={tone.awayRim} />
                 <View className="flex-1">
                   <Text className="font-bodys text-[12px] leading-[16px] text-foreground">{alertOn ? "Pop-up alerts on" : "Alert me to pop-ups"}</Text>

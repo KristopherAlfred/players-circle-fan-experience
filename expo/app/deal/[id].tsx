@@ -1,3 +1,4 @@
+import { Dark } from "@/components/fc/Dark";
 import { useParams } from "@/lib/params";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
@@ -67,18 +68,18 @@ export default function DealScreen() {
         <View style={{ height: 260 }}>
           <Image cachePolicy="memory-disk" source={img(offer.image)} style={fill} contentFit="cover" transition={200} />
           <LinearGradient colors={scrim} locations={[0.25, 0.7, 1]} style={fill} />
-          <View className="flex-1 justify-end gap-stack px-inset pb-inset" style={readable}>
+          <Dark className="flex-1 justify-end gap-stack px-inset pb-inset" style={readable}>
             <View className="flex-row gap-stack">
               <View className="min-h-[26px] justify-center rounded-full bg-primary px-item">
                 <Text className="font-bodys text-[11px] text-primary-foreground">Save {offer.savePercent}%</Text>
               </View>
-              <View className="min-h-[26px] justify-center rounded-full border border-foreground/30 bg-background/70 px-item">
+              <View className="min-h-[26px] justify-center rounded-full border border-edge-30 bg-background/70 px-item">
                 <Text className="font-bodys text-[10px] uppercase text-foreground" style={{ letterSpacing: 1 }}>Demo offer</Text>
               </View>
             </View>
             <Text accessibilityRole="header" className="font-headi text-[26px] leading-[31px] text-foreground">{offer.title}</Text>
             <Text className="font-body text-[13px] text-foreground/80">{offer.venueName} · {PROVIDER_LABEL[offer.providerId]}</Text>
-          </View>
+          </Dark>
         </View>
 
         <View className="gap-inset px-inset pt-inset" style={readable}>
@@ -89,7 +90,7 @@ export default function DealScreen() {
               <Text className="font-headr text-[26px] leading-[32px] text-foreground">{offer.price !== null ? money(offer.price) : "Free"}</Text>
               {offer.originalPrice !== null ? <Text className="font-body text-[12px] text-muted-foreground">Worth {money(offer.originalPrice)}</Text> : null}
             </View>
-            <View className="flex-1 gap-inline border-l-hairline border-foreground/15 pl-inset">
+            <View className="flex-1 gap-inline border-l-hairline border-edge-15 pl-inset">
               <Text className="font-bodym text-[10px] uppercase text-muted-foreground" style={{ letterSpacing: 1.2 }}>{STATE_LABEL[state]}</Text>
               <Text className="font-head text-[15px] leading-[32px] text-foreground">Ends {dateLabel(offer.expires)}</Text>
             </View>

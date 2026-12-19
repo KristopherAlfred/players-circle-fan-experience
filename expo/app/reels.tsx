@@ -1,3 +1,4 @@
+import { Dark } from "@/components/fc/Dark";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
@@ -15,7 +16,7 @@ import { useSession } from "@/lib/session";
 import { tone, useThemeColors } from "@/lib/theme";
 
 const fill = { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 } as const;
-const round = "h-[44px] w-[44px] items-center justify-center rounded-full border border-foreground/25 bg-black/40";
+const round = "h-[44px] w-[44px] items-center justify-center rounded-full border border-edge-25 bg-black/40";
 
 function Action({ sf, md, label, text, on, onPress }: { sf: Parameters<typeof Icon>[0]["sf"]; md: Parameters<typeof Icon>[0]["md"]; label: string; text: string; on?: boolean; onPress: () => void }) {
   const c = useThemeColors();
@@ -43,7 +44,7 @@ const Slide = memo(function Slide({ post, height, active, muted, bottom }: { pos
   const stopped = active && paused;
   const who = (
     <>
-      <View className="h-[36px] w-[36px] items-center justify-center overflow-hidden rounded-full border border-foreground/30 bg-foreground/15">
+      <View className="h-[36px] w-[36px] items-center justify-center overflow-hidden rounded-full border border-edge-30 bg-foreground/15">
         <Image cachePolicy="memory-disk" source={post.teamLogo} style={{ width: 26, height: 26 }} contentFit="contain" />
       </View>
       <View className="shrink">
@@ -58,7 +59,7 @@ const Slide = memo(function Slide({ post, height, active, muted, bottom }: { pos
       <LinearGradient pointerEvents="none" colors={[tone.clear, tone.shade]} style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: "45%" }} />
       <Pressable accessibilityRole="button" accessibilityLabel={stopped ? "Play video" : "Pause video"} peek={false} onPress={() => setPaused((p) => !p)} style={fill} className="items-center justify-center">
         {stopped ? (
-          <View className="h-[64px] w-[64px] items-center justify-center rounded-full border border-foreground/25 bg-black/50">
+          <View className="h-[64px] w-[64px] items-center justify-center rounded-full border border-edge-25 bg-black/50">
             <Icon sf="play.fill" md="play_arrow" size={26} />
           </View>
         ) : null}
@@ -98,7 +99,7 @@ export default function ReelsScreen() {
   const top = insets.top + 8;
 
   return (
-    <View className="flex-1 bg-black">
+    <Dark className="flex-1 bg-black">
       {posts.length ? (
         <FlatList
           data={posts}
@@ -118,7 +119,7 @@ export default function ReelsScreen() {
       ) : (
         <View className="flex-1 items-center justify-center gap-[12px] px-[24px]">
           <Text className="text-center font-body text-[15px] leading-[22px] text-foreground/80">Videos open here from the Home feed.</Text>
-          <Pressable accessibilityRole="button" onPress={() => router.replace("/")} className="min-h-[44px] items-center justify-center rounded-full border border-foreground/25 px-[20px] active:opacity-70">
+          <Pressable accessibilityRole="button" onPress={() => router.replace("/")} className="min-h-[44px] items-center justify-center rounded-full border border-edge-25 px-[20px] active:opacity-70">
             <Text className="font-bodys text-[15px] text-foreground">Go to Home</Text>
           </Pressable>
         </View>
@@ -131,6 +132,6 @@ export default function ReelsScreen() {
           <Icon sf={sound ? "speaker.wave.2.fill" : "speaker.slash.fill"} md={sound ? "volume_up" : "volume_off"} size={16} />
         </Pressable>
       ) : null}
-    </View>
+    </Dark>
   );
 }

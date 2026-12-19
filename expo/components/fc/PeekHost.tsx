@@ -69,7 +69,7 @@ export function PeekHost() {
         <View pointerEvents="box-none" style={{ flex: 1, alignItems: "center", justifyContent: "center", gap: 14, paddingTop: insets.top + 8, paddingBottom: insets.bottom + 8 }}>
           <Animated.View entering={still ? undefined : ZoomIn.duration(220)}>
             <Base accessibilityRole="button" accessibilityLabel="Open this page" onPress={open}>
-              <View className="overflow-hidden rounded-[30px] border border-foreground/30 bg-background" style={{ width: width * scale, height: height * scale, boxShadow: "0px 18px 40px rgba(0,0,0,0.6)" }}>
+              <View className="overflow-hidden rounded-[30px] border border-edge-30 bg-background" style={{ width: width * scale, height: height * scale, boxShadow: "0px 18px 40px rgba(0,0,0,0.6)" }}>
                 {/* The real page at full size, shrunk to fit; it cannot be touched in here. */}
                 <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ position: "absolute", top: 0, left: 0, width, height, transformOrigin: "top left", transform: [{ scale }] }}>
                   <PreviewParams.Provider value={found.params}>
@@ -82,7 +82,7 @@ export function PeekHost() {
             </Base>
           </Animated.View>
           <View className="flex-row gap-[10px]" style={{ width: width * scale }}>
-            <Base accessibilityRole="button" onPress={hidePeek} className="min-h-[46px] flex-1 items-center justify-center rounded-full border border-foreground/30 bg-foreground/10 active:opacity-70">
+            <Base accessibilityRole="button" onPress={hidePeek} className="min-h-[46px] flex-1 items-center justify-center rounded-full border border-edge-30 bg-pane-10 active:opacity-70">
               <Text className="font-bodys text-[14px] text-foreground">Close</Text>
             </Base>
             <Base accessibilityRole="button" onPress={open} className="min-h-[46px] flex-1 items-center justify-center rounded-full border border-primary bg-primary active:opacity-80">

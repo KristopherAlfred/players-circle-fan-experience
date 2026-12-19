@@ -14,7 +14,7 @@ export function JoinButton({ teamId, name, solid }: { teamId: string; name: stri
   const toast = useToast();
   const joined = circles.includes(teamId);
   return (
-    <Pressable
+    <Pressable dark={solid && !joined}
       accessibilityRole="button"
       accessibilityLabel={joined ? `Leave ${name}` : `Join ${name}`}
       onPress={() => {

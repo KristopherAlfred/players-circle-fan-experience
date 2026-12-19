@@ -1,3 +1,4 @@
+import { Dark } from "@/components/fc/Dark";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { router, useIsFocused } from "expo-router";
@@ -48,7 +49,7 @@ function ScoreCard({ game }: { game: Game }) {
         accessibilityHint="Opens the game page"
         onPress={go({ pathname: "/game/[league]/[id]", params: { league: game.league, id: game.eventId } })}
         accessibilityLabel={`${game.league}. ${game.away.name} ${game.away.score}, ${game.home.name} ${game.home.score}. ${game.detail}`}
-        className="h-[62px] justify-center overflow-hidden rounded-[15px] border border-foreground/25 bg-card/70 pl-[13px] pr-[44px] active:opacity-80"
+        className="h-[62px] justify-center overflow-hidden rounded-[15px] border border-edge-25 bg-card/70 pl-[13px] pr-[44px] active:opacity-80"
         style={{ width: SCORE_W }}
       >
         <LinearGradient colors={[tone.shine, tone.none]} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }} />
@@ -97,7 +98,7 @@ const PostCard = memo(function PostCard({ post, active, onOpen }: { post: Post; 
   const kept = saved.includes(post.key);
   const when = ago(post.date);
   return (
-    <View>
+    <Dark>
       <View>
         <FeedVideo uri={post.clip.video!} poster={post.clip.thumb} link={post.clip.link} title={post.clip.title} active={active} onOpen={() => onOpen(post.key)} />
         <LinearGradient pointerEvents="none" colors={[tone.shadeSoft, tone.clear]} style={{ position: "absolute", top: 0, left: 0, right: 0, height: 96 }} />
@@ -132,7 +133,7 @@ const PostCard = memo(function PostCard({ post, active, onOpen }: { post: Post; 
         </Text>
         {when ? <Text className="font-body text-[11.5px] leading-[15px] text-muted-foreground">{when}</Text> : null}
       </View>
-    </View>
+    </Dark>
   );
 });
 
@@ -273,7 +274,7 @@ export default function HomeScreen() {
             renderItem={({ item }) => (
               <Pressable accessibilityRole="button" accessibilityLabel={`${item.name}. ${item.detail}. Sample`} onPress={go({ pathname: "/discover", params: { show: "Where to Watch" } })} style={{ width: 228 }}>
                 <Tilt radius={26}>
-                  <View className="h-[286px] justify-between overflow-hidden rounded-[26px] border border-foreground/20 bg-card p-[18px]">
+                  <Dark className="h-[286px] justify-between overflow-hidden rounded-[26px] border border-edge-20 bg-card p-[18px]">
                     <Image cachePolicy="memory-disk" source={img(item.image)} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }} contentFit="cover" transition={200} />
                     <LinearGradient colors={[tone.shadeSoft, tone.clear, tone.shade]} locations={[0, 0.45, 1]} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }} />
                     <Text className="font-headr text-[20px] leading-[24px] text-foreground" numberOfLines={2}>{item.name}</Text>
@@ -281,7 +282,7 @@ export default function HomeScreen() {
                       <Icon sf="fork.knife" md="restaurant" size={12} />
                       <Text className="flex-1 font-body text-[11px] text-foreground/90" numberOfLines={1}>{item.detail} · Sample</Text>
                     </View>
-                  </View>
+                  </Dark>
                 </Tilt>
               </Pressable>
             )}

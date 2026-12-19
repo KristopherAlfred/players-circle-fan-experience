@@ -59,7 +59,7 @@ export default function CalendarScreen() {
             const count = EVENTS.filter((e) => e.date === item).length;
             const on = item === selected;
             return (
-              <Pressable accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={`${dayLabel(item)}, ${count} ${count === 1 ? "event" : "events"}${mine.has(item) ? ", you are going" : ""}`} onPress={() => pick(item)} className={cn("h-[92px] items-center justify-center gap-inline rounded-card active:opacity-70", on ? "border border-primary bg-primary" : glass)} style={{ width: TILE }}>
+              <Pressable dark={on} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={`${dayLabel(item)}, ${count} ${count === 1 ? "event" : "events"}${mine.has(item) ? ", you are going" : ""}`} onPress={() => pick(item)} className={cn("h-[92px] items-center justify-center gap-inline rounded-card active:opacity-70", on ? "border border-primary bg-primary" : glass)} style={{ width: TILE }}>
                 <Text className="font-bodym text-[10px] uppercase text-foreground/80">{DAYS[new Date(y, m - 1, d).getDay()]}</Text>
                 <Text className="font-headb text-[20px] leading-[24px] text-foreground">{d}</Text>
                 <Text className="font-body text-[10px] text-foreground/80">{MONTHS[m - 1]}</Text>

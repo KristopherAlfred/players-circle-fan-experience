@@ -1,3 +1,4 @@
+import { Dark } from "./Dark";
 import { requireOptionalNativeModule } from "expo";
 import { Image } from "expo-image";
 import * as WebBrowser from "expo-web-browser";
@@ -43,7 +44,7 @@ export function FeedVideo({ uri, poster, link, title, active, tag, onOpen }: { u
     if (!active) setMuted(true);
   }, [active]);
   return (
-    <Pressable
+    <Pressable dark
       accessibilityRole="button"
       accessibilityLabel={!hasVideo ? `${title}. Watch in the browser` : onOpen ? `${title}. Open full screen` : `${title}. ${muted ? "Turn sound on" : "Turn sound off"}`}
       onPress={() => (!hasVideo ? (link ? WebBrowser.openBrowserAsync(link).catch(() => {}) : undefined) : onOpen ? onOpen() : setMuted((m) => !m))}
@@ -60,12 +61,12 @@ export function FeedVideo({ uri, poster, link, title, active, tag, onOpen }: { u
       ) : null}
       {hasVideo && onOpen && active ? (
         <Pressable accessibilityRole="button" accessibilityLabel={muted ? "Turn sound on" : "Turn sound off"} onPress={() => setMuted((m) => !m)} className="absolute bottom-0 right-0 h-[52px] w-[52px] items-center justify-center active:opacity-70">
-          <View className="h-[32px] w-[32px] items-center justify-center rounded-full border border-foreground/20 bg-background/70">
+          <View className="h-[32px] w-[32px] items-center justify-center rounded-full border border-edge-20 bg-background/70">
             <Icon sf={muted ? "speaker.slash.fill" : "speaker.wave.2.fill"} md={muted ? "volume_off" : "volume_up"} size={14} />
           </View>
         </Pressable>
       ) : (
-        <View pointerEvents="none" className="absolute bottom-item right-item h-[32px] min-w-[32px] border border-foreground/20 flex-row items-center justify-center gap-inline rounded-full bg-background/70 px-stack">
+        <View pointerEvents="none" className="absolute bottom-item right-item h-[32px] min-w-[32px] border border-edge-20 flex-row items-center justify-center gap-inline rounded-full bg-background/70 px-stack">
           <Icon sf={!hasVideo || !active ? "play.fill" : muted ? "speaker.slash.fill" : "speaker.wave.2.fill"} md={!hasVideo || !active ? "play_arrow" : muted ? "volume_off" : "volume_up"} size={14} />
           {!hasVideo ? <Text className="font-bodys text-[11px] text-foreground">Watch</Text> : null}
         </View>
@@ -92,7 +93,7 @@ function Controlled({ uri }: { uri: string }) {
 /** One chosen clip with the player's own controls, as on the website's game page. Not for the feed. */
 export function ClipPlayer({ uri, poster, link, title }: { uri: string; poster?: string; link?: string; title: string }) {
   return (
-    <View accessibilityLabel={title} className="overflow-hidden rounded-[18px] bg-black" style={{ aspectRatio: 16 / 9 }}>
+    <Dark accessibilityLabel={title} className="overflow-hidden rounded-[18px] bg-black" style={{ aspectRatio: 16 / 9 }}>
       <Image cachePolicy="memory-disk" source={poster} style={fill} contentFit="cover" />
       {hasVideo ? (
         <Controlled key={uri} uri={uri} />
@@ -101,7 +102,7 @@ export function ClipPlayer({ uri, poster, link, title }: { uri: string; poster?:
           <Text className="px-inset text-center font-bodys text-[12px] text-foreground">{link ? "Update the app to play clips here. Tap to watch in the browser." : "Update the app to play clips here."}</Text>
         </Pressable>
       )}
-    </View>
+    </Dark>
   );
 }
 
@@ -131,10 +132,10 @@ function Reeling({ uri, muted, paused }: { uri: string; muted: boolean; paused: 
 /** One slide of the full-screen viewer: the whole clip on black. Only the slide on screen mounts a player. */
 export function ReelVideo({ uri, poster, active, muted, paused }: { uri: string; poster?: string; active: boolean; muted: boolean; paused: boolean }) {
   return (
-    <View style={fill} className="bg-black">
+    <Dark style={fill} className="bg-black">
       <Image cachePolicy="memory-disk" source={poster} style={fill} contentFit="contain" />
       {hasVideo && active ? <Reeling uri={uri} muted={muted} paused={paused} /> : null}
-    </View>
+    </Dark>
   );
 }
 /** Whether this phone's app build can play clips inside the app. */

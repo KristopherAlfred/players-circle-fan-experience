@@ -1,3 +1,4 @@
+import { Dark } from "@/components/fc/Dark";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
@@ -46,14 +47,14 @@ function SportTile({ name, photo, logo, on, onPress }: { name: string; photo?: s
   return (
     <Pressable accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={logo ? name : "More sports"} onPress={onPress} className="flex-1 active:opacity-80">
       <Tilt radius={12} max={9}>
-        <View className={cn("h-[62px] items-center gap-[5px] overflow-hidden rounded-[12px] border bg-card pt-stack", on ? "border-foreground/80" : "border-foreground/30")}>
+        <Dark className={cn("h-[62px] items-center gap-[5px] overflow-hidden rounded-[12px] border bg-card pt-stack", on ? "border-foreground/80" : "border-edge-30")}>
           {photo ? <Image cachePolicy="memory-disk" source={img(photo)} style={fill} contentFit="cover" transition={200} /> : null}
           <LinearGradient colors={photo ? [tone.clear, tone.floor, tone.shade] : [tone.blueWash, tone.night]} locations={photo ? [0, 0.46, 1] : [0, 1]} style={fill} />
           <View className="h-[28px] items-center justify-center self-stretch">
             {logo ? <Image cachePolicy="memory-disk" source={img(logo)} style={{ width: "74%", height: 28 }} contentFit="contain" /> : <Icon sf="ellipsis" md="more_horiz" size={22} />}
           </View>
           <Text className="font-bodys text-[9.5px] leading-[11px] text-foreground">{name}</Text>
-        </View>
+        </Dark>
       </Tilt>
     </Pressable>
   );
@@ -64,7 +65,7 @@ function HeroActions({ game }: { game: Game }) {
   const [note, setNote] = useState(false);
   const ghost = (label: string, icon: ReactNode, onPress: () => void, flex: number, open?: boolean) => (
     <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={open === undefined ? undefined : { expanded: open }} onPress={onPress} style={{ flex }} className="active:opacity-80">
-      <View className="h-[54px] items-center justify-center gap-[3px] rounded-[16px] border border-foreground/35 bg-foreground/10 px-[5px]">
+      <View className="h-[54px] items-center justify-center gap-[3px] rounded-[16px] border border-edge-35 bg-pane-10 px-[5px]">
         {icon}
         <Text className="text-center font-bodys text-[9px] leading-[11px] text-foreground" numberOfLines={1}>{label}</Text>
       </View>
@@ -74,11 +75,11 @@ function HeroActions({ game }: { game: Game }) {
     <View className="px-[2px] pt-item">
       <View className="flex-row gap-[7px]">
         <Pressable accessibilityRole="link" accessibilityLabel={`Get tickets for ${matchupTitle(game)} on SeatGeek`} onPress={() => buy(game)} style={{ flex: 1.7 }} className="active:opacity-80">
-          <View className="h-[54px] flex-row items-center justify-center gap-stack overflow-hidden rounded-[16px] border border-primary">
+          <Dark className="h-[54px] flex-row items-center justify-center gap-stack overflow-hidden rounded-[16px] border border-primary">
             <LinearGradient colors={[tone.redTop, tone.redDeep]} style={fill} />
             <Icon sf="ticket" md="confirmation_number" size={18} />
             <Text className="font-bodys text-[13px] text-foreground">Get Tickets</Text>
-          </View>
+          </Dark>
         </Pressable>
         {ghost("Go With My Circle", <Icon sf="person.2" md="group" size={20} />, go("/circles"), 1)}
         {ghost("Set Reminder", <Icon sf="bell.badge" md="notification_add" size={20} />, () => setNote((v) => !v), 0.85, note)}
@@ -128,7 +129,7 @@ function ResultRow({ game }: { game: Game }) {
         <Logos game={game} />
         <Copy game={game} venue />
       </View>
-      <Pressable accessibilityRole="link" accessibilityLabel={`Buy ${matchupTitle(game)} on SeatGeek`} onPress={() => buy(game)} className="min-h-[44px] flex-row items-center justify-center gap-stack overflow-hidden rounded-[14px] border border-primary active:opacity-80">
+      <Pressable dark accessibilityRole="link" accessibilityLabel={`Buy ${matchupTitle(game)} on SeatGeek`} onPress={() => buy(game)} className="min-h-[44px] flex-row items-center justify-center gap-stack overflow-hidden rounded-[14px] border border-primary active:opacity-80">
         <LinearGradient colors={[tone.redTop, tone.redDeep]} style={fill} />
         <Icon sf="ticket" md="confirmation_number" size={15} />
         <Text className="font-bodys text-[12px] text-foreground">Buy on SeatGeek</Text>
@@ -223,7 +224,7 @@ export default function TicketsScreen() {
           <ScrollView horizontal accessibilityRole="tablist" showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 7, paddingTop: 6 }}>
             {MORE_SPORTS.map((name) => (
               <Pressable key={name} accessibilityRole="tab" accessibilityState={{ selected: sport === name }} onPress={() => setSport(name)} className="min-h-[44px] min-w-[44px] justify-center active:opacity-70">
-                <View className={cn("h-[34px] items-center justify-center rounded-full border px-[13px]", sport === name ? "border-blue-400/80 bg-blue-500/30" : "border-foreground/20 bg-foreground/5")}>
+                <View className={cn("h-[34px] items-center justify-center rounded-full border px-[13px]", sport === name ? "border-blue-400/80 bg-blue-500/30" : "border-edge-20 bg-pane-5")}>
                   <Text className="font-bodym text-[10.6px] text-foreground">{name}</Text>
                 </View>
               </Pressable>
@@ -245,14 +246,14 @@ export default function TicketsScreen() {
               {RESTAURANTS.map((r) => (
                 <Pressable key={r.id} accessibilityRole="link" accessibilityLabel={`${r.name}. Sample venue`} onPress={go({ pathname: "/discover", params: { show: "Where to Watch" } })}>
                   <Tilt radius={16} max={7}>
-                    <View className="h-[126px] w-[126px] justify-end overflow-hidden rounded-[16px] border border-foreground/20 bg-card">
+                    <Dark className="h-[126px] w-[126px] justify-end overflow-hidden rounded-[16px] border border-edge-20 bg-card">
                       <Image cachePolicy="memory-disk" source={img(r.image)} style={fill} contentFit="cover" transition={200} />
                       <LinearGradient colors={[tone.clear, tone.shade]} locations={[0.35, 0.8]} style={fill} />
                       <View className="items-center px-stack pb-[10px]">
                         <Text className="text-center font-head text-[11px] leading-[13px] text-foreground" numberOfLines={2}>{r.name}</Text>
                         <Text className="pt-inline font-body text-[8px] leading-[10px] text-foreground/60">Sample venue</Text>
                       </View>
-                    </View>
+                    </Dark>
                   </Tilt>
                 </Pressable>
               ))}

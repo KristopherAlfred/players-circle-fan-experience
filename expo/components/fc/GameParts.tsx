@@ -48,10 +48,10 @@ export function useGame(league: string, eventId: string, highlights: number, eve
 /** The glass message the game pages show in place of a game. */
 export function GameNotice({ children, onRetry }: { children: string; onRetry?: () => void }) {
   return (
-    <View className="gap-item rounded-[26px] border border-foreground/15 bg-foreground/5 p-inset">
+    <View className="gap-item rounded-[26px] border border-edge-15 bg-pane-5 p-inset">
       <Text className="font-body text-[12px] leading-[17px] text-foreground/80">{children}</Text>
       {onRetry ? (
-        <Pressable accessibilityRole="button" onPress={onRetry} className="min-h-[44px] items-center justify-center self-start rounded-full border border-foreground/15 bg-foreground/5 px-margin active:opacity-70">
+        <Pressable accessibilityRole="button" onPress={onRetry} className="min-h-[44px] items-center justify-center self-start rounded-full border border-edge-15 bg-pane-5 px-margin active:opacity-70">
           <Text className="font-bodys text-[12px] text-foreground">Try again</Text>
         </Pressable>
       ) : null}
@@ -74,7 +74,7 @@ export function GameSkeleton() {
 export function GameCta({ sf, md, title, note, onPress }: { sf: Sf; md?: Md; title: string; note: string; onPress: () => void }) {
   return (
     <Tilt radius={22} max={5}>
-      <Pressable accessibilityRole="link" accessibilityLabel={`${title}. ${note}`} onPress={onPress} className="min-h-[64px] flex-row items-center gap-item overflow-hidden rounded-[22px] border border-foreground/20 px-inset py-[14px] active:opacity-80">
+      <Pressable accessibilityRole="link" accessibilityLabel={`${title}. ${note}`} onPress={onPress} className="min-h-[64px] flex-row items-center gap-item overflow-hidden rounded-[22px] border border-edge-20 px-inset py-[14px] active:opacity-80">
         <LinearGradient colors={[tone.redGlass, tone.shine]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={fill} />
         <Icon sf={sf} md={md} size={18} />
         <View className="flex-1">
@@ -90,8 +90,8 @@ export function GameCta({ sf, md, title, note, onPress }: { sf: Sf; md?: Md; tit
 /** A glass row with a picture, two lines and a chevron: a watch party or a team circle. */
 export function GameRowLink({ image, logo, title, note, onPress }: { image?: string; logo?: boolean; title: string; note: string; onPress: () => void }) {
   return (
-    <Pressable accessibilityRole="link" accessibilityLabel={`${title}. ${note}`} onPress={onPress} className="min-h-[68px] flex-row items-center gap-[11px] rounded-[20px] border border-foreground/15 bg-foreground/5 py-stack pl-stack pr-item active:opacity-70">
-      <View className="h-[52px] w-[52px] items-center justify-center overflow-hidden rounded-[14px] bg-foreground/10">
+    <Pressable accessibilityRole="link" accessibilityLabel={`${title}. ${note}`} onPress={onPress} className="min-h-[68px] flex-row items-center gap-[11px] rounded-[20px] border border-edge-15 bg-pane-5 py-stack pl-stack pr-item active:opacity-70">
+      <View className="h-[52px] w-[52px] items-center justify-center overflow-hidden rounded-[14px] bg-pane-10">
         <Image cachePolicy="memory-disk" source={image} style={logo ? { width: 40, height: 40 } : fill} contentFit={logo ? "contain" : "cover"} />
       </View>
       <View className="flex-1">

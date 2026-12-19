@@ -1,6 +1,9 @@
 import { DarkTheme, DefaultTheme, type Theme } from "expo-router";
 import { colorScheme } from "nativewind";
+import { createContext, useContext } from "react";
 import { type ColorValue, DynamicColorIOS, Platform, StyleSheet } from "react-native";
+
+import { useLook } from "./appearance";
 
 export { innerRadius, radius } from "./radius";
 
@@ -11,23 +14,23 @@ export const space = { inline: 4, stack: 8, item: 12, inset: 16, margin: 20, gro
 export const hairline = StyleSheet.hairlineWidth;
 
 // Hex mirror of the RGB channels in global.css — change a token in both places.
-// FanCircle: the arena at night. Scoreboard black with the arena's red light, the same in both appearances.
+// FanCircle: the arena at night (dark, the look it opens in) and in daylight (light: frosted white glass on pale grey).
 export const palette = {
   light: {
-    background: "#09090b",
-    foreground: "#ffffff",
-    card: "#151518",
-    cardForeground: "#ffffff",
+    background: "#e8e9ef",
+    foreground: "#16171d",
+    card: "#ffffff",
+    cardForeground: "#16171d",
     primary: "#e0282d",
     primaryForeground: "#ffffff",
-    secondary: "#1f1f23",
-    secondaryForeground: "#ffffff",
-    muted: "#1f1f23",
-    mutedForeground: "#a1a1aa",
-    destructive: "#ff453a",
-    destructiveForeground: "#000000",
-    border: "#2a2a2f",
-    input: "#1f1f23",
+    secondary: "#dddfe7",
+    secondaryForeground: "#16171d",
+    muted: "#dbdde5",
+    mutedForeground: "#585c69",
+    destructive: "#cc141e",
+    destructiveForeground: "#ffffff",
+    border: "#c9ccd7",
+    input: "#f3f4f8",
   },
   dark: {
     background: "#09090b",
@@ -50,10 +53,14 @@ export const palette = {
 export type ColorScheme = keyof typeof palette;
 export type ThemeColors = (typeof palette)[ColorScheme];
 
-// NativeWind's store is what `dark:` utilities read, so hook colors and utilities cannot disagree.
+/** Set by `Dark` around a photo, a film or a red button: everything inside draws its dark form in either look. */
+export const SchemeOverride = createContext<ColorScheme | null>(null);
+
+// The fan's choice in Profile (lib/appearance.ts), which also drives NativeWind's store, so hook colors and utilities agree.
 export function useAppColorScheme(): ColorScheme {
-  // FanCircle is the arena at night in both appearances, so every part draws its dark form.
-  return "dark";
+  const over = useContext(SchemeOverride);
+  const look = useLook();
+  return over ?? look;
 }
 
 export function useThemeColors(): ThemeColors {
@@ -91,7 +98,8 @@ export const navigationThemes: Record<ColorScheme, Theme> = {
   dark: navigationTheme("dark", DarkTheme),
 };
 
-// The website's glass lighting, the same in both appearances: rims, sheens and the team light on the matchup cards.
+// The website's glass lighting: rims, sheens and the team light on the matchup cards. The same in both looks, because
+// it is only drawn over photos, films, red fills and the dark matchup cards; what changes with the look is in `stageGlass`.
 export const tone = {
   night: "#0a0b12",
   clear: "rgba(10,11,18,0)",
@@ -132,7 +140,7 @@ export const tone = {
 } as const;
 
 // The website's carousel glass (.fc-h3d-* in src/styles.css), its oklch colours written as rgba for phones.
-export const stageGlass = {
+const night = {
   night: "rgba(7,8,13,1)",
   rim: ["rgba(255,255,255,0.96)", "rgba(236,241,250,0.6)", "rgba(255,255,255,0.18)", "rgba(255,255,255,0.1)", "rgba(255,255,255,0.42)", "rgba(255,182,178,0.8)"],
   rimAt: [0, 0.13, 0.4, 0.64, 0.87, 1],
@@ -166,4 +174,72 @@ export const stageGlass = {
   button: "rgba(14,15,22,0.7)",
   buttonShadow: "inset 0px 1px 0px rgba(255,255,255,0.22), 0px 6px 14px rgba(0,0,0,0.5)",
   edge: "rgba(255,255,255,0.2)",
+  // Width of the clear rim on the front and the side cards.
+  rimW: [1.5, 1.1],
+  // How strongly the front and the side cards show in the floor.
+  floorShow: [0.62, 0.48],
+  // How far the pane's side wall shows beside a turned card; the dark stage has none.
+  slab: 0,
+  slabFill: ["rgba(255,255,255,0)", "rgba(255,255,255,0)", "rgba(255,255,255,0)"],
+  slabEdge: "rgba(255,255,255,0)",
+  ink: "#ffffff",
+  dotOn: "#ffffff",
+  logo: "logo",
+  // Every other screen: the red wash over the page and the shade that keeps the bar readable.
+  wash: ["rgba(110,18,22,0.55)", "rgba(110,18,22,0)", "rgba(110,18,22,0)", "rgba(110,18,22,0.22)"],
+  barShade: ["rgba(9,9,11,0.92)", "rgba(9,9,11,0.5)", "rgba(10,11,18,0)"],
 } as const;
+
+type Widen<T> = T extends string ? string : T extends number ? number : T extends (...args: never[]) => unknown ? T : { [K in keyof T]: Widen<T[K]> };
+export type StageGlass = Widen<typeof night>;
+
+// The same stage in daylight (owner's reference): frosted white glass with real thickness, on pale grey.
+const day: StageGlass = {
+  night: "rgba(214,217,226,1)",
+  rim: ["rgba(255,255,255,1)", "rgba(255,255,255,0.88)", "rgba(255,255,255,0.66)", "rgba(255,255,255,0.62)", "rgba(255,255,255,0.8)", "rgba(255,206,206,0.96)"],
+  rimAt: [0, 0.13, 0.4, 0.64, 0.87, 1],
+  rimSoft: ["rgba(255,255,255,0.96)", "rgba(255,255,255,0.8)", "rgba(255,255,255,0.58)", "rgba(255,255,255,0.54)", "rgba(255,255,255,0.72)", "rgba(255,210,210,0.9)"],
+  rimSoftAt: [0, 0.16, 0.46, 0.68, 0.88, 1],
+  dusk: ["rgba(20,10,14,0)", "rgba(20,10,14,0)", "rgba(20,10,14,0.3)", "rgba(20,10,14,0.56)", "rgba(20,10,14,0.56)"],
+  duskAt: [0, 0.4, 0.66, 0.9, 1],
+  duskFloor: ["rgba(228,230,237,0)", "rgba(228,230,237,0)", "rgba(228,230,237,0.3)"],
+  backdrop: ["rgba(239,240,245,1)", "rgba(229,231,238,1)", "rgba(226,228,236,1)", "rgba(232,233,239,1)"],
+  backdropAt: [0, 0.38, 0.6, 1],
+  backdropRed: ["rgba(224,40,45,0.06)", "rgba(224,40,45,0)"],
+  backdropBlue: ["rgba(120,150,230,0)", "rgba(120,150,230,0.08)"],
+  sheen: ["rgba(255,255,255,0.3)", "rgba(255,255,255,0.08)", "rgba(255,255,255,0)", "rgba(255,255,255,0)", "rgba(255,255,255,0.06)", "rgba(255,255,255,0.14)"],
+  sheenAt: [0, 0.16, 0.29, 0.72, 0.88, 1],
+  redCorner: ["rgba(238,60,70,0)", "rgba(238,60,70,0)", "rgba(238,60,70,0.2)"],
+  blueCorner: ["rgba(255,255,255,0.26)", "rgba(255,255,255,0)", "rgba(255,255,255,0)"],
+  glint: night.glint,
+  bevel: "inset 0px 1.5px 1px rgba(255,255,255,0.98), inset 1.5px 0px 1px rgba(255,255,255,0.75), inset 0px -1.5px 1px rgba(255,255,255,0.55), inset -1.5px 0px 1px rgba(255,255,255,0.5), inset 0px 0px 0px 6px rgba(255,255,255,0.1)",
+  shadow: "0px 0px 0px 0.5px rgba(255,255,255,0.95), 0px 16px 28px -10px rgba(58,64,96,0.42), 6px 12px 24px -10px rgba(232,52,64,0.34)",
+  shadowSide: "0px 0px 0px 0.5px rgba(255,255,255,0.9), 0px 14px 24px -10px rgba(58,64,96,0.36), 4px 9px 18px -9px rgba(232,52,64,0.24)",
+  inner: "rgba(255,255,255,0.3)",
+  innerDim: "rgba(255,255,255,0.12)",
+  floorFade: ["rgba(228,230,237,1)", "rgba(228,230,237,1)", "rgba(228,230,237,0.94)", "rgba(228,230,237,0.72)", "rgba(228,230,237,0.3)"],
+  floorFadeAt: [0, 0.48, 0.7, 0.88, 1],
+  floorLine: ["rgba(255,255,255,0)", "rgba(255,255,255,0.95)", "rgba(255,255,255,0)"],
+  dot: "rgba(22,23,29,0.24)",
+  dotGlow: "0px 0px 0px rgba(22,23,29,0)",
+  textShadow: "rgba(0,0,0,0.55)",
+  avatarGlow: "0px 0px 10px rgba(240,54,74,0.45), 0px 0px 0px 1px rgba(240,54,74,0.5)",
+  button: "rgba(255,255,255,0.74)",
+  buttonShadow: "inset 0px 1px 0px rgba(255,255,255,1), 0px 6px 14px rgba(70,76,105,0.2)",
+  edge: "rgba(255,255,255,0.95)",
+  rimW: [4, 3],
+  floorShow: [0.5, 0.4],
+  slab: 9,
+  slabFill: ["rgba(255,255,255,0.98)", "rgba(214,218,229,0.96)", "rgba(176,182,200,0.96)"],
+  slabEdge: "rgba(255,255,255,0.9)",
+  ink: "#16171d",
+  dotOn: "#16171d",
+  logo: "logoDark",
+  wash: ["rgba(224,40,45,0.1)", "rgba(224,40,45,0)", "rgba(224,40,45,0)", "rgba(224,40,45,0.05)"],
+  barShade: ["rgba(232,233,239,0.94)", "rgba(232,233,239,0.55)", "rgba(232,233,239,0)"],
+};
+
+const stages: Record<ColorScheme, StageGlass> = { dark: night, light: day };
+/** The Home stage and page lighting for the look in use. */
+export const useStageGlass = () => stages[useAppColorScheme()];
+

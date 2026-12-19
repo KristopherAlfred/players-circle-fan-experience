@@ -1,3 +1,4 @@
+import { Dark } from "@/components/fc/Dark";
 import { useParams } from "@/lib/params";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
@@ -37,7 +38,7 @@ function Pill({ sf, children }: { sf: Sf; children: ReactNode }) {
 function Detail({ sf, title, value, pending }: { sf: Sf; title: string; value: string; pending?: boolean }) {
   return (
     <View className={cn("flex-1 items-center gap-inline rounded-card px-stack py-inset", glass)}>
-      <View className="h-[40px] w-[40px] items-center justify-center rounded-full border border-foreground/15 bg-foreground/5">
+      <View className="h-[40px] w-[40px] items-center justify-center rounded-full border border-edge-15 bg-pane-5">
         <Icon sf={sf} size={18} />
       </View>
       <Text className="pt-inline text-center font-bodys text-[11px] text-foreground">{title}</Text>
@@ -59,7 +60,7 @@ function Capacity({ reserved, rsvps }: { reserved: number; rsvps: number }) {
       <View className={cn("gap-inset rounded-card p-inset", glass)}>
         <View className="flex-row">
           {cells.map((cell, i) => (
-            <View key={cell.label} className={cn("flex-1 items-center gap-inline", i ? "border-l-hairline border-foreground/15" : "")}>
+            <View key={cell.label} className={cn("flex-1 items-center gap-inline", i ? "border-l-hairline border-edge-15" : "")}>
               <Text className={cn("font-headr text-[38px] leading-[44px]", cell.red ? "text-primary" : "text-foreground")}>{cell.value}</Text>
               <Text className="font-bodym text-[9px] uppercase text-muted-foreground" style={{ letterSpacing: 1.4 }}>{cell.label}</Text>
             </View>
@@ -105,7 +106,7 @@ export default function EventScreen() {
         <ZoomTarget style={{ height: 360 }}>
           <Image cachePolicy="memory-disk" source={img(event.image)} style={fill} contentFit="cover" transition={200} />
           <LinearGradient colors={scrim} locations={[0.25, 0.65, 1]} style={fill} />
-          <View className="flex-1 justify-end gap-item px-inset pb-group" style={readable}>
+          <Dark className="flex-1 justify-end gap-item px-inset pb-group" style={readable}>
             <View className="flex-row items-end gap-item">
               <View className="flex-1 gap-item">
                 <View className="min-h-[28px] flex-row items-center gap-inline self-start rounded-full bg-primary px-item">
@@ -121,12 +122,12 @@ export default function EventScreen() {
               <Pill sf="calendar">{when}</Pill>
               {event.host ? <Pill sf="person.2">Hosted by {event.host}</Pill> : null}
             </View>
-          </View>
+          </Dark>
         </ZoomTarget>
 
         {/* The website's sheet: it rises over the photograph with a grab line on top. */}
         <Animated.View entering={enter(0)}>
-        <View className="-mt-item gap-inset rounded-t-[28px] border-t border-foreground/15 bg-background/90 px-inset pt-item" style={readable}>
+        <View className="-mt-item gap-inset rounded-t-[28px] border-t border-edge-15 bg-background/90 px-inset pt-item" style={readable}>
           <View className="h-[4px] w-[40px] self-center rounded-full bg-foreground/30" />
           {event.reserved ? <Capacity reserved={event.reserved} rsvps={(event.rsvps ?? 0) + (isGoing ? 1 : 0)} /> : null}
 

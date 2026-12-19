@@ -29,7 +29,7 @@ function Board({ game, homeWin }: { game: Game; homeWin: number | null }) {
   const live = game.state === "in";
   const away = homeWin == null ? null : awayWinChance(homeWin);
   return (
-    <View className="items-center overflow-hidden rounded-[26px] border border-foreground/15 px-[14px] py-[18px]">
+    <View className="items-center overflow-hidden rounded-[26px] border border-edge-15 px-[14px] py-[18px]">
       <LinearGradient colors={[tone.shine, tone.none]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={fill} />
       <Text className="text-center font-bodys text-[9px] uppercase text-primary" style={{ letterSpacing: 1.6 }}>
         {game.league} · {live ? "LIVE " : ""}{game.detail}
@@ -76,7 +76,7 @@ function Board({ game, homeWin }: { game: Game; homeWin: number | null }) {
 function Clip({ clip, onPress }: { clip: Highlight; onPress: () => void }) {
   return (
     <Tilt radius={18} max={6}>
-      <Pressable accessibilityRole="button" accessibilityLabel={`Play highlight. ${clip.title}`} onPress={onPress} className="overflow-hidden rounded-[18px] border border-foreground/15 bg-card active:opacity-80" style={{ width: 200, aspectRatio: 16 / 10 }}>
+      <Pressable dark accessibilityRole="button" accessibilityLabel={`Play highlight. ${clip.title}`} onPress={onPress} className="overflow-hidden rounded-[18px] border border-edge-15 bg-card active:opacity-80" style={{ width: 200, aspectRatio: 16 / 10 }}>
         <Image cachePolicy="memory-disk" source={clip.thumb} style={fill} contentFit="cover" transition={150} />
         <LinearGradient colors={[tone.clear, tone.veil]} style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 62 }} />
         <View pointerEvents="none" className="absolute right-stack top-stack">
@@ -103,21 +103,21 @@ function Battle({ game }: { game: Game }) {
     setDraft("");
   };
   return (
-    <View className="gap-[10px] rounded-[24px] border border-foreground/15 bg-card/70 p-[14px]">
+    <View className="gap-[10px] rounded-[24px] border border-edge-15 bg-card/70 p-[14px]">
       <Text className="font-body text-[10px] leading-[14px] text-foreground/70">Pick your side, then trash-talk and tap to power up your circle. Preview only — messages and taps stay on this device for this visit.</Text>
       <View className="flex-row gap-stack">
         {SIDES.map((k) => (
-          <Pressable key={k} accessibilityRole="button" accessibilityState={{ selected: mine === k }} accessibilityLabel={`Side with ${game[k].name}`} onPress={() => { tick(); setMine(k); }} className={cn("min-h-[44px] flex-1 items-center justify-center rounded-full border active:opacity-70", mine === k ? "border-primary bg-primary" : "border-foreground/20 bg-foreground/5")}>
+          <Pressable dark={mine === k} key={k} accessibilityRole="button" accessibilityState={{ selected: mine === k }} accessibilityLabel={`Side with ${game[k].name}`} onPress={() => { tick(); setMine(k); }} className={cn("min-h-[44px] flex-1 items-center justify-center rounded-full border active:opacity-70", mine === k ? "border-primary bg-primary" : "border-edge-20 bg-pane-5")}>
             <Text className="font-bodys text-[13px] text-foreground">{game[k].abbr}</Text>
           </Pressable>
         ))}
       </View>
-      <View accessible accessibilityLabel={`${game.away.abbr} ${taps.away} taps, ${game.home.abbr} ${taps.home} taps`} className="h-[26px] flex-row items-center justify-between overflow-hidden rounded-full bg-foreground/10 px-[10px]">
+      <View accessible accessibilityLabel={`${game.away.abbr} ${taps.away} taps, ${game.home.abbr} ${taps.home} taps`} className="h-[26px] flex-row items-center justify-between overflow-hidden rounded-full bg-pane-10 px-[10px]">
         <LinearGradient colors={[tone.redDeep, tone.redTop]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: `${(taps.away / total) * 100}%` }} />
         <Text className="font-bodys text-[10px] text-foreground">{game.away.abbr} {taps.away}</Text>
         <Text className="font-bodys text-[10px] text-foreground">{taps.home} {game.home.abbr}</Text>
       </View>
-      <Pressable accessibilityRole="button" accessibilityState={{ disabled: !mine }} disabled={!mine} onPress={() => { if (!mine) return; tick(); setTaps((t) => ({ ...t, [mine]: t[mine] + 1 })); }} className={cn("min-h-[46px] flex-row items-center justify-center gap-[6px] overflow-hidden rounded-full active:opacity-80", mine ? "" : "opacity-50")}>
+      <Pressable dark accessibilityRole="button" accessibilityState={{ disabled: !mine }} disabled={!mine} onPress={() => { if (!mine) return; tick(); setTaps((t) => ({ ...t, [mine]: t[mine] + 1 })); }} className={cn("min-h-[46px] flex-row items-center justify-center gap-[6px] overflow-hidden rounded-full active:opacity-80", mine ? "" : "opacity-50")}>
         <LinearGradient colors={[tone.redTop, tone.redDeep]} style={fill} />
         <Icon sf="bolt.fill" md="bolt" size={16} />
         <Text className="font-bodys text-[14px] text-foreground">{mine ? `Tap for ${game[mine].abbr}!` : "Pick a side to play"}</Text>
@@ -125,7 +125,7 @@ function Battle({ game }: { game: Game }) {
       <View accessibilityLabel="Battle chat" className="gap-[6px]">
         {chat.length ? (
           chat.slice(-8).map((m) => (
-            <View key={m.id} className={cn("max-w-[85%] rounded-[14px] px-[10px] py-[7px]", m.side === "home" ? "self-end bg-primary/35" : "self-start bg-foreground/10")}>
+            <View key={m.id} className={cn("max-w-[85%] rounded-[14px] px-[10px] py-[7px]", m.side === "home" ? "self-end bg-primary/35" : "self-start bg-pane-10")}>
               <Text className="font-bodys text-[9px] text-foreground/70">{game[m.side].abbr} fan</Text>
               <Text className="font-body text-[11px] leading-[15px] text-foreground">{m.text}</Text>
             </View>
@@ -148,9 +148,9 @@ function Battle({ game }: { game: Game }) {
           returnKeyType="send"
           placeholder={mine ? `Talk for ${game[mine].abbr}…` : "Pick a side to chat"}
           placeholderTextColor={c.mutedForeground}
-          className="min-h-[44px] flex-1 rounded-full border border-foreground/15 bg-foreground/5 px-[14px] font-body text-[13px] text-foreground"
+          className="min-h-[44px] flex-1 rounded-full border border-edge-15 bg-pane-5 px-[14px] font-body text-[13px] text-foreground"
         />
-        <Pressable accessibilityRole="button" accessibilityLabel="Send message" accessibilityState={{ disabled: !ready }} disabled={!ready} onPress={send} className={cn("h-[44px] w-[44px] items-center justify-center rounded-full bg-primary active:opacity-70", ready ? "" : "opacity-50")}>
+        <Pressable dark accessibilityRole="button" accessibilityLabel="Send message" accessibilityState={{ disabled: !ready }} disabled={!ready} onPress={send} className={cn("h-[44px] w-[44px] items-center justify-center rounded-full bg-primary active:opacity-70", ready ? "" : "opacity-50")}>
           <Icon sf="paperplane.fill" md="send" size={15} />
         </Pressable>
       </View>
@@ -217,12 +217,12 @@ export default function GameScreen() {
                     const team = teamByName(game[k].name);
                     const joined = team ? circles.includes(team.id) : false;
                     return (
-                      <View key={k} className="flex-1 items-center gap-[6px] rounded-[22px] border border-foreground/15 bg-foreground/5 px-stack py-item">
+                      <View key={k} className="flex-1 items-center gap-[6px] rounded-[22px] border border-edge-15 bg-pane-5 px-stack py-item">
                         <Image cachePolicy="memory-disk" source={game[k].logo} style={{ width: 34, height: 34 }} contentFit="contain" />
                         <Text className="text-center font-bodys text-[11px] leading-[15px] text-foreground">{team ? `${team.name} Fan Circle` : `${game[k].name} fans`}</Text>
                         {team ? (
                           <>
-                            <Pressable accessibilityRole="button" accessibilityLabel={joined ? `Leave ${team.name} Fan Circle` : `Join ${team.name} Fan Circle`} onPress={() => { tick(); toggleCircle(team.id); }} className={cn("min-h-[44px] items-center justify-center rounded-full px-margin active:opacity-70", joined ? "border border-foreground/20 bg-foreground/10" : "bg-primary")}>
+                            <Pressable dark={!joined} accessibilityRole="button" accessibilityLabel={joined ? `Leave ${team.name} Fan Circle` : `Join ${team.name} Fan Circle`} onPress={() => { tick(); toggleCircle(team.id); }} className={cn("min-h-[44px] items-center justify-center rounded-full px-margin active:opacity-70", joined ? "border border-edge-20 bg-pane-10" : "bg-primary")}>
                               <Text className="font-bodys text-[12px] text-foreground">{joined ? "Joined" : "Join circle"}</Text>
                             </Pressable>
                             <Pressable accessibilityRole="link" accessibilityLabel={`Open ${team.name} Fan Circle`} onPress={go({ pathname: "/team/[id]", params: { id: team.id } })} className="min-h-[44px] min-w-[44px] items-center justify-center active:opacity-70">

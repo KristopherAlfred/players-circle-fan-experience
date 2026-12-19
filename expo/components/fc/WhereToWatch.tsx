@@ -1,3 +1,4 @@
+import { Dark } from "./Dark";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { Link, router } from "expo-router";
@@ -41,8 +42,8 @@ function summarise(offers: Offer[]): Map<string, Summary> {
 
 function Tag({ children, tone: look }: { children: string; tone?: "green" | "red" | "quiet" }) {
   return (
-    <View className={cn("min-h-[19px] justify-center rounded-full border px-[8px]", look === "green" ? "border-emerald-400/50 bg-emerald-500/20" : look === "red" ? "border-primary bg-background/70" : "border-foreground/25 bg-background/70")}>
-      <Text className={cn("text-[9.5px] leading-[12px]", look === "green" ? "font-bodys text-emerald-300" : look === "quiet" ? "font-bodym uppercase text-foreground/70" : "font-bodys text-foreground")}>{children}</Text>
+    <View className={cn("min-h-[19px] justify-center rounded-full border px-[8px]", look === "green" ? "border-emerald-400/50 bg-emerald-500/20" : look === "red" ? "border-primary bg-background/70" : "border-edge-25 bg-background/70")}>
+      <Text className={cn("text-[9.5px] leading-[12px]", look === "green" ? "font-bodys text-emerald-700 dark:text-emerald-300" : look === "quiet" ? "font-bodym uppercase text-foreground/70" : "font-bodys text-foreground")}>{children}</Text>
     </View>
   );
 }
@@ -74,7 +75,7 @@ function GameTile({ game, on, onPress }: { game: Game; on: boolean; onPress: () 
   return (
     <Pressable accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={`${matchupTitle(game)}, ${gameTimeET(game.date)}`} onPress={onPress}>
       <Tilt radius={18} max={6}>
-        <View className={cn("h-[99px] w-[136px] gap-[3px] overflow-hidden rounded-[18px] border bg-card px-[11px] pb-[11px] pt-[10px]", on ? "border-primary" : "border-foreground/20")}>
+        <View className={cn("h-[99px] w-[136px] gap-[3px] overflow-hidden rounded-[18px] border bg-card px-[11px] pb-[11px] pt-[10px]", on ? "border-primary" : "border-edge-20")}>
           <LinearGradient colors={[tone.shine, tone.none]} style={{ position: "absolute", top: 0, left: 0, right: 0, height: 46 }} />
           {on ? <LinearGradient colors={[tone.none, tone.redGlow]} style={fill} /> : null}
           <View className="h-[28px] flex-row items-center gap-[7px]">
@@ -100,7 +101,7 @@ function CrowdCard({ event, going }: { event: FanEvent; going: boolean }) {
     <Link href={`/event/${event.id}`} asChild>
       <Pressable accessibilityRole="link" accessibilityLabel={`Sample watch party. ${event.title}, ${event.venue ?? "venue pending"}, ${partyWhen(event)}`} style={{ width: 204 }}>
         <Tilt radius={22}>
-          <View className={cn("h-[228px] rounded-[22px] bg-card px-[13px] pb-item pt-[13px]", "border border-foreground/20")}>
+          <View className={cn("h-[228px] rounded-[22px] bg-card px-[13px] pb-item pt-[13px]", "border border-edge-20")}>
             <View className="flex-row items-center gap-[10px] pb-[9px]">
               <Image cachePolicy="memory-disk" source={img(event.logo)} style={{ width: 40, height: 40 }} contentFit="contain" />
               <View className="flex-1">
@@ -120,10 +121,10 @@ function CrowdCard({ event, going }: { event: FanEvent; going: boolean }) {
               <Text className="flex-1 font-bodym text-[11.5px] leading-[16px] text-foreground">{seats ? `${attending} attending · ${left} ${left === 1 ? "spot" : "spots"} left` : "Seats not set"}</Text>
               <Text className="font-bodym text-[8.5px] uppercase text-foreground/60" style={{ letterSpacing: 0.8 }}>Sample</Text>
             </View>
-            <View className="h-[32px] items-center justify-center overflow-hidden rounded-full border border-primary">
+            <Dark className="h-[32px] items-center justify-center overflow-hidden rounded-full border border-primary">
               <LinearGradient colors={[tone.redTop, tone.redDeep]} style={fill} />
               <Text className="font-bodys text-[11.5px] text-foreground">{going ? "You're going" : "Join Watch Party"}</Text>
-            </View>
+            </Dark>
           </View>
         </Tilt>
       </Pressable>
@@ -179,10 +180,10 @@ export function WhereToWatch() {
         <ScrollView horizontal accessibilityRole="tablist" showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 14, gap: 8 }}>
           {FILTERS.map((f) => (
             <Pressable key={f} accessibilityRole="tab" accessibilityState={{ selected: f === filter }} onPress={() => setFilter(f)} className="min-h-[44px] min-w-[44px] justify-center active:opacity-70">
-              <View className={cn("h-[32px] items-center justify-center overflow-hidden rounded-full px-item", f === filter ? "border border-primary" : glass)}>
+              <Dark when={f === filter} className={cn("h-[32px] items-center justify-center overflow-hidden rounded-full px-item", f === filter ? "border border-primary" : glass)}>
                 {f === filter ? <LinearGradient colors={[tone.redTop, tone.redDeep]} style={fill} /> : null}
                 <Text className={cn("text-[11.5px] text-foreground", f === filter ? "font-bodys" : "font-body")}>{f}</Text>
-              </View>
+              </Dark>
             </Pressable>
           ))}
         </ScrollView>
@@ -213,13 +214,13 @@ export function WhereToWatch() {
                 {places.map((r) => (
                   <PlaceLink key={r.id} place={r} summary={summaries.get(r.name)} width={236}>
                     <Tilt radius={22}>
-                      <View className="h-[170px] justify-end overflow-hidden rounded-[22px] border border-foreground/20 bg-card px-[13px] pb-[12px]">
+                      <Dark className="h-[170px] justify-end overflow-hidden rounded-[22px] border border-edge-20 bg-card px-[13px] pb-[12px]">
                         <Image cachePolicy="memory-disk" source={img(r.image)} style={fill} contentFit="cover" transition={200} />
                         <LinearGradient colors={[tone.clear, tone.shade]} locations={[0.3, 1]} style={fill} />
                         <Text className="font-bodys text-[17px] leading-[20px] text-foreground" style={{ letterSpacing: -0.3 }} numberOfLines={1}>{r.name}</Text>
                         <Text className="font-body text-[11.5px] leading-[17px] text-foreground/85" numberOfLines={1}>{r.detail} • Sample</Text>
                         <DealTags summary={summaries.get(r.name)} />
-                      </View>
+                      </Dark>
                     </Tilt>
                   </PlaceLink>
                 ))}
@@ -236,7 +237,7 @@ export function WhereToWatch() {
                 {places.map((r) => (
                   <PlaceLink key={r.id} place={r} summary={summaries.get(r.name)}>
                     <Tilt radius={24}>
-                      <View className="h-[198px] justify-end overflow-hidden rounded-[24px] border border-foreground/20 bg-card px-inset pb-[14px]">
+                      <Dark className="h-[198px] justify-end overflow-hidden rounded-[24px] border border-edge-20 bg-card px-inset pb-[14px]">
                         <Image cachePolicy="memory-disk" source={img(r.image)} style={fill} contentFit="cover" transition={200} />
                         <LinearGradient colors={[tone.clear, tone.shade]} locations={[0.2, 1]} style={fill} />
                         <Text className="font-bodys text-[22px] leading-[26px] text-foreground" style={{ letterSpacing: -0.5 }} numberOfLines={1}>{r.name}</Text>
@@ -245,20 +246,20 @@ export function WhereToWatch() {
                         <View className="flex-row items-end gap-stack">
                           <View className="flex-1"><DealTags summary={summaries.get(r.name)} full /></View>
                           {summaries.has(r.name) ? (
-                            <View className="h-[26px] flex-row items-center gap-inline rounded-full border border-foreground/30 bg-foreground/15 px-[10px]">
+                            <View className="h-[26px] flex-row items-center gap-inline rounded-full border border-edge-30 bg-foreground/15 px-[10px]">
                               <Text className="font-bodys text-[10.5px] text-foreground">View Deals</Text>
                               <Icon sf="arrow.right" md="arrow_forward" size={11} />
                             </View>
                           ) : null}
                         </View>
-                      </View>
+                      </Dark>
                     </Tilt>
                   </PlaceLink>
                 ))}
                 <View className={cn("gap-stack rounded-[24px] p-inset", glass)}>
                   <Text className="font-bodys text-[14px] text-foreground">Restaurants near you</Text>
                   <Text className="font-body text-[12px] leading-[17px] text-foreground/75">The live Google list of places within 10 miles needs a FanCircle sign-in, which isn't connected in the app yet. Until then you can look in Google Maps.</Text>
-                  <Pressable accessibilityRole="link" onPress={() => Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`sports bars near ${FAN.city}`)}`).catch(() => {})} className="min-h-[44px] flex-row items-center justify-center gap-stack self-start rounded-full bg-primary px-margin active:opacity-70">
+                  <Pressable dark accessibilityRole="link" onPress={() => Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`sports bars near ${FAN.city}`)}`).catch(() => {})} className="min-h-[44px] flex-row items-center justify-center gap-stack self-start rounded-full bg-primary px-margin active:opacity-70">
                     <Icon sf="map" md="map" size={15} />
                     <Text className="font-bodys text-[12.5px] text-primary-foreground">Search in Google Maps</Text>
                   </Pressable>
@@ -296,7 +297,7 @@ export function WhereToWatch() {
       <View className={cn("mx-[14px] rounded-[24px] px-[15px] py-inset", glass)}>
         <Text accessibilityRole="header" className="font-body text-[22px] leading-[26px] text-foreground" style={{ letterSpacing: -0.6 }}>Going <Text className="font-bodys">Solo?</Text></Text>
         <Text className="pt-stack font-body text-[12px] leading-[18px] text-foreground/70">You don't need a group. Pick a game above and find where fans of your team are gathering.</Text>
-        <View className="my-item min-h-[38px] flex-row items-center gap-stack rounded-[14px] border border-foreground/20 bg-foreground/5 px-item">
+        <View className="my-item min-h-[38px] flex-row items-center gap-stack rounded-[14px] border border-edge-20 bg-pane-5 px-item">
           <Icon sf="tv" md="tv" size={14} />
           <Text className="flex-1 font-bodys text-[12px] text-foreground" numberOfLines={1}>{chosen ? matchupTitle(chosen) : "No game picked yet"}</Text>
           {chosen ? <Text className="font-body text-[10px] text-foreground/70">{gameTimeET(chosen.date)}</Text> : null}
@@ -304,7 +305,7 @@ export function WhereToWatch() {
         <View className="gap-stack pb-item">
           {crowd.slice(0, 3).map((e) => (
             <Link key={e.id} href={`/event/${e.id}`} asChild>
-              <Pressable accessibilityRole="link" accessibilityLabel={`${e.title}. Public watch party, sample`} className="min-h-[52px] flex-row items-center gap-[11px] rounded-[18px] border border-foreground/20 bg-foreground/5 px-item active:opacity-70">
+              <Pressable accessibilityRole="link" accessibilityLabel={`${e.title}. Public watch party, sample`} className="min-h-[52px] flex-row items-center gap-[11px] rounded-[18px] border border-edge-20 bg-pane-5 px-item active:opacity-70">
                 <Image cachePolicy="memory-disk" source={img(e.logo)} style={{ width: 30, height: 30 }} contentFit="contain" />
                 <View className="flex-1">
                   <Text className="font-bodys text-[12.5px] text-foreground" numberOfLines={1}>{e.title}</Text>
@@ -322,7 +323,7 @@ export function WhereToWatch() {
               {circles.map((t) => (
                 <Link key={t.id} href={`/team/${t.id}`} asChild>
                   <Pressable accessibilityRole="link" accessibilityLabel={`${t.name} fan circle`} className="min-h-[44px] justify-center active:opacity-70">
-                    <View className="h-[34px] flex-row items-center gap-[7px] rounded-full border border-foreground/20 bg-foreground/5 pl-[7px] pr-item">
+                    <View className="h-[34px] flex-row items-center gap-[7px] rounded-full border border-edge-20 bg-pane-5 pl-[7px] pr-item">
                       <Image cachePolicy="memory-disk" source={img(t.logo)} style={{ width: 22, height: 22 }} contentFit="contain" />
                       <Text className="font-body text-[11.5px] text-foreground">{t.name}</Text>
                     </View>
@@ -332,7 +333,7 @@ export function WhereToWatch() {
             </View>
           </>
         ) : null}
-        <View accessible accessibilityLabel="Check in, not available yet" className="h-[36px] flex-row items-center gap-stack self-start rounded-full border border-dashed border-foreground/25 px-inset">
+        <View accessible accessibilityLabel="Check in, not available yet" className="h-[36px] flex-row items-center gap-stack self-start rounded-full border border-dashed border-edge-25 px-inset">
           <Icon sf="mappin" md="location_on" size={13} />
           <Text className="font-body text-[11.5px] text-foreground/60">Check in · not available yet</Text>
         </View>

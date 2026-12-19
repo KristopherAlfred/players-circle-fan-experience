@@ -26,6 +26,7 @@ import { platformStackOptions } from "../components/native/stackOptions";
 import { OSBridge } from "../components/os/OSBridge";
 import { ExpandHost } from "../components/ui/ExpandCard";
 import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
+import { useLookReady } from "../lib/appearance";
 import { navigationThemes, useAppColorScheme } from "../lib/theme";
 import { ToastHost } from "../components/ui/Toast";
 import { SessionProvider } from "../lib/session";
@@ -77,6 +78,12 @@ export default function RootLayout() {
     colorScheme.set(userInterfaceStyle === "automatic" ? "system" : userInterfaceStyle);
   }, []);
 
+  // The look is the fan's choice in Profile, not the phone's setting: it opens dark and stays as chosen.
+  const lookReady = useLookReady();
+  useLayoutEffect(() => {
+    colorScheme.set(scheme);
+  }, [scheme]);
+
   useLayoutEffect(() => {
     // NativeWind's web store follows the OS while unpinned but only toggles <html>'s `dark` class from set().
     if (Platform.OS !== "web") return;
@@ -84,7 +91,7 @@ export default function RootLayout() {
   }, [scheme]);
 
   // A few milliseconds on Android and web, while storage answers which screens have had their entrance.
-  if (!entranceReady || !(fontsLoaded || fontsError)) return null;
+  if (!entranceReady || !lookReady || !(fontsLoaded || fontsError)) return null;
 
   return (
     // Native gesture components need this root, and Expo Router does not provide it.
@@ -97,7 +104,7 @@ export default function RootLayout() {
                 <LovablePreviewTextSelection />
                 <ReduceMotionSync />
                 <OSBridge />
-                <StatusBar style="auto" />
+                <StatusBar style={scheme === "dark" ? "light" : "dark"} />
                 <ExpandHost>
                   <SessionProvider>
                     <Stack

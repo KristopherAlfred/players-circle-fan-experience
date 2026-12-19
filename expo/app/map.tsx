@@ -53,7 +53,7 @@ export default function MapScreen() {
             )}
             {showMap ? (
               <View className="gap-item px-inset">
-                <View className="h-[380px] overflow-hidden rounded-card border border-foreground/15 bg-card">
+                <View className="h-[380px] overflow-hidden rounded-card border border-edge-15 bg-card">
                   <EventMap pins={pins} selected={chosen?.id ?? null} onSelect={setPicked} style={{ flex: 1 }} />
                 </View>
                 {chosen ? (

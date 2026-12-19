@@ -12,7 +12,7 @@ import { Pressable } from "@/components/fc/Press";
 import { AT, carouselOffset, carouselSnap, DWELL, GLIDE_MS, mix, SPRING, STAGE, STEP } from "@/lib/carousel";
 import { useReduceMotion } from "@/lib/motion";
 import { toOf } from "@/lib/peek";
-import { stageGlass as g } from "@/lib/theme";
+import { useStageGlass } from "@/lib/theme";
 
 import { Tilt } from "./Tilt";
 
@@ -39,9 +39,11 @@ const clamp01 = (v: number) => {
 
 /** The pane of glass and the photo behind it, as the website draws them. Shared by a panel and its floor reflection. */
 const Face = memo(function Face({ way, front, plain }: { way: Way; front: boolean; /** The reflection: photo and rim only. */ plain?: boolean }) {
+  const g = useStageGlass();
   const r = front ? 25 : 19;
-  const rim = front ? 1.5 : 1.1;
-  const inset = front ? 6 : 5;
+  const rim = g.rimW[front ? 0 : 1];
+  // The inner line always sits inside the rim, however thick the look draws it.
+  const inset = Math.max(front ? 6 : 5, rim + 4);
   const over = { position: "absolute", top: -rim, left: -rim, right: -rim, bottom: -rim } as const;
   return (
     <View style={[fill, { borderRadius: r, backgroundColor: g.night }, plain ? null : { boxShadow: front ? g.shadow : g.shadowSide }]}>
@@ -73,7 +75,7 @@ const Face = memo(function Face({ way, front, plain }: { way: Way; front: boolea
           <LinearGradient colors={g.glint(0.3)} style={{ position: "absolute", right: 0.5, top: "66%", height: "28%", width: 1.5 }} />
           <View style={[fill, { borderRadius: r, boxShadow: g.bevel }]} />
           {/* The inner edge that gives the pane its thickness. */}
-          <View style={{ position: "absolute", top: inset, left: inset, right: inset, bottom: inset, borderRadius: front ? 19 : 14, borderWidth: 1, borderColor: g.inner, borderBottomColor: g.innerDim, borderRightColor: g.innerDim }} />
+          <View style={{ position: "absolute", top: inset, left: inset, right: inset, bottom: inset, borderRadius: (front ? 25 : 19) - inset, borderWidth: 1, borderColor: g.inner, borderBottomColor: g.innerDim, borderRightColor: g.innerDim }} />
         </View>
       )}
     </View>
@@ -82,7 +84,14 @@ const Face = memo(function Face({ way, front, plain }: { way: Way; front: boolea
 
 /** One glass panel: it stands, turns and resizes by its distance from the centre, exactly as on the website. */
 const Panel = memo(function Panel({ way, index, count, position, front, hidden, onOpen, onShow }: { way: Way; index: number; count: number; position: SharedValue<number>; front: boolean; hidden: boolean; onOpen: () => void; onShow: () => void }) {
+  const g = useStageGlass();
+  const depth = g.slab;
   const d = useDerivedValue(() => carouselOffset(index, position.value, count));
+  // The pane's side wall (light look): it shows on the edge a turned card faces the middle with, and as a lip under the front card.
+  const wall = useAnimatedStyle(() => {
+    const turn = Math.max(-1, Math.min(1, d.value));
+    return { transform: [{ translateX: -turn * depth }, { translateY: 3 - Math.abs(turn) * 5 }] };
+  });
   const slot = useAnimatedStyle(() => ({
     zIndex: Math.round(30 - Math.abs(d.value) * 10),
     opacity: clamp01(2.4 - Math.abs(d.value) * 1.4),
@@ -97,7 +106,7 @@ const Panel = memo(function Panel({ way, index, count, position, front, hidden, 
     <Animated.View pointerEvents="box-none" style={[{ position: "absolute", top: 0, left: 0, right: 0, height: STAGE.height, alignItems: "center", transformOrigin: `50% ${STAGE.originY}` }, slot]}>
       <Animated.View style={size} pointerEvents={hidden ? "none" : "auto"} accessibilityElementsHidden={hidden} importantForAccessibility={hidden ? "no-hide-descendants" : "auto"}>
         {/* The panel's own mirror image on the floor: squashed, softened and fading into the black. */}
-        <View pointerEvents="none" style={[fill, { transformOrigin: "50% 100%", transform: [{ translateY: 4 }, { scaleY: -0.36 }], opacity: front ? 0.62 : 0.48 }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <View pointerEvents="none" style={[fill, { transformOrigin: "50% 100%", transform: [{ translateY: 4 }, { scaleY: -0.36 }], opacity: g.floorShow[front ? 0 : 1] }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           <Face way={way} front={front} plain />
           <LinearGradient colors={g.floorFade} locations={g.floorFadeAt} style={[fill, { borderRadius: front ? 25 : 19 }]} />
         </View>
@@ -109,18 +118,23 @@ const Panel = memo(function Panel({ way, index, count, position, front, hidden, 
           style={fill}
         >
           <Tilt radius={front ? 25 : 19} max={8} lift={8} rim={false} stretch style={fill}>
+            {depth ? (
+              <Animated.View pointerEvents="none" style={[fill, { borderRadius: front ? 25 : 19, overflow: "hidden", borderWidth: 0.5, borderColor: g.slabEdge }, wall]}>
+                <LinearGradient colors={g.slabFill} locations={[0, 0.5, 1]} style={fill} />
+              </Animated.View>
+            ) : null}
             <Face way={way} front={front} />
             <Animated.View pointerEvents="none" style={[{ position: "absolute", bottom: 0, left: "50%", marginLeft: -100, width: 200, paddingHorizontal: 16, paddingBottom: 17, alignItems: "center", transformOrigin: "50% 100%" }, big]}>
               <View style={{ marginBottom: 4, transform: [{ rotate: "-18deg" }] }}>
                 <Mark size={30} strokeWidth={1.7} color="#fff" />
               </View>
-              <Text numberOfLines={1} className="text-center font-head text-[20px] leading-[23px] text-foreground" style={{ letterSpacing: -0.5, textShadowColor: g.textShadow, textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 10 }}>{way.title}</Text>
+              <Text numberOfLines={1} className="text-center font-head text-[20px] leading-[23px] text-white" style={{ letterSpacing: -0.5, textShadowColor: g.textShadow, textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 10 }}>{way.title}</Text>
             </Animated.View>
             <Animated.View pointerEvents="none" style={[{ position: "absolute", bottom: 0, left: "50%", marginLeft: -56, width: 112, paddingHorizontal: 8, paddingBottom: 25, alignItems: "center", transformOrigin: "50% 100%" }, small]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
               <View style={{ marginBottom: 4 }}>
                 <Mark size={24} strokeWidth={1.7} color="#fff" />
               </View>
-              <Text className="text-center font-head text-[12.5px] leading-[15px] text-foreground" style={{ letterSpacing: -0.125, textShadowColor: g.textShadow, textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 10 }}>{way.lines[0]}{"\n"}{way.lines[1]}</Text>
+              <Text className="text-center font-head text-[12.5px] leading-[15px] text-white" style={{ letterSpacing: -0.125, textShadowColor: g.textShadow, textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 10 }}>{way.lines[0]}{"\n"}{way.lines[1]}</Text>
             </Animated.View>
           </Tilt>
         </Pressable>
@@ -135,6 +149,7 @@ const Panel = memo(function Panel({ way, index, count, position, front, hidden, 
  * flick's speed, lands on a card, and slides left on its own, resting on each card.
  */
 export function Carousel({ ways }: { ways: readonly Way[] }) {
+  const g = useStageGlass();
   const count = ways.length;
   const still = useReduceMotion();
   const focused = useIsFocused();
@@ -228,7 +243,7 @@ export function Carousel({ ways }: { ways: readonly Way[] }) {
       <View className="flex-row items-center justify-center" style={{ marginTop: 22, gap: 10, zIndex: 40 }}>
         {ways.map((way, index) => (
           <Pressable key={way.key} accessibilityRole="button" accessibilityLabel={`Show ${way.title}`} accessibilityState={{ selected: index === active }} peek={false} hitSlop={{ top: 19, bottom: 19, left: 5, right: 5 }} onPress={() => show(index)}>
-            <View style={[{ width: 6, height: 6, borderRadius: 3, backgroundColor: g.dot }, index === active ? { backgroundColor: "#fff", transform: [{ scale: 1.15 }], boxShadow: g.dotGlow } : null]} />
+            <View style={[{ width: 6, height: 6, borderRadius: 3, backgroundColor: g.dot }, index === active ? { backgroundColor: g.dotOn, transform: [{ scale: 1.15 }], boxShadow: g.dotGlow } : null]} />
           </Pressable>
         ))}
       </View>

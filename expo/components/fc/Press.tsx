@@ -1,13 +1,18 @@
 import { type Href, router } from "expo-router";
-import { type ComponentProps, useEffect, useRef } from "react";
-import { type GestureResponderEvent, Platform, Pressable as Base } from "react-native";
+import { type ComponentProps, useContext, useEffect, useRef } from "react";
+import { type GestureResponderEvent, Platform, Pressable as Base, type StyleProp, type ViewStyle } from "react-native";
 
 import { hold, tick } from "@/lib/haptics";
 import { pageFor, showPeek, toOf } from "@/lib/peek";
+import { SchemeOverride } from "@/lib/theme";
+
+import { darkVars } from "./Dark";
 
 type Props = ComponentProps<typeof Base> & {
   /** The page a press-and-hold previews, when the button cannot say it itself; `false` turns the hold off. */
   peek?: string | false;
+  /** The button sits on a photo or is filled red: its words and icons draw their dark-look form in either look. */
+  dark?: boolean;
   /** Set by a surrounding `Link`. */
   href?: unknown;
 };
@@ -22,7 +27,8 @@ const page = globalThis as unknown as { addEventListener: Listen; removeEventLis
  * The app's button: every press gives the light tap vibration, and holding one that opens
  * a page gives a firmer one and shows that page in a small preview (owner request).
  */
-export function Pressable({ onPress, onLongPress, peek, ...rest }: Props) {
+export function Pressable({ onPress, onLongPress, peek, dark, style, ...rest }: Props) {
+  const inherited = useContext(SchemeOverride);
   const linked = typeof rest.href === "string" ? rest.href : undefined;
   const to = peek === false || rest.disabled ? undefined : (peek ?? toOf(onPress) ?? linked);
   const held =
@@ -78,10 +84,11 @@ export function Pressable({ onPress, onLongPress, peek, ...rest }: Props) {
           },
         }
       : null;
-  return (
+  const button = (
     <Base
       delayLongPress={HOLD_MS}
       {...rest}
+      style={dark ? [style as StyleProp<ViewStyle>, darkVars] : style}
       {...timed}
       onLongPress={timed ? undefined : held}
       onPress={
@@ -94,4 +101,6 @@ export function Pressable({ onPress, onLongPress, peek, ...rest }: Props) {
       }
     />
   );
+  // Always the same tree, so choosing a button does not rebuild what is inside it.
+  return <SchemeOverride.Provider value={dark ? "dark" : inherited}>{button}</SchemeOverride.Provider>;
 }
