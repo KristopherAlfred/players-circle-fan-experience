@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from "react";
 import { FlatList, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { EventCard, glass, Icon, Screen, SectionTitle } from "@/components/fc/parts";
+import { EventCard, glass, Icon, Screen, SectionTitle, useBarHeight } from "@/components/fc/parts";
 import { dayKey, dayLabel, EVENTS } from "@/lib/content";
 import { tick } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
@@ -17,6 +17,7 @@ const TILE = 60;
 /** The website's Event Calendar: a strip of days that have events, the chosen day's events, then the ones still waiting on a date. */
 export default function CalendarScreen() {
   const insets = useSafeAreaInsets();
+  const bar = useBarHeight();
   const { going } = useSession();
   const dates = useMemo(() => [...new Set(EVENTS.flatMap((e) => (e.date ? [e.date] : [])))].sort(), []);
   const first = useMemo(() => dates.find((d) => d >= dayKey(new Date())) ?? dates[dates.length - 1] ?? "", [dates]);
@@ -35,7 +36,7 @@ export default function CalendarScreen() {
 
   return (
     <Screen back>
-      <ScrollView className="flex-1" contentContainerStyle={[readable, { paddingTop: space.inset, paddingBottom: insets.bottom + space.pause }]}>
+      <ScrollView className="flex-1" contentContainerStyle={[readable, { paddingTop: bar + space.inset, paddingBottom: insets.bottom + space.pause }]}>
         <View className="gap-inline px-inset pb-inset">
           <Text className="font-bodym text-[10px] uppercase text-foreground/80" style={{ letterSpacing: 1 }}>Discover</Text>
           <Text accessibilityRole="header" className="font-headb text-[26px] leading-[32px] text-foreground">Event Calendar</Text>

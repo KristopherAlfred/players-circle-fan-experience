@@ -148,3 +148,17 @@ export function compactCount(n: number): string {
   const [value, unit] = n < 999_950 ? [n / 1000, "K"] : [n / 1_000_000, "M"];
   return `${value.toFixed(1).replace(/\.0$/, "")}${unit}`;
 }
+
+/** How long ago a clip's game was, the way a feed words it: "Just now", "5 hours ago", "3 days ago", then the date. Empty when the date is unknown. */
+export function ago(date: string, now = Date.now()): string {
+  const then = Date.parse(date);
+  if (!Number.isFinite(then)) return "";
+  const minutes = Math.floor((now - then) / 60_000);
+  if (minutes < 1) return "Just now";
+  if (minutes < 60) return `${minutes} ${minutes === 1 ? "minute" : "minutes"} ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours} ${hours === 1 ? "hour" : "hours"} ago`;
+  const days = Math.floor(hours / 24);
+  if (days < 7) return `${days} ${days === 1 ? "day" : "days"} ago`;
+  return new Date(then).toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "UTC" });
+}

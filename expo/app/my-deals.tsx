@@ -4,7 +4,7 @@ import { FlatList, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { DealCard } from "@/components/fc/Deals";
-import { Chip, glass, Screen } from "@/components/fc/parts";
+import { Chip, glass, Screen, useBarHeight } from "@/components/fc/parts";
 import { money, offerById, offerState, savings, today } from "@/lib/deals";
 import { readable } from "@/lib/layout";
 import { useSession } from "@/lib/session";
@@ -16,6 +16,7 @@ type Tab = (typeof TABS)[number];
 
 export default function MyDealsScreen() {
   const insets = useSafeAreaInsets();
+  const bar = useBarHeight();
   const { wallet } = useSession();
   const [tab, setTab] = useState<Tab>("Saved");
   const day = today();
@@ -35,7 +36,7 @@ export default function MyDealsScreen() {
         className="flex-1"
         data={shown}
         keyExtractor={(e) => e.offer.id}
-        contentContainerStyle={[readable, { paddingTop: space.inset, paddingBottom: insets.bottom + space.pause, gap: space.item }]}
+        contentContainerStyle={[readable, { paddingTop: bar + space.inset, paddingBottom: insets.bottom + space.pause, gap: space.item }]}
         renderItem={({ item }) => <View className="px-inset"><DealCard offer={item.offer} day={day} /></View>}
         ListHeaderComponent={
           <View className="gap-inset pb-stack">

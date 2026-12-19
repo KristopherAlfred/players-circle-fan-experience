@@ -24,11 +24,20 @@ export const scrim = ["transparent", "rgba(9,9,11,0.55)", "rgba(9,9,11,0.94)"] a
 const fill = { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 } as const;
 /** The website's glass surface: a faint light fill inside a thin bright rim. */
 export const glass = "border border-foreground/15 bg-foreground/5";
+// Round dark glass for the bar's buttons, readable over a photograph.
+const barGlass = "border border-foreground/15 bg-background/55";
 
-/** Bottom room a tab's scrolling content needs; iPhone's tab bar insets it natively. */
+const BAR = 44;
+/** Height of the clear top bar that floats over every screen; a scrolling page starts below it and passes under it. */
+export function useBarHeight() {
+  return useSafeAreaInsets().top + space.stack * 2 + BAR;
+}
+
+/** Top and bottom room a tab's scrolling content needs; iPhone's tab bar insets it natively. */
 export function useTabPadding() {
   const clearance = useTabBarClearance();
-  return { paddingTop: space.inset, paddingBottom: (Platform.OS === "web" ? clearance : 0) + space.group };
+  const bar = useBarHeight();
+  return { paddingTop: bar + space.inline, paddingBottom: (Platform.OS === "web" ? clearance : 0) + space.group };
 }
 
 export function Icon({ sf, md, size = 20, color }: { sf: Sf; md?: Md; size?: number; color?: string }) {
@@ -36,10 +45,14 @@ export function Icon({ sf, md, size = 20, color }: { sf: Sf; md?: Md; size?: num
   return <SymbolView {...symbolProps(sf, { android: md })} size={size} tintColor={color ?? c.foreground} />;
 }
 
-/** A tab screen as the website draws it: red-lit black ground under a fixed bar with the fan, the logo and alerts. */
+/**
+ * A screen as the website draws it: red-lit black ground filling the whole display, with the fan, the logo and alerts
+ * floating over it. The bar has no box of its own: the page shows through and scrolls under it, as in Instagram.
+ */
 export function Screen({ children, back, search }: { children: ReactNode; search?: boolean; back?: boolean }) {
   const insets = useSafeAreaInsets();
   const toast = useToast();
+  const bar = useBarHeight();
   return (
     <View className="flex-1 bg-background">
       <LinearGradient
@@ -50,9 +63,12 @@ export function Screen({ children, back, search }: { children: ReactNode; search
         end={{ x: 0.35, y: 1 }}
         style={fill}
       />
-      <View className="flex-row items-center justify-between border-b-hairline border-foreground/10 bg-background/80 px-inset pb-stack" style={{ paddingTop: insets.top + space.stack }}>
+      {children}
+      {/* A soft shade keeps the bar readable over whatever scrolls beneath; it has no edge. */}
+      <LinearGradient pointerEvents="none" colors={[tone.shade, tone.shadeSoft, tone.clear]} locations={[0, 0.55, 1]} style={{ position: "absolute", top: 0, left: 0, right: 0, height: bar + 26 }} />
+      <View pointerEvents="box-none" className="flex-row items-center justify-between px-inset pb-stack" style={{ position: "absolute", top: 0, left: 0, right: 0, paddingTop: insets.top + space.stack }}>
         {back ? (
-          <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))} className={cn("h-[44px] w-[44px] items-center justify-center rounded-full active:opacity-70", glass)}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))} className={cn("h-[44px] w-[44px] items-center justify-center rounded-full active:opacity-70", barGlass)}>
             <Icon sf="arrow.left" size={20} />
           </Pressable>
         ) : (
@@ -66,18 +82,17 @@ export function Screen({ children, back, search }: { children: ReactNode; search
           <Image cachePolicy="memory-disk" source={img(HOME.logo)} style={{ width: 124, height: 28 }} contentFit="contain" accessibilityLabel="FanCircle" />
         </View>
         <View className="flex-row gap-stack">
-          <Pressable accessibilityRole="button" accessibilityLabel="Notifications" onPress={() => toast.show({ message: "No live notifications yet. Account connection is pending." })} className={cn("h-[44px] w-[44px] items-center justify-center rounded-[14px] active:opacity-70", glass)}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Notifications" onPress={() => toast.show({ message: "No live notifications yet. Account connection is pending." })} className={cn("h-[44px] w-[44px] items-center justify-center rounded-full active:opacity-70", barGlass)}>
             <Icon sf="bell" md="notifications" size={19} />
             <View pointerEvents="none" className="absolute right-[10px] top-[9px] h-[7px] w-[7px] rounded-full bg-primary" />
           </Pressable>
           {search ? (
-            <Pressable accessibilityRole="button" accessibilityLabel="Search FanCircle" onPress={() => router.navigate("/discover")} className={cn("h-[44px] w-[44px] items-center justify-center rounded-[14px] active:opacity-70", glass)}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Search FanCircle" onPress={() => router.navigate("/discover")} className={cn("h-[44px] w-[44px] items-center justify-center rounded-full active:opacity-70", barGlass)}>
               <Icon sf="magnifyingglass" size={19} />
             </Pressable>
           ) : null}
         </View>
       </View>
-      {children}
     </View>
   );
 }

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { FlatList, KeyboardAvoidingView, Platform, Pressable, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { glass, Icon, Screen } from "@/components/fc/parts";
+import { glass, Icon, Screen, useBarHeight } from "@/components/fc/parts";
 import { Tilt } from "@/components/fc/Tilt";
 import { readable } from "@/lib/layout";
 import { type Game, loadScores, searchGames, seatGeekUrl } from "@/lib/scores";
@@ -41,6 +41,7 @@ function GameRow({ game }: { game: Game }) {
 
 export default function TicketsScreen() {
   const insets = useSafeAreaInsets();
+  const bar = useBarHeight();
   const c = useThemeColors();
   const [games, setGames] = useState<Game[] | null>(null);
   const [failed, setFailed] = useState(false);
@@ -63,7 +64,7 @@ export default function TicketsScreen() {
         keyboardShouldPersistTaps="handled"
         data={shown}
         keyExtractor={(g) => g.id}
-        contentContainerStyle={[readable, { paddingTop: space.inset, paddingBottom: insets.bottom + space.group }]}
+        contentContainerStyle={[readable, { paddingTop: bar + space.inset, paddingBottom: insets.bottom + space.group }]}
         renderItem={({ item }) => <GameRow game={item} />}
         ItemSeparatorComponent={() => <View className="h-item" />}
         ListHeaderComponent={

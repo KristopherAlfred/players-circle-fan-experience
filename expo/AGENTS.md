@@ -7,3 +7,4 @@
 - Glass and team-light colours used in `style` or gradient props live in `tone` in `lib/theme.ts`. Why: one place to tune the website's lighting, no stray colour values in screens.
 - Screens read scores only through `loadScores()` in `lib/scores.ts` (one shared request, reused for half a minute; `loadScores(true)` on a pull to refresh), and `DriftRow` moves only while its screen is focused. Why: tabs opening together must not each ask every league, and a tab left behind must do no work.
 - On a phone `Tilt` leans only once a finger rests on the card and builds its sheen on first use; a moving finger is a scroll. Why: tilting every card under a scrolling finger made lists stutter.
+- `Screen`'s top bar floats over the page with no background; every scrolling screen starts its content at `useBarHeight()` (tabs through `useTabPadding`) and hero photos run under the bar. Why: the owner wants the app to fill the screen with no box behind the logo.

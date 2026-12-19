@@ -11,10 +11,10 @@ import { DriftRow } from "@/components/fc/DriftRow";
 import { FeedVideo } from "@/components/fc/FeedVideo";
 import { FeaturedGame, isFeatured, NextGame } from "@/components/fc/NextGame";
 import { Tilt } from "@/components/fc/Tilt";
-import { EventCard, glass, Icon, Screen, SectionTitle, useTabPadding } from "@/components/fc/parts";
+import { EventCard, glass, Icon, Screen, SectionTitle, useBarHeight, useTabPadding } from "@/components/fc/parts";
 import { EVENTS, eventById, type FanEvent, HOME, img, RESTAURANTS, upcoming } from "@/lib/content";
 import { tick } from "@/lib/haptics";
-import { cardEvery, compactCount, loadFeed, type Post, sampleLikes, unseen } from "@/lib/highlights";
+import { ago, cardEvery, compactCount, loadFeed, type Post, sampleLikes, unseen } from "@/lib/highlights";
 import { readable } from "@/lib/layout";
 import { useEntrance } from "@/lib/motion";
 import { type Game, loadScores } from "@/lib/scores";
@@ -75,39 +75,53 @@ function Quiet({ children }: { children: string }) {
   );
 }
 
-/** A highlight in the feed, framed as the website frames it: who posted, a tall inset clip, then the like and share row and the caption. The like total is the website's sample figure. */
+const fill = { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 } as const;
+/**
+ * A highlight in the feed, laid out as Instagram lays out a post: the clip runs edge to edge with who posted it over its
+ * top corner, then the action row, the caption and how long ago. The like total is the website's sample figure.
+ */
 const PostCard = memo(function PostCard({ post, active }: { post: Post; active: boolean }) {
   const c = useThemeColors();
-  const { liked, toggleLiked } = useSession();
+  const { liked, saved, toggleLiked, toggleSaved } = useSession();
   const mine = liked.includes(post.key);
+  const kept = saved.includes(post.key);
+  const when = ago(post.date);
   return (
-    <View className="mx-inset overflow-hidden rounded-[30px] border border-foreground/15 bg-card/80">
-      <View className="flex-row items-center gap-item px-inset pb-item pt-[14px]">
-        <View className="h-[40px] w-[40px] items-center justify-center rounded-full border border-foreground/20 bg-foreground/10">
-          <Image cachePolicy="memory-disk" source={post.teamLogo} style={{ width: 26, height: 26 }} contentFit="contain" transition={200} />
+    <View>
+      <View>
+        <FeedVideo uri={post.clip.video!} poster={post.clip.thumb} link={post.clip.link} title={post.clip.title} active={active} />
+        <LinearGradient pointerEvents="none" colors={[tone.shadeSoft, tone.clear]} style={{ position: "absolute", top: 0, left: 0, right: 0, height: 96 }} />
+        <View pointerEvents="none" className="absolute left-item right-item top-item flex-row items-center gap-stack">
+          <View className="h-[38px] w-[38px] items-center justify-center overflow-hidden rounded-full border-[1.5px] border-foreground/80">
+            <View style={fill} className="bg-background/70" />
+            <Image cachePolicy="memory-disk" source={post.teamLogo} style={{ width: 24, height: 24 }} contentFit="contain" transition={200} />
+          </View>
+          <View className="flex-1">
+            <Text className="font-head text-[14px] leading-[18px] text-foreground" numberOfLines={1}>{post.teamName}</Text>
+            <Text className="font-body text-[11.5px] leading-[15px] text-foreground/90" numberOfLines={1}>Highlight · {post.league} · {post.result} vs {post.opponent}</Text>
+          </View>
         </View>
-        <View className="flex-1">
-          <Text className="font-head text-[14px] leading-[19px] text-foreground" numberOfLines={1}>{post.teamName}</Text>
-          <Text className="font-body text-[11px] leading-[15px] text-foreground/70" numberOfLines={1}>{post.league} · {post.result} vs {post.opponent}</Text>
-        </View>
       </View>
-      <View className="mx-stack overflow-hidden rounded-[24px] border border-foreground/10">
-        <FeedVideo uri={post.clip.video!} poster={post.clip.thumb} link={post.clip.link} title={post.clip.title} active={active} tag="Highlight" />
-      </View>
-      <View className="flex-row items-center px-stack pt-inline">
-        <Pressable accessibilityRole="button" accessibilityState={{ selected: mine }} accessibilityLabel={mine ? "Unlike" : "Like"} onPress={() => { tick(); toggleLiked(post.key); }} className="min-h-[44px] flex-row items-center gap-stack px-stack active:opacity-70">
-          <Icon sf={mine ? "heart.fill" : "heart"} md="favorite" size={22} color={mine ? c.primary : c.foreground} />
-          <Text className="font-bodys text-[12px] text-foreground" style={{ fontVariant: ["tabular-nums"] }}>{compactCount(sampleLikes(post.key) + (mine ? 1 : 0))}</Text>
+      <View className="flex-row items-center px-[6px] pt-inline">
+        <Pressable accessibilityRole="button" accessibilityState={{ selected: mine }} accessibilityLabel={mine ? "Unlike" : "Like"} onPress={() => { tick(); toggleLiked(post.key); }} className="min-h-[44px] min-w-[44px] flex-row items-center gap-[6px] px-[8px] active:opacity-70">
+          <Icon sf={mine ? "heart.fill" : "heart"} md="favorite" size={25} color={mine ? c.primary : c.foreground} />
+          <Text className="font-bodys text-[13px] text-foreground" style={{ fontVariant: ["tabular-nums"] }}>{compactCount(sampleLikes(post.key) + (mine ? 1 : 0))}</Text>
         </Pressable>
-        <Pressable accessibilityRole="button" accessibilityLabel="Share this highlight" onPress={() => Share.share({ message: post.clip.link ? `${post.clip.title} ${post.clip.link}` : post.clip.title }).catch(() => {})} className="min-h-[44px] flex-row items-center gap-stack px-stack active:opacity-70">
-          <Icon sf="paperplane" md="send" size={20} />
-          <Text className="font-bodys text-[12px] text-foreground">Share</Text>
+        <Pressable accessibilityRole="button" accessibilityLabel="Share this highlight" onPress={() => Share.share({ message: post.clip.link ? `${post.clip.title} ${post.clip.link}` : post.clip.title }).catch(() => {})} className="min-h-[44px] min-w-[44px] items-center justify-center px-[8px] active:opacity-70">
+          <Icon sf="paperplane" md="send" size={23} />
+        </Pressable>
+        <View className="flex-1" />
+        <Pressable accessibilityRole="button" accessibilityState={{ selected: kept }} accessibilityLabel={kept ? "Remove from saved" : "Save this highlight"} onPress={() => { tick(); toggleSaved(post.key); }} className="min-h-[44px] min-w-[44px] items-center justify-center px-[8px] active:opacity-70">
+          <Icon sf={kept ? "bookmark.fill" : "bookmark"} md="bookmark" size={23} />
         </Pressable>
       </View>
-      <Text className="px-inset pb-inset font-body text-[13.5px] leading-[19px] text-foreground/90">
-        <Text className="font-head text-foreground">{post.teamName} </Text>
-        {post.clip.title}
-      </Text>
+      <View className="gap-inline px-[14px] pb-stack">
+        <Text className="font-body text-[13.5px] leading-[19px] text-foreground">
+          <Text className="font-head text-foreground">{post.teamName} </Text>
+          {post.clip.title}
+        </Text>
+        {when ? <Text className="font-body text-[11.5px] leading-[15px] text-muted-foreground">{when}</Text> : null}
+      </View>
     </View>
   );
 });
@@ -133,6 +147,7 @@ const isPost = (row: Row): row is Post => "clip" in row;
 export default function HomeScreen() {
   const c = useThemeColors();
   const pad = useTabPadding();
+  const bar = useBarHeight();
   const enter = useEntrance("home");
   const { going } = useSession();
   const [games, setGames] = useState<Game[] | null>(null);
@@ -284,7 +299,7 @@ export default function HomeScreen() {
         data={rows}
         keyExtractor={(row) => (isPost(row) ? row.key : `event-${row.id}`)}
         contentContainerStyle={[pad, readable, { gap: space.inset }]}
-        refreshControl={<RefreshControl refreshing={refreshing} tintColor={c.foreground} onRefresh={() => { setRefreshing(true); load(true).finally(() => setRefreshing(false)); }} />}
+        refreshControl={<RefreshControl refreshing={refreshing} progressViewOffset={bar} tintColor={c.foreground} onRefresh={() => { setRefreshing(true); load(true).finally(() => setRefreshing(false)); }} />}
         onViewableItemsChanged={seen}
         viewabilityConfig={viewability}
         onEndReached={loadMore}
@@ -303,15 +318,15 @@ export default function HomeScreen() {
               </Pressable>
             </View>
           ) : posts === null ? (
-            <View className="gap-inset px-inset">
-              {[0, 1].map((i) => <View key={i} className="h-[440px] rounded-[30px] bg-muted" />)}
+            <View className="gap-inset">
+              {[0, 1].map((i) => <View key={i} className="bg-muted" style={{ aspectRatio: 4 / 5 }} />)}
             </View>
           ) : (
             <Quiet>No highlights right now. Pull down to look again.</Quiet>
           )
         }
         ListFooterComponent={
-          more === "loading" ? <View className="mx-inset h-[440px] rounded-[30px] bg-muted" /> : more === "done" && rows.length ? <Text className="px-inset text-center font-body text-[12px] text-muted-foreground">You're all caught up.</Text> : undefined
+          more === "loading" ? <View className="bg-muted" style={{ aspectRatio: 4 / 5 }} /> : more === "done" && rows.length ? <Text className="px-inset text-center font-body text-[12px] text-muted-foreground">You're all caught up.</Text> : undefined
         }
       />
 

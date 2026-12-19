@@ -3,7 +3,7 @@ import { FlatList, Linking, Platform, Pressable, ScrollView, Text, View } from "
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { EventMap, mapAvailable } from "@/components/fc/EventMap";
-import { Chip, EventCard, glass, Icon, Screen } from "@/components/fc/parts";
+import { Chip, EventCard, glass, Icon, Screen, useBarHeight } from "@/components/fc/parts";
 import { EVENTS, upcoming } from "@/lib/content";
 import { readable } from "@/lib/layout";
 import { space } from "@/lib/theme";
@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 /** The website's Explore Map: sample events pinned at approximate city positions, with the same events as a list. */
 export default function MapScreen() {
   const insets = useSafeAreaInsets();
+  const bar = useBarHeight();
   const [city, setCity] = useState("All cities");
   const [mode, setMode] = useState<"Map" | "List">(mapAvailable ? "Map" : "List");
   const [picked, setPicked] = useState<string | null>(null);
@@ -27,7 +28,7 @@ export default function MapScreen() {
         className="flex-1"
         data={showMap ? [] : events}
         keyExtractor={(e) => e.id}
-        contentContainerStyle={[readable, { paddingTop: space.inset, paddingBottom: insets.bottom + space.pause, gap: space.item }]}
+        contentContainerStyle={[readable, { paddingTop: bar + space.inset, paddingBottom: insets.bottom + space.pause, gap: space.item }]}
         renderItem={({ item }) => <View className="px-inset"><EventCard event={item} /></View>}
         ListHeaderComponent={
           <View className="gap-inset pb-stack">
