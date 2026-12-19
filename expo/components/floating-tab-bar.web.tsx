@@ -11,12 +11,15 @@ import { useToastClearance } from "@/lib/toast-clearance";
 
 import type { TabAction } from "./tab-action-shared";
 
-// The website's floating pill: 60 tall and 14 from each side, shrinking to a 46 tall icons-only pill while the page scrolls down.
+// The website's floating pill: 60 tall and 14 from each side. While the page scrolls down it draws in a little to an
+// icons-only pill, as Instagram's bar does.
 const BAR_HEIGHT = 60;
 const BAR_GAP = 10;
 const SIDE = 14;
-const SMALL_SIDE = 62;
-const SMALL_HEIGHT = 46;
+const SMALL_SIDE = 40;
+const SMALL_HEIGHT = 48;
+/** How far the bar floats above the screen's bottom edge: low, beside the home indicator rather than above it, as Instagram's sits. */
+const lift = (inset: number) => Math.max(BAR_GAP, inset - 14);
 const PAD_X = 6;
 const PAD_Y = 5;
 const EASE = Easing.bezier(0.32, 0.72, 0, 1);
@@ -36,7 +39,7 @@ const look = {
 
 /** Bottom space a tab screen's scroll content needs to clear the floating tab bar in Quick view. */
 export function useTabBarClearance(): number {
-  return BAR_HEIGHT + BAR_GAP * 2 + useSafeAreaInsets().bottom;
+  return BAR_HEIGHT + BAR_GAP + lift(useSafeAreaInsets().bottom);
 }
 
 type Scroller = { scrollTop: number; scrollHeight: number; clientHeight: number };
@@ -70,7 +73,7 @@ function useScrollingDown() {
 export function FloatingTabBar({ state, descriptors, emitter, navigateToTab }: BottomTabBarProps & { action?: TabAction }) {
   const colors = useThemeColors();
   const insets = useSafeAreaInsets();
-  useToastClearance(BAR_HEIGHT + BAR_GAP);
+  useToastClearance(BAR_HEIGHT + BAR_GAP + lift(insets.bottom) - insets.bottom);
   const routes = state.routes.filter((r) => {
     const o = descriptors[r.key].options as { href?: string | null; tabBarItemStyle?: { display?: string } };
     return o.href !== null && o.tabBarItemStyle?.display !== "none";
@@ -136,11 +139,12 @@ export function FloatingTabBar({ state, descriptors, emitter, navigateToTab }: B
       runOnJS(land)(index);
     });
 
+  const base = lift(insets.bottom);
   const barStyle = useAnimatedStyle(() => ({
     left: interpolate(small.value, [0, 1], [SIDE, SMALL_SIDE]),
     right: interpolate(small.value, [0, 1], [SIDE, SMALL_SIDE]),
     height: interpolate(small.value, [0, 1], [BAR_HEIGHT, SMALL_HEIGHT]),
-    bottom: interpolate(small.value, [0, 1], [BAR_GAP, 8]) + insets.bottom,
+    bottom: base + interpolate(small.value, [0, 1], [0, (BAR_HEIGHT - SMALL_HEIGHT) / 4]),
   }));
   const lensStyle = useAnimatedStyle(() => {
     const tab = Math.max(0, (width.value - PAD_X * 2) / count);
@@ -150,11 +154,6 @@ export function FloatingTabBar({ state, descriptors, emitter, navigateToTab }: B
 
   return (
     <>
-      {/* The scroll edge under the bar: content fades into the ground, so a row never reads through the pill. */}
-      <View
-        pointerEvents="none"
-        style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: BAR_HEIGHT + BAR_GAP * 2 + insets.bottom + 28, backgroundImage: `linear-gradient(to bottom, transparent, ${colors.background} 72%)` } as object}
-      />
       <GestureDetector gesture={drag}>
         <Animated.View
           accessibilityRole="tablist"
