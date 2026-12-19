@@ -97,7 +97,7 @@ const Panel = memo(function Panel({ way, index, count, position, front, hidden, 
     <Animated.View pointerEvents="box-none" style={[{ position: "absolute", top: 0, left: 0, right: 0, height: STAGE.height, alignItems: "center", transformOrigin: `50% ${STAGE.originY}` }, slot]}>
       <Animated.View style={size} pointerEvents={hidden ? "none" : "auto"} accessibilityElementsHidden={hidden} importantForAccessibility={hidden ? "no-hide-descendants" : "auto"}>
         {/* The panel's own mirror image on the floor: squashed, softened and fading into the black. */}
-        <View pointerEvents="none" style={[fill, { transformOrigin: "50% 100%", transform: [{ translateY: 4 }, { scaleY: -0.36 }], opacity: front ? g.floorShow : g.floorShowSide }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <View pointerEvents="none" style={[fill, { transformOrigin: "50% 100%", transform: [{ translateY: 4 }, { scaleY: -0.36 }], opacity: front ? 0.62 : 0.48 }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           <Face way={way} front={front} plain />
           <LinearGradient colors={g.floorFade} locations={g.floorFadeAt} style={[fill, { borderRadius: front ? 25 : 19 }]} />
         </View>
