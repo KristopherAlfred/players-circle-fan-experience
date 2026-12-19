@@ -178,10 +178,10 @@ const night = {
   rimW: [1.5, 1.1],
   // How strongly the front and the side cards show in the floor.
   floorShow: [0.62, 0.48],
-  // How far the pane's side wall shows beside a turned card; the dark stage has none.
-  slab: 0,
-  slabFill: ["rgba(255,255,255,0)", "rgba(255,255,255,0)", "rgba(255,255,255,0)"],
-  slabEdge: "rgba(255,255,255,0)",
+  // How far the pane's side wall shows beside a turned card: smoked glass with a bright edge (owner request; the website has none).
+  slab: 9,
+  slabFill: ["rgba(236,240,250,0.74)", "rgba(132,138,160,0.6)", "rgba(58,62,80,0.72)"],
+  slabEdge: "rgba(255,255,255,0.62)",
   ink: "#ffffff",
   dotOn: "#ffffff",
   logo: "logo",

@@ -87,7 +87,7 @@ const Panel = memo(function Panel({ way, index, count, position, front, hidden, 
   const g = useStageGlass();
   const depth = g.slab;
   const d = useDerivedValue(() => carouselOffset(index, position.value, count));
-  // The pane's side wall (light look): it shows on the edge a turned card faces the middle with, and as a lip under the front card.
+  // The pane's side wall: it shows on the edge a turned card faces the middle with, and as a lip under the front card.
   const wall = useAnimatedStyle(() => {
     const turn = Math.max(-1, Math.min(1, d.value));
     return { transform: [{ translateX: -turn * depth }, { translateY: 3 - Math.abs(turn) * 5 }] };
