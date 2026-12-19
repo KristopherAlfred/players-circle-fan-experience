@@ -117,6 +117,12 @@ export const tone = {
   redDeep: "#a90f1f",
   redGlow: "rgba(224,40,45,0.55)",
   redWash: "rgba(224,40,45,0.22)",
+  // Players Circle gold, and the game pages' red glass.
+  gold: "#ffd27a",
+  goldWash: "rgba(255,200,90,0.16)",
+  redGlass: "rgba(255,60,80,0.34)",
+  redBar: "#ff3b3b",
+  redBarDeep: "#b30000",
   floor: "rgba(9,9,11,0.3)",
   black: "rgba(9,9,11,1)",
   // The intro film's own black, so no seam shows around it.

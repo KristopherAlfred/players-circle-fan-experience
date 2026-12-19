@@ -37,10 +37,12 @@ function ScoreCard({ game }: { game: Game }) {
   const mark = leagueMark(game.league);
   return (
     <Tilt radius={15} max={6}>
-      <View
-        accessible
+      <Pressable
+        accessibilityRole="link"
+        accessibilityHint="Opens the game page"
+        onPress={() => router.push({ pathname: "/game/[league]/[id]", params: { league: game.league, id: game.eventId } })}
         accessibilityLabel={`${game.league}. ${game.away.name} ${game.away.score}, ${game.home.name} ${game.home.score}. ${game.detail}`}
-        className="h-[62px] justify-center overflow-hidden rounded-[15px] border border-foreground/25 bg-card/70 pl-[13px] pr-[44px]"
+        className="h-[62px] justify-center overflow-hidden rounded-[15px] border border-foreground/25 bg-card/70 pl-[13px] pr-[44px] active:opacity-80"
         style={{ width: SCORE_W }}
       >
         <LinearGradient colors={[tone.shine, tone.none]} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }} />
@@ -63,7 +65,7 @@ function ScoreCard({ game }: { game: Game }) {
         <View pointerEvents="none" className="absolute right-[11px] top-[22px] h-[23px] w-[23px] items-center justify-center rounded-full border-[1.5px] border-primary">
           <Icon sf="play.fill" md="play_arrow" size={10} color={c.primary} />
         </View>
-      </View>
+      </Pressable>
     </Tilt>
   );
 }

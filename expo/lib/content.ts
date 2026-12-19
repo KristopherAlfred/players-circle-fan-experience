@@ -38,6 +38,8 @@ export type RawOffer = {
 export type Restaurant = { id: string; name: string; detail: string; image: string };
 export type Athlete = { id: string; name: string; sport: string; photo: string; cover: string };
 
+/** A sample game-day listing: what hosts and venues will post around a game. Never a confirmed event. */
+export type GameDayIdea = { id: string; phase: "before" | "during" | "after"; kind: "tailgate" | "special" | "players" | "party" | "meetup" | "family" | "watch-party" | "perk"; title: string; note: string; premium: boolean };
 type RawEvent = Omit<FanEvent, "locked"> & { kind: string };
 type RawPlayersEvent = { id: string; title: string; type: string; description: string; venue: string; city: string; startsAt: string | null; image: string; note: string | null; group: string };
 const data = raw as unknown as {
@@ -48,6 +50,7 @@ const data = raw as unknown as {
   restaurants: Restaurant[];
   offers: RawOffer[];
   fan: { name: string; handle: string; bio: string; city: string; teams: string[]; avatar: string; cover: string };
+  gameDay: { labels: Record<GameDayIdea["phase"], string>; tailgateLeagues: string[]; tailgate: GameDayIdea[]; going: GameDayIdea[]; watching: GameDayIdea[] };
   home: { tickets: string; watch: string; bars: string; circles: string; logo: string; intro: string; sports: { name: string; photo: string; logo: string }[]; featured: { league: string; eventId: string; art: string; heads: string; playoff: string; homeMark: string; awayMark: string } };
 };
 
@@ -86,6 +89,9 @@ export const RESTAURANTS = data.restaurants;
 export const RAW_OFFERS = data.offers;
 export const FAN = data.fan;
 export const HOME = data.home;
+export const GAME_DAY = data.gameDay;
+/** The team page behind a name from the scores feed, matched as the website does. */
+export const teamByName = (name: string) => TEAMS.find((t) => t.name.toLowerCase() === name.toLowerCase());
 export const LEAGUES = ["All", "NFL", "NBA", "MLB", "NHL", "MLS", "WNBA", "College"] as const;
 
 export const eventById = (id: string) => playersEvents.find((e) => e.id === id) ?? allEvents.find((e) => e.id === id);

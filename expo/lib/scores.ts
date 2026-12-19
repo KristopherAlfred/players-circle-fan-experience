@@ -1,20 +1,25 @@
 // Live scores from the same public scores feed the website reads.
 const FEEDS = { NFL: "football/nfl", NBA: "basketball/nba", NHL: "hockey/nhl", WNBA: "basketball/wnba", MLB: "baseball/mlb", CFB: "football/college-football", CBB: "basketball/mens-college-basketball", MLS: "soccer/usa.1" } as const;
 export type League = keyof typeof FEEDS;
-export type Side = { abbr: string; name: string; score: string; logo?: string; short?: string; /** The team's own nickname ("Chiefs"), when the feed gives one. */ nick?: string; color?: string };
+export type Side = { abbr: string; name: string; score: string; logo?: string; short?: string; /** The team's own nickname ("Chiefs"), when the feed gives one. */ nick?: string; color?: string; /** A top-25 ranking, when the feed reports one. */ rank?: number };
 export type Game = { id: string; eventId: string; league: League; state: string; detail: string; away: Side; home: Side; date?: string; venue?: string; note?: string };
 
 const ORDER: Record<string, number> = { in: 0, pre: 1, post: 2 };
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Feed = any;
-const side = (c: Feed): Side => ({ abbr: c?.team?.abbreviation ?? "TBD", name: c?.team?.displayName ?? "", score: c?.score ?? "", logo: c?.team?.logo, short: c?.team?.location, nick: c?.team?.name, color: c?.team?.color });
+/** A ranking the feed reports, or undefined: it marks unranked teams with 99 or 0. */
+export function feedRank(value: unknown): number | undefined {
+  const n = Number(value);
+  return Number.isInteger(n) && n >= 1 && n <= 25 ? n : undefined;
+}
+const side = (c: Feed): Side => ({ rank: feedRank(c?.curatedRank?.current ?? c?.rank), abbr: c?.team?.abbreviation ?? "TBD", name: c?.team?.displayName ?? "", score: c?.score ?? "", logo: c?.team?.logo ?? c?.team?.logos?.[0]?.href, short: c?.team?.location, nick: c?.team?.name, color: c?.team?.color });
 
 export function toGame(league: League, e: Feed): Game {
   const comp = e?.competitions?.[0];
   const c: Feed[] = comp?.competitors ?? [];
   return {
     id: `${league}-${e.id}`, eventId: String(e.id), league, state: e?.status?.type?.state ?? "pre", detail: e?.status?.type?.shortDetail ?? "",
-    date: e?.date, venue: comp?.venue?.fullName, note: comp?.notes?.[0]?.headline,
+    date: e?.date, venue: comp?.venue?.fullName, note: comp?.notes?.[0]?.headline ?? e?.gameNote,
     home: side(c.find((x) => x.homeAway === "home")), away: side(c.find((x) => x.homeAway === "away")),
   };
 }
@@ -173,4 +178,39 @@ export function loadUpcomingGames(days: string[]): Promise<Game[]> {
   }))).then((all) => all.flat());
   week = { at: Date.now(), key, games };
   return games;
+}
+
+/** True for a league the scores feed carries. */
+export const isLeague = (value: string): value is League => value in FEEDS;
+export type GameVenue = { name: string; city: string; image?: string };
+export type Highlight = { id: string; title: string; thumb?: string; video?: string; link?: string };
+export type GameDetail = { game: Game | null; highlights: Highlight[]; link: string; homeWin: number | null; date?: string; venue?: GameVenue };
+
+/** Home-team win chance (0-100) from the live feed, or the pregame projection; null when the feed gives neither. Never invented. */
+export function homeWinChance(d: Feed): number | null {
+  const wp = d?.winprobability;
+  const last = Array.isArray(wp) && wp.length ? wp[wp.length - 1] : null;
+  if (last && typeof last.homeWinPercentage === "number") return Math.round(last.homeWinPercentage * 1000) / 10;
+  const proj = Number.parseFloat(d?.predictor?.homeTeam?.gameProjection ?? "");
+  return Number.isFinite(proj) ? Math.round(proj * 10) / 10 : null;
+}
+/** The visiting team's share of the same chance. */
+export const awayWinChance = (homeWin: number) => Math.round((100 - homeWin) * 10) / 10;
+/** The full coverage page for a game. */
+export function gameLink(league: League, eventId: string): string {
+  const sport = FEEDS[league].split("/")[1];
+  return `https://www.espn.com/${sport === "usa.1" ? "soccer" : sport}/game/_/gameId/${eventId}`;
+}
+/** One game's page: score, win chance, highlights and where it is played, as the website's game page reads them. */
+export async function loadGame(league: League, eventId: string, maxHighlights = 30): Promise<GameDetail> {
+  const link = gameLink(league, eventId);
+  const r = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${FEEDS[league]}/summary?event=${encodeURIComponent(eventId)}`);
+  if (!r.ok) return { game: null, highlights: [], link, homeWin: null };
+  const d: Feed = await r.json();
+  const comp = d.header?.competitions?.[0];
+  const game = comp ? toGame(league, { id: eventId, competitions: [comp], status: comp.status, date: comp.date, gameNote: d.header?.gameNote }) : null;
+  const highlights: Highlight[] = ((d.videos ?? []) as Feed[]).slice(0, maxHighlights).map((v) => ({ id: String(v.id), title: v.headline ?? "Highlight", thumb: v.thumbnail, video: v.links?.source?.HD?.href ?? v.links?.source?.href, link: v.links?.web?.href }));
+  const v = d.gameInfo?.venue;
+  const venue: GameVenue | undefined = v?.fullName ? { name: v.fullName, city: [v.address?.city, v.address?.state].filter(Boolean).join(", "), image: v.images?.[0]?.href } : undefined;
+  return { game, highlights, link, homeWin: homeWinChance(d), date: comp?.date, venue };
 }

@@ -6,6 +6,8 @@ import { SAMPLE_RESTAURANTS, WATCH_PARTIES } from "@/lib/fancircle/watchParties"
 import { demoOffers, partyOffer, type Offer } from "@/lib/fancircle/offers";
 import { DISCOVERY_EVENTS } from "@/lib/fancircle/eventDiscovery";
 import { TEAM_PROFILES } from "@/lib/fancircle/teamCatalog";
+import { gameDayIdeas, PHASE_LABEL } from "@/lib/fancircle/gameDay";
+import { SCORE_FEEDS, type ScoreLeague } from "@/lib/fancircle/scores";
 import { PLAYERS_CIRCLE_ATHLETES, playersCircleEvents, playersCircleKind } from "@/lib/fancircle/playersCircleAthletes";
 import { PREVIEW_FAN } from "@/lib/fancircle/previewFixtures";
 import ticketPhoto from "@/assets/fancircle/home/chiefs-quarterback-portrait.jpg.asset.json";
@@ -65,5 +67,11 @@ const out = {
     // The website's featured matchup card: the same artwork, marks and game.
     featured: { league: FEATURED_GAME.league, eventId: FEATURED_GAME.eventId, art: matchupArt.url, heads: matchupHeads.url, playoff: playoffLogo.url, homeMark: miamiMark.url, awayMark: texasTechMark.url } },
 };
+// Game day guide: the website's own sample listings, with the teams and town left as blanks the phone fills in per game.
+const blank = (league: ScoreLeague, mode: "going" | "watching") => gameDayIdeas({ league, state: "pre", home: "{home}", away: "{away}", city: "{town}" }, mode);
+const leagues = Object.keys(SCORE_FEEDS) as ScoreLeague[];
+const plain = leagues.find((l) => blank(l, "going")[0]?.title === "Pregame fan meetups") ?? "NBA";
+const tailgateLeagues = leagues.filter((l) => blank(l, "going")[0]?.title !== blank(plain, "going")[0]?.title);
+(out as any).gameDay = { labels: PHASE_LABEL, tailgateLeagues, tailgate: blank(tailgateLeagues[0] ?? plain, "going"), going: blank(plain, "going"), watching: blank(plain, "watching") };
 writeFileSync("expo/lib/content.gen.json", JSON.stringify(out));
 console.log(`events ${out.events.length}, teams ${out.teams.length}, players circle ${out.playersCircle.length}, offers ${out.offers.length}`);

@@ -19,3 +19,5 @@ Phone app: finish matching the website
 - Phone tickets still buy on SeatGeek straight away: the website's seat-level, seat map and demo checkout steps are not in the phone app
 - Phone Where to Watch has no "Host a watch party" card (the planner is website-only) and no radius/cuisine filter menu (they need the live restaurant list)
 - Phone Game Tickets page has no bottom tab bar (it opens over the tabs)
+- [x] Phone live scores open the website's game page (score, win chance, highlights, team circles, Circle Battle) and its game day guide
+- Phone game day guide has no "Host a watch party" button (the planner is website-only), and a team's watch party row shows only when the website's samples include one for that team

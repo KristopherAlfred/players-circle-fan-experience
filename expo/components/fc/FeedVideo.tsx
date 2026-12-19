@@ -61,3 +61,34 @@ export function FeedVideo({ uri, poster, link, title, active, tag }: { uri: stri
     </Pressable>
   );
 }
+
+function Controlled({ uri }: { uri: string }) {
+  const player = video!.useVideoPlayer(uri, (p) => {
+    p.loop = false;
+  });
+  useEffect(() => {
+    player.play();
+    const sub = player.addListener("statusChange", ({ status }) => {
+      if (status === "readyToPlay") player.play();
+    });
+    return () => sub.remove();
+  }, [player]);
+  const View_ = video!.VideoView;
+  return <View_ player={player} style={fill} contentFit="contain" nativeControls />;
+}
+
+/** One chosen clip with the player's own controls, as on the website's game page. Not for the feed. */
+export function ClipPlayer({ uri, poster, link, title }: { uri: string; poster?: string; link?: string; title: string }) {
+  return (
+    <View accessibilityLabel={title} className="overflow-hidden rounded-[18px] bg-black" style={{ aspectRatio: 16 / 9 }}>
+      <Image cachePolicy="memory-disk" source={poster} style={fill} contentFit="cover" />
+      {hasVideo ? (
+        <Controlled key={uri} uri={uri} />
+      ) : (
+        <Pressable accessibilityRole="button" accessibilityLabel={`${title}. Watch in the browser`} disabled={!link} onPress={() => (link ? WebBrowser.openBrowserAsync(link).catch(() => {}) : undefined)} className="flex-1 items-center justify-center bg-background/60 active:opacity-70">
+          <Text className="px-inset text-center font-bodys text-[12px] text-foreground">{link ? "Update the app to play clips here. Tap to watch in the browser." : "Update the app to play clips here."}</Text>
+        </Pressable>
+      )}
+    </View>
+  );
+}
