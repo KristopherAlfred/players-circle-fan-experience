@@ -1,13 +1,17 @@
 {
   "expo": {
-    "name": "Players Circle Live",
+    "name": "FanCircle",
     "slug": "pcc2e1bea8e9c4fac840f6823ec6645d7",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "dark",
     "scheme": "pcc2e1bea8e9c4fac840f6823ec6645d7",
-    "platforms": ["ios", "android", "web"],
+    "platforms": [
+      "ios",
+      "android",
+      "web"
+    ],
     "ios": {
       "supportsTablet": false,
       "requireFullScreen": true,

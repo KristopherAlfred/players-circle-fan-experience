@@ -152,3 +152,8 @@ Restaurant directory nearby update (December 18):
 - [x] Remove Top 10/rank presentation; radius-filter nearby restaurants and deals in the directory and Discover embed, nearest first.
 - [x] Verify radius rules and preview controls for the directory and Discover; nearest-first, radius boundary and missing-location tests passed.
 - [x] Owner confirmed the default radius is 10 miles.
+
+Phone app (iPhone and Android), started December 18:
+- [x] First version: Home with live scores, Discover, Circles, Players Circle (members-only), Profile, event and team pages, Game Tickets via SeatGeek; checked in Quick view only
+- [ ] Bring over Where to Watch with deals, quick booking, the video feed, seat maps and the intro video
+- [ ] Sign-in and real data (waits on the company backend connection); store publishing (waits on Apple and Google developer accounts)

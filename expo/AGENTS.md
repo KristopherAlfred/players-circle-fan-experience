@@ -1,0 +1,2 @@
+
+- The phone app lives in `expo/` (Expo Router); it reads sample events, teams and photos only from `expo/lib/content.gen.json`, written by `bun run scripts/export-phone-content.ts` from the website's own modules; never hand-edit that file or copy content into `expo/`, and never give the phone app its own database. Why: the website stays the single source and the no-own-backend rule holds on phones too.

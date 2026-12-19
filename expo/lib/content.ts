@@ -1,0 +1,95 @@
+import raw from "./content.gen.json";
+
+// Photos and logos are the website's own files, served from the FanCircle site.
+const HOST = "https://fancircle.playerstv.com";
+export const img = (path?: string | null) => (!path ? undefined : path.startsWith("http") ? path : HOST + path);
+
+export type FanEvent = {
+  id: string;
+  title: string;
+  city: string;
+  category: string;
+  image: string;
+  status: string;
+  date: string | null;
+  time: string | null;
+  teams: string[];
+  isWatchParty: boolean;
+  venue: string | null;
+  host: string | null;
+  logo: string | null;
+  /** Players Circle member events: shown, never opened without a verified membership. */
+  locked: boolean;
+  description?: string;
+};
+export type Team = { id: string; name: string; league: string; place: string; logo: string; cover: string; venue: string | null };
+export type Athlete = { id: string; name: string; sport: string; photo: string };
+
+type RawEvent = Omit<FanEvent, "locked"> & { kind: string };
+type RawPlayersEvent = { id: string; title: string; type: string; description: string; venue: string; city: string; startsAt: string | null; image: string; note: string | null };
+const data = raw as unknown as {
+  events: RawEvent[];
+  teams: Team[];
+  athletes: Athlete[];
+  playersCircle: RawPlayersEvent[];
+  fan: { name: string; handle: string; bio: string; city: string; avatar: string; cover: string };
+  home: { tickets: string; watch: string; bars: string; circles: string; logo: string };
+};
+
+const pad = (n: number) => String(n).padStart(2, "0");
+export const dayKey = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+
+const playersEvents: FanEvent[] = data.playersCircle.map((e) => {
+  const d = e.startsAt ? new Date(e.startsAt) : null;
+  const h = d ? d.getHours() : 0;
+  return {
+    id: e.id, title: e.title, city: e.city, category: e.type, image: e.image, description: e.description,
+    status: e.note ?? "Players Circle design preview", teams: [], isWatchParty: false, venue: e.venue, host: null, logo: null, locked: true,
+    date: d ? dayKey(d) : null,
+    time: d ? `${h % 12 || 12}:${pad(d.getMinutes())} ${h < 12 ? "AM" : "PM"}` : null,
+  };
+});
+const allEvents: FanEvent[] = data.events.map(({ kind, ...e }) => ({ ...e, locked: kind === "premium" }));
+
+/** Dated events from today on first, soonest first, then the ones still waiting on a date. */
+export function upcoming(events: FanEvent[], now = new Date()): FanEvent[] {
+  const today = dayKey(now);
+  const dated = events.filter((e) => e.date && e.date >= today).sort((a, b) => (a.date! + a.id).localeCompare(b.date! + b.id));
+  const open = events.filter((e) => !e.date);
+  return dated.length + open.length ? [...dated, ...open] : events;
+}
+
+export const EVENTS = allEvents.filter((e) => !e.locked);
+export const PLAYERS_EVENTS = playersEvents;
+export const TEAMS = data.teams;
+export const ATHLETES = data.athletes;
+export const FAN = data.fan;
+export const HOME = data.home;
+export const LEAGUES = ["All", "NFL", "NBA", "MLB", "NHL", "MLS", "WNBA", "College"] as const;
+
+export const eventById = (id: string) => playersEvents.find((e) => e.id === id) ?? allEvents.find((e) => e.id === id);
+export const teamById = (id: string) => TEAMS.find((t) => t.id === id);
+export const eventsForTeam = (name: string) => EVENTS.filter((e) => e.teams.includes(name));
+
+const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+/** "Sat, Dec 20" for a `YYYY-MM-DD` day, or "Date to be announced". */
+export function dayLabel(date: string | null): string {
+  if (!date) return "Date to be announced";
+  const [y, m, d] = date.split("-").map(Number);
+  const when = new Date(y, m - 1, d);
+  return `${DAYS[when.getDay()]}, ${MONTHS[m - 1]} ${d}`;
+}
+
+export function searchEvents(events: FanEvent[], text: string): FanEvent[] {
+  const words = text.toLowerCase().split(/\s+/).filter(Boolean);
+  if (!words.length) return events;
+  return events.filter((e) => {
+    const hay = [e.title, e.city, e.category, e.venue ?? "", ...e.teams].join(" ").toLowerCase();
+    return words.every((w) => hay.includes(w));
+  });
+}
+export function searchTeams(league: string, text: string): Team[] {
+  const q = text.trim().toLowerCase();
+  return TEAMS.filter((t) => (league === "All" || t.league === league) && (!q || `${t.name} ${t.place}`.toLowerCase().includes(q)));
+}

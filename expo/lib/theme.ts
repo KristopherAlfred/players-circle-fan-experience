@@ -1,5 +1,5 @@
 import { DarkTheme, DefaultTheme, type Theme } from "expo-router";
-import { colorScheme, useColorScheme } from "nativewind";
+import { colorScheme } from "nativewind";
 import { type ColorValue, DynamicColorIOS, Platform, StyleSheet } from "react-native";
 
 export { innerRadius, radius } from "./radius";
@@ -11,38 +11,39 @@ export const space = { inline: 4, stack: 8, item: 12, inset: 16, margin: 20, gro
 export const hairline = StyleSheet.hairlineWidth;
 
 // Hex mirror of the RGB channels in global.css — change a token in both places.
+// FanCircle: the arena at night. Scoreboard black with the arena's red light, the same in both appearances.
 export const palette = {
   light: {
-    background: "#f2f2f7",
-    foreground: "#000000",
-    card: "#ffffff",
-    cardForeground: "#000000",
-    primary: "#0040dd",
-    primaryForeground: "#ffffff",
-    secondary: "#e5e5ea",
-    secondaryForeground: "#000000",
-    muted: "#e5e5ea",
-    mutedForeground: "#5c5c61",
-    destructive: "#d70015",
-    destructiveForeground: "#ffffff",
-    border: "#e7e7e8",
-    input: "#e5e5ea",
-  },
-  dark: {
-    background: "#000000",
+    background: "#09090b",
     foreground: "#ffffff",
-    card: "#1c1c1e",
+    card: "#151518",
     cardForeground: "#ffffff",
-    primary: "#409cff",
-    primaryForeground: "#000000",
-    secondary: "#2c2c2e",
+    primary: "#e0282d",
+    primaryForeground: "#ffffff",
+    secondary: "#1f1f23",
     secondaryForeground: "#ffffff",
-    muted: "#2c2c2e",
-    mutedForeground: "#98989d",
+    muted: "#1f1f23",
+    mutedForeground: "#a1a1aa",
     destructive: "#ff453a",
     destructiveForeground: "#000000",
-    border: "#38383a",
-    input: "#2c2c2e",
+    border: "#2a2a2f",
+    input: "#1f1f23",
+  },
+  dark: {
+    background: "#09090b",
+    foreground: "#ffffff",
+    card: "#151518",
+    cardForeground: "#ffffff",
+    primary: "#e0282d",
+    primaryForeground: "#ffffff",
+    secondary: "#1f1f23",
+    secondaryForeground: "#ffffff",
+    muted: "#1f1f23",
+    mutedForeground: "#a1a1aa",
+    destructive: "#ff453a",
+    destructiveForeground: "#000000",
+    border: "#2a2a2f",
+    input: "#1f1f23",
   },
 } as const;
 
@@ -51,7 +52,8 @@ export type ThemeColors = (typeof palette)[ColorScheme];
 
 // NativeWind's store is what `dark:` utilities read, so hook colors and utilities cannot disagree.
 export function useAppColorScheme(): ColorScheme {
-  return useColorScheme().colorScheme === "dark" ? "dark" : "light";
+  // FanCircle is the arena at night in both appearances, so every part draws its dark form.
+  return "dark";
 }
 
 export function useThemeColors(): ThemeColors {
