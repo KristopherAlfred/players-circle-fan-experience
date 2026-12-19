@@ -121,7 +121,7 @@ export function FeaturedGame({ game, footer, link = true }: { game: Game; /** Re
                 </View>
               </>
             ) : null}
-            <View className="px-[10px] pb-[13px]" style={{ paddingTop: Math.max(0, artH - above - 62) }}>
+            <View className="px-[10px] pb-[13px]" style={{ paddingTop: Math.max(0, artH - above - 58) }}>
               <View className="items-center">
                 <Image cachePolicy="memory-disk" source={img(F.playoff)} style={{ width: 46, height: 46, borderRadius: 23, borderWidth: 1, borderColor: tone.rimBright }} contentFit="cover" accessibilityLabel="College Football Playoff" />
                 <View className="mt-[9px] rounded-full border border-foreground/30 bg-background/70 px-[9px] py-[2px]">

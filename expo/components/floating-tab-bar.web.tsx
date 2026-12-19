@@ -34,7 +34,7 @@ const look = {
   lens: "linear-gradient(180deg, rgba(255,255,255,0.2), rgba(255,255,255,0.07))",
   lensShadow: "inset 0 1px 0 rgba(255,255,255,0.34), inset 0 -1px 0 rgba(255,255,255,0.08), inset 0 0 14px rgba(240,40,60,0.2)",
   on: "rgba(246,246,246,1)",
-  off: "rgba(255,255,255,0.56)",
+  off: "rgba(222,224,231,1)",
 };
 
 /** Bottom space a tab screen's scroll content needs to clear the floating tab bar in Quick view. */
@@ -150,7 +150,7 @@ export function FloatingTabBar({ state, descriptors, emitter, navigateToTab }: B
     const tab = Math.max(0, (width.value - PAD_X * 2) / count);
     return { width: tab, opacity: tab ? 1 : 0, transform: [{ translateX: place.value * tab }, { scale: withTiming(dragging.value ? 1.06 : 1, { duration: 180 }) }] };
   });
-  const labelStyle = useAnimatedStyle(() => ({ maxHeight: interpolate(small.value, [0, 1], [12, 0]), opacity: interpolate(small.value, [0, 0.55], [1, 0], "clamp"), marginTop: interpolate(small.value, [0, 1], [3, 0]) }));
+  const labelStyle = useAnimatedStyle(() => ({ maxHeight: interpolate(small.value, [0, 1], [12, 0]), opacity: interpolate(small.value, [0, 0.55], [1, 0], "clamp"), marginTop: interpolate(small.value, [0, 1], [5, 0]) }));
 
   return (
     <>
@@ -182,10 +182,10 @@ export function FloatingTabBar({ state, descriptors, emitter, navigateToTab }: B
                 style={{ flex: 1, minWidth: 0, alignItems: "center", justifyContent: "center", borderRadius: 999 }}
               >
                 <View style={[{ transform: [{ scale: focused ? 1.08 : 1 }] }, focused ? ({ filter: `drop-shadow(0 0 6px ${colors.primary})`, transitionProperty: "transform", transitionDuration: "420ms" } as object) : null]}>
-                  {options.tabBarIcon?.({ focused, color: focused ? colors.primary : look.off, size: 21 })}
+                  {options.tabBarIcon?.({ focused, color: focused ? colors.primary : look.off, size: 22 })}
                 </View>
                 <Animated.View style={[{ overflow: "hidden" }, labelStyle]}>
-                  <Text numberOfLines={1} style={{ fontFamily: "Inter_600SemiBold", fontSize: 9.5, lineHeight: 12, letterSpacing: 0.1, color: focused ? look.on : look.off }}>
+                  <Text numberOfLines={1} style={{ fontFamily: focused ? "Inter_600SemiBold" : "Inter_500Medium", fontSize: 9.6, lineHeight: 12, color: focused ? look.on : look.off }}>
                     {label}
                   </Text>
                 </Animated.View>

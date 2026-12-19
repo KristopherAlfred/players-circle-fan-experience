@@ -20,7 +20,7 @@ type Point = { nativeEvent: { pageX: number; pageY: number } };
  * A mouse tilts it by hovering (Quick view, iPad pointer); a finger tilts it once it rests on the card.
  * It only watches, so taps, links and scrolling behave as before, and the sheen is only built for a card that was touched.
  */
-export function Tilt({ children, style, radius = 22, max = 8, lift = 0, rim: edge = true }: { children: ReactNode; style?: StyleProp<ViewStyle>; radius?: number; max?: number; lift?: number; /** False where artwork stands in front of the card edge. */ rim?: boolean }) {
+export function Tilt({ children, style, radius = 22, max = 8, lift = 0, rim: edge = true, stretch }: { children: ReactNode; /** The card fills the space `style` gives it. */ stretch?: boolean; style?: StyleProp<ViewStyle>; radius?: number; max?: number; lift?: number; /** False where artwork stands in front of the card edge. */ rim?: boolean }) {
   const reduceMotion = useReduceMotion();
   const ref = useRef<ViewInstance>(null);
   const box = useRef<{ x: number; y: number; w: number; h: number } | null>(null);
@@ -105,7 +105,7 @@ export function Tilt({ children, style, radius = 22, max = 8, lift = 0, rim: edg
 
   return (
     <View ref={ref} style={style} {...watch}>
-      <Animated.View style={card}>
+      <Animated.View style={stretch ? [{ flex: 1 }, card] : card}>
         {children}
         {used ? (
           <View pointerEvents="none" style={[fill, { borderRadius: radius, overflow: "hidden" }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">

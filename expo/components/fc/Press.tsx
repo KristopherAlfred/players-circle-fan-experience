@@ -34,7 +34,7 @@ export function Pressable({ onPress, onLongPress, peek, ...rest }: Props) {
             ...base,
             ...peek,
             title,
-            open: () => onPress(undefined as unknown as GestureResponderEvent),
+            open: (peek && peek.open) || (() => onPress(undefined as unknown as GestureResponderEvent)),
           });
         });
   return (

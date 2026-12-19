@@ -2,6 +2,7 @@ import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { Link, router } from "expo-router";
 import { SymbolView } from "expo-symbols";
+import { Bell, Search } from "lucide-react-native";
 import type { ReactNode } from "react";
 import { Platform, Text, View } from "react-native";
 import { Pressable } from "@/components/fc/Press";
@@ -12,7 +13,7 @@ import { useToast } from "@/components/ui/Toast";
 import { ZoomLink } from "@/components/ui/ZoomLink";
 import { dayLabel, type FanEvent, FAN, HOME, img } from "@/lib/content";
 import { symbolProps } from "@/lib/symbols";
-import { space, tone, useThemeColors } from "@/lib/theme";
+import { space, stageGlass, tone, useThemeColors } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
 import { Tilt } from "./Tilt";
@@ -34,6 +35,12 @@ export function useBarHeight() {
   return useSafeAreaInsets().top + space.stack * 2 + BAR;
 }
 
+/** Home's bar, with the website's own measurements: 66px under the status area, its controls centred 34px down. */
+export const HOME_BAR = 66;
+export function useHomeBarHeight() {
+  return useSafeAreaInsets().top + HOME_BAR;
+}
+
 /** Top and bottom room a tab's scrolling content needs; iPhone's tab bar insets it natively. */
 export function useTabPadding() {
   const clearance = useTabBarClearance();
@@ -50,15 +57,20 @@ export function Icon({ sf, md, size = 20, color }: { sf: Sf; md?: Md; size?: num
  * A screen as the website draws it: red-lit black ground filling the whole display, with the fan, the logo and alerts
  * floating over it. The bar has no box of its own: the page shows through and scrolls under it, as in Instagram.
  */
-export function Screen({ children, back, search }: { children: ReactNode; search?: boolean; back?: boolean }) {
+export function Screen({ children, back, search, home }: { children: ReactNode; search?: boolean; back?: boolean; /** Home: the website's Home header, size for size. */ home?: boolean }) {
   const insets = useSafeAreaInsets();
   const toast = useToast();
   const bar = useBarHeight();
   return (
     <View className="flex-1 bg-background">
+      {home ? (
+        <>
+          <LinearGradient pointerEvents="none" colors={stageGlass.backdrop} locations={stageGlass.backdropAt} style={fill} />
+        </>
+      ) : null}
       <LinearGradient
         pointerEvents="none"
-        colors={["rgba(110,18,22,0.55)", "rgba(110,18,22,0)", "rgba(110,18,22,0)", "rgba(110,18,22,0.22)"]}
+        colors={home ? [tone.none, tone.none, tone.none, tone.none] : ["rgba(110,18,22,0.55)", "rgba(110,18,22,0)", "rgba(110,18,22,0)", "rgba(110,18,22,0.22)"]}
         locations={[0, 0.3, 0.7, 1]}
         start={{ x: 0, y: 0 }}
         end={{ x: 0.35, y: 1 }}
@@ -67,6 +79,27 @@ export function Screen({ children, back, search }: { children: ReactNode; search
       {children}
       {/* A soft shade keeps the bar readable over whatever scrolls beneath; it has no edge. */}
       <LinearGradient pointerEvents="none" colors={[tone.shade, tone.shadeSoft, tone.clear]} locations={[0, 0.55, 1]} style={{ position: "absolute", top: 0, left: 0, right: 0, height: bar + 26 }} />
+      {home ? (
+        <View pointerEvents="box-none" style={{ position: "absolute", top: 0, left: 0, right: 0, height: insets.top + HOME_BAR }}>
+          <View pointerEvents="none" className="items-center" style={{ position: "absolute", left: 0, right: 0, top: insets.top + 20.5 }}>
+            <Image cachePolicy="memory-disk" source={img(HOME.logo)} style={{ width: 116, height: 31 }} contentFit="contain" accessibilityLabel="FanCircle" />
+          </View>
+          <Link href="/profile" asChild>
+            <Pressable accessibilityRole="link" accessibilityLabel="Your profile" hitSlop={4} className="items-center justify-center rounded-full bg-primary active:opacity-70" style={{ position: "absolute", left: 15, top: insets.top + 13, width: 42, height: 42, boxShadow: stageGlass.avatarGlow }}>
+              <Image cachePolicy="memory-disk" source={img(FAN.avatar)} style={{ width: 38, height: 38, borderRadius: 19 }} contentFit="cover" />
+            </Pressable>
+          </Link>
+          <View className="flex-row" style={{ position: "absolute", right: 13, top: insets.top + 17.5, gap: 8 }}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Notifications" hitSlop={{ top: 6, bottom: 6, left: 4, right: 4 }} onPress={() => toast.show({ message: "No live notifications yet. Account connection is pending." })} className="items-center justify-center active:opacity-70" style={{ width: 33, height: 33, borderRadius: 12, borderWidth: 1, borderColor: stageGlass.edge, backgroundColor: stageGlass.button, boxShadow: stageGlass.buttonShadow }}>
+              <Bell size={16} color="#fff" />
+              <View pointerEvents="none" className="absolute right-[4px] top-[4px] h-[6px] w-[6px] rounded-full bg-primary" />
+            </Pressable>
+            <Pressable accessibilityRole="button" accessibilityLabel="Search FanCircle" hitSlop={{ top: 6, bottom: 6, left: 4, right: 4 }} onPress={() => router.navigate("/discover")} className="items-center justify-center active:opacity-70" style={{ width: 33, height: 33, borderRadius: 12, borderWidth: 1, borderColor: stageGlass.edge, backgroundColor: stageGlass.button, boxShadow: stageGlass.buttonShadow }}>
+              <Search size={16} color="#fff" />
+            </Pressable>
+          </View>
+        </View>
+      ) : (
       <View pointerEvents="box-none" className="flex-row items-center justify-between px-inset pb-stack" style={{ position: "absolute", top: 0, left: 0, right: 0, paddingTop: insets.top + space.stack }}>
         {back ? (
           <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))} className={cn("h-[44px] w-[44px] items-center justify-center rounded-full active:opacity-70", barGlass)}>
@@ -94,6 +127,7 @@ export function Screen({ children, back, search }: { children: ReactNode; search
           ) : null}
         </View>
       </View>
+      )}
     </View>
   );
 }

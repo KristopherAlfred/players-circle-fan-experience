@@ -16,15 +16,20 @@ type Props<T> = {
   /** Points a second. */
   speed?: number;
   accessibilityLabel?: string;
+  /** Slide even when the items already fit the screen, repeating them to fill it. */
+  always?: boolean;
 };
 
 /** The website's sliding row: drifts to the left without stopping, loops, and still follows a finger. No pause control. */
-export function DriftRow<T>({ data, keyExtractor, renderItem, itemWidth, gap = space.item, speed = 24, accessibilityLabel }: Props<T>) {
+export function DriftRow<T>({ data, keyExtractor, renderItem, itemWidth, gap = space.item, speed = 24, accessibilityLabel, always }: Props<T>) {
   const reduceMotion = useReduceMotion();
   const { width } = useWindowDimensions();
-  const length = data.length * (itemWidth + gap);
+  const one = data.length * (itemWidth + gap);
+  // Home's scores keep sliding even with a game or two: the row repeats them until it is wider than the screen, as the website does.
+  const fills = always && !reduceMotion && one > 0 ? Math.max(1, Math.ceil(width / one)) : 1;
+  const length = one * fills;
   // A row that already fits the screen has nothing to slide past.
-  const drifts = !reduceMotion && length > width;
+  const drifts = !reduceMotion && (length > width || (!!always && one > 0));
   const ref = useAnimatedRef<Animated.ScrollView>();
   const offset = useSharedValue(0);
   const held = useSharedValue(false);
@@ -61,7 +66,8 @@ export function DriftRow<T>({ data, keyExtractor, renderItem, itemWidth, gap = s
     },
   });
 
-  const items = drifts ? [...data, ...data] : data;
+  const unit = fills > 1 ? Array.from({ length: fills }, () => data).flat() : data;
+  const items = drifts ? [...unit, ...unit] : data;
   return (
     <Animated.ScrollView
       ref={ref}

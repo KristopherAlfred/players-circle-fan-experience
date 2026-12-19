@@ -1,163 +1,225 @@
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
-import { memo, useEffect, useMemo, useRef, useState } from "react";
-import { Animated, type FlatList, Text, useWindowDimensions, View } from "react-native";
+import { useIsFocused } from "expo-router";
+import type { LucideIcon } from "lucide-react-native";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
+import { Text, View } from "react-native";
+import { GestureDetector, usePanGesture } from "react-native-gesture-handler";
+import Animated, { cancelAnimation, Easing, type SharedValue, useAnimatedReaction, useAnimatedStyle, useDerivedValue, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
+import { scheduleOnRN } from "react-native-worklets";
+
 import { Pressable } from "@/components/fc/Press";
-
-import { READABLE_WIDTH } from "@/lib/layout";
+import { AT, carouselOffset, carouselSnap, DWELL, GLIDE_MS, mix, SPRING, STAGE, STEP } from "@/lib/carousel";
 import { useReduceMotion } from "@/lib/motion";
-import type { symbolProps } from "@/lib/symbols";
-import { tone } from "@/lib/theme";
-import { cn } from "@/lib/utils";
+import { stageGlass as g } from "@/lib/theme";
 
-import { Icon, scrim } from "./parts";
 import { Tilt } from "./Tilt";
 
-export type Way = { key: string; title: string; sf: Parameters<typeof symbolProps>[0]; md: NonNullable<Parameters<typeof symbolProps>[1]>["android"]; photo?: string; /** One line about what the card opens, shown when it is held down. */ about?: string; open: () => void };
+export type Way = {
+  key: string;
+  title: string;
+  /** The title on two lines, for the narrow side panels. */
+  lines: [string, string];
+  Icon: LucideIcon;
+  photo?: string;
+  /** Which part of the photo stays in view, as the website crops it. */
+  focus: { left: `${number}%`; top: `${number}%` };
+  /** One line about what the card opens, shown when it is held down. */
+  about?: string;
+  open: () => void;
+};
 
-const edge = { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 } as const;
-const CARD = 214;
-const HEIGHT = 312;
-const DWELL = 3800;
-// How far a neighbour is drawn in toward the front card; less of it leaves the website's clear gap between them.
-const GAP_PULL = 46;
+const fill = { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 } as const;
+const glide = { duration: GLIDE_MS, easing: Easing.bezier(0.65, 0, 0.35, 1) } as const;
+const clamp01 = (v: number) => {
+  "worklet";
+  return Math.min(1, Math.max(0, v));
+};
 
-/** One carousel card and its floor reflection. Built once: only the scroll position moves it. */
-const Card = memo(function Card({ way, i, x, copy }: { way: Way; i: number; x: Animated.Value; /** The outer copies repeat the middle one and are not read out. */ copy: boolean }) {
-  const move = useMemo(() => {
-    const range = [(i - 1) * CARD, i * CARD, (i + 1) * CARD];
-    // The website's stage: neighbours turn sharply inward, sit lower and tuck in beside the front card.
-    return {
-      scale: x.interpolate({ inputRange: range, outputRange: [0.84, 1, 0.84], extrapolate: "clamp" }),
-      rotateY: x.interpolate({ inputRange: range, outputRange: ["70deg", "0deg", "-70deg"], extrapolate: "clamp" }),
-      translateX: x.interpolate({ inputRange: range, outputRange: [-GAP_PULL, 0, GAP_PULL], extrapolate: "clamp" }),
-      translateY: x.interpolate({ inputRange: range, outputRange: [10, 0, 10], extrapolate: "clamp" }),
-      opacity: x.interpolate({ inputRange: range, outputRange: [0.92, 1, 0.92], extrapolate: "clamp" }),
-    };
-  }, [i, x]);
-  const { scale, rotateY, translateX, translateY, opacity } = move;
+/** The pane of glass and the photo behind it, as the website draws them. Shared by a panel and its floor reflection. */
+const Face = memo(function Face({ way, front, plain }: { way: Way; front: boolean; /** The reflection: photo and rim only. */ plain?: boolean }) {
+  const r = front ? 25 : 19;
+  const rim = front ? 1.5 : 1.1;
+  const inset = front ? 6 : 5;
   return (
-            <Animated.View style={{ width: CARD, opacity, transform: [{ perspective: 900 }, { translateX }, { translateY }, { rotateY }, { scale }] }} accessibilityElementsHidden={copy} importantForAccessibility={copy ? "no-hide-descendants" : "auto"}>
-              <Pressable accessibilityRole="button" accessibilityLabel={way.title} peek={{ title: way.title, lines: way.about ? [way.about] : undefined, photo: way.photo, action: "Open" }} onPress={way.open} className="active:opacity-80">
-                <Tilt radius={28} max={9}>
-                <View className="rounded-hero bg-card" style={{ height: HEIGHT, boxShadow: `7px 9px 18px -8px ${tone.redGlow}` }}>
-                <View className="flex-1 overflow-hidden rounded-hero">
-                  <Image cachePolicy="memory-disk" source={way.photo} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }} contentFit="cover" transition={200} />
-                  <LinearGradient colors={scrim} locations={[0.45, 0.75, 1]} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }} />
-                  {/* The website's glass rim: a little red caught in the lower right corner, a frosted white band, its bright outer edge and a fine inner line. */}
-                  <LinearGradient pointerEvents="none" colors={[tone.none, tone.none, tone.redWash]} locations={[0, 0.72, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={edge} />
-                  <View pointerEvents="none" className="rounded-hero border-[7px] border-foreground/15" style={edge} />
-                  <View pointerEvents="none" className="rounded-hero border-[1.5px] border-foreground/80" style={edge} />
-                  <View pointerEvents="none" className="rounded-[21px] border border-foreground/30" style={{ position: "absolute", top: 7, left: 7, right: 7, bottom: 7 }} />
-                  <View className="flex-1 items-center justify-end gap-inline p-inset">
-                    <Icon sf={way.sf} md={way.md} size={26} />
-                    <Text className="text-center font-head text-[20px] leading-[26px] text-foreground">{way.title}</Text>
-                  </View>
-                </View>
-                </View>
-                </Tilt>
-              </Pressable>
-              {/* The card mirrored in the floor, fading into the black. */}
-              <View pointerEvents="none" className="mt-inline overflow-hidden rounded-card" style={{ height: 52, opacity: 0.5 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-                <Image cachePolicy="memory-disk" source={way.photo} blurRadius={6} style={{ position: "absolute", top: 0, left: 0, right: 0, height: HEIGHT, transform: [{ scaleY: -1 }] }} contentFit="cover" />
-                <LinearGradient colors={["rgba(9,9,11,0.3)", "rgba(9,9,11,1)"]} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }} />
-              </View>
-            </Animated.View>
+    <View style={[fill, { borderRadius: r, backgroundColor: g.night }, plain ? null : { boxShadow: front ? g.shadow : g.shadowSide }]}>
+      {/* Outer rim: white at the upper left, a little red at the lower right. */}
+      <LinearGradient colors={front ? g.rim : g.rimSoft} locations={front ? g.rimAt : g.rimSoftAt} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[fill, { borderRadius: r }]} />
+      <View style={{ position: "absolute", top: rim, left: rim, right: rim, bottom: rim, borderRadius: r - rim, overflow: "hidden", backgroundColor: g.night }}>
+        <Image cachePolicy="memory-disk" source={way.photo} style={fill} contentFit="cover" contentPosition={way.focus} blurRadius={plain ? 3 : 0} />
+        {/* Darkening toward the caption only; the photograph itself stays clear. */}
+        <LinearGradient colors={plain ? g.duskFloor : g.dusk} locations={plain ? [0, 0.4, 1] : g.duskAt} style={fill} />
+        {plain ? null : (
+          <>
+            <LinearGradient colors={g.sheen} locations={g.sheenAt} start={{ x: 0, y: 0.25 }} end={{ x: 1, y: 0.75 }} style={fill} />
+            <LinearGradient colors={g.redCorner} locations={[0, 0.7, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={fill} />
+            <LinearGradient colors={g.blueCorner} locations={[0, 0.3, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={fill} />
+            {/* White specular glints on the lit edges. */}
+            <LinearGradient colors={g.glint(0.95)} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ position: "absolute", top: 1, left: "0%", width: "60%", height: 2.5 }} />
+            <LinearGradient colors={g.glint(0.8)} style={{ position: "absolute", left: 1, top: "2%", height: "40%", width: 2.5 }} />
+            <LinearGradient colors={g.glint(0.55)} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ position: "absolute", bottom: 1, left: "52%", width: "44%", height: 2 }} />
+            <LinearGradient colors={g.glint(0.45)} style={{ position: "absolute", right: 1, top: "66%", height: "28%", width: 2 }} />
+            <View style={[fill, { borderRadius: r - rim, boxShadow: g.bevel }]} />
+            {/* The inner edge that gives the pane its thickness. */}
+            <View style={{ position: "absolute", top: inset, left: inset, right: inset, bottom: inset, borderRadius: front ? 19 : 14, borderWidth: 1, borderColor: g.inner, borderBottomColor: g.innerDim, borderRightColor: g.innerDim }} />
+          </>
+        )}
+      </View>
+    </View>
   );
 });
 
-// The cards repeat this many times, resting on the middle run: a finger can keep flinging either way without reaching an end.
-const COPIES = 61;
-const MID = Math.floor(COPIES / 2);
+/** One glass panel: it stands, turns and resizes by its distance from the centre, exactly as on the website. */
+const Panel = memo(function Panel({ way, index, count, position, front, hidden, onOpen, onShow }: { way: Way; index: number; count: number; position: SharedValue<number>; front: boolean; hidden: boolean; onOpen: () => void; onShow: () => void }) {
+  const d = useDerivedValue(() => carouselOffset(index, position.value, count));
+  const slot = useAnimatedStyle(() => ({
+    zIndex: Math.round(30 - Math.abs(d.value) * 10),
+    opacity: clamp01(2.4 - Math.abs(d.value) * 1.4),
+    transform: [{ perspective: STAGE.perspective }, { translateX: mix(d.value, AT.x) }, { translateY: mix(d.value, AT.y) }, { rotateY: `${mix(d.value, AT.rotateY)}deg` }],
+  }));
+  const size = useAnimatedStyle(() => ({ width: mix(d.value, AT.width), height: mix(d.value, AT.height) }));
+  // The front and side captions are separate fixed-size layers; one fades out before the other fades in, and each shrinks with its panel.
+  const big = useAnimatedStyle(() => ({ opacity: clamp01(1.4 - Math.abs(d.value) * 3.2), transform: [{ scale: mix(d.value, AT.width) / 212 }] }));
+  const small = useAnimatedStyle(() => ({ opacity: clamp01(Math.abs(d.value) * 3.2 - 1.8), transform: [{ scale: mix(d.value, AT.width) / 128 }] }));
+  const Mark = way.Icon;
+  return (
+    <Animated.View pointerEvents="box-none" style={[{ position: "absolute", top: 0, left: 0, right: 0, height: STAGE.height, alignItems: "center", transformOrigin: `50% ${STAGE.originY}` }, slot]}>
+      <Animated.View style={size} pointerEvents={hidden ? "none" : "auto"} accessibilityElementsHidden={hidden} importantForAccessibility={hidden ? "no-hide-descendants" : "auto"}>
+        {/* The panel's own mirror image on the floor: squashed, softened and fading into the black. */}
+        <View pointerEvents="none" style={[fill, { transformOrigin: "50% 100%", transform: [{ translateY: 4 }, { scaleY: -0.36 }], opacity: front ? 0.62 : 0.48 }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          <Face way={way} front={front} plain />
+          <LinearGradient colors={g.floorFade} locations={g.floorFadeAt} style={[fill, { borderRadius: front ? 25 : 19 }]} />
+        </View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={front ? `Open ${way.title}` : `Show ${way.title}`}
+          peek={{ title: way.title, lines: way.about ? [way.about] : undefined, photo: way.photo, action: "Open", open: way.open }}
+          onPress={front ? onOpen : onShow}
+          style={fill}
+        >
+          <Tilt radius={front ? 25 : 19} max={8} lift={8} rim={false} stretch style={fill}>
+            <Face way={way} front={front} />
+            <Animated.View pointerEvents="none" style={[{ position: "absolute", bottom: 0, left: "50%", marginLeft: -100, width: 200, paddingHorizontal: 16, paddingBottom: 17, alignItems: "center", transformOrigin: "50% 100%" }, big]}>
+              <View style={{ marginBottom: 4, transform: [{ rotate: "-18deg" }] }}>
+                <Mark size={30} strokeWidth={1.7} color="#fff" />
+              </View>
+              <Text numberOfLines={1} className="text-center font-head text-[20px] leading-[23px] text-foreground" style={{ letterSpacing: -0.5, textShadowColor: g.textShadow, textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 10 }}>{way.title}</Text>
+            </Animated.View>
+            <Animated.View pointerEvents="none" style={[{ position: "absolute", bottom: 0, left: "50%", marginLeft: -56, width: 112, paddingHorizontal: 8, paddingBottom: 25, alignItems: "center", transformOrigin: "50% 100%" }, small]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+              <View style={{ marginBottom: 4 }}>
+                <Mark size={24} strokeWidth={1.7} color="#fff" />
+              </View>
+              <Text className="text-center font-head text-[12.5px] leading-[15px] text-foreground" style={{ letterSpacing: -0.125, textShadowColor: g.textShadow, textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 10 }}>{way.lines[0]}{"\n"}{way.lines[1]}</Text>
+            </Animated.View>
+          </Tilt>
+        </Pressable>
+      </Animated.View>
+    </Animated.View>
+  );
+});
 
-/** The website's Home carousel: one tall glass card in the middle, its neighbours turned away, sliding left on its own, round and round without an end. */
+/**
+ * The website's Home carousel, value for value: one glass panel in front, its neighbours turned away at the sides,
+ * every panel placed by one position that keeps counting, so the loop never ends. It follows the finger, carries a
+ * flick's speed, lands on a card, and slides left on its own, resting on each card.
+ */
 export function Carousel({ ways }: { ways: readonly Way[] }) {
-  const { width } = useWindowDimensions();
-  const reduceMotion = useReduceMotion();
-  const side = (Math.min(width, READABLE_WIDTH) - CARD) / 2;
-  const x = useRef(new Animated.Value(0)).current;
-  const scroller = useRef<FlatList<Way>>(null);
-  const n = ways.length;
-  const span = n * CARD;
-  const home = MID * span;
-  const loop = useMemo(() => Array.from({ length: COPIES * n }, (_, i) => ways[i % n]), [ways, n]);
-  const at = useRef(MID * n);
-  const offset = useRef(home);
-  const touching = useRef(false);
-  const moving = useRef(false);
-  const rest = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const [index, setIndex] = useState(0);
+  const count = ways.length;
+  const still = useReduceMotion();
+  const focused = useIsFocused();
+  const position = useSharedValue(0);
+  const from = useSharedValue(0);
+  const [active, setActive] = useState(0);
+  const auto = useRef({ on: true, last: 0, held: false, draggedAt: 0 });
 
-  // Back onto the middle run by whole turns of the loop: the same cards land in the same places, so nothing is seen to move.
-  const recenter = () => {
-    const turns = Math.floor(offset.current / span) - MID;
-    if (!turns) return;
-    offset.current -= turns * span;
-    at.current -= turns * n;
-    scroller.current?.scrollToOffset({ offset: offset.current, animated: false });
-  };
-  useEffect(() => {
-    at.current = MID * n;
-    offset.current = home;
-    scroller.current?.scrollToOffset({ offset: home, animated: false });
-  }, [n, home]);
-  useEffect(() => () => { if (rest.current) clearTimeout(rest.current); }, []);
+  useAnimatedReaction(
+    () => ((Math.round(position.value) % count) + count) % count,
+    (now, before) => {
+      if (now !== before) scheduleOnRN(setActive, now);
+    },
+  );
 
+  // Slides left on its own and rests on each card. Swiping only postpones the next slide; choosing a card stops it.
   useEffect(() => {
-    if (reduceMotion) return;
+    if (still || !focused) return;
+    auto.current.last = Date.now();
     const timer = setInterval(() => {
-      if (touching.current || moving.current) return;
-      recenter();
-      scroller.current?.scrollToOffset({ offset: (at.current + 1) * CARD, animated: true });
-    }, DWELL);
+      const a = auto.current;
+      if (!a.on || a.held || Date.now() - a.last < DWELL) return;
+      a.last = Date.now() + GLIDE_MS;
+      position.value = withTiming(Math.round(position.value) + 1, glide);
+    }, 250);
     return () => clearInterval(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [reduceMotion, n]);
+  }, [position, still, focused]);
+
+  const hold = useCallback((held: boolean) => {
+    const a = auto.current;
+    a.held = held;
+    a.last = Date.now();
+    if (!held) a.draggedAt = Date.now();
+  }, []);
+  const show = useCallback(
+    (index: number) => {
+      const a = auto.current;
+      // A browser sends a click after a drag ends; that is not a choice.
+      if (Date.now() - a.draggedAt < 400) return;
+      a.on = false;
+      const target = position.value + carouselOffset(index, position.value, count);
+      position.value = still ? target : withSpring(target, SPRING);
+    },
+    [position, count, still],
+  );
+
+  const pan = usePanGesture({
+    activeOffsetX: [-8, 8],
+    failOffsetY: [-12, 12],
+    onActivate: () => {
+      cancelAnimation(position);
+      from.value = position.value;
+      scheduleOnRN(hold, true);
+    },
+    onUpdate: (e) => {
+      position.value = from.value - e.translationX / STEP;
+    },
+    onDeactivate: (e) => {
+      // The flick's speed in cards per second, as the website measures it.
+      const v = Math.max(-6, Math.min(6, -e.velocityX / STEP));
+      const target = carouselSnap(from.value, position.value, v);
+      position.value = still ? target : withSpring(target, { ...SPRING, velocity: v });
+      // Only a real drag counts: a plain tap never activates, so it stays a tap.
+      scheduleOnRN(hold, false);
+    },
+  });
 
   return (
-    <View accessibilityLabel="What's on FanCircle">
-      <Animated.FlatList
-        ref={scroller}
-        data={loop}
-        keyExtractor={(_, i) => String(i)}
-        renderItem={({ item, index: i }) => <Card way={item} i={i} x={x} copy={Math.floor(i / n) !== MID} />}
-        getItemLayout={(_, i) => ({ length: CARD, offset: CARD * i, index: i })}
-        initialScrollIndex={MID * n}
-        initialNumToRender={7}
-        maxToRenderPerBatch={8}
-        windowSize={9}
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        snapToInterval={CARD}
-        decelerationRate="fast"
-        scrollsToTop={false}
-        scrollEventThrottle={16}
-        onScroll={Animated.event([{ nativeEvent: { contentOffset: { x } } }], {
-          useNativeDriver: true,
-          listener: (e: { nativeEvent: { contentOffset: { x: number } } }) => {
-            const now = e.nativeEvent.contentOffset.x;
-            offset.current = now;
-            moving.current = true;
-            // Once the row has come to rest, quietly return to the middle run so there is always the same long way to go on both sides.
-            if (rest.current) clearTimeout(rest.current);
-            rest.current = setTimeout(() => {
-              moving.current = false;
-              if (!touching.current) recenter();
-            }, 160);
-            // A very long run of flings: turn back before the last cards. A browser keeps its momentum through this; a phone gets here only after dozens of swipes without a pause.
-            if (now < 2 * span || now > (COPIES - 3) * span) recenter();
-            const i = Math.round(now / CARD);
-            if (i === at.current) return;
-            at.current = i;
-            setIndex(((i % n) + n) % n);
-          },
-        })}
-        onScrollBeginDrag={() => { touching.current = true; }}
-        onScrollEndDrag={() => { touching.current = false; }}
-        contentContainerStyle={{ paddingHorizontal: side, paddingVertical: 8 }}
-      />
-      <View className="flex-row items-center justify-center gap-item pt-stack" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        {ways.map((way, i) => <View key={way.key} className={cn("h-[5px] w-[5px] rounded-full", i === index ? "bg-foreground" : "bg-foreground/30")} />)}
+    <View accessibilityLabel="What's on FanCircle" style={{ marginTop: 14, paddingBottom: 2 }}>
+      <GestureDetector gesture={pan} touchAction="pan-y">
+        <View style={{ height: STAGE.height }}>
+          {/* The floor: a faint horizon line where the panels stand. */}
+          <LinearGradient pointerEvents="none" colors={g.floorLine} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ position: "absolute", top: 313, left: "6%", right: "6%", height: 1.5 }} />
+          {ways.map((way, index) => (
+            <Panel
+              key={way.key}
+              way={way}
+              index={index}
+              count={count}
+              position={position}
+              front={index === active}
+              hidden={Math.abs(carouselOffset(index, active, count)) > 1.5}
+              onOpen={() => {
+                if (Date.now() - auto.current.draggedAt >= 400) way.open();
+              }}
+              onShow={() => show(index)}
+            />
+          ))}
+        </View>
+      </GestureDetector>
+      <View className="flex-row items-center justify-center" style={{ marginTop: 22, gap: 10, zIndex: 40 }}>
+        {ways.map((way, index) => (
+          <Pressable key={way.key} accessibilityRole="button" accessibilityLabel={`Show ${way.title}`} accessibilityState={{ selected: index === active }} peek={false} hitSlop={{ top: 19, bottom: 19, left: 5, right: 5 }} onPress={() => show(index)}>
+            <View style={[{ width: 6, height: 6, borderRadius: 3, backgroundColor: g.dot }, index === active ? { backgroundColor: "#fff", transform: [{ scale: 1.15 }], boxShadow: g.dotGlow } : null]} />
+          </Pressable>
+        ))}
       </View>
     </View>
   );

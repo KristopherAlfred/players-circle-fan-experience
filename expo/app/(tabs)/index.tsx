@@ -7,12 +7,14 @@ import { Pressable } from "@/components/fc/Press";
 
 import Animated from "react-native-reanimated";
 
+import { Ticket, Users, UsersRound, Utensils } from "lucide-react-native";
+
 import { Carousel, type Way } from "@/components/fc/Carousel";
 import { DriftRow } from "@/components/fc/DriftRow";
 import { FEED_SHAPE, FeedVideo } from "@/components/fc/FeedVideo";
 import { FeaturedGame, isFeatured, NextGame } from "@/components/fc/NextGame";
 import { Tilt } from "@/components/fc/Tilt";
-import { EventCard, glass, Icon, Screen, SectionTitle, useBarHeight, useTabPadding } from "@/components/fc/parts";
+import { EventCard, glass, Icon, Screen, SectionTitle, useBarHeight, useHomeBarHeight, useTabPadding } from "@/components/fc/parts";
 import { EVENTS, eventById, type FanEvent, HOME, img, RESTAURANTS, upcoming } from "@/lib/content";
 import { tick } from "@/lib/haptics";
 import { ago, cardEvery, compactCount, loadFeed, type Post, sampleLikes, unseen } from "@/lib/highlights";
@@ -24,11 +26,12 @@ import { useSession } from "@/lib/session";
 import { space, tone, useThemeColors } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
+// The website's four cards, in its order, with its icons and photo crops.
 const WAYS: Way[] = [
-  { key: "tickets", about: "Search upcoming games and find seats. Tickets are bought on SeatGeek.", title: "Game Tickets", sf: "ticket", md: "confirmation_number", photo: img(HOME.tickets), open: () => router.push("/tickets") },
-  { key: "bars", about: "Sports bars and restaurants showing the game, with game day deals.", title: "Restaurants & Bars", sf: "fork.knife", md: "restaurant", photo: img(HOME.bars), open: () => router.navigate({ pathname: "/discover", params: { show: "Where to Watch" } }) },
-  { key: "circles", about: "Join the fans of your teams: posts, schedules and events in one place.", title: "Fan Circles", sf: "person.2", md: "group", photo: img(HOME.circles), open: () => router.navigate("/circles") },
-  { key: "watch", about: "Sample watch parties near you, by team and by game.", title: "Watch Parties", sf: "tv", md: "tv", photo: img(HOME.watch), open: () => router.navigate({ pathname: "/discover", params: { show: "Watch Parties" } }) },
+  { key: "tickets", title: "Game Tickets", lines: ["Game", "Tickets"], Icon: Ticket, focus: { left: "50%", top: "18%" }, about: "Search upcoming games and find seats. Tickets are bought on SeatGeek.", photo: img(HOME.tickets), open: () => router.push("/tickets") },
+  { key: "bars", title: "Restaurants & Bars", lines: ["Restaurants", "& Bars"], Icon: Utensils, focus: { left: "52%", top: "50%" }, about: "Sports bars and restaurants showing the game, with game day deals.", photo: img(HOME.bars), open: () => router.navigate({ pathname: "/discover", params: { show: "Where to Watch" } }) },
+  { key: "circles", title: "Fan Circles", lines: ["Fan", "Circles"], Icon: Users, focus: { left: "46%", top: "40%" }, about: "Join the fans of your teams: posts, schedules and events in one place.", photo: img(HOME.circles), open: () => router.navigate("/circles") },
+  { key: "watch", title: "Watch Parties", lines: ["Watch", "Parties"], Icon: UsersRound, focus: { left: "57%", top: "50%" }, about: "Sample watch parties near you, by team and by game.", photo: img(HOME.watch), open: () => router.navigate({ pathname: "/discover", params: { show: "Watch Parties" } }) },
 ];
 
 const SCORE_W = 168;
@@ -65,8 +68,8 @@ function ScoreCard({ game }: { game: Game }) {
             </Text>
           </View>
         ))}
-        <View pointerEvents="none" className="absolute right-[11px] top-[22px] h-[23px] w-[23px] items-center justify-center rounded-full border-[1.5px] border-primary">
-          <Icon sf="play.fill" md="play_arrow" size={10} color={c.primary} />
+        <View pointerEvents="none" className="absolute right-[11px] top-[22px] h-[23px] w-[23px] items-center justify-center rounded-full border-[1.5px]" style={{ borderColor: tone.redTop, boxShadow: `0px 0px 8px ${tone.redGlow}` }}>
+          <Icon sf="play.fill" md="play_arrow" size={9} color={tone.redTop} />
         </View>
       </Pressable>
     </Tilt>
@@ -153,7 +156,9 @@ const isPost = (row: Row): row is Post => "clip" in row;
 
 export default function HomeScreen() {
   const c = useThemeColors();
-  const pad = useTabPadding();
+  const tabPad = useTabPadding();
+  // Home starts where the website's does: right under its 66px header, with the carousel 14px below.
+  const pad = { ...tabPad, paddingTop: useHomeBarHeight() };
   const bar = useBarHeight();
   const enter = useEntrance("home");
   const { going } = useSession();
@@ -218,7 +223,7 @@ export default function HomeScreen() {
         </Animated.View>
 
         <Animated.View entering={enter(1)}>
-        <View className="pt-item">
+        <View className="pt-[9px]">
           <SectionTitle compact live={anyLive || games === null} action={moreGames || allGames ? { label: allGames ? "Live Only" : "See All", onPress: () => setAllGames((v) => !v) } : undefined}>{anyLive || games === null ? "Live Now" : "Today's Games"}</SectionTitle>
           {failed ? (
             <View className="gap-item px-inset">
@@ -234,7 +239,9 @@ export default function HomeScreen() {
           ) : row.length === 0 ? (
             <Quiet>No games today.</Quiet>
           ) : (
-            <DriftRow data={row} keyExtractor={(g) => g.id} itemWidth={SCORE_W} gap={8} speed={34} accessibilityLabel="Live scores" renderItem={(game) => <ScoreCard game={game} />} />
+            <View className="pb-[6px] pt-[3px]">
+              <DriftRow always data={row} keyExtractor={(g) => g.id} itemWidth={SCORE_W} gap={8} speed={34} accessibilityLabel="Live scores" renderItem={(game) => <ScoreCard game={game} />} />
+            </View>
           )}
         </View>
         </Animated.View>
@@ -251,7 +258,7 @@ export default function HomeScreen() {
         <Animated.View entering={enter(2)}>
         <View className="pt-[15px]">
           <SectionTitle compact action={{ label: "See All Games", onPress: () => router.push("/tickets") }}>Your Next Game</SectionTitle>
-          {featured ? <FeaturedGame game={featured} /> : next ? <NextGame game={next} /> : <Quiet>{games === null && !failed ? "Loading your next game…" : "No upcoming game yet."}</Quiet>}
+          {featured ? <View className="-mt-[8px]"><FeaturedGame game={featured} /></View> : next ? <NextGame game={next} /> : <Quiet>{games === null && !failed ? "Loading your next game…" : "No upcoming game yet."}</Quiet>}
         </View>
         </Animated.View>
 
@@ -310,7 +317,7 @@ export default function HomeScreen() {
   const renderRow = useCallback(({ item }: { item: Row }) => (isPost(item) ? <PostCard post={item} active={focused && playing === item.key} onOpen={openReel} /> : <View className="px-inset"><EventCard event={item} /></View>), [playing, focused, openReel]);
 
   return (
-    <Screen search>
+    <Screen search home>
       <FlatList
         className="flex-1"
         data={rows}

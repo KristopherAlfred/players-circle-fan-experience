@@ -23,3 +23,4 @@ Phone app: finish matching the website
 - Phone game day guide has no "Host a watch party" button (the planner is website-only), and a team's watch party row shows only when the website's samples include one for that team
 - [x] Quick view tab bar rebuilt as the website's glass pill (sliding lens on tap and drag, shrinks on scroll); tap vibration on every button
 - On real phones the tab bar is the system one (iPhone glass bar, Android Material bar), not the website's pill; owner to say whether to replace it
+- [x] Phone Home rebuilt from the website's own carousel values (panel sizes, angles, glass, reflections, endless loop), with its header, dots, scores and next-game spacing; measured side by side in Quick view
