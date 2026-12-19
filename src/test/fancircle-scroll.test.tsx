@@ -41,6 +41,8 @@ it('keeps profile scroll through tab loading, but resets when opening another pa
   rerender(<FanCircleShell>Feed</FanCircleShell>);
   // The new page starts at the top before it is first painted, without waiting for a frame.
   expect(scroller.scrollTop).toBe(0);
+  scroller.scrollTop = 120;
   flush();
-  expect(scroller.scrollTop).toBe(0);
+  // A gesture immediately after entry must not be overwritten by a delayed scroll reset.
+  expect(scroller.scrollTop).toBe(120);
 });

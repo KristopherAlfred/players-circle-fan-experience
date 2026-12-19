@@ -11,6 +11,7 @@ import { loadTeamSchedule, scheduleLeague } from "@/lib/fancircle/teamSchedule";
 import { teamById } from "@/lib/fancircle/teamCatalog";
 import { feedLeagues, useFanInterests, NO_INTERESTS } from "@/lib/fancircle/fanInterests";
 import { carouselOffset, carouselSnap, gameWhen, liveNowGames, matchupCounts, newWheelSwipe, nextScheduled, nickname, pickNextGame, wheelSwipeStep } from "@/lib/fancircle/homeScreen";
+import { DriftRail } from "./DriftRail";
 import { HomeReservations } from "./ReservationCard";
 import { useFanCirclePreview } from "./PreviewContext";
 import { FEATURED_GAME, gameTimeET, matchupTitle } from "@/lib/fancircle/tickets";
@@ -243,71 +244,9 @@ function ScoreCard({ game, copy }: { game: ScoreGame; copy: boolean }) {
   </Link>;
 }
 
-const DRIFT = 34; // px per second, right to left
-/** A row that slides left for ever. The position lives outside React, so new scores never restart it; a finger or mouse can take over and it eases back to its drift. */
+/** Live scores share the visibility-aware swipe engine without changing their cards or pace. */
 function ScoreMarquee({ games }: { games: ScoreGame[] }) {
-  const view = useRef<HTMLDivElement>(null);
-  const track = useRef<HTMLDivElement>(null);
-  const state = useRef({ offset: 0, speed: DRIFT, drift: DRIFT, held: false, moved: false, x: 0, y: 0, lastX: 0, lastT: 0, pointer: -1, loop: 0 });
-  useEffect(() => {
-    const el = view.current; if (!el) return;
-    let swipe = newWheelSwipe();
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const wheel = (event: WheelEvent) => {
-      if (event.ctrlKey) return; // browser pinch zoom stays with the browser
-      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? el.clientWidth : 1;
-      const dx = event.shiftKey && !event.deltaX ? event.deltaY : event.deltaX;
-      const dy = event.shiftKey && !event.deltaX ? 0 : event.deltaY;
-      const delta = wheelSwipeStep(swipe, dx * unit, dy * unit);
-      clearTimeout(timer);
-      timer = setTimeout(() => { swipe = newWheelSwipe(); }, 160);
-      if (delta === null) return;
-      event.preventDefault();
-      state.current.offset += delta; // trackpad travel adds to, never stops, the continuous leftward drift
-    };
-    el.addEventListener("wheel", wheel, { passive: false });
-    return () => { el.removeEventListener("wheel", wheel); clearTimeout(timer); };
-  }, []);
-  // Enough copies that the row is always wider than the phone, then the whole set twice for a seamless loop.
-  const set = useMemo(() => Array.from({ length: Math.max(1, Math.ceil(5 / games.length)) }, () => games).flat(), [games]);
-  useEffect(() => {
-    const s = state.current; const el = track.current; if (!el) return;
-    const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const setDrift = () => { s.drift = calm.matches ? 0 : DRIFT; if (!s.held) s.speed = s.drift; };
-    setDrift(); calm.addEventListener("change", setDrift);
-    let frame = 0; let last = performance.now();
-    const step = (now: number) => {
-      const dt = Math.min(64, now - last) / 1000; last = now;
-      s.loop = el.scrollWidth / 2;
-      if (!s.held) {
-        s.speed += (s.drift - s.speed) * Math.min(1, dt * 2.6); // a flick coasts, then eases back to the steady drift
-        s.offset += s.speed * dt;
-      }
-      if (s.loop > 0) s.offset = ((s.offset % s.loop) + s.loop) % s.loop;
-      el.style.transform = `translate3d(${-s.offset}px,0,0)`;
-      frame = requestAnimationFrame(step);
-    };
-    frame = requestAnimationFrame(step);
-    return () => { cancelAnimationFrame(frame); calm.removeEventListener("change", setDrift); };
-  }, []);
-  const down = (e: ReactPointerEvent<HTMLDivElement>) => { const s = state.current; s.held = true; s.moved = false; s.pointer = e.pointerId; s.x = s.lastX = e.clientX; s.y = e.clientY; s.lastT = performance.now(); s.speed = 0; };
-  const move = (e: ReactPointerEvent<HTMLDivElement>) => {
-    const s = state.current; if (!s.held || e.pointerId !== s.pointer) return;
-    if (!s.moved) {
-      if (Math.abs(e.clientX - s.x) < 6) return;
-      s.moved = true; s.lastX = e.clientX; s.lastT = performance.now();
-      try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* capture is optional */ }
-    }
-    const now = performance.now(); const dx = e.clientX - s.lastX;
-    s.offset -= dx;
-    if (now > s.lastT) s.speed = Math.max(-1600, Math.min(1600, .7 * (-dx / ((now - s.lastT) / 1000)) + .3 * s.speed));
-    s.lastX = e.clientX; s.lastT = now;
-  };
-  const up = () => { const s = state.current; if (!s.moved || performance.now() - s.lastT > 90) s.speed = s.moved ? 0 : s.drift; s.held = false; s.pointer = -1; };
-  const click = (e: ReactMouseEvent) => { const s = state.current; if (!s.moved) return; s.moved = false; e.preventDefault(); e.stopPropagation(); };
-  return <div className="fc-hlive-view" ref={view} role="group" aria-label="Scroll through live scores" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onClickCapture={click}>
-    <div className="fc-hlive-track" ref={track}>{[...set, ...set].map((game, i) => <ScoreCard key={`${game.id}-${i}`} game={game} copy={i >= games.length} />)}</div>
-  </div>;
+  return <DriftRail label="Scroll through live scores" count={games.length} speed={34} className="fc-hlive-view" trackClassName="fc-hlive-track" render={(copy, round) => games.map(game => <ScoreCard key={`${game.id}-${round}`} game={game} copy={copy} />)} />;
 }
 
 type Side = { name: string; logo?: string; color?: string };

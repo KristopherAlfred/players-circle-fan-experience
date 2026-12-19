@@ -62,11 +62,15 @@ export function FanCircleShell({ children }: { children: ReactNode }) {
     if (lastScrollPath.current === shown) return;
     const target = historyIndex < lastIndex.current ? positions.current.get(shown) ?? 0 : 0;
     lastScrollPath.current = shown; lastIndex.current = historyIndex;
-    let tries = 0; let frame = 0;
+    let tries = 0; let frame = 0; let interrupted = false;
+    const el = scrollArea.current;
+    const stop = () => { interrupted = true; cancelAnimationFrame(frame); };
+    el?.addEventListener("wheel", stop, { passive: true });
+    el?.addEventListener("pointerdown", stop, { passive: true });
     // The page may still be filling in, so keep trying briefly until the saved spot is reachable.
-    const apply = () => { const el = scrollArea.current; if (!el) return; el.scrollTop = target; if (target > 0 && Math.abs(el.scrollTop - target) > 2 && tries++ < 90) frame = requestAnimationFrame(apply); };
-    apply(); frame = requestAnimationFrame(apply);
-    return () => cancelAnimationFrame(frame);
+    const apply = () => { if (!el || interrupted) return; el.scrollTop = target; if (target > 0 && Math.abs(el.scrollTop - target) > 2 && tries++ < 90) frame = requestAnimationFrame(apply); };
+    apply();
+    return () => { cancelAnimationFrame(frame); el?.removeEventListener("wheel", stop); el?.removeEventListener("pointerdown", stop); };
   }, [shown, historyIndex]);
   useEffect(() => { if (!routeLoading && pathname === shown && lastScrollPath.current === shown) lastIndex.current = historyIndex; }, [historyIndex, pathname, shown, routeLoading]);
   // A tab tap may swap a long section for a short one; hold the page tall enough that the tab row stays where the fan tapped it.

@@ -1,3 +1,8 @@
+# Current smoothness review (December 19)
+- [x] Reduce unnecessary card-hover and offscreen sliding-row work; preserve glass effects and continuous visible drift.
+- [x] Steady scrolling, swipe direction handling and page entry without changing designs or features.
+- [x] Desktop/phone-sized navigation, hover, live-score drift and swiping checked; motion tests passed. Physical phones and live sports-provider responses not checked.
+
 # FanCircle consumer platform — open items
 
 Home carousel refinement (December 14):

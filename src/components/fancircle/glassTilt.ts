@@ -35,34 +35,39 @@ export function useGlassTilt() {
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
     let card: HTMLElement | null = null, sheen: HTMLElement | null = null;
     let x = -1, y = -1, frame = 0, held = false, scrolling = false;
+    let bounds: DOMRect | null = null;
+    const cleanups = new Set<ReturnType<typeof setTimeout>>();
 
     const release = () => {
       if (!card) return;
-      const c = card, s = sheen; card = null; sheen = null;
+      const c = card, s = sheen; card = null; sheen = null; bounds = null;
       c.setAttribute("data-fc-tilt", "off"); s?.classList.add("is-leaving");
-      window.setTimeout(() => {
+      const timer = setTimeout(() => {
+        cleanups.delete(timer);
         s?.remove();
         if (c.getAttribute("data-fc-tilt") !== "off") return;
         c.removeAttribute("data-fc-tilt"); c.removeAttribute("data-fc-tilt-static");
         for (const name of ["--fc-tilt-x", "--fc-tilt-y", "--fc-shine-x", "--fc-shine-y"]) c.style.removeProperty(name);
       }, 340);
+      cleanups.add(timer);
     };
     const engage = (c: HTMLElement) => {
       card = c;
+      bounds = c.getBoundingClientRect();
       if (getComputedStyle(c).position === "static") c.setAttribute("data-fc-tilt-static", "");
       if (!c.matches(OWN_SHEEN)) { sheen = document.createElement("fc-sheen"); sheen.setAttribute("aria-hidden", "true"); c.appendChild(sheen); }
       c.setAttribute("data-fc-tilt", "on");
     };
     const tick = () => {
       frame = 0;
-      if (scrolling || x < 0) { release(); return; }
+      if (document.hidden || scrolling || x < 0) { release(); return; }
       // A pressed card keeps the tilt it has, so it never snaps flat in the moment before its page opens.
       if (held) return;
       const top = document.elementFromPoint(x, y);
       const found = top?.closest<HTMLElement>(CARDS) ?? null;
       const under = found && found.closest(".fc-app") && !found.closest(OWN_TILT) ? found : null;
       if (card && under !== card) {
-        const r = card.getBoundingClientRect();
+        const r = bounds ?? card.getBoundingClientRect();
         const near = card.isConnected && x >= r.left - REACH && x <= r.right + REACH && y >= r.top - REACH && y <= r.bottom + REACH;
         // Stay with the card while the pointer is on its rim or the gap beside it; let go when another card or a bar covers it.
         if (under || !near || !top || !top.contains(card)) release();
@@ -70,12 +75,14 @@ export function useGlassTilt() {
       if (!card) { if (!under) return; engage(under); }
       const c = card;
       if (!c) return;
-      const t = tiltFor(c.getBoundingClientRect(), x, y), still = calm.matches;
+      const drifting = !!c.closest(".fc-drift-track");
+      const t = tiltFor(drifting ? c.getBoundingClientRect() : bounds ?? c.getBoundingClientRect(), x, y), still = calm.matches;
       c.style.setProperty("--fc-tilt-x", `${still ? 0 : t.rx.toFixed(2)}deg`);
       c.style.setProperty("--fc-tilt-y", `${still ? 0 : t.ry.toFixed(2)}deg`);
       c.style.setProperty("--fc-shine-x", `${(t.px * 100).toFixed(1)}%`);
       c.style.setProperty("--fc-shine-y", `${(t.py * 100).toFixed(1)}%`);
-      frame = requestAnimationFrame(tick);
+      // Ordinary cards only need a frame when the pointer moves. Moving rails still hand hover between cards.
+      if (drifting && !still) frame = requestAnimationFrame(tick);
     };
     const wake = () => { if (!frame) frame = requestAnimationFrame(tick); };
     const move = (e: PointerEvent) => { if (e.pointerType !== "mouse") return; x = e.clientX; y = e.clientY; scrolling = false; wake(); };
@@ -89,13 +96,22 @@ export function useGlassTilt() {
     document.addEventListener("pointerup", up, { passive: true });
     document.addEventListener("pointercancel", up, { passive: true });
     document.addEventListener("wheel", scroll, { passive: true });
+    document.addEventListener("scroll", scroll, { passive: true, capture: true });
+    document.addEventListener("visibilitychange", gone);
     document.documentElement.addEventListener("pointerleave", gone);
     window.addEventListener("blur", gone);
     return () => {
       document.removeEventListener("pointermove", move); document.removeEventListener("pointerdown", down);
       document.removeEventListener("pointerup", up); document.removeEventListener("pointercancel", up); document.removeEventListener("wheel", scroll);
+      document.removeEventListener("scroll", scroll, true); document.removeEventListener("visibilitychange", gone);
       document.documentElement.removeEventListener("pointerleave", gone); window.removeEventListener("blur", gone);
       cancelAnimationFrame(frame); release();
+      for (const timer of cleanups) clearTimeout(timer);
+      for (const c of document.querySelectorAll<HTMLElement>('[data-fc-tilt]')) {
+        c.querySelectorAll("fc-sheen").forEach(s => s.remove());
+        c.removeAttribute("data-fc-tilt"); c.removeAttribute("data-fc-tilt-static");
+        for (const name of ["--fc-tilt-x", "--fc-tilt-y", "--fc-shine-x", "--fc-shine-y"]) c.style.removeProperty(name);
+      }
     };
   }, []);
 }
