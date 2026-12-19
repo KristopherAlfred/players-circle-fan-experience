@@ -24,7 +24,7 @@ export function Slide({ pill, title, meta, cta, logo, photo, onPress, width }: {
     <Pressable accessibilityRole="link" accessibilityLabel={`${pill}. ${title}. ${meta}`} onPress={onPress} style={{ width }}>
       <Tilt radius={26} lift={3}>
         <View className="h-[176px] overflow-hidden rounded-[26px] border border-foreground/25 bg-card">
-          {photo ? <Image source={img(photo)} style={[fill, { opacity: 0.48 }]} contentFit="cover" transition={200} /> : null}
+          {photo ? <Image cachePolicy="memory-disk" source={img(photo)} style={[fill, { opacity: 0.48 }]} contentFit="cover" transition={200} /> : null}
           <LinearGradient colors={photo ? [tone.black, tone.shadeSoft, tone.clear] : [tone.shine, tone.none, tone.redWash]} locations={[0.1, 0.5, 1]} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={fill} />
           <View className="absolute left-[14px] top-[13px] flex-row items-center gap-[6px] rounded-full border border-foreground/35 bg-foreground/10 px-[10px] py-[5px]" style={{ maxWidth: "58%" }}>
             <View className="h-[6px] w-[6px] rounded-full bg-primary" />
@@ -47,7 +47,7 @@ export function Slide({ pill, title, meta, cta, logo, photo, onPress, width }: {
           </View>
           <View className="absolute right-[16px] top-[20px] h-[118px] w-[112px] items-center justify-center overflow-hidden rounded-[26px] border border-foreground/40 bg-card" style={{ transform: [{ perspective: 600 }, { rotateY: "-14deg" }, { rotateZ: "4deg" }] }}>
             <LinearGradient colors={[tone.rimBright, tone.none, tone.none, tone.rimSoft]} locations={[0, 0.3, 0.7, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={fill} />
-            {logo ? <Image source={img(logo)} style={{ width: 78, height: 78 }} contentFit="contain" transition={200} /> : photo ? <Image source={img(photo)} style={fill} contentFit="cover" /> : <Icon sf="tv" md="tv" size={34} />}
+            {logo ? <Image cachePolicy="memory-disk" source={img(logo)} style={{ width: 78, height: 78 }} contentFit="contain" transition={200} /> : photo ? <Image cachePolicy="memory-disk" source={img(photo)} style={fill} contentFit="cover" /> : <Icon sf="tv" md="tv" size={34} />}
           </View>
           <View className="absolute bottom-[14px] right-[14px] h-[30px] w-[30px] items-center justify-center rounded-full border border-foreground/35 bg-foreground/10">
             <Icon sf="arrow.right" size={14} />
@@ -72,7 +72,7 @@ export function CircleTile({ team }: { team: Team }) {
       <Pressable accessibilityRole="link" accessibilityLabel={`${team.name} Fan Circle, ${team.place}${joined ? ", joined" : ""}`}>
         <Tilt radius={20} max={7}>
           <View className={cn("h-[112px] w-[92px] items-center justify-center gap-[3px] rounded-[20px] px-stack", glass)}>
-            <Image source={img(team.logo)} style={{ width: 40, height: 40 }} contentFit="contain" transition={200} />
+            <Image cachePolicy="memory-disk" source={img(team.logo)} style={{ width: 40, height: 40 }} contentFit="contain" transition={200} />
             <Text className="text-center font-bodys text-[11px] leading-[13px] text-foreground" numberOfLines={2}>{team.name}</Text>
             <View className="flex-row items-center gap-[3px]">
               <Icon sf={joined ? "checkmark" : "mappin"} md={joined ? "check" : "location_on"} size={9} />
@@ -93,9 +93,9 @@ export function GameCard({ game }: { game: Game }) {
       <Tilt radius={20} max={6}>
         <View className={cn("h-[84px] w-[292px] flex-row items-center gap-item rounded-[20px] px-item", glass)}>
           <View className="flex-row items-center gap-[6px]">
-            <Image source={game.home.logo} style={{ width: 36, height: 36 }} contentFit="contain" />
+            <Image cachePolicy="memory-disk" source={game.home.logo} style={{ width: 36, height: 36 }} contentFit="contain" />
             <Text className="font-bodys text-[9px] uppercase text-foreground/70">vs</Text>
-            <Image source={game.away.logo} style={{ width: 36, height: 36 }} contentFit="contain" />
+            <Image cachePolicy="memory-disk" source={game.away.logo} style={{ width: 36, height: 36 }} contentFit="contain" />
           </View>
           <View className="flex-1 gap-[3px]">
             <Text className="font-bodys text-[12.5px] leading-[16px] text-foreground" numberOfLines={1}>{name(game.home)} vs {name(game.away)}</Text>
@@ -119,12 +119,12 @@ export function PartyCard({ event, compact }: { event: FanEvent; compact?: boole
       <Pressable accessibilityRole="link" accessibilityLabel={`Sample watch party. ${event.title}, ${event.venue ?? event.city}, ${when(event)}`} style={compact ? { width: 208 } : undefined}>
         <Tilt radius={24}>
           <View className="justify-between overflow-hidden rounded-[24px] border border-foreground/20 bg-card" style={{ height: compact ? 218 : 250 }}>
-            <Image source={img(event.image)} style={fill} contentFit="cover" transition={200} />
+            <Image cachePolicy="memory-disk" source={img(event.image)} style={fill} contentFit="cover" transition={200} />
             <LinearGradient colors={[tone.shadeSoft, tone.clear, tone.shadeSoft, tone.shade]} locations={[0, 0.34, 0.56, 1]} style={fill} />
             <View className="flex-row items-start justify-between p-item">
               {event.logo ? (
                 <View className="items-center justify-center rounded-[14px] border border-foreground/30 bg-foreground/20" style={{ width: compact ? 36 : 44, height: compact ? 36 : 44 }}>
-                  <Image source={img(event.logo)} style={{ width: compact ? 26 : 32, height: compact ? 26 : 32 }} contentFit="contain" />
+                  <Image cachePolicy="memory-disk" source={img(event.logo)} style={{ width: compact ? 26 : 32, height: compact ? 26 : 32 }} contentFit="contain" />
                 </View>
               ) : <View />}
               <View className="rounded-full border border-foreground/25 bg-background/50 px-[9px] py-[4px]">
@@ -157,7 +157,7 @@ export function VenueTile({ place }: { place: Restaurant }) {
     <Pressable accessibilityRole="link" accessibilityLabel={`${place.name}. ${place.detail}. Sample`} onPress={() => router.navigate({ pathname: "/discover", params: { show: "Where to Watch" } })}>
       <Tilt radius={18} max={7}>
         <View className={cn("w-[136px] overflow-hidden rounded-[18px]", glass)}>
-          <Image source={img(place.image)} style={{ width: 136, height: 82 }} contentFit="cover" transition={200} />
+          <Image cachePolicy="memory-disk" source={img(place.image)} style={{ width: 136, height: 82 }} contentFit="cover" transition={200} />
           <View className="gap-[3px] px-[10px] pb-[10px] pt-stack">
             <Text className="font-bodys text-[11.5px] text-foreground" numberOfLines={1}>{place.name}</Text>
             <Text className="font-body text-[9.5px] text-foreground/70" numberOfLines={1}>Sample · {place.detail}</Text>
@@ -188,7 +188,7 @@ export function EventRow({ event }: { event: FanEvent }) {
                 <Text className="flex-1 font-body text-[11px] text-foreground/70" numberOfLines={1}>{event.city}{event.time ? ` · ${event.time}` : ""}</Text>
               </View>
             </View>
-            <Image source={img(event.image)} style={{ width: 74, height: 64, borderRadius: 20 }} contentFit="cover" transition={200} />
+            <Image cachePolicy="memory-disk" source={img(event.image)} style={{ width: 74, height: 64, borderRadius: 20 }} contentFit="cover" transition={200} />
           </View>
         </Tilt>
       </Pressable>

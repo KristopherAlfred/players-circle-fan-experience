@@ -1,3 +1,4 @@
+import { useIsFocused } from "expo-router";
 import { type ReactNode, useEffect } from "react";
 import { Platform, useWindowDimensions } from "react-native";
 import Animated, { scrollTo, useAnimatedRef, useAnimatedScrollHandler, useFrameCallback, useSharedValue } from "react-native-reanimated";
@@ -32,11 +33,18 @@ export function DriftRow<T>({ data, keyExtractor, renderItem, itemWidth, gap = s
     period.value = drifts ? length : 0;
   }, [drifts, length, period]);
 
-  useFrameCallback((frame) => {
+  const frames = useFrameCallback((frame) => {
     if (held.value || period.value <= 0) return;
-    offset.value = (offset.value + (speed * (frame.timeSincePreviousFrame ?? 16)) / 1000) % period.value;
+    // A long gap (the app was in the background) moves the row one step, not a leap.
+    const passed = Math.min(frame.timeSincePreviousFrame ?? 16, 34);
+    offset.value = (offset.value + (speed * passed) / 1000) % period.value;
     scrollTo(ref, offset.value, 0, false);
-  });
+  }, false);
+  // The row only moves on the screen being looked at: a tab left behind does no work.
+  const focused = useIsFocused();
+  useEffect(() => {
+    frames.setActive(drifts && focused);
+  }, [frames, drifts, focused]);
   const web = Platform.OS === "web";
   const onScroll = useAnimatedScrollHandler({
     onBeginDrag: () => {
@@ -61,7 +69,7 @@ export function DriftRow<T>({ data, keyExtractor, renderItem, itemWidth, gap = s
       accessibilityLabel={accessibilityLabel}
       showsHorizontalScrollIndicator={false}
       scrollsToTop={false}
-      scrollEventThrottle={16}
+      scrollEventThrottle={web ? 16 : 250}
       onScroll={onScroll}
       contentContainerStyle={{ paddingHorizontal: space.inset, gap }}
     >

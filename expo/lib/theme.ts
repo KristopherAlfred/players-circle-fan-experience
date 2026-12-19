@@ -101,6 +101,7 @@ export const tone = {
   rimBright: "rgba(255,255,255,0.45)",
   silver: "rgba(227,229,234,0.6)",
   shine: "rgba(255,255,255,0.1)",
+  sheen: "rgba(255,255,255,0.3)",
   none: "rgba(255,255,255,0)",
   // Miami green on the left, Texas Tech red on the right.
   homeRim: "rgba(78,226,122,0.95)",

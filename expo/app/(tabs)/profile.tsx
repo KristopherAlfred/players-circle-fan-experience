@@ -71,12 +71,12 @@ export default function ProfileScreen() {
         <View className="mx-inset">
         <Tilt radius={30} max={7}>
         <View className="h-[270px] overflow-hidden rounded-[30px] border-2 border-foreground/40 bg-card">
-          <Image source={img(FAN.cover)} style={fill} contentFit="cover" transition={200} />
+          <Image cachePolicy="memory-disk" source={img(FAN.cover)} style={fill} contentFit="cover" transition={200} />
           <LinearGradient colors={[tone.none, tone.shade]} locations={[0.4, 1]} style={fill} />
           <View pointerEvents="none" className="rounded-[24px] border border-foreground/25" style={{ position: "absolute", top: 5, left: 5, right: 5, bottom: 5 }} />
           <View className="flex-1 flex-row items-end gap-item p-inset">
             <View className="h-[76px] w-[76px] items-center justify-center rounded-full border-2 border-primary">
-              <Image source={img(FAN.avatar)} style={{ width: 66, height: 66, borderRadius: 33 }} contentFit="cover" transition={200} accessibilityLabel={FAN.name} />
+              <Image cachePolicy="memory-disk" source={img(FAN.avatar)} style={{ width: 66, height: 66, borderRadius: 33 }} contentFit="cover" transition={200} accessibilityLabel={FAN.name} />
             </View>
             <View className="flex-1 pb-stack">
               <Text accessibilityRole="header" className="font-headi text-[22px] leading-[28px] text-foreground">{FAN.name}</Text>

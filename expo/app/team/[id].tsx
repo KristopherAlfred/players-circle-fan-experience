@@ -52,7 +52,7 @@ export default function TeamScreen() {
     <Screen back>
       <ScrollView className="flex-1" contentInsetAdjustmentBehavior="never" contentContainerStyle={{ paddingBottom: insets.bottom + space.pause }}>
         <ZoomTarget style={{ height: 260 }}>
-          <Image source={img(team.cover)} style={fill} contentFit="cover" transition={200} />
+          <Image cachePolicy="memory-disk" source={img(team.cover)} style={fill} contentFit="cover" transition={200} />
           <LinearGradient colors={scrim} locations={[0.3, 0.7, 1]} style={fill} />
         </ZoomTarget>
 
@@ -61,7 +61,7 @@ export default function TeamScreen() {
           <View className={cn("gap-item rounded-[28px] bg-background/85 p-inset", "border border-foreground/15")}>
             <View className="flex-row items-center gap-item">
               <View className="h-[84px] w-[84px] items-center justify-center rounded-full border-2 border-primary bg-white">
-                <Image source={img(team.logo)} style={{ width: 58, height: 58 }} contentFit="contain" transition={200} accessibilityLabel={`${team.name} logo`} />
+                <Image cachePolicy="memory-disk" source={img(team.logo)} style={{ width: 58, height: 58 }} contentFit="contain" transition={200} accessibilityLabel={`${team.name} logo`} />
               </View>
               <View className="flex-1 flex-row gap-stack">
                 <Stat value={String(events.length)} label="Events" />

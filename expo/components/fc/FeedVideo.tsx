@@ -46,7 +46,7 @@ export function FeedVideo({ uri, poster, link, title, active, tag }: { uri: stri
       className="overflow-hidden bg-card"
       style={{ aspectRatio: 4 / 5 }}
     >
-      <Image source={poster} style={fill} contentFit="cover" transition={200} />
+      <Image cachePolicy="memory-disk" source={poster} style={fill} contentFit="cover" transition={200} />
       {hasVideo && active ? <Playing uri={uri} muted={muted} /> : null}
       {tag ? (
         <View pointerEvents="none" className="absolute right-item top-item min-h-[24px] flex-row items-center gap-inline rounded-full bg-background/70 px-item">

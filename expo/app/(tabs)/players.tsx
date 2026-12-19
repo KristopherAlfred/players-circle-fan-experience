@@ -40,7 +40,7 @@ export default function PlayersScreen() {
             <View className="mx-inset">
             <Tilt radius={28} max={6}>
             <View className="h-[196px] overflow-hidden rounded-[28px] border border-foreground/20 bg-card">
-              <Image source={img(lead.cover)} style={{ position: "absolute", top: 0, right: 0, bottom: 0, width: "62%" }} contentFit="cover" contentPosition="top" transition={200} />
+              <Image cachePolicy="memory-disk" source={img(lead.cover)} style={{ position: "absolute", top: 0, right: 0, bottom: 0, width: "62%" }} contentFit="cover" contentPosition="top" transition={200} />
               <LinearGradient colors={[tone.black, tone.shade, tone.none]} locations={[0, 0.4, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={fill} />
               <View className="flex-1 justify-center gap-stack p-margin">
                 <Text accessibilityRole="header" accessibilityLabel="Players Circle" className="font-headi text-[30px] leading-[34px] text-foreground">Players{"\n"}Circle</Text>
@@ -80,7 +80,7 @@ export default function PlayersScreen() {
                 renderItem={({ item }) => (
                   <Tilt radius={20} max={7}>
                   <View accessible accessibilityLabel={`${item.name}, ${item.sport}`} className={cn("h-[166px] w-[116px] overflow-hidden rounded-[20px]", glass)}>
-                    <Image source={img(item.photo)} style={fill} contentFit="cover" contentPosition="top" transition={200} />
+                    <Image cachePolicy="memory-disk" source={img(item.photo)} style={fill} contentFit="cover" contentPosition="top" transition={200} />
                     <LinearGradient colors={[tone.none, tone.shade]} locations={[0.45, 1]} style={fill} />
                     <View className="flex-1 justify-end p-stack">
                       <Text className="font-head text-[13px] leading-[16px] text-foreground">{item.name}</Text>

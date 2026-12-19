@@ -17,8 +17,8 @@ function GameRow({ game }: { game: Game }) {
     <Tilt radius={22} max={5}>
     <View className={cn("gap-item rounded-[22px] p-inset", glass)}>
       <View className="flex-row items-center gap-item">
-        <Image source={game.away.logo} style={{ width: 36, height: 36 }} contentFit="contain" />
-        <Image source={game.home.logo} style={{ width: 36, height: 36 }} contentFit="contain" />
+        <Image cachePolicy="memory-disk" source={game.away.logo} style={{ width: 36, height: 36 }} contentFit="contain" />
+        <Image cachePolicy="memory-disk" source={game.home.logo} style={{ width: 36, height: 36 }} contentFit="contain" />
         <View className="flex-1">
           <Text className="font-head text-[15px] leading-[20px] text-foreground">{game.away.name} at {game.home.name}</Text>
           <Text className="font-body text-[12px] leading-[17px] text-muted-foreground">{game.detail}</Text>

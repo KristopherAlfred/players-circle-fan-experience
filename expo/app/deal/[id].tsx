@@ -62,7 +62,7 @@ export default function DealScreen() {
     <Screen back>
       <ScrollView className="flex-1" contentContainerStyle={{ paddingBottom: insets.bottom + space.pause }}>
         <View style={{ height: 260 }}>
-          <Image source={img(offer.image)} style={fill} contentFit="cover" transition={200} />
+          <Image cachePolicy="memory-disk" source={img(offer.image)} style={fill} contentFit="cover" transition={200} />
           <LinearGradient colors={scrim} locations={[0.25, 0.7, 1]} style={fill} />
           <View className="flex-1 justify-end gap-stack px-inset pb-inset" style={readable}>
             <View className="flex-row gap-stack">

@@ -1,7 +1,7 @@
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FlatList, Pressable, RefreshControl, Share, Text, View } from "react-native";
 
 import Animated from "react-native-reanimated";
@@ -51,7 +51,7 @@ function ScoreCard({ game }: { game: Game }) {
         </View>
         {[game.away, game.home].map((side, i) => (
           <View key={i} className="h-[19px] flex-row items-center gap-[9px] pl-[2px]">
-            <Image source={side.logo} style={{ width: 16, height: 16 }} contentFit="contain" />
+            <Image cachePolicy="memory-disk" source={side.logo} style={{ width: 16, height: 16 }} contentFit="contain" />
             <Text className="flex-1 font-bodys text-[11.5px] leading-[15px] text-foreground">{side.abbr}</Text>
             <Text className="min-w-[18px] font-bodys text-[13px] leading-[16px] text-foreground" style={{ fontVariant: ["tabular-nums"] }}>
               {game.state === "pre" ? "–" : side.score}
@@ -76,7 +76,7 @@ function Quiet({ children }: { children: string }) {
 }
 
 /** A highlight in the feed, framed as the website frames it: who posted, a tall inset clip, then the like and share row and the caption. The like total is the website's sample figure. */
-function PostCard({ post, active }: { post: Post; active: boolean }) {
+const PostCard = memo(function PostCard({ post, active }: { post: Post; active: boolean }) {
   const c = useThemeColors();
   const { liked, toggleLiked } = useSession();
   const mine = liked.includes(post.key);
@@ -84,7 +84,7 @@ function PostCard({ post, active }: { post: Post; active: boolean }) {
     <View className="mx-inset overflow-hidden rounded-[30px] border border-foreground/15 bg-card/80">
       <View className="flex-row items-center gap-item px-inset pb-item pt-[14px]">
         <View className="h-[40px] w-[40px] items-center justify-center rounded-full border border-foreground/20 bg-foreground/10">
-          <Image source={post.teamLogo} style={{ width: 26, height: 26 }} contentFit="contain" transition={200} />
+          <Image cachePolicy="memory-disk" source={post.teamLogo} style={{ width: 26, height: 26 }} contentFit="contain" transition={200} />
         </View>
         <View className="flex-1">
           <Text className="font-head text-[14px] leading-[19px] text-foreground" numberOfLines={1}>{post.teamName}</Text>
@@ -110,7 +110,7 @@ function PostCard({ post, active }: { post: Post; active: boolean }) {
       </Text>
     </View>
   );
-}
+});
 
 /** The website's heavier titles for the lower Home sections, with their small corner link. */
 function LowerTitle({ children, action }: { children: string; action?: { label: string; onPress: () => void } }) {
@@ -149,9 +149,9 @@ export default function HomeScreen() {
     setMore("idle");
     return loadFeed().then(setPosts).catch(() => setFeedFailed(true));
   }, []);
-  const load = useCallback(() => {
+  const load = useCallback((fresh = false) => {
     setFailed(false);
-    return Promise.all([loadScores().then(setGames).catch(() => setFailed(true)), loadPosts()]);
+    return Promise.all([loadScores(fresh).then(setGames).catch(() => setFailed(true)), loadPosts()]);
   }, [loadPosts]);
   useEffect(() => {
     load();
@@ -175,29 +175,18 @@ export default function HomeScreen() {
   }).current;
   const viewability = useRef({ itemVisiblePercentThreshold: 75 }).current;
 
-  const soon = upcoming(EVENTS).slice(0, 10);
-  const mine = going.map(eventById).filter((e) => e !== undefined);
+  const soon = useMemo(() => upcoming(EVENTS).slice(0, 10), []);
+  const mine = useMemo(() => going.map(eventById).filter((e) => e !== undefined), [going]);
   // The featured matchup leads while the scores still list it as upcoming or live, as on the website.
   const featured = games?.find((g) => isFeatured(g) && g.state !== "post");
   const next = games?.find((g) => g.state === "pre");
   const anyLive = !!games?.some((g) => g.state === "in");
   const rows = useMemo<Row[]>(() => cardEvery<Row, Row>(posts ?? [], upcoming(EVENTS).filter((e) => !e.isWatchParty)), [posts]);
 
-  return (
-    <Screen search>
-      <FlatList
-        className="flex-1"
-        data={rows}
-        keyExtractor={(row) => (isPost(row) ? row.key : `event-${row.id}`)}
-        contentContainerStyle={[pad, readable, { gap: space.inset }]}
-        refreshControl={<RefreshControl refreshing={refreshing} tintColor={c.foreground} onRefresh={() => { setRefreshing(true); load().finally(() => setRefreshing(false)); }} />}
-        onViewableItemsChanged={seen}
-        viewabilityConfig={viewability}
-        onEndReached={loadMore}
-        onEndReachedThreshold={1.5}
-        renderItem={({ item }) => (isPost(item) ? <PostCard post={item} active={playing === item.key} /> : <View className="px-inset"><EventCard event={item} /></View>)}
-        ListHeaderComponent={
+  // Everything above the feed is built once per change to its own data, not each time a different video starts playing.
+  const header = useMemo(() => (
           <View>
+
         <Animated.View entering={enter(0)}>
           <Carousel ways={WAYS} />
         </Animated.View>
@@ -208,7 +197,7 @@ export default function HomeScreen() {
           {failed ? (
             <View className="gap-item px-inset">
               <Text className="font-body text-[15px] leading-[22px] text-muted-foreground">Scores couldn't load. Check your connection and try again.</Text>
-              <Pressable accessibilityRole="button" onPress={load} className={cn("min-h-[44px] items-center justify-center self-start rounded-full px-margin active:opacity-70", glass)}>
+              <Pressable accessibilityRole="button" onPress={() => load(true)} className={cn("min-h-[44px] items-center justify-center self-start rounded-full px-margin active:opacity-70", glass)}>
                 <Text className="font-bodys text-[15px] text-foreground">Retry</Text>
               </Pressable>
             </View>
@@ -252,7 +241,7 @@ export default function HomeScreen() {
               <Pressable accessibilityRole="button" accessibilityLabel={`${item.name}. ${item.detail}. Sample`} onPress={() => router.navigate({ pathname: "/discover", params: { show: "Where to Watch" } })} style={{ width: 228 }}>
                 <Tilt radius={26}>
                   <View className="h-[286px] justify-between overflow-hidden rounded-[26px] border border-foreground/20 bg-card p-[18px]">
-                    <Image source={img(item.image)} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }} contentFit="cover" transition={200} />
+                    <Image cachePolicy="memory-disk" source={img(item.image)} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }} contentFit="cover" transition={200} />
                     <LinearGradient colors={[tone.shadeSoft, tone.clear, tone.shade]} locations={[0, 0.45, 1]} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }} />
                     <Text className="font-headr text-[20px] leading-[24px] text-foreground" numberOfLines={2}>{item.name}</Text>
                     <View className="flex-row items-center gap-stack">
@@ -283,7 +272,28 @@ export default function HomeScreen() {
           <Text className="font-body text-[10.5px] text-foreground/60">Real highlights, most talked-about first · like totals are samples</Text>
         </View>
           </View>
-        }
+  // The entrance only matters as the screen first appears.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  ), [games, failed, anyLive, mine, featured, next, soon, load]);
+  const renderRow = useCallback(({ item }: { item: Row }) => (isPost(item) ? <PostCard post={item} active={playing === item.key} /> : <View className="px-inset"><EventCard event={item} /></View>), [playing]);
+
+  return (
+    <Screen search>
+      <FlatList
+        className="flex-1"
+        data={rows}
+        keyExtractor={(row) => (isPost(row) ? row.key : `event-${row.id}`)}
+        contentContainerStyle={[pad, readable, { gap: space.inset }]}
+        refreshControl={<RefreshControl refreshing={refreshing} tintColor={c.foreground} onRefresh={() => { setRefreshing(true); load(true).finally(() => setRefreshing(false)); }} />}
+        onViewableItemsChanged={seen}
+        viewabilityConfig={viewability}
+        onEndReached={loadMore}
+        onEndReachedThreshold={1.5}
+        renderItem={renderRow}
+        initialNumToRender={2}
+        maxToRenderPerBatch={3}
+        windowSize={7}
+        ListHeaderComponent={header}
         ListEmptyComponent={
           feedFailed ? (
             <View className="gap-item px-inset">

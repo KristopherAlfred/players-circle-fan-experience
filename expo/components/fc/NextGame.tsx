@@ -103,7 +103,7 @@ export function FeaturedGame({ game }: { game: Game }) {
             under={
               w > 0 ? (
                 <View pointerEvents="none" style={{ position: "absolute", top: 0, left: 0, right: 0, height: artH - above }}>
-                  <Image source={img(F.art)} style={{ position: "absolute", top: -above - 1.5, left: -1.5, width: w, height: artH }} contentFit="fill" accessibilityLabel="Miami Hurricanes and Texas Tech Red Raiders players" />
+                  <Image cachePolicy="memory-disk" source={img(F.art)} style={{ position: "absolute", top: -above - 1.5, left: -1.5, width: w, height: artH }} contentFit="fill" accessibilityLabel="Miami Hurricanes and Texas Tech Red Raiders players" />
                   <LinearGradient colors={[tone.clear, tone.veil, tone.night]} locations={[0.42, 0.86, 1]} style={fill} />
                 </View>
               ) : undefined
@@ -114,22 +114,22 @@ export function FeaturedGame({ game }: { game: Game }) {
                 {/* No rim across the players: the straight top edge is covered between the corners, and the heads stand above it. */}
                 <View pointerEvents="none" style={{ position: "absolute", top: 0, left: 24, right: 24, height: 1.5, backgroundColor: tone.night }} />
                 <View pointerEvents="none" style={{ position: "absolute", top: -popH * 0.8693, left: 0, width: w, height: popH * 0.97, overflow: "hidden" }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-                  <Image source={img(F.heads)} style={{ width: w, height: popH }} contentFit="fill" />
+                  <Image cachePolicy="memory-disk" source={img(F.heads)} style={{ width: w, height: popH }} contentFit="fill" />
                 </View>
               </>
             ) : null}
             <View className="px-[10px] pb-[13px]" style={{ paddingTop: Math.max(0, artH - above - 62) }}>
               <View className="items-center">
-                <Image source={img(F.playoff)} style={{ width: 46, height: 46, borderRadius: 23, borderWidth: 1, borderColor: tone.rimBright }} contentFit="cover" accessibilityLabel="College Football Playoff" />
+                <Image cachePolicy="memory-disk" source={img(F.playoff)} style={{ width: 46, height: 46, borderRadius: 23, borderWidth: 1, borderColor: tone.rimBright }} contentFit="cover" accessibilityLabel="College Football Playoff" />
                 <View className="mt-[9px] rounded-full border border-foreground/30 bg-background/70 px-[9px] py-[2px]">
                   <Text className="font-bodys text-[9.5px] leading-[13px] text-foreground">{round ? `College Football Playoff · ${round}` : game.league}</Text>
                 </View>
                 <View className="flex-row items-center justify-center gap-stack pb-[7px] pt-[11px]" accessible accessibilityRole="header" accessibilityLabel={`${label(game.home)} vs ${label(game.away)}`}>
-                  <Image source={img(F.homeMark)} style={{ width: 28, height: 28 }} contentFit="contain" />
+                  <Image cachePolicy="memory-disk" source={img(F.homeMark)} style={{ width: 28, height: 28 }} contentFit="contain" />
                   <Text className="font-head text-[17px] leading-[21px] text-foreground" style={{ letterSpacing: -0.4 }}>{label(game.home)}</Text>
                   <Text className="font-bodym text-[10px] text-foreground/80" style={{ letterSpacing: 0.8 }}>vs</Text>
                   <Text className="font-head text-[17px] leading-[21px] text-foreground" style={{ letterSpacing: -0.4 }}>{label(game.away)}</Text>
-                  <Image source={img(F.awayMark)} style={{ width: 28, height: 28 }} contentFit="contain" />
+                  <Image cachePolicy="memory-disk" source={img(F.awayMark)} style={{ width: 28, height: 28 }} contentFit="contain" />
                 </View>
                 <Text className="font-body text-[11px] leading-[16px] text-foreground/80">{gameTimeET(game.date)}</Text>
                 {game.venue ? (
@@ -154,7 +154,7 @@ export function NextGame({ game }: { game: Game }) {
   const nick = (side: Game["home"]) => (side.name.split(" ").length > 1 ? side.name.split(" ").slice(-1)[0] : side.name);
   const disc = (side: Game["home"]) => (
     <View className="h-[68px] w-[68px] items-center justify-center rounded-full border border-foreground/40 bg-foreground/10">
-      <Image source={side.logo} style={{ width: 46, height: 46 }} contentFit="contain" />
+      <Image cachePolicy="memory-disk" source={side.logo} style={{ width: 46, height: 46 }} contentFit="contain" />
     </View>
   );
   return (

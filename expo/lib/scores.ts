@@ -20,9 +20,9 @@ export function toGame(league: League, e: Feed): Game {
 }
 export const sortGames = (games: Game[]) => [...games].sort((a, b) => (ORDER[a.state] ?? 3) - (ORDER[b.state] ?? 3));
 
-/** Today's games in every league, live first. Throws only when no league answered. */
-export async function loadScores(): Promise<Game[]> {
+async function fetchScores(): Promise<Game[]> {
   let answered = 0;
+  const extra = loadPlayoffGames();
   const all = await Promise.all((Object.keys(FEEDS) as League[]).map(async (league) => {
     try {
       const r = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${FEEDS[league]}/scoreboard`);
@@ -37,8 +37,28 @@ export async function loadScores(): Promise<Game[]> {
   if (!answered) throw new Error("scores unavailable");
   const today = all.flat();
   // College Football Playoff games stay in the scores until three days after they finish, as on the website.
-  const playoff = (await loadPlayoffGames()).filter((g) => !today.some((t) => t.id === g.id));
+  const playoff = (await extra).filter((g) => !today.some((t) => t.id === g.id));
   return sortGames([...today, ...playoff]);
+}
+
+const KEEP_MS = 30_000;
+let kept: { at: number; games: Game[] } | null = null;
+let asking: Promise<Game[]> | null = null;
+/**
+ * Today's games in every league, live first. Throws only when no league answered.
+ * Every screen shares one request, and an answer under half a minute old is reused; `fresh` (a pull to refresh) asks again.
+ */
+export function loadScores(fresh = false): Promise<Game[]> {
+  if (!fresh && kept && Date.now() - kept.at < KEEP_MS) return Promise.resolve(kept.games);
+  asking ??= fetchScores()
+    .then((games) => {
+      kept = { at: Date.now(), games };
+      return games;
+    })
+    .finally(() => {
+      asking = null;
+    });
+  return asking;
 }
 
 /** Short playoff round for a game note such as "College Football Playoff Quarterfinal at the … Bowl"; null for any other game. */

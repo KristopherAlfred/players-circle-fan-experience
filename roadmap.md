@@ -14,3 +14,4 @@ Phone app: finish matching the website
 - [x] Circles, Players and Profile tabs and ticket cards given the website's glass tilt, section tabs, filters and shortcut tiles
 - Phone Circles tab lists team circles only; the website's community groups, Friends tab and create button are not there yet
 - Phone profile has no Edit profile or Share; event, deal and map detail cards do not tilt yet
+- [x] Phone app speed pass: lighter card tilt, sliding rows rest off-screen, Home feed redraws less, shared score loading, photos kept in memory

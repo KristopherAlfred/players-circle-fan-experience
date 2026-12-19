@@ -103,7 +103,7 @@ export default function EventScreen() {
     <Screen back>
       <ScrollView className="flex-1" contentInsetAdjustmentBehavior="never" contentContainerStyle={{ paddingBottom: insets.bottom + space.pause }}>
         <ZoomTarget style={{ height: 360 }}>
-          <Image source={img(event.image)} style={fill} contentFit="cover" transition={200} />
+          <Image cachePolicy="memory-disk" source={img(event.image)} style={fill} contentFit="cover" transition={200} />
           <LinearGradient colors={scrim} locations={[0.25, 0.65, 1]} style={fill} />
           <View className="flex-1 justify-end gap-item px-inset pb-group" style={readable}>
             <View className="flex-row items-end gap-item">
@@ -114,7 +114,7 @@ export default function EventScreen() {
                 </View>
                 <Text accessibilityRole="header" className="font-headi text-[30px] leading-[35px] text-foreground">{event.title}</Text>
               </View>
-              {event.logo ? <Image source={img(event.logo)} style={{ width: 96, height: 96 }} contentFit="contain" transition={200} /> : null}
+              {event.logo ? <Image cachePolicy="memory-disk" source={img(event.logo)} style={{ width: 96, height: 96 }} contentFit="contain" transition={200} /> : null}
             </View>
             <View className="flex-row flex-wrap gap-stack">
               <Pill sf="mappin">{hasVenue ? `${event.venue}, ${event.city}` : event.city}</Pill>

@@ -5,3 +5,5 @@
 - The phone app never calls Google restaurant lookups until fans can sign in; Where to Watch shows the exported samples and demo offers (`lib/deals.ts`). Why: an open lookup route would let anyone spend the Google budget.
 - Card tilt and sheen come only from `components/fc/Tilt` (pointer events in the browser, touches on a phone); pass `rim={false}` where artwork stands above the card edge, as on `FeaturedGame`. Why: one glass tilt everywhere, and no bright line across the players.
 - Glass and team-light colours used in `style` or gradient props live in `tone` in `lib/theme.ts`. Why: one place to tune the website's lighting, no stray colour values in screens.
+- Screens read scores only through `loadScores()` in `lib/scores.ts` (one shared request, reused for half a minute; `loadScores(true)` on a pull to refresh), and `DriftRow` moves only while its screen is focused. Why: tabs opening together must not each ask every league, and a tab left behind must do no work.
+- On a phone `Tilt` leans only once a finger rests on the card and builds its sheen on first use; a moving finger is a scroll. Why: tilting every card under a scrolling finger made lists stutter.

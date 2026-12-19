@@ -52,8 +52,8 @@ export function WhereToWatch() {
           accessibilityLabel="Games to watch"
           renderItem={(g) => (
             <View accessible accessibilityLabel={`${g.away.name} at ${g.home.name}, ${g.detail}`} className={cn("h-[64px] w-[150px] flex-row items-center gap-stack rounded-card px-item", glass)}>
-              <Image source={g.away.logo} style={{ width: 24, height: 24 }} contentFit="contain" />
-              <Image source={g.home.logo} style={{ width: 24, height: 24 }} contentFit="contain" />
+              <Image cachePolicy="memory-disk" source={g.away.logo} style={{ width: 24, height: 24 }} contentFit="contain" />
+              <Image cachePolicy="memory-disk" source={g.home.logo} style={{ width: 24, height: 24 }} contentFit="contain" />
               <View className="flex-1">
                 <Text className="font-head text-[12px] text-foreground" numberOfLines={1}>{g.away.abbr} at {g.home.abbr}</Text>
                 <Text className="font-body text-[10px] text-foreground/70" numberOfLines={1}>{g.state === "in" ? "Live" : g.detail}</Text>
@@ -90,7 +90,7 @@ export function WhereToWatch() {
             {RESTAURANTS.filter((r) => filter === "All" || dealPlaces.has(r.name)).map((r) => (
               <Tilt key={r.id}>
                 <View accessible accessibilityLabel={`${r.name}. ${r.detail}${dealPlaces.has(r.name) ? ". Demo deals available" : ""}`} className="h-[150px] justify-end overflow-hidden rounded-card border border-foreground/15 bg-card p-inset">
-                  <Image source={img(r.image)} style={fill} contentFit="cover" transition={200} />
+                  <Image cachePolicy="memory-disk" source={img(r.image)} style={fill} contentFit="cover" transition={200} />
                   <LinearGradient colors={["transparent", "rgba(9,9,11,0.92)"]} locations={[0.25, 1]} style={fill} />
                   <Text className="font-head text-[17px] leading-[22px] text-foreground">{r.name}</Text>
                   <Text className="font-body text-[12px] text-foreground/80">{dealPlaces.has(r.name) ? `${r.detail} · Demo deals` : r.detail}</Text>

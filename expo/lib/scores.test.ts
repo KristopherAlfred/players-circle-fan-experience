@@ -35,3 +35,27 @@ describe("featured playoff game", () => {
     expect(tickerPlayoffGames(games, now).map((g) => g.eventId)).toEqual(["1", "3"]);
   });
 });
+
+describe("shared scores", () => {
+  it("asks once for screens that open together, reuses a recent answer, and asks again on refresh", async () => {
+    const { loadScores } = await import("./scores");
+    const real = globalThis.fetch;
+    let asked = 0;
+    globalThis.fetch = (async () => {
+      asked += 1;
+      return { ok: true, json: async () => ({ events: [] }) };
+    }) as unknown as typeof fetch;
+    try {
+      const [a, b] = await Promise.all([loadScores(), loadScores()]);
+      const round = asked;
+      expect(round).toBeGreaterThan(0);
+      expect(a).toBe(b);
+      await loadScores();
+      expect(asked).toBe(round);
+      await loadScores(true);
+      expect(asked).toBe(round * 2);
+    } finally {
+      globalThis.fetch = real;
+    }
+  });
+});

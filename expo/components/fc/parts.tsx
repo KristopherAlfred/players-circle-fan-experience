@@ -58,12 +58,12 @@ export function Screen({ children, back, search }: { children: ReactNode; search
         ) : (
           <Link href="/profile" asChild>
             <Pressable accessibilityRole="link" accessibilityLabel="Your profile" className="h-[44px] w-[44px] items-center justify-center rounded-full border-2 border-primary bg-primary/25 active:opacity-70">
-              <Image source={img(FAN.avatar)} style={{ width: 36, height: 36, borderRadius: 18 }} contentFit="cover" />
+              <Image cachePolicy="memory-disk" source={img(FAN.avatar)} style={{ width: 36, height: 36, borderRadius: 18 }} contentFit="cover" />
             </Pressable>
           </Link>
         )}
         <View pointerEvents="none" className="items-center" style={{ position: "absolute", left: 0, right: 0, bottom: space.stack + 8 }}>
-          <Image source={img(HOME.logo)} style={{ width: 124, height: 28 }} contentFit="contain" accessibilityLabel="FanCircle" />
+          <Image cachePolicy="memory-disk" source={img(HOME.logo)} style={{ width: 124, height: 28 }} contentFit="contain" accessibilityLabel="FanCircle" />
         </View>
         <View className="flex-row gap-stack">
           <Pressable accessibilityRole="button" accessibilityLabel="Notifications" onPress={() => toast.show({ message: "No live notifications yet. Account connection is pending." })} className={cn("h-[44px] w-[44px] items-center justify-center rounded-[14px] active:opacity-70", glass)}>
@@ -136,7 +136,7 @@ export function Tile({ label, sf, md, selected, onPress }: { label: string; sf: 
 export function Logo({ uri, size = 44, square }: { uri?: string | null; size?: number; square?: boolean }) {
   return (
     <View className={cn("items-center justify-center bg-foreground/10", square ? "rounded-control" : "rounded-full")} style={{ width: size, height: size }}>
-      <Image source={img(uri)} style={{ width: size * 0.72, height: size * 0.72 }} contentFit="contain" transition={200} />
+      <Image cachePolicy="memory-disk" source={img(uri)} style={{ width: size * 0.72, height: size * 0.72 }} contentFit="contain" transition={200} />
     </View>
   );
 }
@@ -158,7 +158,7 @@ export function EventCard({ event, width }: { event: FanEvent; width?: number })
     <ZoomLink href={`/event/${event.id}`} accessibilityLabel={`${event.title}, ${when}, ${event.city}`} style={{ width }}>
       <Tilt radius={26}>
       <View className="overflow-hidden rounded-[26px] border border-foreground/20 bg-card" style={{ height: 198 }}>
-        <Image source={img(event.image)} style={fill} contentFit="cover" transition={200} />
+        <Image cachePolicy="memory-disk" source={img(event.image)} style={fill} contentFit="cover" transition={200} />
         <LinearGradient colors={["rgba(9,9,11,0.82)", "rgba(9,9,11,0.15)", "rgba(9,9,11,0.9)"]} locations={[0, 0.5, 1]} style={fill} />
         <View className="flex-1 justify-between p-[18px]">
           <View className="flex-row items-start gap-item">

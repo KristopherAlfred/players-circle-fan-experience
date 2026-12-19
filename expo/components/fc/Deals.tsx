@@ -22,7 +22,7 @@ export function DealCard({ offer, day, width }: { offer: Offer; day: string; wid
         <Tilt radius={24}>
           <View className="overflow-hidden rounded-[24px] border border-foreground/20 bg-card">
             <View className="h-[132px] justify-between p-[10px]">
-              <Image source={img(offer.image)} style={fill} contentFit="cover" transition={200} />
+              <Image cachePolicy="memory-disk" source={img(offer.image)} style={fill} contentFit="cover" transition={200} />
               <LinearGradient colors={[tone.shadeSoft, tone.clear, tone.shadeSoft]} locations={[0, 0.5, 1]} style={fill} />
               <View className="min-h-[22px] flex-row items-center self-start rounded-full border border-foreground/25 bg-background/75 px-[9px]">
                 <Text className="font-bodys text-[9.5px] text-foreground">{PROVIDER_LABEL[offer.providerId]}</Text>

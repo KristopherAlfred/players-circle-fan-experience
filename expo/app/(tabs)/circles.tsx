@@ -32,6 +32,9 @@ export default function CirclesScreen() {
         <FlatList
           className="flex-1"
           keyboardShouldPersistTaps="handled"
+          initialNumToRender={8}
+          maxToRenderPerBatch={8}
+          windowSize={9}
           data={teams}
           keyExtractor={(t) => t.id}
           contentContainerStyle={[pad, readable, { gap: space.stack }]}

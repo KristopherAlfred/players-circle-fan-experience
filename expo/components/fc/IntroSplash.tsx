@@ -6,6 +6,7 @@ import Animated, { FadeOut } from "react-native-reanimated";
 import { HOME, img } from "@/lib/content";
 import { useReduceMotion } from "@/lib/motion";
 import { tone } from "@/lib/theme";
+import { warmHome } from "@/lib/warm";
 
 // The video part is newer than some installed copies of the app: those open straight to Home.
 const hasVideo = Platform.OS === "web" || requireOptionalNativeModule("ExpoVideo") != null;
@@ -72,6 +73,7 @@ export function IntroSplash() {
   useEffect(() => {
     if (show) played = true;
   }, [show]);
+  useEffect(warmHome, []);
   if (!show || reduceMotion) return null;
   return (
     <Animated.View exiting={FadeOut.duration(350)} style={fill} accessible accessibilityLabel="FanCircle intro" accessibilityViewIsModal>
