@@ -90,3 +90,34 @@ export const navigationThemes: Record<ColorScheme, Theme> = {
   light: navigationTheme("light", DefaultTheme),
   dark: navigationTheme("dark", DarkTheme),
 };
+
+// The website's glass lighting, the same in both appearances: rims, sheens and the team light on the matchup cards.
+export const tone = {
+  night: "#0a0b12",
+  clear: "rgba(10,11,18,0)",
+  veil: "rgba(10,11,18,0.9)",
+  rim: "rgba(255,255,255,0.24)",
+  rimSoft: "rgba(255,255,255,0.12)",
+  rimBright: "rgba(255,255,255,0.45)",
+  silver: "rgba(227,229,234,0.6)",
+  shine: "rgba(255,255,255,0.1)",
+  none: "rgba(255,255,255,0)",
+  // Miami green on the left, Texas Tech red on the right.
+  homeRim: "rgba(78,226,122,0.95)",
+  homeWash: "rgba(0,96,40,0.42)",
+  awayRim: "rgba(255,59,78,0.98)",
+  awayWash: "rgba(140,14,26,0.5)",
+  // The plain matchup card: blue to violet to red.
+  blueWash: "rgba(20,52,150,0.55)",
+  violetWash: "rgba(110,22,120,0.5)",
+  blueRim: "rgba(90,140,255,0.9)",
+  violetRim: "rgba(190,90,230,0.85)",
+  redTop: "#f0364a",
+  redDeep: "#a90f1f",
+  redGlow: "rgba(224,40,45,0.55)",
+  redWash: "rgba(224,40,45,0.22)",
+  floor: "rgba(9,9,11,0.3)",
+  black: "rgba(9,9,11,1)",
+  shade: "rgba(9,9,11,0.92)",
+  shadeSoft: "rgba(9,9,11,0.5)",
+} as const;

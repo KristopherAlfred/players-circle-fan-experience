@@ -29,6 +29,7 @@ import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
 import { navigationThemes, useAppColorScheme } from "../lib/theme";
 import { ToastHost } from "../components/ui/Toast";
 import { SessionProvider } from "../lib/session";
+import { IntroSplash } from "../components/fc/IntroSplash";
 
 // Only Quick view has a document; the phone's type check has no DOM types.
 declare const document: {
@@ -110,6 +111,7 @@ export default function RootLayout() {
                   </SessionProvider>
                 </ExpandHost>
                 <ToastHost />
+                <IntroSplash />
               </ThemeProvider>
             </LovableSimulatorGuard>
           </LovablePreviewSafeArea>

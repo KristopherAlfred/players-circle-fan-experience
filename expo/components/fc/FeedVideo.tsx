@@ -33,7 +33,7 @@ function Playing({ uri, muted }: { uri: string; muted: boolean }) {
 }
 
 /** A feed video as the website plays it: only the one in the middle of the screen plays, silent until tapped, with no player controls. */
-export function FeedVideo({ uri, poster, link, title, active }: { uri: string; poster?: string; link?: string; title: string; active: boolean }) {
+export function FeedVideo({ uri, poster, link, title, active, tag }: { uri: string; poster?: string; link?: string; title: string; active: boolean; tag?: string }) {
   const [muted, setMuted] = useState(true);
   useEffect(() => {
     if (!active) setMuted(true);
@@ -44,11 +44,17 @@ export function FeedVideo({ uri, poster, link, title, active }: { uri: string; p
       accessibilityLabel={hasVideo ? `${title}. ${muted ? "Turn sound on" : "Turn sound off"}` : `${title}. Watch in the browser`}
       onPress={() => (hasVideo ? setMuted((m) => !m) : link ? WebBrowser.openBrowserAsync(link).catch(() => {}) : undefined)}
       className="overflow-hidden bg-card"
-      style={{ aspectRatio: 16 / 9 }}
+      style={{ aspectRatio: 4 / 5 }}
     >
       <Image source={poster} style={fill} contentFit="cover" transition={200} />
       {hasVideo && active ? <Playing uri={uri} muted={muted} /> : null}
-      <View pointerEvents="none" className="absolute bottom-stack right-stack h-[32px] min-w-[32px] flex-row items-center justify-center gap-inline rounded-full bg-background/70 px-stack">
+      {tag ? (
+        <View pointerEvents="none" className="absolute right-item top-item min-h-[24px] flex-row items-center gap-inline rounded-full bg-background/70 px-item">
+          <Icon sf="play.fill" md="play_arrow" size={10} />
+          <Text className="font-bodym text-[10px] text-foreground">{tag}</Text>
+        </View>
+      ) : null}
+      <View pointerEvents="none" className="absolute bottom-item right-item h-[32px] min-w-[32px] border border-foreground/20 flex-row items-center justify-center gap-inline rounded-full bg-background/70 px-stack">
         <Icon sf={!hasVideo || !active ? "play.fill" : muted ? "speaker.slash.fill" : "speaker.wave.2.fill"} md={!hasVideo || !active ? "play_arrow" : muted ? "volume_off" : "volume_up"} size={14} />
         {!hasVideo ? <Text className="font-bodys text-[11px] text-foreground">Watch</Text> : null}
       </View>

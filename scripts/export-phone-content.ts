@@ -13,6 +13,13 @@ import watchPhoto from "@/assets/fancircle/home/cowboys-fans-cheering.jpg.asset.
 import barPhoto from "@/assets/fancircle/home/sports-bar-screens.jpg.asset.json";
 import circlePhoto from "@/assets/fancircle/home/longhorns-student-fans.jpg.asset.json";
 import logo from "@/assets/fancircle/fancircle-logo-white.png.asset.json";
+import playoffLogo from "@/assets/fancircle/college-football-playoff-logo.jpg.asset.json";
+import matchupArt from "@/assets/fancircle/miami-texas-tech-popout.webp.asset.json";
+import matchupHeads from "@/assets/fancircle/miami-texas-tech-heads.webp.asset.json";
+import miamiMark from "@/assets/teams/team-miami-hurricanes-logo.png.asset.json";
+import texasTechMark from "@/assets/teams/team-texas-tech-red-raiders-logo.png.asset.json";
+import introVideo from "@/assets/cinematic-intro/fancircle-final-intro.mp4.asset.json";
+import { FEATURED_GAME } from "@/lib/fancircle/tickets";
 
 const partyById = new Map(WATCH_PARTIES.map((p) => [p.id, p]));
 const events = DISCOVERY_EVENTS.map((e) => {
@@ -42,7 +49,9 @@ const out = {
   })),
   restaurants, offers,
   fan: PREVIEW_FAN,
-  home: { tickets: ticketPhoto.url, watch: watchPhoto.url, bars: barPhoto.url, circles: circlePhoto.url, logo: logo.url },
+  home: { tickets: ticketPhoto.url, watch: watchPhoto.url, bars: barPhoto.url, circles: circlePhoto.url, logo: logo.url, intro: introVideo.url,
+    // The website's featured matchup card: the same artwork, marks and game.
+    featured: { league: FEATURED_GAME.league, eventId: FEATURED_GAME.eventId, art: matchupArt.url, heads: matchupHeads.url, playoff: playoffLogo.url, homeMark: miamiMark.url, awayMark: texasTechMark.url } },
 };
 writeFileSync("expo/lib/content.gen.json", JSON.stringify(out));
 console.log(`events ${out.events.length}, teams ${out.teams.length}, players circle ${out.playersCircle.length}, offers ${out.offers.length}`);

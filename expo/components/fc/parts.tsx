@@ -11,7 +11,7 @@ import { useToast } from "@/components/ui/Toast";
 import { ZoomLink } from "@/components/ui/ZoomLink";
 import { dayLabel, type FanEvent, FAN, HOME, img } from "@/lib/content";
 import { symbolProps } from "@/lib/symbols";
-import { space, useThemeColors } from "@/lib/theme";
+import { space, tone, useThemeColors } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
 import { Tilt } from "./Tilt";
@@ -37,7 +37,7 @@ export function Icon({ sf, md, size = 20, color }: { sf: Sf; md?: Md; size?: num
 }
 
 /** A tab screen as the website draws it: red-lit black ground under a fixed bar with the fan, the logo and alerts. */
-export function Screen({ children, back }: { children: ReactNode; search?: boolean; back?: boolean }) {
+export function Screen({ children, back, search }: { children: ReactNode; search?: boolean; back?: boolean }) {
   const insets = useSafeAreaInsets();
   const toast = useToast();
   return (
@@ -57,7 +57,7 @@ export function Screen({ children, back }: { children: ReactNode; search?: boole
           </Pressable>
         ) : (
           <Link href="/profile" asChild>
-            <Pressable accessibilityRole="link" accessibilityLabel="Your profile" className="h-[44px] w-[44px] items-center justify-center rounded-full border-2 border-primary active:opacity-70">
+            <Pressable accessibilityRole="link" accessibilityLabel="Your profile" className="h-[44px] w-[44px] items-center justify-center rounded-full border-2 border-primary bg-primary/25 active:opacity-70">
               <Image source={img(FAN.avatar)} style={{ width: 36, height: 36, borderRadius: 18 }} contentFit="cover" />
             </Pressable>
           </Link>
@@ -66,13 +66,15 @@ export function Screen({ children, back }: { children: ReactNode; search?: boole
           <Image source={img(HOME.logo)} style={{ width: 124, height: 28 }} contentFit="contain" accessibilityLabel="FanCircle" />
         </View>
         <View className="flex-row gap-stack">
-          <Pressable accessibilityRole="button" accessibilityLabel="Notifications" onPress={() => toast.show({ message: "No live notifications yet. Account connection is pending." })} className="h-[44px] w-[44px] items-center justify-center rounded-full active:opacity-70">
-            <Icon sf="bell" md="notifications" size={20} />
-            <View pointerEvents="none" className="absolute right-[11px] top-[11px] h-[7px] w-[7px] rounded-full bg-primary" />
+          <Pressable accessibilityRole="button" accessibilityLabel="Notifications" onPress={() => toast.show({ message: "No live notifications yet. Account connection is pending." })} className={cn("h-[44px] w-[44px] items-center justify-center rounded-[14px] active:opacity-70", glass)}>
+            <Icon sf="bell" md="notifications" size={19} />
+            <View pointerEvents="none" className="absolute right-[10px] top-[9px] h-[7px] w-[7px] rounded-full bg-primary" />
           </Pressable>
-          <Pressable accessibilityRole="button" accessibilityLabel="Search FanCircle" onPress={() => router.navigate("/discover")} className="h-[44px] w-[44px] items-center justify-center rounded-full active:opacity-70">
-            <Icon sf="magnifyingglass" size={20} />
-          </Pressable>
+          {search ? (
+            <Pressable accessibilityRole="button" accessibilityLabel="Search FanCircle" onPress={() => router.navigate("/discover")} className={cn("h-[44px] w-[44px] items-center justify-center rounded-[14px] active:opacity-70", glass)}>
+              <Icon sf="magnifyingglass" size={19} />
+            </Pressable>
+          ) : null}
         </View>
       </View>
       {children}
@@ -80,18 +82,24 @@ export function Screen({ children, back }: { children: ReactNode; search?: boole
   );
 }
 
-export function SectionTitle({ children, action }: { children: ReactNode; action?: { label: string; onPress: () => void } }) {
+export function SectionTitle({ children, action, live, note }: { children: ReactNode; action?: { label: string; onPress: () => void }; live?: boolean; note?: string }) {
   return (
-    <View className="flex-row items-center justify-between px-inset pb-item">
-      <Text accessibilityRole="header" className="flex-1 font-head text-[17px] leading-[22px] text-foreground">
-        {children}
-      </Text>
-      {action ? (
-        <Pressable accessibilityRole="button" onPress={action.onPress} className="min-h-[44px] flex-row items-center gap-inline active:opacity-70">
-          <Text className="font-bodym text-[13px] text-foreground/80">{action.label}</Text>
-          <Icon sf="arrow.right" size={14} />
-        </Pressable>
-      ) : null}
+    <View className="px-inset pb-stack">
+      <View className="min-h-[28px] flex-row items-center justify-between">
+        <View className="flex-1 flex-row items-center gap-stack">
+          {live ? <View className="h-[7px] w-[7px] rounded-full bg-primary" /> : null}
+          <Text accessibilityRole="header" className="font-head text-[16px] leading-[21px] text-foreground" style={{ letterSpacing: -0.2 }}>
+            {children}
+          </Text>
+        </View>
+        {action ? (
+          <Pressable accessibilityRole="button" onPress={action.onPress} hitSlop={12} className="min-h-[28px] flex-row items-center gap-inline active:opacity-70">
+            <Text className="font-body text-[11.5px] text-foreground/85">{action.label}</Text>
+            <Icon sf="chevron.right" size={11} />
+          </Pressable>
+        ) : null}
+      </View>
+      {note ? <Text className="font-body text-[10.5px] leading-[15px] text-foreground/60">{note}</Text> : null}
     </View>
   );
 }
@@ -110,17 +118,17 @@ export function Chip({ label, selected, onPress }: { label: string; selected: bo
   );
 }
 
-/** A category tile with its icon above its name, as in the website's Discover row. */
+/** A category tile with its icon above its name, as in the website's Discover row: clear glass, red when chosen. */
 export function Tile({ label, sf, md, selected, onPress }: { label: string; sf: Sf; md?: Md; selected?: boolean; onPress: () => void }) {
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ selected: !!selected }}
-      onPress={onPress}
-      className={cn("h-[64px] min-w-[72px] items-center justify-center gap-inline rounded-control px-item active:opacity-70", selected ? "border border-primary bg-primary/90" : glass)}
-    >
-      <Icon sf={sf} md={md} size={20} />
-      <Text className="font-bodym text-[11px] text-foreground" numberOfLines={1}>{label}</Text>
+    <Pressable accessibilityRole="tab" accessibilityState={{ selected: !!selected }} onPress={onPress} className="active:opacity-70">
+      <Tilt radius={18} max={6}>
+        <View className={cn("h-[54px] min-w-[60px] items-center justify-center gap-[5px] overflow-hidden rounded-[18px] border px-[13px]", selected ? "border-primary" : "border-foreground/20 bg-foreground/5")}>
+          {selected ? <LinearGradient colors={[tone.redTop, tone.redDeep]} style={fill} /> : <LinearGradient colors={[tone.shine, tone.none]} style={fill} />}
+          <Icon sf={sf} md={md} size={18} />
+          <Text className="font-bodym text-[10.5px] leading-[13px] text-foreground" numberOfLines={1}>{label}</Text>
+        </View>
+      </Tilt>
     </Pressable>
   );
 }
@@ -148,15 +156,15 @@ export function EventCard({ event, width }: { event: FanEvent; width?: number })
   const when = event.time && event.date ? `${dayLabel(event.date)} · ${event.time}` : dayLabel(event.date);
   return (
     <ZoomLink href={`/event/${event.id}`} accessibilityLabel={`${event.title}, ${when}, ${event.city}`} style={{ width }}>
-      <Tilt>
-      <View className="overflow-hidden rounded-card border border-foreground/15 bg-card" style={{ height: 220 }}>
+      <Tilt radius={26}>
+      <View className="overflow-hidden rounded-[26px] border border-foreground/20 bg-card" style={{ height: 198 }}>
         <Image source={img(event.image)} style={fill} contentFit="cover" transition={200} />
         <LinearGradient colors={["rgba(9,9,11,0.82)", "rgba(9,9,11,0.15)", "rgba(9,9,11,0.9)"]} locations={[0, 0.5, 1]} style={fill} />
-        <View className="flex-1 justify-between p-inset">
+        <View className="flex-1 justify-between p-[18px]">
           <View className="flex-row items-start gap-item">
             <View className="flex-1 gap-inline">
               <Text className="font-bodys text-[10px] uppercase text-foreground/80" style={{ letterSpacing: 1.6 }}>{event.category}</Text>
-              <Text className="font-headr text-[19px] leading-[24px] text-foreground" numberOfLines={2}>{event.title}</Text>
+              <Text className="font-headr text-[20px] leading-[24px] text-foreground" numberOfLines={2}>{event.title}</Text>
               <Text className="font-body text-[12px] text-foreground/80">{when}</Text>
             </View>
             {event.locked ? (

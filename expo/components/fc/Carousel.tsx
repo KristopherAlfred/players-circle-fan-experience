@@ -15,7 +15,7 @@ export type Way = { key: string; title: string; sf: Parameters<typeof symbolProp
 
 const CARD = 214;
 const HEIGHT = 312;
-const DWELL = 4200;
+const DWELL = 3800;
 
 /** The website's Home carousel: one tall glass card in the middle, its neighbours turned away, sliding left on its own. */
 export function Carousel({ ways }: { ways: readonly Way[] }) {
@@ -84,18 +84,23 @@ export function Carousel({ ways }: { ways: readonly Way[] }) {
       >
         {loop.map((way, i) => {
           const range = [(i - 1) * CARD, i * CARD, (i + 1) * CARD];
-          const scale = x.interpolate({ inputRange: range, outputRange: [0.8, 1, 0.8], extrapolate: "clamp" });
-          const rotateY = x.interpolate({ inputRange: range, outputRange: ["42deg", "0deg", "-42deg"], extrapolate: "clamp" });
-          const opacity = x.interpolate({ inputRange: range, outputRange: [0.7, 1, 0.7], extrapolate: "clamp" });
+          // The website's stage: neighbours turn sharply inward, sit lower and tuck in beside the front card.
+          const scale = x.interpolate({ inputRange: range, outputRange: [0.84, 1, 0.84], extrapolate: "clamp" });
+          const rotateY = x.interpolate({ inputRange: range, outputRange: ["70deg", "0deg", "-70deg"], extrapolate: "clamp" });
+          const translateX = x.interpolate({ inputRange: range, outputRange: [-62, 0, 62], extrapolate: "clamp" });
+          const translateY = x.interpolate({ inputRange: range, outputRange: [10, 0, 10], extrapolate: "clamp" });
+          const opacity = x.interpolate({ inputRange: range, outputRange: [0.92, 1, 0.92], extrapolate: "clamp" });
           // Only the middle copy is read out; the outer ones are the same cards again.
           const copy = i < n || i >= 2 * n;
           return (
-            <Animated.View key={`${way.key}-${i}`} style={{ width: CARD, opacity, transform: [{ perspective: 900 }, { rotateY }, { scale }] }} accessibilityElementsHidden={copy} importantForAccessibility={copy ? "no-hide-descendants" : "auto"}>
+            <Animated.View key={`${way.key}-${i}`} style={{ width: CARD, opacity, transform: [{ perspective: 900 }, { translateX }, { translateY }, { rotateY }, { scale }] }} accessibilityElementsHidden={copy} importantForAccessibility={copy ? "no-hide-descendants" : "auto"}>
               <Pressable accessibilityRole="button" accessibilityLabel={way.title} onPress={way.open} className="active:opacity-80">
-                <Tilt radius={28}>
-                <View className="overflow-hidden rounded-hero border-2 border-foreground/40 bg-card" style={{ height: HEIGHT }}>
+                <Tilt radius={28} max={9}>
+                <View className="overflow-hidden rounded-hero border-2 border-foreground/50 bg-card" style={{ height: HEIGHT }}>
                   <Image source={way.photo} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }} contentFit="cover" transition={200} />
                   <LinearGradient colors={scrim} locations={[0.45, 0.75, 1]} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }} />
+                  {/* The second, inner glass edge of the website's cards. */}
+                  <View pointerEvents="none" className="rounded-[22px] border border-foreground/25" style={{ position: "absolute", top: 5, left: 5, right: 5, bottom: 5 }} />
                   <View className="flex-1 items-center justify-end gap-inline p-inset">
                     <Icon sf={way.sf} md={way.md} size={26} />
                     <Text className="text-center font-head text-[20px] leading-[26px] text-foreground">{way.title}</Text>
