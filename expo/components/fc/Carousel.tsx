@@ -42,30 +42,40 @@ const Face = memo(function Face({ way, front, plain }: { way: Way; front: boolea
   const r = front ? 25 : 19;
   const rim = front ? 1.5 : 1.1;
   const inset = front ? 6 : 5;
+  const over = { position: "absolute", top: -rim, left: -rim, right: -rim, bottom: -rim } as const;
   return (
     <View style={[fill, { borderRadius: r, backgroundColor: g.night }, plain ? null : { boxShadow: front ? g.shadow : g.shadowSide }]}>
+      {/* The rim is clear glass, so the photograph colours it: the picture runs to the very edge under it, as on the website. */}
+      {plain ? null : (
+        <View style={[fill, { borderRadius: r, overflow: "hidden" }]}>
+          <Image cachePolicy="memory-disk" source={way.photo} style={fill} contentFit="cover" contentPosition={way.focus} />
+          <LinearGradient colors={g.dusk} locations={g.duskAt} style={fill} />
+        </View>
+      )}
       {/* Outer rim: white at the upper left, a little red at the lower right. */}
       <LinearGradient colors={front ? g.rim : g.rimSoft} locations={front ? g.rimAt : g.rimSoftAt} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[fill, { borderRadius: r }]} />
       <View style={{ position: "absolute", top: rim, left: rim, right: rim, bottom: rim, borderRadius: r - rim, overflow: "hidden", backgroundColor: g.night }}>
-        <Image cachePolicy="memory-disk" source={way.photo} style={fill} contentFit="cover" contentPosition={way.focus} blurRadius={plain ? 3 : 0} />
+        {/* Laid out on the whole face, so it lines up with the copy under the rim. */}
+        <Image cachePolicy="memory-disk" source={way.photo} style={over} contentFit="cover" contentPosition={way.focus} blurRadius={plain ? 3 : 0} />
         {/* Darkening toward the caption only; the photograph itself stays clear. */}
-        <LinearGradient colors={plain ? g.duskFloor : g.dusk} locations={plain ? [0, 0.4, 1] : g.duskAt} style={fill} />
-        {plain ? null : (
-          <>
-            <LinearGradient colors={g.sheen} locations={g.sheenAt} start={{ x: 0, y: 0.25 }} end={{ x: 1, y: 0.75 }} style={fill} />
-            <LinearGradient colors={g.redCorner} locations={[0, 0.7, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={fill} />
-            <LinearGradient colors={g.blueCorner} locations={[0, 0.3, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={fill} />
-            {/* White specular glints on the lit edges. */}
-            <LinearGradient colors={g.glint(0.95)} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ position: "absolute", top: 1, left: "0%", width: "60%", height: 2.5 }} />
-            <LinearGradient colors={g.glint(0.8)} style={{ position: "absolute", left: 1, top: "2%", height: "40%", width: 2.5 }} />
-            <LinearGradient colors={g.glint(0.55)} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ position: "absolute", bottom: 1, left: "52%", width: "44%", height: 2 }} />
-            <LinearGradient colors={g.glint(0.45)} style={{ position: "absolute", right: 1, top: "66%", height: "28%", width: 2 }} />
-            <View style={[fill, { borderRadius: r - rim, boxShadow: g.bevel }]} />
-            {/* The inner edge that gives the pane its thickness. */}
-            <View style={{ position: "absolute", top: inset, left: inset, right: inset, bottom: inset, borderRadius: front ? 19 : 14, borderWidth: 1, borderColor: g.inner, borderBottomColor: g.innerDim, borderRightColor: g.innerDim }} />
-          </>
-        )}
+        <LinearGradient colors={plain ? g.duskFloor : g.dusk} locations={plain ? [0, 0.4, 1] : g.duskAt} style={over} />
       </View>
+      {plain ? null : (
+        // The glass lies over the rim, edge to edge, as on the website: its highlights sit on the border, not inside it.
+        <View pointerEvents="none" style={[fill, { borderRadius: r, overflow: "hidden" }]}>
+          <LinearGradient colors={g.sheen} locations={g.sheenAt} start={{ x: 0, y: 0.25 }} end={{ x: 1, y: 0.75 }} style={fill} />
+          <LinearGradient colors={g.redCorner} locations={[0, 0.7, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={fill} />
+          <LinearGradient colors={g.blueCorner} locations={[0, 0.3, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={fill} />
+          {/* White specular glints on the lit edges. */}
+          <LinearGradient colors={g.glint(0.7)} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ position: "absolute", top: 0.5, left: "0%", width: "60%", height: 1.8 }} />
+          <LinearGradient colors={g.glint(0.58)} style={{ position: "absolute", left: 0.5, top: "2%", height: "40%", width: 1.8 }} />
+          <LinearGradient colors={g.glint(0.36)} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ position: "absolute", bottom: 0.5, left: "52%", width: "44%", height: 1.5 }} />
+          <LinearGradient colors={g.glint(0.3)} style={{ position: "absolute", right: 0.5, top: "66%", height: "28%", width: 1.5 }} />
+          <View style={[fill, { borderRadius: r, boxShadow: g.bevel }]} />
+          {/* The inner edge that gives the pane its thickness. */}
+          <View style={{ position: "absolute", top: inset, left: inset, right: inset, bottom: inset, borderRadius: front ? 19 : 14, borderWidth: 1, borderColor: g.inner, borderBottomColor: g.innerDim, borderRightColor: g.innerDim }} />
+        </View>
+      )}
     </View>
   );
 });
