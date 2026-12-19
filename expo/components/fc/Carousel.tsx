@@ -6,6 +6,7 @@ import { Animated, Pressable, type ScrollViewInstance, Text, useWindowDimensions
 import { READABLE_WIDTH } from "@/lib/layout";
 import { useReduceMotion } from "@/lib/motion";
 import type { symbolProps } from "@/lib/symbols";
+import { tone } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
 import { Icon, scrim } from "./parts";
@@ -13,9 +14,12 @@ import { Tilt } from "./Tilt";
 
 export type Way = { key: string; title: string; sf: Parameters<typeof symbolProps>[0]; md: NonNullable<Parameters<typeof symbolProps>[1]>["android"]; photo?: string; open: () => void };
 
+const edge = { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 } as const;
 const CARD = 214;
 const HEIGHT = 312;
 const DWELL = 3800;
+// How far a neighbour is drawn in toward the front card; less of it leaves the website's clear gap between them.
+const GAP_PULL = 46;
 
 /** One carousel card and its floor reflection. Built once: only the scroll position moves it. */
 const Card = memo(function Card({ way, i, x, copy }: { way: Way; i: number; x: Animated.Value; /** The outer copies repeat the middle one and are not read out. */ copy: boolean }) {
@@ -25,7 +29,7 @@ const Card = memo(function Card({ way, i, x, copy }: { way: Way; i: number; x: A
     return {
       scale: x.interpolate({ inputRange: range, outputRange: [0.84, 1, 0.84], extrapolate: "clamp" }),
       rotateY: x.interpolate({ inputRange: range, outputRange: ["70deg", "0deg", "-70deg"], extrapolate: "clamp" }),
-      translateX: x.interpolate({ inputRange: range, outputRange: [-62, 0, 62], extrapolate: "clamp" }),
+      translateX: x.interpolate({ inputRange: range, outputRange: [-GAP_PULL, 0, GAP_PULL], extrapolate: "clamp" }),
       translateY: x.interpolate({ inputRange: range, outputRange: [10, 0, 10], extrapolate: "clamp" }),
       opacity: x.interpolate({ inputRange: range, outputRange: [0.92, 1, 0.92], extrapolate: "clamp" }),
     };
@@ -35,15 +39,20 @@ const Card = memo(function Card({ way, i, x, copy }: { way: Way; i: number; x: A
             <Animated.View style={{ width: CARD, opacity, transform: [{ perspective: 900 }, { translateX }, { translateY }, { rotateY }, { scale }] }} accessibilityElementsHidden={copy} importantForAccessibility={copy ? "no-hide-descendants" : "auto"}>
               <Pressable accessibilityRole="button" accessibilityLabel={way.title} onPress={way.open} className="active:opacity-80">
                 <Tilt radius={28} max={9}>
-                <View className="overflow-hidden rounded-hero border-2 border-foreground/50 bg-card" style={{ height: HEIGHT }}>
+                <View className="rounded-hero bg-card" style={{ height: HEIGHT, boxShadow: `7px 9px 18px -8px ${tone.redGlow}` }}>
+                <View className="flex-1 overflow-hidden rounded-hero">
                   <Image cachePolicy="memory-disk" source={way.photo} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }} contentFit="cover" transition={200} />
                   <LinearGradient colors={scrim} locations={[0.45, 0.75, 1]} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }} />
-                  {/* The second, inner glass edge of the website's cards. */}
-                  <View pointerEvents="none" className="rounded-[22px] border border-foreground/25" style={{ position: "absolute", top: 5, left: 5, right: 5, bottom: 5 }} />
+                  {/* The website's glass rim: a little red caught in the lower right corner, a frosted white band, its bright outer edge and a fine inner line. */}
+                  <LinearGradient pointerEvents="none" colors={[tone.none, tone.none, tone.redWash]} locations={[0, 0.72, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={edge} />
+                  <View pointerEvents="none" className="rounded-hero border-[7px] border-foreground/15" style={edge} />
+                  <View pointerEvents="none" className="rounded-hero border-[1.5px] border-foreground/80" style={edge} />
+                  <View pointerEvents="none" className="rounded-[21px] border border-foreground/30" style={{ position: "absolute", top: 7, left: 7, right: 7, bottom: 7 }} />
                   <View className="flex-1 items-center justify-end gap-inline p-inset">
                     <Icon sf={way.sf} md={way.md} size={26} />
                     <Text className="text-center font-head text-[20px] leading-[26px] text-foreground">{way.title}</Text>
                   </View>
+                </View>
                 </View>
                 </Tilt>
               </Pressable>
