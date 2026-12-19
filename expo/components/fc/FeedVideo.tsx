@@ -39,7 +39,7 @@ function Playing({ uri, muted }: { uri: string; muted: boolean }) {
 }
 
 /** A feed video as the website plays it: only the one in the middle of the screen plays, silent until tapped, with no player controls. */
-export function FeedVideo({ uri, poster, link, title, active, tag }: { uri: string; poster?: string; link?: string; title: string; active: boolean; tag?: string }) {
+export function FeedVideo({ uri, poster, link, title, active, tag, onOpen }: { uri: string; poster?: string; link?: string; title: string; active: boolean; tag?: string; /** Opens the full-screen viewer; the sound button then stands by itself. */ onOpen?: () => void }) {
   const [muted, setMuted] = useState(true);
   const [shape, setShape] = useState(CLIP_SHAPE);
   useEffect(() => {
@@ -48,8 +48,8 @@ export function FeedVideo({ uri, poster, link, title, active, tag }: { uri: stri
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={hasVideo ? `${title}. ${muted ? "Turn sound on" : "Turn sound off"}` : `${title}. Watch in the browser`}
-      onPress={() => (hasVideo ? setMuted((m) => !m) : link ? WebBrowser.openBrowserAsync(link).catch(() => {}) : undefined)}
+      accessibilityLabel={!hasVideo ? `${title}. Watch in the browser` : onOpen ? `${title}. Open full screen` : `${title}. ${muted ? "Turn sound on" : "Turn sound off"}`}
+      onPress={() => (!hasVideo ? (link ? WebBrowser.openBrowserAsync(link).catch(() => {}) : undefined) : onOpen ? onOpen() : setMuted((m) => !m))}
       className="overflow-hidden bg-card"
       style={{ aspectRatio: shape }}
     >
@@ -61,10 +61,18 @@ export function FeedVideo({ uri, poster, link, title, active, tag }: { uri: stri
           <Text className="font-bodym text-[10px] text-foreground">{tag}</Text>
         </View>
       ) : null}
-      <View pointerEvents="none" className="absolute bottom-item right-item h-[32px] min-w-[32px] border border-foreground/20 flex-row items-center justify-center gap-inline rounded-full bg-background/70 px-stack">
-        <Icon sf={!hasVideo || !active ? "play.fill" : muted ? "speaker.slash.fill" : "speaker.wave.2.fill"} md={!hasVideo || !active ? "play_arrow" : muted ? "volume_off" : "volume_up"} size={14} />
-        {!hasVideo ? <Text className="font-bodys text-[11px] text-foreground">Watch</Text> : null}
-      </View>
+      {hasVideo && onOpen && active ? (
+        <Pressable accessibilityRole="button" accessibilityLabel={muted ? "Turn sound on" : "Turn sound off"} onPress={() => setMuted((m) => !m)} className="absolute bottom-0 right-0 h-[52px] w-[52px] items-center justify-center active:opacity-70">
+          <View className="h-[32px] w-[32px] items-center justify-center rounded-full border border-foreground/20 bg-background/70">
+            <Icon sf={muted ? "speaker.slash.fill" : "speaker.wave.2.fill"} md={muted ? "volume_off" : "volume_up"} size={14} />
+          </View>
+        </Pressable>
+      ) : (
+        <View pointerEvents="none" className="absolute bottom-item right-item h-[32px] min-w-[32px] border border-foreground/20 flex-row items-center justify-center gap-inline rounded-full bg-background/70 px-stack">
+          <Icon sf={!hasVideo || !active ? "play.fill" : muted ? "speaker.slash.fill" : "speaker.wave.2.fill"} md={!hasVideo || !active ? "play_arrow" : muted ? "volume_off" : "volume_up"} size={14} />
+          {!hasVideo ? <Text className="font-bodys text-[11px] text-foreground">Watch</Text> : null}
+        </View>
+      )}
     </Pressable>
   );
 }
@@ -99,3 +107,38 @@ export function ClipPlayer({ uri, poster, link, title }: { uri: string; poster?:
     </View>
   );
 }
+
+function Reeling({ uri, muted, paused }: { uri: string; muted: boolean; paused: boolean }) {
+  const player = video!.useVideoPlayer(uri, (p) => {
+    p.loop = true;
+    p.muted = muted;
+  });
+  useEffect(() => {
+    if (paused) {
+      player.pause();
+      return;
+    }
+    player.play();
+    const sub = player.addListener("statusChange", ({ status }) => {
+      if (status === "readyToPlay") player.play();
+    });
+    return () => sub.remove();
+  }, [player, paused]);
+  useEffect(() => {
+    player.muted = muted;
+  }, [player, muted]);
+  const View_ = video!.VideoView;
+  return <View_ player={player} style={fill} contentFit="contain" nativeControls={false} />;
+}
+
+/** One slide of the full-screen viewer: the whole clip on black. Only the slide on screen mounts a player. */
+export function ReelVideo({ uri, poster, active, muted, paused }: { uri: string; poster?: string; active: boolean; muted: boolean; paused: boolean }) {
+  return (
+    <View style={fill}>
+      <Image cachePolicy="memory-disk" source={poster} style={fill} contentFit="contain" />
+      {hasVideo && active ? <Reeling uri={uri} muted={muted} paused={paused} /> : null}
+    </View>
+  );
+}
+/** Whether this phone's app build can play clips inside the app. */
+export const canPlayClips = hasVideo;

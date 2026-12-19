@@ -1,6 +1,6 @@
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
-import { router } from "expo-router";
+import { router, useIsFocused } from "expo-router";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FlatList, RefreshControl, Share, Text, View } from "react-native";
 import { Pressable } from "@/components/fc/Press";
@@ -18,6 +18,7 @@ import { tick } from "@/lib/haptics";
 import { ago, cardEvery, compactCount, loadFeed, type Post, sampleLikes, unseen } from "@/lib/highlights";
 import { readable } from "@/lib/layout";
 import { useEntrance } from "@/lib/motion";
+import { queueReels } from "@/lib/reels";
 import { type Game, leagueMark, liveNow, loadScores } from "@/lib/scores";
 import { useSession } from "@/lib/session";
 import { space, tone, useThemeColors } from "@/lib/theme";
@@ -85,7 +86,7 @@ const fill = { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 } as c
  * A highlight in the feed, laid out as Instagram lays out a post: the clip runs edge to edge with who posted it over its
  * top corner, then the action row, the caption and how long ago. The like total is the website's sample figure.
  */
-const PostCard = memo(function PostCard({ post, active }: { post: Post; active: boolean }) {
+const PostCard = memo(function PostCard({ post, active, onOpen }: { post: Post; active: boolean; onOpen: (key: string) => void }) {
   const c = useThemeColors();
   const { liked, saved, toggleLiked, toggleSaved } = useSession();
   const mine = liked.includes(post.key);
@@ -94,7 +95,7 @@ const PostCard = memo(function PostCard({ post, active }: { post: Post; active: 
   return (
     <View>
       <View>
-        <FeedVideo uri={post.clip.video!} poster={post.clip.thumb} link={post.clip.link} title={post.clip.title} active={active} />
+        <FeedVideo uri={post.clip.video!} poster={post.clip.thumb} link={post.clip.link} title={post.clip.title} active={active} onOpen={() => onOpen(post.key)} />
         <LinearGradient pointerEvents="none" colors={[tone.shadeSoft, tone.clear]} style={{ position: "absolute", top: 0, left: 0, right: 0, height: 96 }} />
         <View pointerEvents="none" className="absolute left-item right-item top-item flex-row items-center gap-stack">
           <View className="h-[38px] w-[38px] items-center justify-center overflow-hidden rounded-full border-[1.5px] border-foreground/80">
@@ -299,7 +300,13 @@ export default function HomeScreen() {
   // The entrance only matters as the screen first appears.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   ), [games, failed, anyLive, mine, featured, next, soon, load, row, allGames, moreGames]);
-  const renderRow = useCallback(({ item }: { item: Row }) => (isPost(item) ? <PostCard post={item} active={playing === item.key} /> : <View className="px-inset"><EventCard event={item} /></View>), [playing]);
+  // A tap on a clip opens the full-screen viewer on it, with the rest of the feed to swipe through; the feed rests meanwhile.
+  const focused = useIsFocused();
+  const openReel = useCallback((key: string) => {
+    queueReels(posts ?? [], key);
+    router.push("/reels");
+  }, [posts]);
+  const renderRow = useCallback(({ item }: { item: Row }) => (isPost(item) ? <PostCard post={item} active={focused && playing === item.key} onOpen={openReel} /> : <View className="px-inset"><EventCard event={item} /></View>), [playing, focused, openReel]);
 
   return (
     <Screen search>
