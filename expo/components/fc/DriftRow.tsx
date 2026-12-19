@@ -1,0 +1,76 @@
+import { type ReactNode, useEffect } from "react";
+import { Platform, useWindowDimensions } from "react-native";
+import Animated, { scrollTo, useAnimatedRef, useAnimatedScrollHandler, useFrameCallback, useSharedValue } from "react-native-reanimated";
+
+import { useReduceMotion } from "@/lib/motion";
+import { space } from "@/lib/theme";
+
+type Props<T> = {
+  data: readonly T[];
+  keyExtractor: (item: T) => string;
+  renderItem: (item: T) => ReactNode;
+  /** Width of one item; the row needs it to know where its loop repeats. */
+  itemWidth: number;
+  gap?: number;
+  /** Points a second. */
+  speed?: number;
+  accessibilityLabel?: string;
+};
+
+/** The website's sliding row: drifts to the left without stopping, loops, and still follows a finger. No pause control. */
+export function DriftRow<T>({ data, keyExtractor, renderItem, itemWidth, gap = space.item, speed = 24, accessibilityLabel }: Props<T>) {
+  const reduceMotion = useReduceMotion();
+  const { width } = useWindowDimensions();
+  const length = data.length * (itemWidth + gap);
+  // A row that already fits the screen has nothing to slide past.
+  const drifts = !reduceMotion && length > width;
+  const ref = useAnimatedRef<Animated.ScrollView>();
+  const offset = useSharedValue(0);
+  const held = useSharedValue(false);
+  const period = useSharedValue(0);
+  useEffect(() => {
+    period.value = drifts ? length : 0;
+  }, [drifts, length, period]);
+
+  useFrameCallback((frame) => {
+    if (held.value || period.value <= 0) return;
+    offset.value = (offset.value + (speed * (frame.timeSincePreviousFrame ?? 16)) / 1000) % period.value;
+    scrollTo(ref, offset.value, 0, false);
+  });
+  const web = Platform.OS === "web";
+  const onScroll = useAnimatedScrollHandler({
+    onBeginDrag: () => {
+      held.value = true;
+    },
+    onEndDrag: (e) => {
+      if (period.value > 0) offset.value = e.contentOffset.x % period.value;
+      held.value = false;
+    },
+    // A browser sends no drag events: a two-finger scroll shows up as the row being somewhere the drift did not put it.
+    onScroll: (e) => {
+      if (!web || period.value <= 0 || offset.value < 40) return;
+      if (Math.abs(e.contentOffset.x - offset.value) > 16) offset.value = e.contentOffset.x % period.value;
+    },
+  });
+
+  const items = drifts ? [...data, ...data] : data;
+  return (
+    <Animated.ScrollView
+      ref={ref}
+      horizontal
+      accessibilityLabel={accessibilityLabel}
+      showsHorizontalScrollIndicator={false}
+      scrollsToTop={false}
+      scrollEventThrottle={16}
+      onScroll={onScroll}
+      contentContainerStyle={{ paddingHorizontal: space.inset, gap }}
+    >
+      {items.map((item, i) => (
+        // The second copy only fills the loop; screen readers get each item once.
+        <Animated.View key={`${keyExtractor(item)}-${i}`} accessibilityElementsHidden={i >= data.length} importantForAccessibility={i >= data.length ? "no-hide-descendants" : "auto"}>
+          {renderItem(item)}
+        </Animated.View>
+      ))}
+    </Animated.ScrollView>
+  );
+}

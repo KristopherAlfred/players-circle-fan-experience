@@ -3,9 +3,13 @@ import { router } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { FlatList, Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
 
+import Animated from "react-native-reanimated";
+
 import { Carousel, type Way } from "@/components/fc/Carousel";
+import { DriftRow } from "@/components/fc/DriftRow";
 import { EventCard, glass, Screen, SectionTitle, useTabPadding } from "@/components/fc/parts";
 import { EVENTS, eventById, HOME, img, upcoming } from "@/lib/content";
+import { useEntrance } from "@/lib/motion";
 import { type Game, loadScores } from "@/lib/scores";
 import { useSession } from "@/lib/session";
 import { space, useThemeColors } from "@/lib/theme";
@@ -58,6 +62,7 @@ function Quiet({ children }: { children: string }) {
 export default function HomeScreen() {
   const c = useThemeColors();
   const pad = useTabPadding();
+  const enter = useEntrance("home");
   const { going } = useSession();
   const [games, setGames] = useState<Game[] | null>(null);
   const [failed, setFailed] = useState(false);
@@ -82,8 +87,11 @@ export default function HomeScreen() {
         contentContainerStyle={pad}
         refreshControl={<RefreshControl refreshing={refreshing} tintColor={c.foreground} onRefresh={() => { setRefreshing(true); load().finally(() => setRefreshing(false)); }} />}
       >
-        <Carousel ways={WAYS} />
+        <Animated.View entering={enter(0)}>
+          <Carousel ways={WAYS} />
+        </Animated.View>
 
+        <Animated.View entering={enter(1)}>
         <View className="pt-inset">
           <SectionTitle>Today's Games</SectionTitle>
           {failed ? (
@@ -100,17 +108,12 @@ export default function HomeScreen() {
           ) : games.length === 0 ? (
             <Quiet>No games today.</Quiet>
           ) : (
-            <FlatList
-              horizontal
-              data={games}
-              keyExtractor={(g) => g.id}
-              renderItem={({ item }) => <ScoreCard game={item} />}
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{ paddingHorizontal: space.inset, gap: space.item }}
-            />
+            <DriftRow data={games} keyExtractor={(g) => g.id} itemWidth={164} accessibilityLabel="Live scores" renderItem={(game) => <ScoreCard game={game} />} />
           )}
         </View>
+        </Animated.View>
 
+        <Animated.View entering={enter(2)}>
         <View className="pt-margin">
           <SectionTitle action={{ label: "See All Games", onPress: () => router.push("/tickets") }}>Your Next Game</SectionTitle>
           {next ? (
@@ -126,6 +129,7 @@ export default function HomeScreen() {
             <Quiet>{games === null && !failed ? "Loading your next game…" : "No upcoming game yet."}</Quiet>
           )}
         </View>
+        </Animated.View>
 
         {mine.length ? (
           <View className="pt-group">

@@ -20,6 +20,7 @@ const events = DISCOVERY_EVENTS.map((e) => {
     id: e.id, title: e.title, city: e.city, category: e.category, image: e.image, kind: e.kind,
     status: e.status, date: e.date, time: e.time, teams: e.teams, sport: e.sport, isWatchParty: e.isWatchParty,
     venue: p?.venue ?? null, host: p?.host ?? null, logo: p?.logo ?? null,
+    sound: p?.sound ?? null, reserved: p?.reserved ?? null, rsvps: p?.rsvps ?? null,
   };
 });
 const out = {

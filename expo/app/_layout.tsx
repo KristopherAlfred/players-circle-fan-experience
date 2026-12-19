@@ -106,10 +106,6 @@ export default function RootLayout() {
                       }}
                     >
                       <Stack.Screen name="(tabs)" />
-                      <Stack.Screen
-                        name="tickets"
-                        options={{ headerShown: true, title: "Game Tickets", headerBackButtonDisplayMode: "minimal", headerShadowVisible: false, headerTitleStyle: { fontFamily: "Poppins_600SemiBold" } }}
-                      />
                     </Stack>
                   </SessionProvider>
                 </ExpandHost>

@@ -100,6 +100,11 @@ export function Carousel({ ways }: { ways: readonly Way[] }) {
                   </View>
                 </View>
               </Pressable>
+              {/* The card mirrored in the floor, fading into the black. */}
+              <View pointerEvents="none" className="mt-inline overflow-hidden rounded-card" style={{ height: 52, opacity: 0.5 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+                <Image source={way.photo} blurRadius={6} style={{ position: "absolute", top: 0, left: 0, right: 0, height: HEIGHT, transform: [{ scaleY: -1 }] }} contentFit="cover" />
+                <LinearGradient colors={["rgba(9,9,11,0.3)", "rgba(9,9,11,1)"]} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }} />
+              </View>
             </Animated.View>
           );
         })}

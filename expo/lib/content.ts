@@ -18,6 +18,10 @@ export type FanEvent = {
   venue: string | null;
   host: string | null;
   logo: string | null;
+  /** Watch parties only: the agreed sound, and illustrative seat numbers that are never real bookings. */
+  sound?: string | null;
+  reserved?: number | null;
+  rsvps?: number | null;
   /** Players Circle member events: shown, never opened without a verified membership. */
   locked: boolean;
   description?: string;

@@ -34,7 +34,7 @@ export function Icon({ sf, md, size = 20, color }: { sf: Sf; md?: Md; size?: num
 }
 
 /** A tab screen as the website draws it: red-lit black ground under a fixed bar with the fan, the logo and alerts. */
-export function Screen({ children, search }: { children: ReactNode; search?: boolean }) {
+export function Screen({ children, search, back }: { children: ReactNode; search?: boolean; back?: boolean }) {
   const insets = useSafeAreaInsets();
   return (
     <View className="flex-1 bg-background">
@@ -47,11 +47,17 @@ export function Screen({ children, search }: { children: ReactNode; search?: boo
         style={fill}
       />
       <View className="flex-row items-center justify-between border-b-hairline border-foreground/10 bg-background/80 px-inset pb-stack" style={{ paddingTop: insets.top + space.stack }}>
-        <Link href="/profile" asChild>
-          <Pressable accessibilityRole="link" accessibilityLabel="Your profile" className="h-[44px] w-[44px] items-center justify-center rounded-full border-2 border-primary active:opacity-70">
-            <Image source={img(FAN.avatar)} style={{ width: 36, height: 36, borderRadius: 18 }} contentFit="cover" />
+        {back ? (
+          <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))} className={cn("h-[44px] w-[44px] items-center justify-center rounded-full active:opacity-70", glass)}>
+            <Icon sf="arrow.left" size={20} />
           </Pressable>
-        </Link>
+        ) : (
+          <Link href="/profile" asChild>
+            <Pressable accessibilityRole="link" accessibilityLabel="Your profile" className="h-[44px] w-[44px] items-center justify-center rounded-full border-2 border-primary active:opacity-70">
+              <Image source={img(FAN.avatar)} style={{ width: 36, height: 36, borderRadius: 18 }} contentFit="cover" />
+            </Pressable>
+          </Link>
+        )}
         <View pointerEvents="none" className="items-center" style={{ position: "absolute", left: 0, right: 0, bottom: space.stack + 8 }}>
           <Image source={img(HOME.logo)} style={{ width: 124, height: 28 }} contentFit="contain" accessibilityLabel="FanCircle" />
         </View>
