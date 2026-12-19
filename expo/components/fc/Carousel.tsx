@@ -11,6 +11,7 @@ import { scheduleOnRN } from "react-native-worklets";
 import { Pressable } from "@/components/fc/Press";
 import { AT, carouselOffset, carouselSnap, DWELL, GLIDE_MS, mix, SPRING, STAGE, STEP } from "@/lib/carousel";
 import { useReduceMotion } from "@/lib/motion";
+import { toOf } from "@/lib/peek";
 import { stageGlass as g } from "@/lib/theme";
 
 import { Tilt } from "./Tilt";
@@ -93,7 +94,7 @@ const Panel = memo(function Panel({ way, index, count, position, front, hidden, 
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={front ? `Open ${way.title}` : `Show ${way.title}`}
-          peek={{ title: way.title, lines: way.about ? [way.about] : undefined, photo: way.photo, action: "Open", open: way.open }}
+          peek={front ? (toOf(way.open) ?? false) : false}
           onPress={front ? onOpen : onShow}
           style={fill}
         >

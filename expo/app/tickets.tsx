@@ -5,6 +5,7 @@ import * as WebBrowser from "expo-web-browser";
 import { type ReactNode, useCallback, useEffect, useMemo, useState } from "react";
 import { FlatList, KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } from "react-native";
 import { Pressable } from "@/components/fc/Press";
+import { go } from "@/lib/go";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { FeaturedGame, isFeatured, NextGame } from "@/components/fc/NextGame";
@@ -79,7 +80,7 @@ function HeroActions({ game }: { game: Game }) {
             <Text className="font-bodys text-[13px] text-foreground">Get Tickets</Text>
           </View>
         </Pressable>
-        {ghost("Go With My Circle", <Icon sf="person.2" md="group" size={20} />, () => router.navigate("/circles"), 1)}
+        {ghost("Go With My Circle", <Icon sf="person.2" md="group" size={20} />, go("/circles"), 1)}
         {ghost("Set Reminder", <Icon sf="bell.badge" md="notification_add" size={20} />, () => setNote((v) => !v), 0.85, note)}
       </View>
       {note ? <Text accessibilityRole="alert" className="pt-stack text-center font-body text-[10px] leading-[14px] text-foreground/75">Reminders are not connected yet. No notification has been scheduled.</Text> : null}
@@ -238,11 +239,11 @@ export default function TicketsScreen() {
       ) : (
         <>
           <View className="pt-[23px]">
-            <Head sf="fork.knife" md="restaurant" title="Restaurants & Bars" action={{ label: "Explore", onPress: () => router.navigate({ pathname: "/discover", params: { show: "Where to Watch" } }) }} />
+            <Head sf="fork.knife" md="restaurant" title="Restaurants & Bars" action={{ label: "Explore", onPress: go({ pathname: "/discover", params: { show: "Where to Watch" } }) }} />
             <Text className="-mt-[3px] pb-[9px] font-body text-[9px] leading-[13px] text-foreground/60">Sample venue ideas · not confirmed partners or reservations</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} className="-mx-[14px]" contentContainerStyle={{ paddingHorizontal: 14, gap: 9 }}>
               {RESTAURANTS.map((r) => (
-                <Pressable key={r.id} accessibilityRole="link" accessibilityLabel={`${r.name}. Sample venue`} onPress={() => router.navigate({ pathname: "/discover", params: { show: "Where to Watch" } })}>
+                <Pressable key={r.id} accessibilityRole="link" accessibilityLabel={`${r.name}. Sample venue`} onPress={go({ pathname: "/discover", params: { show: "Where to Watch" } })}>
                   <Tilt radius={16} max={7}>
                     <View className="h-[126px] w-[126px] justify-end overflow-hidden rounded-[16px] border border-foreground/20 bg-card">
                       <Image cachePolicy="memory-disk" source={img(r.image)} style={fill} contentFit="cover" transition={200} />

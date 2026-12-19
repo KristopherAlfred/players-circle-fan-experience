@@ -1,6 +1,6 @@
+import { useParams } from "@/lib/params";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
-import { useLocalSearchParams } from "expo-router";
 import type { ReactNode } from "react";
 import { ScrollView, Text, View } from "react-native";
 import Animated from "react-native-reanimated";
@@ -77,7 +77,7 @@ function Capacity({ reserved, rsvps }: { reserved: number; rsvps: number }) {
 }
 
 export default function EventScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id } = useParams<{ id: string }>();
   const c = useThemeColors();
   const insets = useSafeAreaInsets();
   const toast = useToast();

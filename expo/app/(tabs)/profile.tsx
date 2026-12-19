@@ -3,6 +3,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { Link, router } from "expo-router";
 import { ScrollView, Text, View } from "react-native";
 import { Pressable } from "@/components/fc/Press";
+import { go } from "@/lib/go";
 
 import { EventCard, glass, Icon, Logo, Screen, SectionTitle, useTabPadding } from "@/components/fc/parts";
 import { Tilt } from "@/components/fc/Tilt";
@@ -108,7 +109,7 @@ export default function ProfileScreen() {
             {events.length ? events.map((e) => <EventCard key={e.id} event={e} />) : (
               <>
                 <Text className="font-body text-[14px] leading-[20px] text-muted-foreground">Events you say you're going to appear here.</Text>
-                <Start label="Find an event" onPress={() => router.navigate("/discover")} />
+                <Start label="Find an event" onPress={go("/discover")} />
               </>
             )}
           </View>
@@ -130,7 +131,7 @@ export default function ProfileScreen() {
             )) : (
               <>
                 <Text className="font-body text-[14px] leading-[20px] text-muted-foreground">Circles you join appear here.</Text>
-                <Start label="Join a circle" onPress={() => router.navigate("/circles")} />
+                <Start label="Join a circle" onPress={go("/circles")} />
               </>
             )}
           </View>

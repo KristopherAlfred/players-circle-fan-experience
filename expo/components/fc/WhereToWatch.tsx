@@ -4,6 +4,7 @@ import { Link, router } from "expo-router";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { Linking, ScrollView, Text, View } from "react-native";
 import { Pressable } from "@/components/fc/Press";
+import { go } from "@/lib/go";
 
 import { dayLabel, EVENTS, FAN, type FanEvent, img, RESTAURANTS, type Restaurant, teamsIn, upcoming } from "@/lib/content";
 import { type Offer, offersOn, offerState, today } from "@/lib/deals";
@@ -160,7 +161,7 @@ export function WhereToWatch() {
   return (
     <View className="gap-[20px] pt-[10px]">
       <View className="gap-[8px]">
-        <Pressable accessibilityRole="button" accessibilityLabel="Venue map" onPress={() => router.push("/map")} className="ml-[14px] min-h-[44px] justify-center self-start active:opacity-70">
+        <Pressable accessibilityRole="button" accessibilityLabel="Venue map" onPress={go("/map")} className="ml-[14px] min-h-[44px] justify-center self-start active:opacity-70">
           <View className={cn("h-[32px] flex-row items-center gap-[6px] rounded-full px-[13px]", glass)}>
             <Icon sf="map" md="map" size={14} />
             <Text className="font-bodym text-[11px] text-foreground">Venue map</Text>

@@ -2,6 +2,7 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { FlatList, ScrollView, Text, View } from "react-native";
 import { Pressable } from "@/components/fc/Press";
+import { go } from "@/lib/go";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { DealCard } from "@/components/fc/Deals";
@@ -59,7 +60,7 @@ export default function MyDealsScreen() {
             <Text className="font-body text-[15px] leading-[22px] text-muted-foreground">
               {tab === "Saved" ? "Deals you save appear here." : tab === "Active" ? "Coupons you activate appear here." : tab === "Redeemed" ? "Coupons you mark as used appear here." : "Deals that ran out before you used them appear here."}
             </Text>
-            <Pressable accessibilityRole="button" onPress={() => router.navigate({ pathname: "/discover", params: { show: "Where to Watch" } })} className={cn("min-h-[44px] items-center justify-center self-start rounded-full px-margin active:opacity-70", glass)}>
+            <Pressable accessibilityRole="button" onPress={go({ pathname: "/discover", params: { show: "Where to Watch" } })} className={cn("min-h-[44px] items-center justify-center self-start rounded-full px-margin active:opacity-70", glass)}>
               <Text className="font-bodys text-[14px] text-foreground">Find a deal</Text>
             </Pressable>
           </View>

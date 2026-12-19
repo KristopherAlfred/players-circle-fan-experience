@@ -6,6 +6,7 @@ import { Bell, Search } from "lucide-react-native";
 import type { ReactNode } from "react";
 import { Platform, Text, View } from "react-native";
 import { Pressable } from "@/components/fc/Press";
+import { go } from "@/lib/go";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useTabBarClearance } from "@/components/floating-tab-bar";
@@ -16,6 +17,7 @@ import { symbolProps } from "@/lib/symbols";
 import { space, stageGlass, tone, useThemeColors } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
+import { PeekHost } from "./PeekHost";
 import { Tilt } from "./Tilt";
 
 type Sf = Parameters<typeof symbolProps>[0];
@@ -77,6 +79,7 @@ export function Screen({ children, back, search, home }: { children: ReactNode; 
         style={fill}
       />
       {children}
+      <PeekHost />
       {/* A soft shade keeps the bar readable over whatever scrolls beneath; it has no edge. */}
       <LinearGradient pointerEvents="none" colors={[tone.shade, tone.shadeSoft, tone.clear]} locations={[0, 0.55, 1]} style={{ position: "absolute", top: 0, left: 0, right: 0, height: bar + 26 }} />
       {home ? (
@@ -94,7 +97,7 @@ export function Screen({ children, back, search, home }: { children: ReactNode; 
               <Bell size={16} color="#fff" />
               <View pointerEvents="none" className="absolute right-[4px] top-[4px] h-[6px] w-[6px] rounded-full bg-primary" />
             </Pressable>
-            <Pressable accessibilityRole="button" accessibilityLabel="Search FanCircle" hitSlop={{ top: 6, bottom: 6, left: 4, right: 4 }} onPress={() => router.navigate("/discover")} className="items-center justify-center active:opacity-70" style={{ width: 33, height: 33, borderRadius: 12, borderWidth: 1, borderColor: stageGlass.edge, backgroundColor: stageGlass.button, boxShadow: stageGlass.buttonShadow }}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Search FanCircle" hitSlop={{ top: 6, bottom: 6, left: 4, right: 4 }} onPress={go("/discover")} className="items-center justify-center active:opacity-70" style={{ width: 33, height: 33, borderRadius: 12, borderWidth: 1, borderColor: stageGlass.edge, backgroundColor: stageGlass.button, boxShadow: stageGlass.buttonShadow }}>
               <Search size={16} color="#fff" />
             </Pressable>
           </View>
@@ -121,7 +124,7 @@ export function Screen({ children, back, search, home }: { children: ReactNode; 
             <View pointerEvents="none" className="absolute right-[10px] top-[9px] h-[7px] w-[7px] rounded-full bg-primary" />
           </Pressable>
           {search ? (
-            <Pressable accessibilityRole="button" accessibilityLabel="Search FanCircle" onPress={() => router.navigate("/discover")} className={cn("h-[44px] w-[44px] items-center justify-center rounded-full active:opacity-70", barGlass)}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Search FanCircle" onPress={go("/discover")} className={cn("h-[44px] w-[44px] items-center justify-center rounded-full active:opacity-70", barGlass)}>
               <Icon sf="magnifyingglass" size={19} />
             </Pressable>
           ) : null}

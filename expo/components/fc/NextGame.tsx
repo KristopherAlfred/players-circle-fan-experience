@@ -4,6 +4,7 @@ import { router } from "expo-router";
 import { type ElementType, type ReactNode, useState } from "react";
 import { type LayoutChangeEvent, Text, View } from "react-native";
 import { Pressable } from "@/components/fc/Press";
+import { go } from "@/lib/go";
 
 import { EVENTS, HOME, img, TEAMS } from "@/lib/content";
 import { type Game, gameTimeET, playoffRound } from "@/lib/scores";
@@ -49,14 +50,14 @@ function Stats({ names }: { names: string[] }) {
 function Actions() {
   return (
     <View className="flex-row gap-[9px]">
-      <Pressable accessibilityRole="button" accessibilityLabel="Buy Tickets" onPress={() => router.push("/tickets")} className="min-h-[44px] flex-1 justify-center active:opacity-80">
+      <Pressable accessibilityRole="button" accessibilityLabel="Buy Tickets" onPress={go("/tickets")} className="min-h-[44px] flex-1 justify-center active:opacity-80">
         <View className="h-[33px] flex-row items-center justify-center gap-stack overflow-hidden rounded-[14px] border border-primary">
           <LinearGradient colors={[tone.redTop, tone.redDeep]} style={fill} />
           <Icon sf="ticket" md="confirmation_number" size={14} />
           <Text className="font-bodys text-[10.4px] text-foreground">Buy Tickets</Text>
         </View>
       </Pressable>
-      <Pressable accessibilityRole="button" accessibilityLabel="Go With My Circle" onPress={() => router.navigate("/circles")} className="min-h-[44px] flex-1 justify-center active:opacity-80">
+      <Pressable accessibilityRole="button" accessibilityLabel="Go With My Circle" onPress={go("/circles")} className="min-h-[44px] flex-1 justify-center active:opacity-80">
         <View className="h-[33px] flex-row items-center justify-center gap-stack rounded-[14px] border border-foreground/35 bg-foreground/10">
           <Icon sf="person.2" md="group" size={14} />
           <Text className="font-bodys text-[10.4px] text-foreground">Go With My Circle</Text>
@@ -97,7 +98,7 @@ export function FeaturedGame({ game, footer, link = true }: { game: Game; /** Re
   return (
     <View className="mx-[13px]" style={{ marginTop: above + 8 }}>
       <Tilt radius={24} max={8} lift={6} rim={false}>
-        <Frame {...(link ? { accessibilityRole: "button" as const, accessibilityLabel: "View Miami vs Texas Tech tickets", onPress: () => router.push("/tickets") } : {})} onLayout={(e: LayoutChangeEvent) => setW(e.nativeEvent.layout.width)}>
+        <Frame {...(link ? { accessibilityRole: "button" as const, accessibilityLabel: "View Miami vs Texas Tech tickets", onPress: go("/tickets") } : {})} onLayout={(e: LayoutChangeEvent) => setW(e.nativeEvent.layout.width)}>
           <Body
             left={tone.homeWash}
             right={tone.awayWash}

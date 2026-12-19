@@ -1,9 +1,11 @@
+import { useParams } from "@/lib/params";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
-import { router, useLocalSearchParams } from "expo-router";
+import { router } from "expo-router";
 import { useState } from "react";
 import { Linking, ScrollView, Text, View } from "react-native";
 import { Pressable } from "@/components/fc/Press";
+import { go } from "@/lib/go";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { GameCta, GameNotice, GameRowLink, GameSkeleton, useGame } from "@/components/fc/GameParts";
@@ -42,7 +44,7 @@ function IdeaCard({ idea, added, onToggle }: { idea: GameDayIdea; added: boolean
           <Text className="font-body text-[9px] leading-[12px] text-foreground/50">{gold ? "Players Circle · sample listing" : "Sample listing · not confirmed"}</Text>
         </View>
         {gold ? (
-          <Pressable accessibilityRole="link" accessibilityLabel="Unlock Players Circle" onPress={() => router.navigate("/players")} className="min-h-[44px] flex-row items-center justify-center gap-inline rounded-full border px-item active:opacity-70" style={{ borderColor: tone.goldWash }}>
+          <Pressable accessibilityRole="link" accessibilityLabel="Unlock Players Circle" onPress={go("/players")} className="min-h-[44px] flex-row items-center justify-center gap-inline rounded-full border px-item active:opacity-70" style={{ borderColor: tone.goldWash }}>
             <Icon sf="crown.fill" md="workspace_premium" size={14} color={tone.gold} />
             <Text className="font-bodys text-[11px]" style={{ color: tone.gold }}>Unlock</Text>
           </Pressable>
@@ -63,7 +65,7 @@ const Label = ({ children }: { children: string }) => (
 
 /** Everything happening around one game, for fans going to it and fans watching elsewhere. */
 export default function GameDayScreen() {
-  const { league, id } = useLocalSearchParams<{ league: string; id: string }>();
+  const { league, id } = useParams<{ league: string; id: string }>();
   const insets = useSafeAreaInsets();
   const bar = useBarHeight();
   const plan = useGamePlan();
@@ -162,7 +164,7 @@ export default function GameDayScreen() {
                   <Label>{PHASE_LABEL[phase]}</Label>
                   {list.map((i) => <IdeaCard key={i.id} idea={i} added={saved.includes(i.id)} onToggle={() => saveIdea(gameId, i.id)} />)}
                   {phase === "during" && mode === "watching"
-                    ? parties.map((p) => <GameRowLink key={p.id} image={img(p.image)} title={p.title} note={`${p.city} · sample watch party`} onPress={() => router.push({ pathname: "/event/[id]", params: { id: p.id } })} />)
+                    ? parties.map((p) => <GameRowLink key={p.id} image={img(p.image)} title={p.title} note={`${p.city} · sample watch party`} onPress={go({ pathname: "/event/[id]", params: { id: p.id } })} />)
                     : null}
                 </View>
               );
@@ -171,7 +173,7 @@ export default function GameDayScreen() {
             {teams.length ? (
               <View className="gap-stack pt-inline">
                 <Label>Ask the fans who know</Label>
-                {teams.map((t) => <GameRowLink key={t.id} logo image={img(t.logo)} title={`${t.name} Fan Circle`} note="Local tips, meetups and last-minute plans" onPress={() => router.push({ pathname: "/team/[id]", params: { id: t.id } })} />)}
+                {teams.map((t) => <GameRowLink key={t.id} logo image={img(t.logo)} title={`${t.name} Fan Circle`} note="Local tips, meetups and last-minute plans" onPress={go({ pathname: "/team/[id]", params: { id: t.id } })} />)}
               </View>
             ) : null}
 

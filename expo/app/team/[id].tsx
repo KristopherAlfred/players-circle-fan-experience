@@ -1,6 +1,6 @@
+import { useParams } from "@/lib/params";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
-import { useLocalSearchParams } from "expo-router";
 import { ScrollView, Share, Text, View } from "react-native";
 import { Pressable } from "@/components/fc/Press";
 import Animated from "react-native-reanimated";
@@ -30,7 +30,7 @@ function Stat({ value, label }: { value: string; label: string }) {
 }
 
 export default function TeamScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id } = useParams<{ id: string }>();
   const insets = useSafeAreaInsets();
   const toast = useToast();
   const enter = useEntrance("team");

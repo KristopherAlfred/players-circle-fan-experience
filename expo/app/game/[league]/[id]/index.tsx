@@ -1,10 +1,12 @@
+import { useParams } from "@/lib/params";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
-import { router, useLocalSearchParams } from "expo-router";
+import { router } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { useState } from "react";
 import { FlatList, KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } from "react-native";
 import { Pressable } from "@/components/fc/Press";
+import { go } from "@/lib/go";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ClipPlayer } from "@/components/fc/FeedVideo";
@@ -157,7 +159,7 @@ function Battle({ game }: { game: Game }) {
 }
 
 export default function GameScreen() {
-  const { league, id } = useLocalSearchParams<{ league: string; id: string }>();
+  const { league, id } = useParams<{ league: string; id: string }>();
   const insets = useSafeAreaInsets();
   const bar = useBarHeight();
   const { circles, toggleCircle } = useSession();
@@ -180,7 +182,7 @@ export default function GameScreen() {
               <>
                 <Board game={game} homeWin={data.homeWin} />
                 {game.state !== "post" ? (
-                  <GameCta sf="sparkles" md="auto_awesome" title="Find watch parties & events" note="Tailgates, specials, player meetups and parties for this game" onPress={() => router.push({ pathname: "/game/[league]/[id]/events", params: { league: game.league, id: game.eventId } })} />
+                  <GameCta sf="sparkles" md="auto_awesome" title="Find watch parties & events" note="Tailgates, specials, player meetups and parties for this game" onPress={go({ pathname: "/game/[league]/[id]/events", params: { league: game.league, id: game.eventId } })} />
                 ) : null}
 
                 <GameHeading sf="play.circle" md="play_circle">Highlights</GameHeading>
@@ -223,7 +225,7 @@ export default function GameScreen() {
                             <Pressable accessibilityRole="button" accessibilityLabel={joined ? `Leave ${team.name} Fan Circle` : `Join ${team.name} Fan Circle`} onPress={() => { tick(); toggleCircle(team.id); }} className={cn("min-h-[44px] items-center justify-center rounded-full px-margin active:opacity-70", joined ? "border border-foreground/20 bg-foreground/10" : "bg-primary")}>
                               <Text className="font-bodys text-[12px] text-foreground">{joined ? "Joined" : "Join circle"}</Text>
                             </Pressable>
-                            <Pressable accessibilityRole="link" accessibilityLabel={`Open ${team.name} Fan Circle`} onPress={() => router.push({ pathname: "/team/[id]", params: { id: team.id } })} className="min-h-[44px] min-w-[44px] items-center justify-center active:opacity-70">
+                            <Pressable accessibilityRole="link" accessibilityLabel={`Open ${team.name} Fan Circle`} onPress={go({ pathname: "/team/[id]", params: { id: team.id } })} className="min-h-[44px] min-w-[44px] items-center justify-center active:opacity-70">
                               <Text className="font-body text-[10px] text-foreground/70 underline">Open</Text>
                             </Pressable>
                           </>

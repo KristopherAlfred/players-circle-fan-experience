@@ -1,121 +1,96 @@
-import { Image } from "expo-image";
-import { Pressable as Base, StyleSheet, Text, View } from "react-native";
-import Animated, { FadeIn, ZoomIn } from "react-native-reanimated";
+import { useIsFocused } from "expo-router";
+import { Component, type ComponentType, type ReactNode, useContext } from "react";
+import { Modal, Pressable as Base, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
+import Animated, { ZoomIn } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { tick } from "@/lib/haptics";
 import { useReduceMotion } from "@/lib/motion";
-import { hidePeek, usePeek } from "@/lib/peek";
+import { PreviewParams } from "@/lib/params";
+import { hidePeek, type Page, pageFor, usePeek } from "@/lib/peek";
 
-/** Mounted once in the root layout: the glass preview a press-and-hold opens over whatever was held. */
+/* eslint-disable @typescript-eslint/no-require-imports */
+// Loaded when first previewed: the screens themselves draw this host.
+const PAGES: Record<Page, () => ComponentType> = {
+  discover: () => require("@/app/(tabs)/discover").default,
+  circles: () => require("@/app/(tabs)/circles").default,
+  players: () => require("@/app/(tabs)/players").default,
+  profile: () => require("@/app/(tabs)/profile").default,
+  tickets: () => require("@/app/tickets").default,
+  map: () => require("@/app/map").default,
+  calendar: () => require("@/app/calendar").default,
+  myDeals: () => require("@/app/my-deals").default,
+  team: () => require("@/app/team/[id]").default,
+  event: () => require("@/app/event/[id]").default,
+  deal: () => require("@/app/deal/[id]").default,
+  game: () => require("@/app/game/[league]/[id]/index").default,
+  gameEvents: () => require("@/app/game/[league]/[id]/events").default,
+};
+/* eslint-enable @typescript-eslint/no-require-imports */
+
+/** A page that fails inside the preview leaves the frame empty instead of taking the app down. */
+class Safe extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
+
+/**
+ * Drawn by the screen in front: holding a button shows the page it opens, live and small.
+ * It sits inside the screen so the previewed page has the app's navigation around it.
+ */
 export function PeekHost() {
   const peek = usePeek();
+  const focused = useIsFocused();
+  const nested = useContext(PreviewParams) !== null;
   const insets = useSafeAreaInsets();
+  const { width, height } = useWindowDimensions();
   const still = useReduceMotion();
-  if (!peek) return null;
+  const found = peek && focused && !nested ? pageFor(peek.to) : null;
+  if (!peek || !found) return null;
+  const Shown = PAGES[found.page]();
+  const scale = Math.min(0.76, (height - insets.top - insets.bottom - 112) / height);
   const open = () => {
     tick();
     hidePeek();
-    peek.open?.();
+    peek.open();
   };
   return (
-    <View style={StyleSheet.absoluteFill} accessibilityViewIsModal>
-      <Animated.View
-        entering={still ? undefined : FadeIn.duration(140)}
-        style={StyleSheet.absoluteFill}
-      >
-        <Base
-          accessibilityRole="button"
-          accessibilityLabel="Close preview"
-          onPress={hidePeek}
-          style={StyleSheet.absoluteFill}
-        >
-          <View className="flex-1 bg-black/75" />
+    <Modal transparent visible animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={hidePeek}>
+      <GestureHandlerRootView style={{ flex: 1 }}>
+        <Base accessibilityRole="button" accessibilityLabel="Close preview" onPress={hidePeek} style={StyleSheet.absoluteFill}>
+          <View className="flex-1 bg-black/80" />
         </Base>
-      </Animated.View>
-      <View
-        pointerEvents="box-none"
-        style={{
-          flex: 1,
-          alignItems: "center",
-          justifyContent: "center",
-          paddingHorizontal: 28,
-          paddingTop: insets.top + 16,
-          paddingBottom: insets.bottom + 16,
-        }}
-      >
-        <Animated.View
-          entering={still ? undefined : ZoomIn.duration(200)}
-          style={{ width: "100%", maxWidth: 330 }}
-        >
-          <View
-            className="overflow-hidden rounded-[28px] border border-foreground/30 bg-card"
-            style={{ boxShadow: "0px 18px 40px rgba(0,0,0,0.6)" }}
-          >
-            {peek.photo && !peek.logo ? (
-              <Image
-                cachePolicy="memory-disk"
-                source={peek.photo}
-                style={{ width: "100%", height: 172 }}
-                contentFit="cover"
-              />
-            ) : null}
-            <View className="gap-[8px] p-[18px]">
-              {peek.photo && peek.logo ? (
-                <View className="mb-[4px] h-[64px] w-[64px] items-center justify-center rounded-[18px] border border-foreground/25 bg-foreground/10">
-                  <Image
-                    cachePolicy="memory-disk"
-                    source={peek.photo}
-                    style={{ width: 44, height: 44 }}
-                    contentFit="contain"
-                  />
+        <View pointerEvents="box-none" style={{ flex: 1, alignItems: "center", justifyContent: "center", gap: 14, paddingTop: insets.top + 8, paddingBottom: insets.bottom + 8 }}>
+          <Animated.View entering={still ? undefined : ZoomIn.duration(220)}>
+            <Base accessibilityRole="button" accessibilityLabel="Open this page" onPress={open}>
+              <View className="overflow-hidden rounded-[30px] border border-foreground/30 bg-background" style={{ width: width * scale, height: height * scale, boxShadow: "0px 18px 40px rgba(0,0,0,0.6)" }}>
+                {/* The real page at full size, shrunk to fit; it cannot be touched in here. */}
+                <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ position: "absolute", top: 0, left: 0, width, height, transformOrigin: "top left", transform: [{ scale }] }}>
+                  <PreviewParams.Provider value={found.params}>
+                    <Safe key={peek.to}>
+                      <Shown />
+                    </Safe>
+                  </PreviewParams.Provider>
                 </View>
-              ) : null}
-              {peek.tag ? (
-                <View className="self-start rounded-full border border-foreground/30 bg-foreground/10 px-[10px] py-[4px]">
-                  <Text
-                    className="font-bodys text-[9.5px] uppercase leading-[12px] text-foreground"
-                    style={{ letterSpacing: 1 }}
-                  >
-                    {peek.tag}
-                  </Text>
-                </View>
-              ) : null}
-              <Text
-                accessibilityRole="header"
-                className="font-head text-[20px] leading-[25px] text-foreground"
-              >
-                {peek.title}
-              </Text>
-              {peek.lines?.map((line, i) => (
-                <Text key={i} className="font-body text-[13.5px] leading-[19px] text-foreground/75">
-                  {line}
-                </Text>
-              ))}
-              <View className="mt-[8px] flex-row gap-[10px]">
-                <Base
-                  accessibilityRole="button"
-                  onPress={hidePeek}
-                  className="min-h-[46px] flex-1 items-center justify-center rounded-full border border-foreground/30 bg-foreground/10 active:opacity-70"
-                >
-                  <Text className="font-bodys text-[14px] text-foreground">Close</Text>
-                </Base>
-                {peek.open ? (
-                  <Base
-                    accessibilityRole="button"
-                    onPress={open}
-                    className="min-h-[46px] flex-1 items-center justify-center rounded-full border border-primary bg-primary active:opacity-80"
-                  >
-                    <Text className="font-bodys text-[14px] text-primary-foreground">
-                      {peek.action ?? "Open"}
-                    </Text>
-                  </Base>
-                ) : null}
               </View>
-            </View>
+            </Base>
+          </Animated.View>
+          <View className="flex-row gap-[10px]" style={{ width: width * scale }}>
+            <Base accessibilityRole="button" onPress={hidePeek} className="min-h-[46px] flex-1 items-center justify-center rounded-full border border-foreground/30 bg-foreground/10 active:opacity-70">
+              <Text className="font-bodys text-[14px] text-foreground">Close</Text>
+            </Base>
+            <Base accessibilityRole="button" onPress={open} className="min-h-[46px] flex-1 items-center justify-center rounded-full border border-primary bg-primary active:opacity-80">
+              <Text className="font-bodys text-[14px] text-primary-foreground">Open</Text>
+            </Base>
           </View>
-        </Animated.View>
-      </View>
-    </View>
+        </View>
+      </GestureHandlerRootView>
+    </Modal>
   );
 }

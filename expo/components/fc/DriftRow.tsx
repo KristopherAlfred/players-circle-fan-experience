@@ -33,13 +33,18 @@ export function DriftRow<T>({ data, keyExtractor, renderItem, itemWidth, gap = s
   const ref = useAnimatedRef<Animated.ScrollView>();
   const offset = useSharedValue(0);
   const held = useSharedValue(false);
+  // A finger or mouse button resting on the row stops it, so a card can be held down.
+  const touching = useSharedValue(false);
+  const rest = (on: boolean) => () => {
+    touching.value = on;
+  };
   const period = useSharedValue(0);
   useEffect(() => {
     period.value = drifts ? length : 0;
   }, [drifts, length, period]);
 
   const frames = useFrameCallback((frame) => {
-    if (held.value || period.value <= 0) return;
+    if (held.value || touching.value || period.value <= 0) return;
     // A long gap (the app was in the background) moves the row one step, not a leap.
     const passed = Math.min(frame.timeSincePreviousFrame ?? 16, 34);
     offset.value = (offset.value + (speed * passed) / 1000) % period.value;
@@ -77,6 +82,13 @@ export function DriftRow<T>({ data, keyExtractor, renderItem, itemWidth, gap = s
       scrollsToTop={false}
       scrollEventThrottle={web ? 16 : 250}
       onScroll={onScroll}
+      onTouchStart={rest(true)}
+      onTouchEnd={rest(false)}
+      onTouchCancel={rest(false)}
+      onPointerDown={rest(true)}
+      onPointerUp={rest(false)}
+      onPointerCancel={rest(false)}
+      onPointerLeave={rest(false)}
       contentContainerStyle={{ paddingHorizontal: space.inset, gap }}
     >
       {items.map((item, i) => (

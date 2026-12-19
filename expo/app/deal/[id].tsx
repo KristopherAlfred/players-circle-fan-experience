@@ -1,8 +1,10 @@
+import { useParams } from "@/lib/params";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
-import { router, useLocalSearchParams } from "expo-router";
+import { router } from "expo-router";
 import { ScrollView, Text, View } from "react-native";
 import { Pressable } from "@/components/fc/Press";
+import { go } from "@/lib/go";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { glass, Icon, Screen, scrim } from "@/components/fc/parts";
@@ -31,7 +33,7 @@ function Points({ title, lines }: { title: string; lines: string[] }) {
 }
 
 export default function DealScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id } = useParams<{ id: string }>();
   const insets = useSafeAreaInsets();
   const toast = useToast();
   const { wallet, setWallet, going } = useSession();
@@ -108,7 +110,7 @@ export default function DealScreen() {
             <>
               <GlassButton label="Activate demo coupon" prominent fullWidth onPress={activate} />
               {!isGoing ? (
-                <Pressable accessibilityRole="link" onPress={() => router.push(`/event/${offer.partyId}`)} className="min-h-[44px] justify-center active:opacity-70">
+                <Pressable accessibilityRole="link" onPress={go(`/event/${offer.partyId}`)} className="min-h-[44px] justify-center active:opacity-70">
                   <Text className="font-bodys text-[13px] text-primary">For watch party guests. Open the watch party to say you're going.</Text>
                 </Pressable>
               ) : null}

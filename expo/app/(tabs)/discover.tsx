@@ -1,7 +1,9 @@
-import { router, useLocalSearchParams } from "expo-router";
+import { useParams } from "@/lib/params";
+import { router } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import { FlatList, KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, useWindowDimensions, View } from "react-native";
 import { Pressable } from "@/components/fc/Press";
+import { go } from "@/lib/go";
 
 import { DealCard } from "@/components/fc/Deals";
 import { CircleTile, EventRow, GameCard, LinkRow, PartyCard, Slide, SlideCta, VenueTile } from "@/components/fc/DiscoverCards";
@@ -28,7 +30,7 @@ export default function DiscoverScreen() {
   const pad = useTabPadding();
   const { width } = useWindowDimensions();
   const { circles } = useSession();
-  const { show: asked } = useLocalSearchParams<{ show?: string }>();
+  const { show: asked } = useParams<{ show?: string }>();
   const [show, setShow] = useState<Show>("All");
   const [text, setText] = useState("");
   const [slide, setSlide] = useState(0);
@@ -99,10 +101,10 @@ export default function DiscoverScreen() {
                   <Text className="max-w-[220px] pt-[7px] font-body text-[11.5px] leading-[16px] text-foreground/70">Teams, events, and fandom all in one place.</Text>
                 </View>
                 <View className="flex-row gap-stack pt-[2px]">
-                  <Pressable accessibilityRole="button" accessibilityLabel="Explore Map" onPress={() => router.push("/map")} className={cn("h-[44px] w-[44px] items-center justify-center rounded-full active:opacity-70", glass)}>
+                  <Pressable accessibilityRole="button" accessibilityLabel="Explore Map" onPress={go("/map")} className={cn("h-[44px] w-[44px] items-center justify-center rounded-full active:opacity-70", glass)}>
                     <Icon sf="map" md="map" size={17} />
                   </Pressable>
-                  <Pressable accessibilityRole="button" accessibilityLabel="Event Calendar" onPress={() => router.push("/calendar")} className={cn("h-[44px] w-[44px] items-center justify-center rounded-full active:opacity-70", glass)}>
+                  <Pressable accessibilityRole="button" accessibilityLabel="Event Calendar" onPress={go("/calendar")} className={cn("h-[44px] w-[44px] items-center justify-center rounded-full active:opacity-70", glass)}>
                     <Icon sf="calendar" md="calendar_today" size={17} />
                   </Pressable>
                 </View>
@@ -130,9 +132,9 @@ export default function DiscoverScreen() {
               <ScrollView horizontal accessibilityRole="tablist" showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: space.inset, gap: 7, paddingTop: 11, paddingBottom: 8 }}>
                 <Tile label="All" sf="square.grid.2x2" md="grid_view" selected={show === "All"} onPress={() => setShow("All")} />
                 <Tile label="Where to Watch" sf="fork.knife" md="restaurant" selected={show === "Where to Watch"} onPress={() => setShow("Where to Watch")} />
-                <Tile label="Circles" sf="person.2" md="group" onPress={() => router.navigate("/circles")} />
+                <Tile label="Circles" sf="person.2" md="group" onPress={go("/circles")} />
                 <Tile label="Watch Parties" sf="tv" md="tv" selected={show === "Watch Parties"} onPress={() => setShow("Watch Parties")} />
-                <Tile label="Tickets" sf="ticket" md="confirmation_number" onPress={() => router.push("/tickets")} />
+                <Tile label="Tickets" sf="ticket" md="confirmation_number" onPress={go("/tickets")} />
                 <Tile label="Events" sf="calendar" md="calendar_today" selected={show === "Events"} onPress={() => setShow("Events")} />
                 <Tile label="Near You" sf="mappin" md="location_on" selected={near} onPress={() => setShow("Near You")} />
                 <Tile label="More" sf="ellipsis" md="more_horiz" selected={show === "More"} onPress={() => setShow("More")} />
@@ -151,9 +153,9 @@ export default function DiscoverScreen() {
                     accessibilityLabel="Featured experiences"
                     renderItem={(f) =>
                       f.kind === "team" ? (
-                        <Slide width={slideW} pill="Featured Circle" title={f.team.name} meta={`${f.team.league} · ${f.team.place}`} logo={f.team.logo} onPress={() => router.push(`/team/${f.team.id}`)} cta={circles.includes(f.team.id) ? <SlideCta sf="checkmark" md="check">Joined</SlideCta> : <SlideCta sf="person.2" md="group">Join Circle</SlideCta>} />
+                        <Slide width={slideW} pill="Featured Circle" title={f.team.name} meta={`${f.team.league} · ${f.team.place}`} logo={f.team.logo} onPress={go(`/team/${f.team.id}`)} cta={circles.includes(f.team.id) ? <SlideCta sf="checkmark" md="check">Joined</SlideCta> : <SlideCta sf="person.2" md="group">Join Circle</SlideCta>} />
                       ) : (
-                        <Slide width={slideW} pill={`Sample · ${f.event.category}`} title={f.event.title} meta={`${f.event.city}${f.event.date ? ` · ${f.event.date.slice(5).replace("-", "/")}` : ""}`} logo={f.event.logo} photo={f.event.image} onPress={() => router.push(`/event/${f.event.id}`)} cta={<SlideCta>{f.event.isWatchParty ? "Join Watch Party" : "View Event"}</SlideCta>} />
+                        <Slide width={slideW} pill={`Sample · ${f.event.category}`} title={f.event.title} meta={`${f.event.city}${f.event.date ? ` · ${f.event.date.slice(5).replace("-", "/")}` : ""}`} logo={f.event.logo} photo={f.event.image} onPress={go(`/event/${f.event.id}`)} cta={<SlideCta>{f.event.isWatchParty ? "Join Watch Party" : "View Event"}</SlideCta>} />
                       )
                     }
                   />
@@ -174,7 +176,7 @@ export default function DiscoverScreen() {
 
               {sections && teams.length ? (
                 <View className="pt-[18px]">
-                  <SectionTitle action={{ label: "See All", onPress: () => router.navigate("/circles") }}>Circles Near You</SectionTitle>
+                  <SectionTitle action={{ label: "See All", onPress: go("/circles") }}>Circles Near You</SectionTitle>
                   <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: space.inset, gap: space.item, paddingVertical: 4 }}>
                     {teams.map((team) => <CircleTile key={team.id} team={team} />)}
                   </ScrollView>
@@ -183,7 +185,7 @@ export default function DiscoverScreen() {
 
               {sections && !near && tickets.length ? (
                 <View className="pt-[18px]">
-                  <SectionTitle action={{ label: "See All", onPress: () => router.push("/tickets") }}>Upcoming Games & Tickets</SectionTitle>
+                  <SectionTitle action={{ label: "See All", onPress: go("/tickets") }}>Upcoming Games & Tickets</SectionTitle>
                   <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: space.inset, gap: space.item, paddingVertical: 4 }}>
                     {tickets.map((g) => <GameCard key={g.id} game={g} />)}
                   </ScrollView>
@@ -225,10 +227,10 @@ export default function DiscoverScreen() {
               ) : null}
               {show === "More" ? (
                 <View className="gap-[10px] px-inset pt-[18px]">
-                  <LinkRow label="Explore Map" sf="map" md="map" onPress={() => router.push("/map")} />
-                  <LinkRow label="Event Calendar" sf="calendar" md="calendar_today" onPress={() => router.push("/calendar")} />
-                  <LinkRow label="My Deals & Rewards" sf="tag" md="sell" onPress={() => router.push("/my-deals")} />
-                  <LinkRow label="All team circles" sf="shield" md="shield" onPress={() => router.navigate("/circles")} />
+                  <LinkRow label="Explore Map" sf="map" md="map" onPress={go("/map")} />
+                  <LinkRow label="Event Calendar" sf="calendar" md="calendar_today" onPress={go("/calendar")} />
+                  <LinkRow label="My Deals & Rewards" sf="tag" md="sell" onPress={go("/my-deals")} />
+                  <LinkRow label="All team circles" sf="shield" md="shield" onPress={go("/circles")} />
                 </View>
               ) : null}
 

@@ -27,7 +27,7 @@ export function DealCard({ offer, day, width }: { offer: Offer; day: string; wid
   const price = priced ? `${money(offer.price!)} instead of ${money(offer.originalPrice!)}` : `${offer.savePercent}% off`;
   return (
     <Link href={`/deal/${encodeURIComponent(offer.id)}`} asChild>
-      <Pressable accessibilityRole="link" accessibilityLabel={`Demo offer. ${offer.title} at ${offer.venueName}. ${price}. ${STATE_LABEL[state]}`} peek={{ title: offer.title, tag: "Demo offer", lines: [offer.venueName, price, STATE_LABEL[state]], action: "See deal" }} style={{ width }}>
+      <Pressable accessibilityRole="link" accessibilityLabel={`Demo offer. ${offer.title} at ${offer.venueName}. ${price}. ${STATE_LABEL[state]}`} style={{ width }}>
         <Tilt radius={24}>
           <View className="overflow-hidden rounded-[24px] border border-foreground/20 bg-card">
             <View className="h-[132px] justify-between p-[10px]">
