@@ -15,3 +15,7 @@ Phone app: finish matching the website
 - Phone Circles tab lists team circles only; the website's community groups, Friends tab and create button are not there yet
 - Phone profile has no Edit profile or Share; event, deal and map detail cards do not tilt yet
 - [x] Phone app speed pass: lighter card tilt, sliding rows rest off-screen, Home feed redraws less, shared score loading, photos kept in memory
+- [x] Phone Game Tickets rebuilt as the website's page (featured game, Explore by Sport, sample venues, upcoming games, 7-day search); Where to Watch follows the website's sections; Home score cards and headings use the website's sizes
+- Phone tickets still buy on SeatGeek straight away: the website's seat-level, seat map and demo checkout steps are not in the phone app
+- Phone Where to Watch has no "Host a watch party" card (the planner is website-only) and no radius/cuisine filter menu (they need the live restaurant list)
+- Phone Game Tickets page has no bottom tab bar (it opens over the tabs)

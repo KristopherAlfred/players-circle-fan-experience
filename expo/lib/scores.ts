@@ -1,13 +1,13 @@
 // Live scores from the same public scores feed the website reads.
 const FEEDS = { NFL: "football/nfl", NBA: "basketball/nba", NHL: "hockey/nhl", WNBA: "basketball/wnba", MLB: "baseball/mlb", CFB: "football/college-football", CBB: "basketball/mens-college-basketball", MLS: "soccer/usa.1" } as const;
 export type League = keyof typeof FEEDS;
-export type Side = { abbr: string; name: string; score: string; logo?: string; short?: string; color?: string };
+export type Side = { abbr: string; name: string; score: string; logo?: string; short?: string; /** The team's own nickname ("Chiefs"), when the feed gives one. */ nick?: string; color?: string };
 export type Game = { id: string; eventId: string; league: League; state: string; detail: string; away: Side; home: Side; date?: string; venue?: string; note?: string };
 
 const ORDER: Record<string, number> = { in: 0, pre: 1, post: 2 };
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Feed = any;
-const side = (c: Feed): Side => ({ abbr: c?.team?.abbreviation ?? "TBD", name: c?.team?.displayName ?? "", score: c?.score ?? "", logo: c?.team?.logo, short: c?.team?.location, color: c?.team?.color });
+const side = (c: Feed): Side => ({ abbr: c?.team?.abbreviation ?? "TBD", name: c?.team?.displayName ?? "", score: c?.score ?? "", logo: c?.team?.logo, short: c?.team?.location, nick: c?.team?.name, color: c?.team?.color });
 
 export function toGame(league: League, e: Feed): Game {
   const comp = e?.competitions?.[0];
@@ -103,4 +103,74 @@ export function searchGames(games: Game[], text: string): Game[] {
     const hay = [g.home.name, g.away.name, g.home.abbr, g.away.abbr, g.league, g.venue ?? ""].join(" ").toLowerCase();
     return words.every((w) => hay.includes(w));
   });
+}
+
+const college = (league: League) => league === "CFB" || league === "CBB";
+/** A team as the website shortens it: a college by its school, a pro team by its nickname. */
+export function sideLabel(side: Side, league: League): string {
+  if (college(league) && side.short) return side.short;
+  if (side.nick) return side.nick;
+  if (side.short && side.name.toLowerCase().startsWith(`${side.short.toLowerCase()} `)) return side.name.slice(side.short.length + 1);
+  return side.name.trim().split(/\s+/).pop() || side.name;
+}
+/** "Chiefs vs Broncos": the home team first, as on the website. */
+export const matchupTitle = (game: Game) => `${sideLabel(game.home, game.league)} vs ${sideLabel(game.away, game.league)}`;
+
+/** Live Now row: games in progress, or every game today with `all` or when nothing is live. */
+export function liveNow(games: Game[], all = false): Game[] {
+  const live = games.filter((g) => g.state === "in");
+  return all || !live.length ? games : live;
+}
+
+/** League marks shown on the score cards. */
+export const LEAGUE_MARK: Partial<Record<League, string>> = { NFL: "nfl", NBA: "nba", NHL: "nhl", WNBA: "wnba", MLB: "mlb", MLS: "mls" };
+export const leagueMark = (league: League) => (LEAGUE_MARK[league] ? `https://a.espncdn.com/i/teamlogos/leagues/500/${LEAGUE_MARK[league]}.png` : undefined);
+
+/** Games still to be played with both teams known, soonest first. */
+export function upcomingTicketGames(games: Game[]): Game[] {
+  const time = (g: Game) => (g.date ? Date.parse(g.date) : Number.MAX_SAFE_INTEGER);
+  return games.filter((g) => g.state === "pre" && g.home.abbr !== "TBD" && g.away.abbr !== "TBD" && g.home.name && g.away.name).sort((a, b) => time(a) - time(b));
+}
+/** The NCAA browsing tile covers college football and basketball, never a pro league. */
+export const ticketSportMatches = (league: League, sport: string) => sport === "All" || (sport === "NCAA" ? college(league) : league === sport);
+/** A sport has ticket games only when the scores feed carries it; UFC, F1 and Tennis say "not connected" instead of showing invented events. */
+export const ticketSportConnected = (sport: string) => sport === "All" || sport === "NCAA" || sport in FEEDS;
+
+/** How many days ahead the ticket search looks. */
+export const TICKET_SEARCH_DAYS = 7;
+export function ticketSearchDays(now: number, days = TICKET_SEARCH_DAYS): string[] {
+  const day = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" });
+  return Array.from({ length: days }, (_, i) => day.format(new Date(now + i * 86400_000)).replace(/\D/g, ""));
+}
+/** One list from several feed reads, each game once. */
+export function mergeGames(...lists: Game[][]): Game[] {
+  const seen = new Map<string, Game>();
+  for (const g of lists.flat()) if (!seen.has(g.id)) seen.set(g.id, g);
+  return [...seen.values()];
+}
+const SPORT_WORDS: Record<League, string> = { NFL: "nfl football", NBA: "nba basketball", NHL: "nhl hockey", WNBA: "wnba basketball", MLB: "mlb baseball", CFB: "ncaa college football cfb", CBB: "ncaa college basketball cbb", MLS: "mls soccer" };
+/** Upcoming games matching every word typed: team, city, venue, sport, playoff round or date ("sat", "dec 19"). Soonest first. */
+export function searchTicketGames(games: Game[], text: string): Game[] {
+  const words = text.toLowerCase().split(/[^a-z0-9&'.]+/).filter(Boolean);
+  if (!words.length) return [];
+  return upcomingTicketGames(games).filter((g) => {
+    const hay = ` ${[g.home.name, g.home.abbr, g.home.short, g.away.name, g.away.abbr, g.away.short, SPORT_WORDS[g.league], g.venue, g.note, gameTimeET(g.date)].filter(Boolean).join(" ").toLowerCase().replace(/[,•]/g, " ").replace(/\s+/g, " ")}`;
+    return words.every((w) => hay.includes(` ${w}`));
+  });
+}
+let week: { at: number; key: string; games: Promise<Game[]> } | null = null;
+/** Every league's games on the given days, read once and kept five minutes. Used only once a fan starts a ticket search. */
+export function loadUpcomingGames(days: string[]): Promise<Game[]> {
+  const key = days.join();
+  if (week && week.key === key && Date.now() - week.at < 300_000) return week.games;
+  const games = Promise.all((Object.keys(FEEDS) as League[]).flatMap((league) => days.map(async (day) => {
+    try {
+      const r = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${FEEDS[league]}/scoreboard?dates=${day}`);
+      return r.ok ? (((await r.json()).events ?? []) as Feed[]).map((e) => toGame(league, e)) : [];
+    } catch {
+      return [];
+    }
+  }))).then((all) => all.flat());
+  week = { at: Date.now(), key, games };
+  return games;
 }

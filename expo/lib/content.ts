@@ -48,7 +48,7 @@ const data = raw as unknown as {
   restaurants: Restaurant[];
   offers: RawOffer[];
   fan: { name: string; handle: string; bio: string; city: string; teams: string[]; avatar: string; cover: string };
-  home: { tickets: string; watch: string; bars: string; circles: string; logo: string; intro: string; featured: { league: string; eventId: string; art: string; heads: string; playoff: string; homeMark: string; awayMark: string } };
+  home: { tickets: string; watch: string; bars: string; circles: string; logo: string; intro: string; sports: { name: string; photo: string; logo: string }[]; featured: { league: string; eventId: string; art: string; heads: string; playoff: string; homeMark: string; awayMark: string } };
 };
 
 const pad = (n: number) => String(n).padStart(2, "0");

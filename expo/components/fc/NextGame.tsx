@@ -1,8 +1,8 @@
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
-import { type ReactNode, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { type ElementType, type ReactNode, useState } from "react";
+import { type LayoutChangeEvent, Pressable, Text, View } from "react-native";
 
 import { EVENTS, HOME, img, TEAMS } from "@/lib/content";
 import { type Game, gameTimeET, playoffRound } from "@/lib/scores";
@@ -33,11 +33,11 @@ function Stats({ names }: { names: string[] }) {
   return (
     <View className="flex-row gap-stack">
       {cells.map((cell) => (
-        <View key={cell.text} accessible accessibilityLabel={`${cell.text}: ${cell.value === "—" ? "shown once fan accounts are connected" : cell.value}`} className="min-h-[34px] flex-1 flex-row items-center gap-stack rounded-[10px] border border-foreground/20 bg-foreground/5 pl-item pr-inline">
-          <Icon sf={cell.sf} md={cell.md} size={15} />
+        <View key={cell.text} accessible accessibilityLabel={`${cell.text}: ${cell.value === "—" ? "shown once fan accounts are connected" : cell.value}`} className="min-h-[30px] flex-1 flex-row items-center gap-stack rounded-[10px] border border-foreground/20 bg-foreground/5 pl-item pr-[6px]">
+          <Icon sf={cell.sf} md={cell.md} size={14} />
           <View className="flex-1">
-            <Text className="font-bodys text-[11px] leading-[13px] text-foreground">{cell.value}</Text>
-            <Text className="font-body text-[9px] leading-[11px] text-foreground/80" numberOfLines={1}>{cell.text}</Text>
+            <Text className="font-bodys text-[10.4px] leading-[12px] text-foreground">{cell.value}</Text>
+            <Text className="font-body text-[8.3px] leading-[10px] text-foreground/80" numberOfLines={1}>{cell.text}</Text>
           </View>
         </View>
       ))}
@@ -47,18 +47,18 @@ function Stats({ names }: { names: string[] }) {
 
 function Actions() {
   return (
-    <View className="flex-row gap-stack">
+    <View className="flex-row gap-[9px]">
       <Pressable accessibilityRole="button" accessibilityLabel="Buy Tickets" onPress={() => router.push("/tickets")} className="min-h-[44px] flex-1 justify-center active:opacity-80">
-        <View className="h-[36px] flex-row items-center justify-center gap-stack overflow-hidden rounded-[14px] border border-primary">
+        <View className="h-[33px] flex-row items-center justify-center gap-stack overflow-hidden rounded-[14px] border border-primary">
           <LinearGradient colors={[tone.redTop, tone.redDeep]} style={fill} />
-          <Icon sf="ticket" md="confirmation_number" size={17} />
-          <Text className="font-bodys text-[12px] text-foreground">Buy Tickets</Text>
+          <Icon sf="ticket" md="confirmation_number" size={14} />
+          <Text className="font-bodys text-[10.4px] text-foreground">Buy Tickets</Text>
         </View>
       </Pressable>
       <Pressable accessibilityRole="button" accessibilityLabel="Go With My Circle" onPress={() => router.navigate("/circles")} className="min-h-[44px] flex-1 justify-center active:opacity-80">
-        <View className="h-[36px] flex-row items-center justify-center gap-stack rounded-[14px] border border-foreground/35 bg-foreground/10">
-          <Icon sf="person.2" md="group" size={17} />
-          <Text className="font-bodys text-[12px] text-foreground">Go With My Circle</Text>
+        <View className="h-[33px] flex-row items-center justify-center gap-stack rounded-[14px] border border-foreground/35 bg-foreground/10">
+          <Icon sf="person.2" md="group" size={14} />
+          <Text className="font-bodys text-[10.4px] text-foreground">Go With My Circle</Text>
         </View>
       </Pressable>
     </View>
@@ -84,17 +84,19 @@ function Body({ left, right, leftRim, rightRim, under, children }: { left: strin
  * The website's Miami vs Texas Tech card: the players stand in front of the glass, heads above its edge,
  * the playoff mark between the teams and each team's logo beside its name.
  */
-export function FeaturedGame({ game }: { game: Game }) {
+export function FeaturedGame({ game, footer, link = true }: { game: Game; /** Replaces the Home stats and buttons, as the tickets page does. */ footer?: ReactNode; /** False where the card already sits on the tickets page. */ link?: boolean }) {
   const [w, setW] = useState(0);
   // The artwork is one picture; the card edge always meets the same row of it, whatever the card width.
   const artH = (w * 941) / 1672;
   const above = artH * 0.3252;
   const popH = (w * 352) / 1672;
   const round = playoffRound(game.note);
+  // On the tickets page the card is not a link, so its own buttons stay the only controls.
+  const Frame: ElementType = link ? Pressable : View;
   return (
     <View className="mx-[13px]" style={{ marginTop: above + 8 }}>
       <Tilt radius={24} max={8} lift={6} rim={false}>
-        <Pressable accessibilityRole="button" accessibilityLabel="View Miami vs Texas Tech tickets" onPress={() => router.push("/tickets")} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
+        <Frame {...(link ? { accessibilityRole: "button" as const, accessibilityLabel: "View Miami vs Texas Tech tickets", onPress: () => router.push("/tickets") } : {})} onLayout={(e: LayoutChangeEvent) => setW(e.nativeEvent.layout.width)}>
           <Body
             left={tone.homeWash}
             right={tone.awayWash}
@@ -122,35 +124,39 @@ export function FeaturedGame({ game }: { game: Game }) {
               <View className="items-center">
                 <Image cachePolicy="memory-disk" source={img(F.playoff)} style={{ width: 46, height: 46, borderRadius: 23, borderWidth: 1, borderColor: tone.rimBright }} contentFit="cover" accessibilityLabel="College Football Playoff" />
                 <View className="mt-[9px] rounded-full border border-foreground/30 bg-background/70 px-[9px] py-[2px]">
-                  <Text className="font-bodys text-[9.5px] leading-[13px] text-foreground">{round ? `College Football Playoff · ${round}` : game.league}</Text>
+                  <Text className="font-bodys text-[8.4px] leading-[12px] text-foreground">{round ? `College Football Playoff · ${round}` : game.league}</Text>
                 </View>
                 <View className="flex-row items-center justify-center gap-stack pb-[7px] pt-[11px]" accessible accessibilityRole="header" accessibilityLabel={`${label(game.home)} vs ${label(game.away)}`}>
                   <Image cachePolicy="memory-disk" source={img(F.homeMark)} style={{ width: 28, height: 28 }} contentFit="contain" />
-                  <Text className="font-head text-[17px] leading-[21px] text-foreground" style={{ letterSpacing: -0.4 }}>{label(game.home)}</Text>
+                  <Text className="font-head text-[16px] leading-[20px] text-foreground" style={{ letterSpacing: -0.4 }}>{label(game.home)}</Text>
                   <Text className="font-bodym text-[10px] text-foreground/80" style={{ letterSpacing: 0.8 }}>vs</Text>
-                  <Text className="font-head text-[17px] leading-[21px] text-foreground" style={{ letterSpacing: -0.4 }}>{label(game.away)}</Text>
+                  <Text className="font-head text-[16px] leading-[20px] text-foreground" style={{ letterSpacing: -0.4 }}>{label(game.away)}</Text>
                   <Image cachePolicy="memory-disk" source={img(F.awayMark)} style={{ width: 28, height: 28 }} contentFit="contain" />
                 </View>
-                <Text className="font-body text-[11px] leading-[16px] text-foreground/80">{gameTimeET(game.date)}</Text>
+                <Text className="font-body text-[10.4px] leading-[15px] text-foreground/80">{gameTimeET(game.date)}</Text>
                 {game.venue ? (
                   <View className="flex-row items-center gap-inline">
                     <Icon sf="mappin" md="location_on" size={11} />
-                    <Text className="font-body text-[10.5px] leading-[16px] text-foreground/80">{game.venue}</Text>
+                    <Text className="font-body text-[10px] leading-[15px] text-foreground/80">{game.venue}</Text>
                   </View>
                 ) : null}
               </View>
-              <View className="mt-[9px] px-[2px]"><Stats names={[game.home.name, game.away.name]} /></View>
-              <View className="mt-[6px]"><Actions /></View>
+              {footer ?? (
+                <>
+                  <View className="mt-[9px] px-[2px]"><Stats names={[game.home.name, game.away.name]} /></View>
+                  <View className="mt-[6px]"><Actions /></View>
+                </>
+              )}
             </View>
           </Body>
-        </Pressable>
+        </Frame>
       </Tilt>
     </View>
   );
 }
 
 /** Any other next game, as the website draws it: a lit logo disc for each team around the matchup. */
-export function NextGame({ game }: { game: Game }) {
+export function NextGame({ game, footer }: { game: Game; footer?: ReactNode }) {
   const nick = (side: Game["home"]) => (side.name.split(" ").length > 1 ? side.name.split(" ").slice(-1)[0] : side.name);
   const disc = (side: Game["home"]) => (
     <View className="h-[68px] w-[68px] items-center justify-center rounded-full border border-foreground/40 bg-foreground/10">
@@ -175,8 +181,12 @@ export function NextGame({ game }: { game: Game }) {
                 </View>
                 {disc(game.away)}
               </View>
-              <View className="mt-[9px] px-[2px]"><Stats names={[game.home.name, game.away.name]} /></View>
-              <View className="mt-[6px]"><Actions /></View>
+              {footer ?? (
+                <>
+                  <View className="mt-[9px] px-[2px]"><Stats names={[game.home.name, game.away.name]} /></View>
+                  <View className="mt-[6px]"><Actions /></View>
+                </>
+              )}
             </View>
           </Body>
         </View>

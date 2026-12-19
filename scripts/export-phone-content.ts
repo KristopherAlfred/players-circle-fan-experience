@@ -19,6 +19,16 @@ import matchupHeads from "@/assets/fancircle/miami-texas-tech-heads.webp.asset.j
 import miamiMark from "@/assets/teams/team-miami-hurricanes-logo.png.asset.json";
 import texasTechMark from "@/assets/teams/team-texas-tech-red-raiders-logo.png.asset.json";
 import introVideo from "@/assets/cinematic-intro/fancircle-final-intro.mp4.asset.json";
+import nflVenue from "@/assets/fancircle/tickets-venue-nfl.webp.asset.json";
+import nflLogo from "@/assets/fancircle/league-logo-nfl.png.asset.json";
+import nbaVenue from "@/assets/fancircle/tickets-venue-nba.webp.asset.json";
+import nbaLogo from "@/assets/fancircle/league-logo-nba.png.asset.json";
+import ncaaVenue from "@/assets/fancircle/tickets-venue-ncaa.webp.asset.json";
+import ncaaLogo from "@/assets/fancircle/league-logo-ncaa.png.asset.json";
+import mlsVenue from "@/assets/fancircle/tickets-venue-mls.webp.asset.json";
+import mlsLogo from "@/assets/fancircle/league-logo-mls.png.asset.json";
+import ufcVenue from "@/assets/fancircle/tickets-venue-ufc.webp.asset.json";
+import ufcLogo from "@/assets/fancircle/league-logo-ufc.png.asset.json";
 import { FEATURED_GAME } from "@/lib/fancircle/tickets";
 
 const partyById = new Map(WATCH_PARTIES.map((p) => [p.id, p]));
@@ -50,6 +60,8 @@ const out = {
   restaurants, offers,
   fan: PREVIEW_FAN,
   home: { tickets: ticketPhoto.url, watch: watchPhoto.url, bars: barPhoto.url, circles: circlePhoto.url, logo: logo.url, intro: introVideo.url,
+    // Explore by Sport on the tickets page: the website's own stadium photos and league marks.
+    sports: [{ name: "NFL", photo: nflVenue.url, logo: nflLogo.url }, { name: "NBA", photo: nbaVenue.url, logo: nbaLogo.url }, { name: "NCAA", photo: ncaaVenue.url, logo: ncaaLogo.url }, { name: "MLS", photo: mlsVenue.url, logo: mlsLogo.url }, { name: "UFC", photo: ufcVenue.url, logo: ufcLogo.url }],
     // The website's featured matchup card: the same artwork, marks and game.
     featured: { league: FEATURED_GAME.league, eventId: FEATURED_GAME.eventId, art: matchupArt.url, heads: matchupHeads.url, playoff: playoffLogo.url, homeMark: miamiMark.url, awayMark: texasTechMark.url } },
 };

@@ -1,4 +1,4 @@
-import { gameTimeET, playoffRound, tickerPlayoffGames, toGame } from "./scores";
+import { gameTimeET, liveNow, matchupTitle, playoffRound, searchTicketGames, tickerPlayoffGames, ticketSportConnected, ticketSportMatches, toGame } from "./scores";
 
 const event = (id: string, state: string, date: string, note?: string, home = "MIA") => ({
   id, date, status: { type: { state, shortDetail: "" } },
@@ -57,5 +57,31 @@ describe("shared scores", () => {
     } finally {
       globalThis.fetch = real;
     }
+  });
+});
+
+describe("tickets and live scores", () => {
+  const pre = toGame("CFB", event("1", "pre", "2026-12-31T20:00Z", NOTE));
+  const live = { ...toGame("NFL", event("2", "in", "2026-12-20T18:00Z")), home: { abbr: "KC", name: "Kansas City Chiefs", score: "7", short: "Kansas City" }, away: { abbr: "DEN", name: "Denver Broncos", score: "3", nick: "Broncos" } };
+  it("shows only live games until the fan asks for all, and every game when none is live", () => {
+    expect(liveNow([pre, live])).toEqual([live]);
+    expect(liveNow([pre, live], true)).toEqual([pre, live]);
+    expect(liveNow([pre])).toEqual([pre]);
+  });
+  it("names college teams by school and pro teams by nickname, home first", () => {
+    expect(matchupTitle(pre)).toBe("Miami vs Texas Tech");
+    expect(matchupTitle(live)).toBe("Chiefs vs Broncos");
+  });
+  it("keeps NCAA to college games and never lists a sport the scores do not carry", () => {
+    expect(ticketSportMatches("CFB", "NCAA")).toBe(true);
+    expect(ticketSportMatches("NFL", "NCAA")).toBe(false);
+    expect(ticketSportMatches("NFL", "All")).toBe(true);
+    expect(ticketSportConnected("UFC")).toBe(false);
+    expect(ticketSportConnected("NBA")).toBe(true);
+  });
+  it("finds only upcoming games, by team, sport or round", () => {
+    expect(searchTicketGames([pre, live], "texas quarterfinal")).toEqual([pre]);
+    expect(searchTicketGames([pre, live], "chiefs")).toEqual([]);
+    expect(searchTicketGames([pre, live], "")).toEqual([]);
   });
 });

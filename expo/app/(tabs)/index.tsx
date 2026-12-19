@@ -17,7 +17,7 @@ import { tick } from "@/lib/haptics";
 import { ago, cardEvery, compactCount, loadFeed, type Post, sampleLikes, unseen } from "@/lib/highlights";
 import { readable } from "@/lib/layout";
 import { useEntrance } from "@/lib/motion";
-import { type Game, loadScores } from "@/lib/scores";
+import { type Game, leagueMark, liveNow, loadScores } from "@/lib/scores";
 import { useSession } from "@/lib/session";
 import { space, tone, useThemeColors } from "@/lib/theme";
 import { cn } from "@/lib/utils";
@@ -29,36 +29,38 @@ const WAYS: Way[] = [
   { key: "watch", title: "Watch Parties", sf: "tv", md: "tv", photo: img(HOME.watch), open: () => router.navigate({ pathname: "/discover", params: { show: "Watch Parties" } }) },
 ];
 
-const SCORE_W = 176;
+const SCORE_W = 168;
 /** The website's compact glass scoreboard: league and clock on top, a row per team, the red play ring at the right. */
 function ScoreCard({ game }: { game: Game }) {
   const c = useThemeColors();
   const live = game.state === "in";
+  const mark = leagueMark(game.league);
   return (
     <Tilt radius={15} max={6}>
       <View
         accessible
         accessibilityLabel={`${game.league}. ${game.away.name} ${game.away.score}, ${game.home.name} ${game.home.score}. ${game.detail}`}
-        className="h-[68px] justify-center overflow-hidden rounded-[15px] border border-foreground/25 bg-card/70 pl-[13px] pr-[46px]"
+        className="h-[62px] justify-center overflow-hidden rounded-[15px] border border-foreground/25 bg-card/70 pl-[13px] pr-[44px]"
         style={{ width: SCORE_W }}
       >
         <LinearGradient colors={[tone.shine, tone.none]} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }} />
-        <View className="flex-row items-center gap-[5px] pb-[3px]">
-          <Text className="font-bodys text-[9.5px] leading-[12px] text-foreground">{game.league}</Text>
-          <Text className={cn("flex-1 text-right text-[9.5px] leading-[12px]", live ? "font-bodys text-primary" : "font-bodym text-foreground/60")} numberOfLines={1}>
+        <View className="h-[13px] flex-row items-center gap-[5px]">
+          {mark ? <Image cachePolicy="memory-disk" source={mark} style={{ width: 11, height: 11 }} contentFit="contain" /> : null}
+          <Text className="font-bodys text-[8.3px] leading-[11px] text-foreground">{game.league}</Text>
+          <Text className={cn("flex-1 text-right text-[8.3px] leading-[11px]", live ? "font-bodys text-primary" : "font-bodym text-foreground/60")} numberOfLines={1}>
             {live ? `LIVE • ${game.detail}` : game.detail}
           </Text>
         </View>
         {[game.away, game.home].map((side, i) => (
-          <View key={i} className="h-[19px] flex-row items-center gap-[9px] pl-[2px]">
+          <View key={i} className="h-[18px] flex-row items-center gap-[9px] pl-[2px]">
             <Image cachePolicy="memory-disk" source={side.logo} style={{ width: 16, height: 16 }} contentFit="contain" />
-            <Text className="flex-1 font-bodys text-[11.5px] leading-[15px] text-foreground">{side.abbr}</Text>
-            <Text className="min-w-[18px] font-bodys text-[13px] leading-[16px] text-foreground" style={{ fontVariant: ["tabular-nums"] }}>
+            <Text className="flex-1 font-bodys text-[10.4px] leading-[14px] text-foreground">{side.abbr}</Text>
+            <Text className="min-w-[18px] font-bodys text-[12.4px] leading-[15px] text-foreground" style={{ fontVariant: ["tabular-nums"] }}>
               {game.state === "pre" ? "–" : side.score}
             </Text>
           </View>
         ))}
-        <View pointerEvents="none" className="absolute right-[11px] top-[23px] h-[23px] w-[23px] items-center justify-center rounded-full border-[1.5px] border-primary">
+        <View pointerEvents="none" className="absolute right-[11px] top-[22px] h-[23px] w-[23px] items-center justify-center rounded-full border-[1.5px] border-primary">
           <Icon sf="play.fill" md="play_arrow" size={10} color={c.primary} />
         </View>
       </View>
@@ -130,7 +132,7 @@ const PostCard = memo(function PostCard({ post, active }: { post: Post; active: 
 function LowerTitle({ children, action }: { children: string; action?: { label: string; onPress: () => void } }) {
   return (
     <View className="min-h-[44px] flex-row items-center justify-between px-inset pb-stack">
-      <Text accessibilityRole="header" className="flex-1 font-headb text-[16.5px] leading-[22px] text-foreground" style={{ letterSpacing: -0.3 }}>{children}</Text>
+      <Text accessibilityRole="header" className="flex-1 font-headb text-[17px] leading-[22px] text-foreground" style={{ letterSpacing: -0.3 }}>{children}</Text>
       {action ? (
         <Pressable accessibilityRole="button" onPress={action.onPress} hitSlop={12} className="min-h-[28px] flex-row items-center gap-inline active:opacity-70">
           <Text className="font-body text-[10.5px] text-foreground/70">{action.label}</Text>
@@ -158,6 +160,8 @@ export default function HomeScreen() {
   const [feedFailed, setFeedFailed] = useState(false);
   const [more, setMore] = useState<"idle" | "loading" | "done">("idle");
   const [playing, setPlaying] = useState<string | null>(null);
+  // Live Now shows the games in progress; See All brings in the rest of today, as on the website.
+  const [allGames, setAllGames] = useState(false);
 
   const loadPosts = useCallback(() => {
     setFeedFailed(false);
@@ -195,7 +199,9 @@ export default function HomeScreen() {
   // The featured matchup leads while the scores still list it as upcoming or live, as on the website.
   const featured = games?.find((g) => isFeatured(g) && g.state !== "post");
   const next = games?.find((g) => g.state === "pre");
-  const anyLive = !!games?.some((g) => g.state === "in");
+  const row = useMemo(() => (games ? liveNow(games, allGames) : []), [games, allGames]);
+  const anyLive = row.some((g) => g.state === "in");
+  const moreGames = games ? games.length > liveNow(games).length : false;
   const rows = useMemo<Row[]>(() => cardEvery<Row, Row>(posts ?? [], upcoming(EVENTS).filter((e) => !e.isWatchParty)), [posts]);
 
   // Everything above the feed is built once per change to its own data, not each time a different video starts playing.
@@ -208,7 +214,7 @@ export default function HomeScreen() {
 
         <Animated.View entering={enter(1)}>
         <View className="pt-item">
-          <SectionTitle live={anyLive || games === null}>{anyLive || games === null ? "Live Now" : "Today's Games"}</SectionTitle>
+          <SectionTitle compact live={anyLive || games === null} action={moreGames || allGames ? { label: allGames ? "Live Only" : "See All", onPress: () => setAllGames((v) => !v) } : undefined}>{anyLive || games === null ? "Live Now" : "Today's Games"}</SectionTitle>
           {failed ? (
             <View className="gap-item px-inset">
               <Text className="font-body text-[15px] leading-[22px] text-muted-foreground">Scores couldn't load. Check your connection and try again.</Text>
@@ -218,19 +224,19 @@ export default function HomeScreen() {
             </View>
           ) : games === null ? (
             <View className="flex-row gap-stack px-inset">
-              {[0, 1, 2].map((i) => <View key={i} className="h-[68px] rounded-[15px] bg-muted" style={{ width: SCORE_W }} />)}
+              {[0, 1, 2].map((i) => <View key={i} className="h-[62px] rounded-[15px] bg-muted" style={{ width: SCORE_W }} />)}
             </View>
-          ) : games.length === 0 ? (
+          ) : row.length === 0 ? (
             <Quiet>No games today.</Quiet>
           ) : (
-            <DriftRow data={games} keyExtractor={(g) => g.id} itemWidth={SCORE_W} gap={8} speed={34} accessibilityLabel="Live scores" renderItem={(game) => <ScoreCard game={game} />} />
+            <DriftRow data={row} keyExtractor={(g) => g.id} itemWidth={SCORE_W} gap={8} speed={34} accessibilityLabel="Live scores" renderItem={(game) => <ScoreCard game={game} />} />
           )}
         </View>
         </Animated.View>
 
         {mine.length ? (
           <View className="pt-margin">
-            <SectionTitle>You're Going</SectionTitle>
+            <SectionTitle compact>You're Going</SectionTitle>
             <View className="gap-item px-inset">
               {mine.map((e) => <EventCard key={e.id} event={e} />)}
             </View>
@@ -238,8 +244,8 @@ export default function HomeScreen() {
         ) : null}
 
         <Animated.View entering={enter(2)}>
-        <View className="pt-margin">
-          <SectionTitle action={{ label: "See All Games", onPress: () => router.push("/tickets") }}>Your Next Game</SectionTitle>
+        <View className="pt-[15px]">
+          <SectionTitle compact action={{ label: "See All Games", onPress: () => router.push("/tickets") }}>Your Next Game</SectionTitle>
           {featured ? <FeaturedGame game={featured} /> : next ? <NextGame game={next} /> : <Quiet>{games === null && !failed ? "Loading your next game…" : "No upcoming game yet."}</Quiet>}
         </View>
         </Animated.View>
@@ -283,13 +289,13 @@ export default function HomeScreen() {
         </View>
 
         <View className="px-inset pt-group">
-          <Text accessibilityRole="header" className="font-headb text-[16.5px] leading-[22px] text-foreground" style={{ letterSpacing: -0.3 }}>For You</Text>
+          <Text accessibilityRole="header" className="font-headb text-[17px] leading-[22px] text-foreground" style={{ letterSpacing: -0.3 }}>For You</Text>
           <Text className="font-body text-[10.5px] text-foreground/60">Real highlights, most talked-about first · like totals are samples</Text>
         </View>
           </View>
   // The entrance only matters as the screen first appears.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  ), [games, failed, anyLive, mine, featured, next, soon, load]);
+  ), [games, failed, anyLive, mine, featured, next, soon, load, row, allGames, moreGames]);
   const renderRow = useCallback(({ item }: { item: Row }) => (isPost(item) ? <PostCard post={item} active={playing === item.key} /> : <View className="px-inset"><EventCard event={item} /></View>), [playing]);
 
   return (

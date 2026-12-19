@@ -97,24 +97,36 @@ export function Screen({ children, back, search }: { children: ReactNode; search
   );
 }
 
-export function SectionTitle({ children, action, live, note }: { children: ReactNode; action?: { label: string; onPress: () => void }; live?: boolean; note?: string }) {
+export function SectionTitle({ children, action, live, note, compact }: { children: ReactNode; action?: { label: string; onPress: () => void }; live?: boolean; note?: string; /** Home's smaller headings. */ compact?: boolean }) {
   return (
-    <View className="px-inset pb-stack">
-      <View className="min-h-[28px] flex-row items-center justify-between">
+    <View className={compact ? "pb-stack pl-[15px] pr-inset" : "px-inset pb-stack"}>
+      <View className={cn("flex-row items-center justify-between", compact ? "min-h-[19px]" : "min-h-[28px]")}>
         <View className="flex-1 flex-row items-center gap-stack">
           {live ? <View className="h-[7px] w-[7px] rounded-full bg-primary" /> : null}
-          <Text accessibilityRole="header" className="font-head text-[16px] leading-[21px] text-foreground" style={{ letterSpacing: -0.2 }}>
+          <Text accessibilityRole="header" className={cn("font-head text-foreground", compact ? "text-[14.5px] leading-[18px]" : "text-[16px] leading-[21px]")} style={{ letterSpacing: compact ? 0 : -0.2 }}>
             {children}
           </Text>
         </View>
         {action ? (
-          <Pressable accessibilityRole="button" onPress={action.onPress} hitSlop={12} className="min-h-[28px] flex-row items-center gap-inline active:opacity-70">
-            <Text className="font-body text-[11.5px] text-foreground/85">{action.label}</Text>
-            <Icon sf="chevron.right" size={11} />
+          <Pressable accessibilityRole="button" onPress={action.onPress} hitSlop={14} className="min-h-[19px] flex-row items-center gap-inline active:opacity-70">
+            <Text className={cn("font-body text-foreground/85", compact ? "text-[9.6px]" : "text-[11.5px]")}>{action.label}</Text>
+            <Icon sf="chevron.right" size={compact ? 9 : 11} />
           </Pressable>
         ) : null}
       </View>
       {note ? <Text className="font-body text-[10.5px] leading-[15px] text-foreground/60">{note}</Text> : null}
+    </View>
+  );
+}
+
+/** The website's two-weight section heading ("Game Day **Deals**") with its quiet note. */
+export function Heading({ lead, bold, note }: { lead: string; bold?: string; note?: string }) {
+  return (
+    <View className="px-[18px] pb-[10px]">
+      <Text accessibilityRole="header" className="font-body text-[18px] leading-[22px] text-foreground" style={{ letterSpacing: -0.4 }}>
+        {lead}{bold ? <Text className="font-bodys"> {bold}</Text> : null}
+      </Text>
+      {note ? <Text className="font-body text-[10px] leading-[15px] text-foreground/60">{note}</Text> : null}
     </View>
   );
 }
