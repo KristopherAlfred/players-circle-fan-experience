@@ -1,7 +1,7 @@
 import { requireOptionalNativeModule } from "expo";
 import { Image } from "expo-image";
 import * as WebBrowser from "expo-web-browser";
-import { type ReactNode, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Platform, Text, View } from "react-native";
 import { Pressable } from "@/components/fc/Press";
 
@@ -15,26 +15,6 @@ const video = hasVideo ? (require("expo-video") as typeof import("expo-video")) 
 const fill = { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, width: "100%", height: "100%" } as const;
 /** The shape of a post in the feed: tall, as Instagram's are. */
 export const FEED_SHAPE = 4 / 5;
-// Broadcast clips are wide; this stands in until the clip's picture reports its own shape.
-const WIDE = 16 / 9;
-
-/**
- * A clip shown whole inside a taller frame: the clip sits in the middle in its own shape, over a soft blurred copy of
- * its picture that fills the rest, so the post is tall without cutting anything off.
- */
-function Framed({ poster, frame, children }: { poster?: string; frame: number; children?: ReactNode }) {
-  const [shape, setShape] = useState(WIDE);
-  return (
-    <View style={fill} className="items-center justify-center overflow-hidden bg-black">
-      <Image cachePolicy="memory-disk" source={poster} style={fill} contentFit="cover" blurRadius={28} />
-      <View style={fill} className="bg-black/45" />
-      <View style={[{ aspectRatio: shape }, shape >= frame ? { width: "100%" } : { height: "100%" }]}>
-        <Image cachePolicy="memory-disk" source={poster} style={fill} contentFit="cover" transition={200} onLoad={(e) => (e.source?.width && e.source?.height ? setShape(e.source.width / e.source.height) : undefined)} />
-        {children}
-      </View>
-    </View>
-  );
-}
 
 function Playing({ uri, muted }: { uri: string; muted: boolean }) {
   const player = video!.useVideoPlayer(uri, (p) => {
@@ -53,10 +33,10 @@ function Playing({ uri, muted }: { uri: string; muted: boolean }) {
     player.muted = muted;
   }, [player, muted]);
   const View_ = video!.VideoView;
-  return <View_ player={player} style={fill} contentFit="contain" nativeControls={false} />;
+  return <View_ player={player} style={fill} contentFit="cover" nativeControls={false} />;
 }
 
-/** A feed video as the website plays it: only the one in the middle of the screen plays, silent until tapped, with no player controls. */
+/** A feed video as the website plays it, filling its tall post edge to edge: only the one in the middle of the screen plays, silent until tapped, with no player controls. */
 export function FeedVideo({ uri, poster, link, title, active, tag, onOpen }: { uri: string; poster?: string; link?: string; title: string; active: boolean; tag?: string; /** Opens the full-screen viewer; the sound button then stands by itself. */ onOpen?: () => void }) {
   const [muted, setMuted] = useState(true);
   useEffect(() => {
@@ -70,7 +50,8 @@ export function FeedVideo({ uri, poster, link, title, active, tag, onOpen }: { u
       className="overflow-hidden bg-card"
       style={{ aspectRatio: FEED_SHAPE }}
     >
-      <Framed poster={poster} frame={FEED_SHAPE}>{hasVideo && active ? <Playing uri={uri} muted={muted} /> : null}</Framed>
+      <Image cachePolicy="memory-disk" source={poster} style={fill} contentFit="cover" transition={200} />
+      {hasVideo && active ? <Playing uri={uri} muted={muted} /> : null}
       {tag ? (
         <View pointerEvents="none" className="absolute right-item top-item min-h-[24px] flex-row items-center gap-inline rounded-full bg-background/70 px-item">
           <Icon sf="play.fill" md="play_arrow" size={10} />
@@ -147,9 +128,14 @@ function Reeling({ uri, muted, paused }: { uri: string; muted: boolean; paused: 
   return <View_ player={player} style={fill} contentFit="contain" nativeControls={false} />;
 }
 
-/** One slide of the full-screen viewer: the whole clip over its own blurred picture. Only the slide on screen mounts a player. */
-export function ReelVideo({ uri, poster, active, muted, paused, frame }: { uri: string; poster?: string; active: boolean; muted: boolean; paused: boolean; /** The screen's width over its height. */ frame: number }) {
-  return <Framed poster={poster} frame={frame}>{hasVideo && active ? <Reeling uri={uri} muted={muted} paused={paused} /> : null}</Framed>;
+/** One slide of the full-screen viewer: the whole clip on black. Only the slide on screen mounts a player. */
+export function ReelVideo({ uri, poster, active, muted, paused }: { uri: string; poster?: string; active: boolean; muted: boolean; paused: boolean }) {
+  return (
+    <View style={fill} className="bg-black">
+      <Image cachePolicy="memory-disk" source={poster} style={fill} contentFit="contain" />
+      {hasVideo && active ? <Reeling uri={uri} muted={muted} paused={paused} /> : null}
+    </View>
+  );
 }
 /** Whether this phone's app build can play clips inside the app. */
 export const canPlayClips = hasVideo;

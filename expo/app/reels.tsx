@@ -29,8 +29,8 @@ function Action({ sf, md, label, text, on, onPress }: { sf: Parameters<typeof Ic
   );
 }
 
-/** One full-screen video: the whole clip over its own blurred picture, who posted it and the caption at the bottom left, the actions down the right. */
-const Slide = memo(function Slide({ post, height, frame, active, muted, bottom }: { post: Post; height: number; frame: number; active: boolean; muted: boolean; bottom: number }) {
+/** One full-screen video: the whole clip on black, who posted it and the caption at the bottom left, the actions down the right. */
+const Slide = memo(function Slide({ post, height, active, muted, bottom }: { post: Post; height: number; active: boolean; muted: boolean; bottom: number }) {
   const { liked, saved, toggleLiked, toggleSaved } = useSession();
   const [paused, setPaused] = useState(false);
   // A video left behind starts again from playing when the fan swipes back to it.
@@ -54,7 +54,7 @@ const Slide = memo(function Slide({ post, height, frame, active, muted, bottom }
   );
   return (
     <View style={{ height }} className="overflow-hidden bg-black">
-      <ReelVideo uri={post.clip.video!} poster={post.clip.thumb} active={active} muted={muted} paused={paused} frame={frame} />
+      <ReelVideo uri={post.clip.video!} poster={post.clip.thumb} active={active} muted={muted} paused={paused} />
       <LinearGradient pointerEvents="none" colors={[tone.clear, tone.shade]} style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: "45%" }} />
       <Pressable accessibilityRole="button" accessibilityLabel={stopped ? "Play video" : "Pause video"} onPress={() => setPaused((p) => !p)} style={fill} className="items-center justify-center">
         {stopped ? (
@@ -85,7 +85,7 @@ const Slide = memo(function Slide({ post, height, frame, active, muted, bottom }
 /** The feed's videos full screen, one per swipe, as the website's viewer shows them. */
 export default function ReelsScreen() {
   const insets = useSafeAreaInsets();
-  const { width, height } = useWindowDimensions();
+  const { height } = useWindowDimensions();
   const [{ posts, start }] = useState(queuedReels);
   const [active, setActive] = useState(start);
   const [sound, setSound] = useState(true);
@@ -103,7 +103,7 @@ export default function ReelsScreen() {
         <FlatList
           data={posts}
           keyExtractor={(p) => p.key}
-          renderItem={({ item, index }) => <Slide post={item} height={height} frame={width / height} active={index === active} muted={!sound} bottom={insets.bottom} />}
+          renderItem={({ item, index }) => <Slide post={item} height={height} active={index === active} muted={!sound} bottom={insets.bottom} />}
           getItemLayout={(_, index) => ({ length: height, offset: height * index, index })}
           initialScrollIndex={start}
           pagingEnabled
