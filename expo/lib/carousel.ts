@@ -2,7 +2,7 @@
 export const SIDE_X = 156; // how far a side panel stands from the centre
 export const STEP = 142; // finger travel, in px, that moves the carousel by one card
 export const DWELL = 3800; // ms the carousel rests on a card before sliding to the next one
-export const GLIDE_MS = 1150;
+export const GLIDE_MS = 2100; // the phone glides slower than the website's 1150 (owner request)
 export const SPRING = { stiffness: 190, damping: 26, mass: 0.9 } as const;
 export const STAGE = { height: 324, perspective: 760, originY: "46%" } as const;
 // Where a panel sits for each distance from the centre: -2 (out of sight left) … 0 (front) … 2 (out of sight right).

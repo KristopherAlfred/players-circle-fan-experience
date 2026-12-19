@@ -30,7 +30,7 @@ export type Way = {
 };
 
 const fill = { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 } as const;
-const glide = { duration: GLIDE_MS, easing: Easing.bezier(0.65, 0, 0.35, 1) } as const;
+const glide = { duration: GLIDE_MS, easing: Easing.bezier(0.45, 0, 0.25, 1) } as const;
 const clamp01 = (v: number) => {
   "worklet";
   return Math.min(1, Math.max(0, v));
