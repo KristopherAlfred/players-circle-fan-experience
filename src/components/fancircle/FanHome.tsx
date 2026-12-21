@@ -6,6 +6,7 @@ import ticketPhoto from "@/assets/fancircle/home/chiefs-quarterback-portrait.jpg
 import watchPhoto from "@/assets/fancircle/home/cowboys-fans-cheering.jpg.asset.json";
 import barPhoto from "@/assets/fancircle/home/sports-bar-screens.jpg.asset.json";
 import circlePhoto from "@/assets/fancircle/home/longhorns-student-fans.jpg.asset.json";
+import { LiveGamesRail } from "./TeamLiveGame";
 import { loadGame, loadScores, playoffRound, type ScoreGame, type ScoreLeague } from "@/lib/fancircle/scores";
 import { loadTeamSchedule, scheduleLeague } from "@/lib/fancircle/teamSchedule";
 import { teamById } from "@/lib/fancircle/teamCatalog";
@@ -333,6 +334,8 @@ export function FanHomeTop() {
         : row.length ? <ScoreMarquee games={row} />
         : <p className="fc-hempty">No games today.</p>}
     </section>
+
+    <LiveGamesRail games={games} />
 
     <HomeReservations />
 

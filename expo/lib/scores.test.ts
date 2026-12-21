@@ -1,4 +1,4 @@
-import { gameTimeET, liveNow, matchupTitle, playoffRound, searchTicketGames, tickerPlayoffGames, ticketSportConnected, ticketSportMatches, toGame } from "./scores";
+import { gameTimeET, liveFirst, liveNow, matchupTitle, playoffRound, searchTicketGames, tickerPlayoffGames, ticketSportConnected, ticketSportMatches, toGame } from "./scores";
 
 const event = (id: string, state: string, date: string, note?: string, home = "MIA") => ({
   id, date, status: { type: { state, shortDetail: "" } },
@@ -67,6 +67,11 @@ describe("tickets and live scores", () => {
     expect(liveNow([pre, live])).toEqual([live]);
     expect(liveNow([pre, live], true)).toEqual([pre, live]);
     expect(liveNow([pre])).toEqual([pre]);
+  });
+  it("gives every game in progress a live field, the fan's teams first", () => {
+    const other = { ...live, id: "NBA-3", league: "NBA" as const, home: { ...live.home, name: "Boston Celtics" } };
+    expect(liveFirst([pre, live, other], () => false)).toEqual([live, other]);
+    expect(liveFirst([pre, live, other], (g) => g.home.name === "Boston Celtics")).toEqual([other, live]);
   });
   it("names college teams by school and pro teams by nickname, home first", () => {
     expect(matchupTitle(pre)).toBe("Miami vs Texas Tech");

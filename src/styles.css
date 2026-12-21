@@ -5319,6 +5319,8 @@ select option,
 .fc-my-teams-live { margin-bottom: 14px; }
 .fc-my-teams-rail { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .fc-my-teams-rail > * { flex: 0 0 86%; scroll-snap-align: start; }
+.fc-live-all .fc-my-teams-rail { align-items: flex-start; padding: 2px 16px 10px; scroll-padding-inline: 16px; overscroll-behavior-x: contain; }
+.fc-live-all .fc-my-teams-rail.is-one > * { flex-basis: 100%; }
 .fc-team-live-wrap { display: grid; gap: 12px; margin: 14px 16px; }
 .fc-team-live { border-radius: 22px; padding: 14px; background: linear-gradient(160deg, rgb(255 255 255 / .09), rgb(0 0 0 / .45)); border: 1px solid rgb(255 255 255 / .14); backdrop-filter: blur(18px); box-shadow: inset 0 1px 0 rgb(255 255 255 / .12), 0 14px 34px rgb(0 0 0 / .35); }
 .fc-team-live.is-live { box-shadow: inset 0 1px 0 rgb(255 255 255 / .12), 0 0 0 1px rgb(255 40 40 / .3), 0 14px 34px rgb(200 0 0 / .25); }

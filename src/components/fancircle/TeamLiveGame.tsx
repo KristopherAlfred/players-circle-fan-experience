@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Radio } from "lucide-react";
+import { liveGamesFirst } from "@/lib/fancircle/homeScreen";
 import { gameForTeam, loadGame, loadScores, type ScoreGame } from "@/lib/fancircle/scores";
 import { TEAM_PROFILES } from "@/lib/fancircle/teamCatalog";
 import { COMMUNITY_TEAM_IDS } from "@/lib/fancircle/teamContent";
@@ -40,15 +40,15 @@ export function WinProbability({ game, homeWin }: { game: ScoreGame; homeWin?: n
   </div>;
 }
 
-export function LiveGameCard({ game, battle }: { game: ScoreGame; battle?: boolean }) {
-  const homeWin = useHomeWin(game);
+export function LiveGameCard({ game, battle, rest }: { game: ScoreGame; battle?: boolean; /** Off screen: score only, nothing fetched. */ rest?: boolean }) {
+  const homeWin = useHomeWin(rest ? undefined : game);
   return <article className={`fc-team-live${game.state === "in" ? " is-live" : ""}`}>
     <Link to="/games/$league/$id" params={{ league: game.league, id: game.eventId }} className="fc-team-live-board">
       <p className="fc-eyebrow">{game.state === "in" ? <><span className="fc-live-dot" />LIVE · </> : null}{game.league} · {game.detail}</p>
       <div className="fc-team-live-row">{[game.away, game.home].map((s, i) => <div key={i} className="fc-team-live-side">{s.logo && <img src={s.logo} alt="" />}<strong>{s.rank && <i className="fc-rank">#{s.rank}</i>}{s.abbr}</strong>{game.state !== "pre" && <b>{s.score}</b>}</div>)}</div>
     </Link>
     <WinProbability game={game} homeWin={homeWin} />
-    <LiveField game={game} />
+    {!rest && <LiveField game={game} />}
     {battle && <div className="fc-team-live-battle"><CircleBattle game={game} /></div>}
   </article>;
 }
@@ -61,17 +61,32 @@ export function TeamLiveGame({ teamNames, battle = true }: { teamNames: string[]
   return <section className="fc-team-live-wrap" aria-label="Your team's game">{list.map(g => <LiveGameCard key={g.id} game={g} battle={battle && g.state !== "post"} />)}</section>;
 }
 
-/** Home: featured scores for teams the fan follows or whose circles they joined. */
-export function MyTeamsLive() {
+/** One live game in Home's row. Only a card on screen follows its game; the rest keep the score from the scores list. */
+function LiveSlide({ game }: { game: ScoreGame }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [seen, setSeen] = useState(typeof IntersectionObserver === "undefined");
+  useEffect(() => {
+    const el = box.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const watch = new IntersectionObserver(([e]) => setSeen(!!e?.isIntersecting), { rootMargin: "120px" });
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, []);
+  return <div ref={box}><LiveGameCard game={game} rest={!seen} /></div>;
+}
+
+/** Home: every game in progress with its own live field, court, rink, diamond or pitch; the fan's teams lead. */
+export function LiveGamesRail({ games }: { games: ScoreGame[] | null }) {
   const p = useFanCirclePreview();
   const names = useMemo(() => {
     const ids = new Set(p.followedTeams);
     p.joined.forEach(c => { if (c.startsWith("fan-circle-")) ids.add(c.slice(11)); (COMMUNITY_TEAM_IDS[c] ?? []).forEach(t => ids.add(t)); });
     return TEAM_PROFILES.filter(t => ids.has(t.id)).map(t => t.name);
   }, [p.followedTeams, p.joined]);
-  const games = useScores();
-  const list = games ? names.map(n => gameForTeam(games, n)).filter((g, i, a): g is ScoreGame => !!g && a.findIndex(x => x?.id === g.id) === i) : [];
+  const list = useMemo(() => games ? liveGamesFirst(games, names) : [], [games, names]);
   if (!list.length) return null;
-  return <section className="fc-my-teams-live"><div className="fc-rail-heading"><h2><Radio size={15} /> Your teams</h2><small className="fc-muted">Updates every 30 secs</small></div>
-    <div className="fc-my-teams-rail">{list.map(g => <LiveGameCard key={g.id} game={g} />)}</div></section>;
+  return <section className="fc-hsec fc-live-all" aria-label="Live games">
+    <div className="fc-hsec-head"><h2><span className="fc-hlive-dot" aria-hidden="true" />Live Games</h2><small className="fc-muted">{list.length === 1 ? "1 game on now" : `${list.length} games on now`}</small></div>
+    <div className={`fc-my-teams-rail${list.length === 1 ? " is-one" : ""}`}>{list.map(g => <LiveSlide key={g.id} game={g} />)}</div>
+  </section>;
 }

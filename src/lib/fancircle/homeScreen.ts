@@ -15,6 +15,13 @@ export function nickname(name: string): string {
   return name.trim().split(/\s+/).pop() ?? name;
 }
 
+/** Home's live fields: every game in progress, the fan's own teams first, then the scores feed's order. */
+export function liveGamesFirst(games: ScoreGame[], teamNames: string[]): ScoreGame[] {
+  const live = games.filter(g => g.state === "in");
+  const mine = live.filter(g => involves(g, teamNames));
+  return [...mine, ...live.filter(g => !mine.includes(g))];
+}
+
 /** Live Now row: games in progress (or every game today with `all`). A verified fan sees only their own team's game. */
 export function liveNowGames(games: ScoreGame[], homeTeamName: string | null, all = false): ScoreGame[] {
   const mine = homeTeamName ? games.filter(g => involves(g, [homeTeamName])) : games;

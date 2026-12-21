@@ -129,6 +129,12 @@ export function liveNow(games: Game[], all = false): Game[] {
   return all || !live.length ? games : live;
 }
 
+/** Home's live fields: every game in progress, the fan's own teams first, then the scores feed's order. */
+export function liveFirst(games: Game[], mine: (game: Game) => boolean): Game[] {
+  const live = games.filter((g) => g.state === "in");
+  return [...live.filter(mine), ...live.filter((g) => !mine(g))];
+}
+
 /** League marks shown on the score cards. */
 export const LEAGUE_MARK: Partial<Record<League, string>> = { NFL: "nfl", NBA: "nba", NHL: "nhl", WNBA: "wnba", MLB: "mlb", MLS: "mls" };
 export const leagueMark = (league: League) => (LEAGUE_MARK[league] ? `https://a.espncdn.com/i/teamlogos/leagues/500/${LEAGUE_MARK[league]}.png` : undefined);

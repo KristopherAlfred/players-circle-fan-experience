@@ -3,7 +3,7 @@ import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { router, useIsFocused } from "expo-router";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { FlatList, RefreshControl, Share, Text, View } from "react-native";
+import { FlatList, RefreshControl, Share, Text, useWindowDimensions, View } from "react-native";
 import { Pressable } from "@/components/fc/Press";
 import { go } from "@/lib/go";
 
@@ -20,10 +20,10 @@ import { EventCard, glass, Icon, Screen, SectionTitle, useBarHeight, useHomeBarH
 import { EVENTS, eventById, type FanEvent, HOME, img, RESTAURANTS, teamByName, upcoming } from "@/lib/content";
 import { tick } from "@/lib/haptics";
 import { ago, cardEvery, compactCount, loadFeed, type Post, sampleLikes, unseen } from "@/lib/highlights";
-import { readable } from "@/lib/layout";
+import { readable, READABLE_WIDTH } from "@/lib/layout";
 import { useEntrance } from "@/lib/motion";
 import { queueReels } from "@/lib/reels";
-import { type Game, leagueMark, liveNow, loadScores } from "@/lib/scores";
+import { type Game, leagueMark, liveFirst, liveNow, loadScores } from "@/lib/scores";
 import { useSession } from "@/lib/session";
 import { LiveGameCard } from "@/components/fc/LiveField";
 import { space, tone, useThemeColors } from "@/lib/theme";
@@ -187,6 +187,13 @@ export default function HomeScreen() {
   useEffect(() => {
     load();
   }, [load]);
+  // While Home is open the scores are read again every half minute, so a game that starts gets its live field.
+  const open = useIsFocused();
+  useEffect(() => {
+    if (!open) return;
+    const t = setInterval(() => loadScores().then(setGames).catch(() => {}), 30000);
+    return () => clearInterval(t);
+  }, [open]);
   // Reaching the end looks further back for clips the fan has not seen; once it finds none the feed says so.
   const loadMore = () => {
     if (more !== "idle" || !posts?.length) return;
@@ -212,8 +219,10 @@ export default function HomeScreen() {
   const featured = games?.find((g) => isFeatured(g) && g.state !== "post");
   const next = games?.find((g) => g.state === "pre");
   const row = useMemo(() => (games ? liveNow(games, allGames) : []), [games, allGames]);
-  // The fan's own teams playing right now: a team is theirs once they joined its circle.
-  const mineLive = useMemo(() => (games ?? []).filter((g) => g.state === "in" && [g.home, g.away].some((t) => circles.includes(teamByName(t.name)?.id ?? ""))), [games, circles]);
+  // Every game in progress gets its own live field; a team is the fan's once they joined its circle, and those lead.
+  const liveAll = useMemo(() => liveFirst(games ?? [], (g) => [g.home, g.away].some((t) => circles.includes(teamByName(t.name)?.id ?? ""))), [games, circles]);
+  const column = Math.min(useWindowDimensions().width, READABLE_WIDTH);
+  const liveW = column - space.inset * 2 - (liveAll.length > 1 ? 28 : 0);
   const anyLive = row.some((g) => g.state === "in");
   const moreGames = games ? games.length > liveNow(games).length : false;
   const rows = useMemo<Row[]>(() => cardEvery<Row, Row>(posts ?? [], upcoming(EVENTS).filter((e) => !e.isWatchParty)), [posts]);
@@ -250,12 +259,24 @@ export default function HomeScreen() {
         </View>
         </Animated.View>
 
-        {mineLive.length ? (
+        {liveAll.length ? (
           <View className="pt-[12px]">
-            <SectionTitle compact live>Your Teams Live</SectionTitle>
-            <View className="gap-item px-inset">
-              {mineLive.map((g) => <LiveGameCard key={g.id} game={g} />)}
-            </View>
+            <SectionTitle compact live>Live Games</SectionTitle>
+            {/* Only the cards near the screen are built, so only those follow their game. */}
+            <FlatList
+              horizontal
+              data={liveAll}
+              keyExtractor={(g) => g.id}
+              showsHorizontalScrollIndicator={false}
+              snapToInterval={liveW + space.item}
+              decelerationRate="fast"
+              initialNumToRender={2}
+              maxToRenderPerBatch={2}
+              windowSize={3}
+              accessibilityLabel={liveAll.length === 1 ? "1 game on now" : `${liveAll.length} games on now`}
+              contentContainerStyle={{ paddingHorizontal: space.inset, gap: space.item, alignItems: "flex-start" }}
+              renderItem={({ item }) => <View style={{ width: liveW }}><LiveGameCard game={item} /></View>}
+            />
           </View>
         ) : null}
 
@@ -320,7 +341,7 @@ export default function HomeScreen() {
           </View>
   // The entrance only matters as the screen first appears.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  ), [mineLive, games, failed, anyLive, mine, featured, next, soon, load, row, allGames, moreGames]);
+  ), [liveAll, liveW, games, failed, anyLive, mine, featured, next, soon, load, row, allGames, moreGames]);
   // A tap on a clip opens the full-screen viewer on it, with the rest of the feed to swipe through; the feed rests meanwhile.
   const focused = useIsFocused();
   const openReel = useCallback((key: string) => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { carouselOffset, carouselSnap, newWheelSwipe, wheelSwipeStep, gameWhen, liveNowGames, matchupCounts, nickname, pickNextGame } from "@/lib/fancircle/homeScreen";
+import { carouselOffset, carouselSnap, newWheelSwipe, wheelSwipeStep, gameWhen, liveGamesFirst, liveNowGames, matchupCounts, nickname, pickNextGame } from "@/lib/fancircle/homeScreen";
 import type { ScoreGame } from "@/lib/fancircle/scores";
 
 const game = (id: string, league: ScoreGame["league"], state: string, home: string, away: string, date = "2026-12-13T20:00:00Z"): ScoreGame =>
@@ -10,6 +10,11 @@ describe("Home screen data", () => {
   it("shows only games in progress under Live Now, and every game on See All", () => {
     expect(liveNowGames(games, null).map(g => g.id)).toEqual(["1"]);
     expect(liveNowGames(games, null, true)).toHaveLength(3);
+  });
+  it("gives every game in progress a live field, the fan's teams first", () => {
+    const day = [game("1", "NFL", "in", "Dallas Cowboys", "Philadelphia Eagles"), game("2", "NBA", "pre", "Dallas Mavericks", "Los Angeles Lakers"), game("4", "NBA", "in", "Boston Celtics", "Utah Jazz"), game("5", "NHL", "post", "Boston Bruins", "Dallas Stars")];
+    expect(liveGamesFirst(day, []).map(g => g.id)).toEqual(["1", "4"]);
+    expect(liveGamesFirst(day, ["Utah Jazz"]).map(g => g.id)).toEqual(["4", "1"]);
   });
   it("shows a verified fan only their own team's game", () => {
     expect(liveNowGames(games, "Baylor Bears").map(g => g.id)).toEqual(["3"]);

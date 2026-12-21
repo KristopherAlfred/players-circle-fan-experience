@@ -1,5 +1,4 @@
 import { LiveScores } from "./LiveScores";
-import { MyTeamsLive } from "./TeamLiveGame";
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { CalendarCheck, CalendarDays, Crown, MapPin, Search, SlidersHorizontal, Users, Utensils, ArrowUpRight } from "lucide-react";
