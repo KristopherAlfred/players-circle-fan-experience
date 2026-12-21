@@ -7331,3 +7331,22 @@ fc-sheen.is-leaving { opacity: 0; }
 .fc-lf-plays strong.is-score { color: #ff3b3b; }
 .fc-lf-plays p { margin: 0; font-size: 11px; line-height: 15px; color: rgb(255 255 255 / .7); }
 @media (prefers-reduced-motion: reduce) { .fc-lf-lens, .fc-lf-above { animation: none; } }
+
+/* Your Next Game, plain matchup card: a quarter larger at the owner's request. The featured playoff card keeps its own sizes. */
+.fc-hnext:not(.fc-hfeat) { padding: 18px 13px 16px; }
+.fc-hnext:not(.fc-hfeat) .fc-hnext-top { grid-template-columns: 84px minmax(0, 1fr) 84px; gap: 6px; padding: 0 7px; }
+.fc-hnext:not(.fc-hfeat) .fc-hnext-disc { width: 84px; height: 84px; }
+.fc-hnext:not(.fc-hfeat) .fc-hnext-disc img { width: 58px; height: 58px; }
+.fc-hnext:not(.fc-hfeat) .fc-hnext-league { padding: 3px 11px; font-size: 10.5px; }
+.fc-app .fc-hnext:not(.fc-hfeat) .fc-hnext-info h3 { margin: 6px 0 3px; font-size: 19px; }
+.fc-hnext:not(.fc-hfeat) .fc-hnext-info p { font-size: 12.4px; }
+.fc-hnext:not(.fc-hfeat) .fc-hnext-venue { font-size: 11.6px; }
+.fc-hnext:not(.fc-hfeat) .fc-hnext-venue svg { width: 12px; height: 12px; }
+.fc-hnext:not(.fc-hfeat) .fc-hnext-stats { gap: 8px; margin-top: 14px; }
+.fc-hnext:not(.fc-hfeat) .fc-hnext-stats li { height: 42px; gap: 6px; padding: 0 4px 0 8px; border-radius: 13px; }
+.fc-hnext:not(.fc-hfeat) .fc-hnext-stats svg { width: 17px; height: 17px; }
+.fc-hnext:not(.fc-hfeat) .fc-hnext-stats strong { font-size: 13.5px; }
+.fc-hnext:not(.fc-hfeat) .fc-hnext-stats small { font-size: 9.4px; }
+.fc-hnext:not(.fc-hfeat) .fc-hnext-actions { gap: 10px; margin-top: 12px; }
+.fc-hnext:not(.fc-hfeat) .fc-hnext-actions > a { height: 46px; border-radius: 17px; font-size: 13.2px; }
+.fc-hnext:not(.fc-hfeat) .fc-hnext-actions svg { width: 20px; height: 20px; }

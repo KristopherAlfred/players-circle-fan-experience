@@ -1,4 +1,5 @@
 import { Dark } from "./Dark";
+import { cn } from "@/lib/utils";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
@@ -26,7 +27,7 @@ export function matchupCounts(names: string[]) {
 }
 const label = (side: Game["home"]) => side.short ?? side.name;
 
-function Stats({ names }: { names: string[] }) {
+function Stats({ names, big }: { names: string[]; /** The plain matchup card draws everything a quarter larger. */ big?: boolean }) {
   const counts = matchupCounts(names);
   const cells: { sf: "person.2" | "square.stack.3d.up" | "wineglass"; md: "group" | "layers" | "local_bar"; value: string; text: string }[] = [
     { sf: "person.2", md: "group", value: "—", text: "Fans Going" },
@@ -36,11 +37,11 @@ function Stats({ names }: { names: string[] }) {
   return (
     <View className="flex-row gap-stack">
       {cells.map((cell) => (
-        <View key={cell.text} accessible accessibilityLabel={`${cell.text}: ${cell.value === "—" ? "shown once fan accounts are connected" : cell.value}`} className="min-h-[30px] flex-1 flex-row items-center gap-stack rounded-[10px] border border-edge-20 bg-pane-5 pl-item pr-[6px]">
-          <Icon sf={cell.sf} md={cell.md} size={14} />
+        <View key={cell.text} accessible accessibilityLabel={`${cell.text}: ${cell.value === "—" ? "shown once fan accounts are connected" : cell.value}`} className={cn("flex-1 flex-row items-center gap-stack border border-edge-20 bg-pane-5", big ? "min-h-[42px] rounded-[13px] pl-[10px] pr-[5px]" : "min-h-[30px] rounded-[10px] pl-item pr-[6px]")}>
+          <Icon sf={cell.sf} md={cell.md} size={big ? 17 : 14} />
           <View className="flex-1">
-            <Text className="font-bodys text-[10.4px] leading-[12px] text-foreground">{cell.value}</Text>
-            <Text className="font-body text-[8.3px] leading-[10px] text-foreground/80" numberOfLines={1}>{cell.text}</Text>
+            <Text className={cn("font-bodys text-foreground", big ? "text-[13.5px] leading-[16px]" : "text-[10.4px] leading-[12px]")}>{cell.value}</Text>
+            <Text className={cn("font-body text-foreground/80", big ? "text-[10.2px] leading-[13px]" : "text-[8.3px] leading-[10px]")} numberOfLines={1}>{cell.text}</Text>
           </View>
         </View>
       ))}
@@ -48,20 +49,22 @@ function Stats({ names }: { names: string[] }) {
   );
 }
 
-function Actions() {
+function Actions({ big }: { big?: boolean }) {
+  const box = big ? "h-[46px] rounded-[17px]" : "h-[33px] rounded-[14px]";
+  const words = cn("font-bodys text-foreground", big ? "text-[13.2px]" : "text-[10.4px]");
   return (
     <View className="flex-row gap-[9px]">
       <Pressable accessibilityRole="button" accessibilityLabel="Buy Tickets" onPress={go("/tickets")} className="min-h-[44px] flex-1 justify-center active:opacity-80">
-        <View className="h-[33px] flex-row items-center justify-center gap-stack overflow-hidden rounded-[14px] border border-primary">
+        <View className={cn("flex-row items-center justify-center gap-stack overflow-hidden border border-primary", box)}>
           <LinearGradient colors={[tone.redTop, tone.redDeep]} style={fill} />
-          <Icon sf="ticket" md="confirmation_number" size={14} />
-          <Text className="font-bodys text-[10.4px] text-foreground">Buy Tickets</Text>
+          <Icon sf="ticket" md="confirmation_number" size={big ? 18 : 14} />
+          <Text className={words}>Buy Tickets</Text>
         </View>
       </Pressable>
       <Pressable accessibilityRole="button" accessibilityLabel="Go With My Circle" onPress={go("/circles")} className="min-h-[44px] flex-1 justify-center active:opacity-80">
-        <View className="h-[33px] flex-row items-center justify-center gap-stack rounded-[14px] border border-edge-35 bg-pane-10">
-          <Icon sf="person.2" md="group" size={14} />
-          <Text className="font-bodys text-[10.4px] text-foreground">Go With My Circle</Text>
+        <View className={cn("flex-row items-center justify-center gap-stack border border-edge-35 bg-pane-10", box)}>
+          <Icon sf="person.2" md="group" size={big ? 18 : 14} />
+          <Text className={words}>Go With My Circle</Text>
         </View>
       </Pressable>
     </View>
@@ -162,8 +165,8 @@ export function FeaturedGame({ game, footer, link = true }: { game: Game; /** Re
 export function NextGame({ game, footer }: { game: Game; footer?: ReactNode }) {
   const nick = (side: Game["home"]) => (side.name.split(" ").length > 1 ? side.name.split(" ").slice(-1)[0] : side.name);
   const disc = (side: Game["home"]) => (
-    <View className="h-[68px] w-[68px] items-center justify-center rounded-full border border-edge-40 bg-pane-10">
-      <Image cachePolicy="memory-disk" source={side.logo} style={{ width: 46, height: 46 }} contentFit="contain" />
+    <View className="h-[84px] w-[84px] items-center justify-center rounded-full border border-edge-40 bg-pane-10">
+      <Image cachePolicy="memory-disk" source={side.logo} style={{ width: 58, height: 58 }} contentFit="contain" />
     </View>
   );
   return (
@@ -171,23 +174,23 @@ export function NextGame({ game, footer }: { game: Game; footer?: ReactNode }) {
       <Tilt radius={24} lift={4}>
         <View>
           <Body left={tone.blueWash} right={tone.violetWash} leftRim={tone.blueRim} rightRim={tone.violetRim}>
-            <View className="px-[10px] py-[13px]">
-              <View className="flex-row items-center gap-inline px-[9px]">
+            <View className="px-[13px] pb-[16px] pt-[18px]">
+              <View className="flex-row items-center gap-[6px] px-[7px]">
                 {disc(game.home)}
                 <View className="flex-1 items-center">
-                  <View className="rounded-full border border-edge-30 bg-pane-10 px-[9px] py-[2px]">
-                    <Text className="font-bodys text-[9.5px] leading-[13px] text-foreground">{game.league}</Text>
+                  <View className="rounded-full border border-edge-30 bg-pane-10 px-[11px] py-[3px]">
+                    <Text className="font-bodys text-[10.5px] leading-[14px] text-foreground">{game.league}</Text>
                   </View>
-                  <Text accessibilityRole="header" className="pt-inline text-center font-head text-[15px] leading-[19px] text-foreground">{nick(game.home)} vs {nick(game.away)}</Text>
-                  <Text className="text-center font-body text-[10.5px] leading-[15px] text-foreground/80">{gameTimeET(game.date)}</Text>
-                  {game.venue ? <Text className="text-center font-body text-[10px] leading-[14px] text-foreground/80" numberOfLines={1}>{game.venue}</Text> : null}
+                  <Text accessibilityRole="header" className="pb-[3px] pt-[6px] text-center font-head text-[19px] leading-[23px] text-foreground">{nick(game.home)} vs {nick(game.away)}</Text>
+                  <Text className="text-center font-body text-[12.4px] leading-[18px] text-foreground/80">{gameTimeET(game.date)}</Text>
+                  {game.venue ? <Text className="text-center font-body text-[11.6px] leading-[17px] text-foreground/80" numberOfLines={1}>{game.venue}</Text> : null}
                 </View>
                 {disc(game.away)}
               </View>
               {footer ?? (
                 <>
-                  <View className="mt-[9px] px-[2px]"><Stats names={[game.home.name, game.away.name]} /></View>
-                  <View className="mt-[6px]"><Actions /></View>
+                  <View className="mt-[14px] px-[2px]"><Stats big names={[game.home.name, game.away.name]} /></View>
+                  <View className="mt-[11px]"><Actions big /></View>
                 </>
               )}
             </View>
