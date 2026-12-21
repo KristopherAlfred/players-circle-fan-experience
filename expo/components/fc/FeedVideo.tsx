@@ -2,9 +2,11 @@ import { Dark } from "./Dark";
 import { requireOptionalNativeModule } from "expo";
 import { Image } from "expo-image";
 import * as WebBrowser from "expo-web-browser";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Platform, Text, View } from "react-native";
 import { Pressable } from "@/components/fc/Press";
+
+import { setSound, soundOn, useSound } from "@/lib/sound";
 
 import { Icon } from "./parts";
 
@@ -39,15 +41,14 @@ function Playing({ uri, muted }: { uri: string; muted: boolean }) {
 
 /** A feed video as the website plays it, filling its tall post edge to edge: only the one in the middle of the screen plays, silent until tapped, with no player controls. */
 export function FeedVideo({ uri, poster, link, title, active, tag, onOpen }: { uri: string; poster?: string; link?: string; title: string; active: boolean; tag?: string; /** Opens the full-screen viewer; the sound button then stands by itself. */ onOpen?: () => void }) {
-  const [muted, setMuted] = useState(true);
-  useEffect(() => {
-    if (!active) setMuted(true);
-  }, [active]);
+  // Sound is one setting for every video: turned on here, the next video plays with sound too.
+  const muted = !useSound();
+  const toggle = () => setSound(!soundOn());
   return (
     <Pressable dark
       accessibilityRole="button"
       accessibilityLabel={!hasVideo ? `${title}. Watch in the browser` : onOpen ? `${title}. Open full screen` : `${title}. ${muted ? "Turn sound on" : "Turn sound off"}`}
-      onPress={() => (!hasVideo ? (link ? WebBrowser.openBrowserAsync(link).catch(() => {}) : undefined) : onOpen ? onOpen() : setMuted((m) => !m))}
+      onPress={() => (!hasVideo ? (link ? WebBrowser.openBrowserAsync(link).catch(() => {}) : undefined) : onOpen ? onOpen() : toggle())}
       className="overflow-hidden bg-card"
       style={{ aspectRatio: FEED_SHAPE }}
     >
@@ -60,7 +61,7 @@ export function FeedVideo({ uri, poster, link, title, active, tag, onOpen }: { u
         </View>
       ) : null}
       {hasVideo && onOpen && active ? (
-        <Pressable accessibilityRole="button" accessibilityLabel={muted ? "Turn sound on" : "Turn sound off"} onPress={() => setMuted((m) => !m)} className="absolute bottom-0 right-0 h-[52px] w-[52px] items-center justify-center active:opacity-70">
+        <Pressable accessibilityRole="button" accessibilityLabel={muted ? "Turn sound on" : "Turn sound off"} onPress={toggle} className="absolute bottom-0 right-0 h-[52px] w-[52px] items-center justify-center active:opacity-70">
           <View className="h-[32px] w-[32px] items-center justify-center rounded-full border border-edge-20 bg-background/70">
             <Icon sf={muted ? "speaker.slash.fill" : "speaker.wave.2.fill"} md={muted ? "volume_off" : "volume_up"} size={14} />
           </View>

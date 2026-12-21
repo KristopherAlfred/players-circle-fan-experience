@@ -12,6 +12,7 @@ import { Icon } from "@/components/fc/parts";
 import { teamByName } from "@/lib/content";
 import { compactCount, type Post, sampleLikes } from "@/lib/highlights";
 import { queuedReels } from "@/lib/reels";
+import { setSound, useSound } from "@/lib/sound";
 import { useSession } from "@/lib/session";
 import { tone, useThemeColors } from "@/lib/theme";
 
@@ -89,7 +90,10 @@ export default function ReelsScreen() {
   const { height } = useWindowDimensions();
   const [{ posts, start }] = useState(queuedReels);
   const [active, setActive] = useState(start);
-  const [sound, setSound] = useState(true);
+  // The viewer opens with sound; once the fan changes it here, every video in the app follows.
+  const shared = useSound();
+  const [touched, setTouched] = useState(false);
+  const sound = touched ? shared : true;
   const seen = useRef(({ viewableItems }: { viewableItems: { isViewable: boolean; index?: number | null }[] }) => {
     const on = viewableItems.find((v) => v.isViewable && v.index != null);
     if (on?.index != null) setActive(on.index);
@@ -128,7 +132,7 @@ export default function ReelsScreen() {
         <Icon sf="xmark" md="close" size={18} />
       </Pressable>
       {posts.length && canPlayClips ? (
-        <Pressable accessibilityRole="button" accessibilityLabel={sound ? "Turn sound off" : "Turn sound on"} onPress={() => setSound((s) => !s)} className={`absolute right-[12px] ${round} active:opacity-70`} style={{ top }}>
+        <Pressable accessibilityRole="button" accessibilityLabel={sound ? "Turn sound off" : "Turn sound on"} onPress={() => { setTouched(true); setSound(!sound); }} className={`absolute right-[12px] ${round} active:opacity-70`} style={{ top }}>
           <Icon sf={sound ? "speaker.wave.2.fill" : "speaker.slash.fill"} md={sound ? "volume_up" : "volume_off"} size={16} />
         </Pressable>
       ) : null}
