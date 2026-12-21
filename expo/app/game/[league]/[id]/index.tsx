@@ -11,6 +11,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ClipPlayer } from "@/components/fc/FeedVideo";
 import { GameCta, GameHeading, GameNotice, GameSkeleton, useGame } from "@/components/fc/GameParts";
+import { LiveGameCard } from "@/components/fc/LiveField";
 import { Tilt } from "@/components/fc/Tilt";
 import { Icon, Screen, useBarHeight } from "@/components/fc/parts";
 import { teamByName } from "@/lib/content";
@@ -181,6 +182,7 @@ export default function GameScreen() {
             ) : (
               <>
                 <Board game={game} homeWin={data.homeWin} />
+                <LiveGameCard game={game} score={false} />
                 {game.state !== "post" ? (
                   <GameCta sf="sparkles" md="auto_awesome" title="Find watch parties & events" note="Tailgates, specials, player meetups and parties for this game" onPress={go({ pathname: "/game/[league]/[id]/events", params: { league: game.league, id: game.eventId } })} />
                 ) : null}

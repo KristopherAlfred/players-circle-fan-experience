@@ -1,3 +1,5 @@
+import { type LiveState, liveState } from "./livePlay";
+
 // Live scores from the same public scores feed the website reads.
 const FEEDS = { NFL: "football/nfl", NBA: "basketball/nba", NHL: "hockey/nhl", WNBA: "basketball/wnba", MLB: "baseball/mlb", CFB: "football/college-football", CBB: "basketball/mens-college-basketball", MLS: "soccer/usa.1" } as const;
 export type League = keyof typeof FEEDS;
@@ -213,4 +215,11 @@ export async function loadGame(league: League, eventId: string, maxHighlights = 
   const v = d.gameInfo?.venue;
   const venue: GameVenue | undefined = v?.fullName ? { name: v.fullName, city: [v.address?.city, v.address?.state].filter(Boolean).join(", "), image: v.images?.[0]?.href } : undefined;
   return { game, highlights, link, homeWin: homeWinChance(d), date: comp?.date, venue };
+}
+
+/** The play-by-play of one game, as the live field draws it; null when the feed has none. */
+export async function loadLive(league: League, eventId: string): Promise<LiveState | null> {
+  const r = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${FEEDS[league]}/summary?event=${encodeURIComponent(eventId)}`);
+  if (!r.ok) return null;
+  return liveState(league, await r.json());
 }

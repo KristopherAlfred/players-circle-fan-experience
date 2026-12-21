@@ -6,6 +6,7 @@ import { TEAM_PROFILES } from "@/lib/fancircle/teamCatalog";
 import { COMMUNITY_TEAM_IDS } from "@/lib/fancircle/teamContent";
 import { useFanCirclePreview } from "./PreviewContext";
 import { CircleBattle } from "./GameCenterPage";
+import { LiveField } from "./LiveField";
 
 export function useScores() {
   const [games, setGames] = useState<ScoreGame[] | null>(null);
@@ -47,6 +48,7 @@ export function LiveGameCard({ game, battle }: { game: ScoreGame; battle?: boole
       <div className="fc-team-live-row">{[game.away, game.home].map((s, i) => <div key={i} className="fc-team-live-side">{s.logo && <img src={s.logo} alt="" />}<strong>{s.rank && <i className="fc-rank">#{s.rank}</i>}{s.abbr}</strong>{game.state !== "pre" && <b>{s.score}</b>}</div>)}</div>
     </Link>
     <WinProbability game={game} homeWin={homeWin} />
+    <LiveField game={game} />
     {battle && <div className="fc-team-live-battle"><CircleBattle game={game} /></div>}
   </article>;
 }

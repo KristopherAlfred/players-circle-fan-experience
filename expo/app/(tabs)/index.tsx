@@ -17,7 +17,7 @@ import { FEED_SHAPE, FeedVideo } from "@/components/fc/FeedVideo";
 import { FeaturedGame, isFeatured, NextGame } from "@/components/fc/NextGame";
 import { Tilt } from "@/components/fc/Tilt";
 import { EventCard, glass, Icon, Screen, SectionTitle, useBarHeight, useHomeBarHeight, useTabPadding } from "@/components/fc/parts";
-import { EVENTS, eventById, type FanEvent, HOME, img, RESTAURANTS, upcoming } from "@/lib/content";
+import { EVENTS, eventById, type FanEvent, HOME, img, RESTAURANTS, teamByName, upcoming } from "@/lib/content";
 import { tick } from "@/lib/haptics";
 import { ago, cardEvery, compactCount, loadFeed, type Post, sampleLikes, unseen } from "@/lib/highlights";
 import { readable } from "@/lib/layout";
@@ -25,6 +25,7 @@ import { useEntrance } from "@/lib/motion";
 import { queueReels } from "@/lib/reels";
 import { type Game, leagueMark, liveNow, loadScores } from "@/lib/scores";
 import { useSession } from "@/lib/session";
+import { LiveGameCard } from "@/components/fc/LiveField";
 import { space, tone, useThemeColors } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
@@ -162,7 +163,7 @@ export default function HomeScreen() {
   const pad = { ...tabPad, paddingTop: useHomeBarHeight() };
   const bar = useBarHeight();
   const enter = useEntrance("home");
-  const { going } = useSession();
+  const { going, circles } = useSession();
   const [games, setGames] = useState<Game[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -211,6 +212,8 @@ export default function HomeScreen() {
   const featured = games?.find((g) => isFeatured(g) && g.state !== "post");
   const next = games?.find((g) => g.state === "pre");
   const row = useMemo(() => (games ? liveNow(games, allGames) : []), [games, allGames]);
+  // The fan's own teams playing right now: a team is theirs once they joined its circle.
+  const mineLive = useMemo(() => (games ?? []).filter((g) => g.state === "in" && [g.home, g.away].some((t) => circles.includes(teamByName(t.name)?.id ?? ""))), [games, circles]);
   const anyLive = row.some((g) => g.state === "in");
   const moreGames = games ? games.length > liveNow(games).length : false;
   const rows = useMemo<Row[]>(() => cardEvery<Row, Row>(posts ?? [], upcoming(EVENTS).filter((e) => !e.isWatchParty)), [posts]);
@@ -246,6 +249,15 @@ export default function HomeScreen() {
           )}
         </View>
         </Animated.View>
+
+        {mineLive.length ? (
+          <View className="pt-[12px]">
+            <SectionTitle compact live>Your Teams Live</SectionTitle>
+            <View className="gap-item px-inset">
+              {mineLive.map((g) => <LiveGameCard key={g.id} game={g} />)}
+            </View>
+          </View>
+        ) : null}
 
         {mine.length ? (
           <View className="pt-margin">
@@ -308,7 +320,7 @@ export default function HomeScreen() {
           </View>
   // The entrance only matters as the screen first appears.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  ), [games, failed, anyLive, mine, featured, next, soon, load, row, allGames, moreGames]);
+  ), [mineLive, games, failed, anyLive, mine, featured, next, soon, load, row, allGames, moreGames]);
   // A tap on a clip opens the full-screen viewer on it, with the rest of the feed to swipe through; the feed rests meanwhile.
   const focused = useIsFocused();
   const openReel = useCallback((key: string) => {

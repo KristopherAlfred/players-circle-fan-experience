@@ -6,6 +6,7 @@ import { loadGame, playoffRound, SCORE_FEEDS, type Highlight, type ScoreGame, ty
 import { TEAM_PROFILES } from "@/lib/fancircle/teamCatalog";
 import { useFanCirclePreview } from "./PreviewContext";
 import { WinProbability } from "./TeamLiveGame";
+import { LiveField } from "./LiveField";
 
 type ChatMsg = { id: number; side: "away" | "home"; text: string };
 
@@ -49,6 +50,7 @@ export function GameCenterPage({ league, eventId }: { league: string; eventId: s
       <WinProbability game={game} homeWin={data.homeWin} />
       <small className="fc-muted">Updates every 30 secs</small>
     </div>
+    <LiveField game={game} />
 
     {game.state !== "post" && <Link className="fc-gameday-cta" to="/games/$league/$id/events" params={{ league, id: eventId }}><Sparkles size={18} /><span><strong>Find watch parties &amp; events</strong><small>Tailgates, specials, player meetups and parties for this game</small></span><ChevronRight size={18} /></Link>}
 

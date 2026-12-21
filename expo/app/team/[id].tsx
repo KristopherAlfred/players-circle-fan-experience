@@ -1,12 +1,14 @@
 import { useParams } from "@/lib/params";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
+import { useEffect, useState } from "react";
 import { ScrollView, Share, Text, View } from "react-native";
 import { Pressable } from "@/components/fc/Press";
 import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { EventCard, glass, Icon, Screen, scrim } from "@/components/fc/parts";
+import { LiveGameCard } from "@/components/fc/LiveField";
 import { EmptyState } from "@/components/native";
 import { useToast } from "@/components/ui/Toast";
 import { ZoomTarget } from "@/components/ui/ZoomLink";
@@ -14,6 +16,7 @@ import { eventsForTeam, img, teamById } from "@/lib/content";
 import { tick } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
 import { useEntrance } from "@/lib/motion";
+import { type Game, loadScores } from "@/lib/scores";
 import { useSession } from "@/lib/session";
 import { space } from "@/lib/theme";
 import { cn } from "@/lib/utils";
@@ -36,6 +39,17 @@ export default function TeamScreen() {
   const enter = useEntrance("team");
   const { circles, toggleCircle } = useSession();
   const team = teamById(String(id));
+  // The team's game from the shared scores read, shown as a live field while it is being played.
+  const [games, setGames] = useState<Game[]>([]);
+  useEffect(() => {
+    let on = true;
+    loadScores().then((g) => on && setGames(g)).catch(() => {});
+    return () => {
+      on = false;
+    };
+  }, []);
+  const name = team?.name.toLowerCase();
+  const live = name ? games.find((g) => g.state === "in" && [g.home, g.away].some((t) => t.name.toLowerCase() === name)) : undefined;
 
   if (!team) {
     return (
@@ -106,6 +120,13 @@ export default function TeamScreen() {
           </View>
         </View>
         </Animated.View>
+
+        {live ? (
+          <View className="gap-item px-inset pt-group" style={readable}>
+            <Text accessibilityRole="header" className="font-head text-[17px] text-foreground">Live now</Text>
+            <LiveGameCard game={live} />
+          </View>
+        ) : null}
 
         <Animated.View entering={enter(1)}>
         <View className="gap-item px-inset pt-group" style={readable}>

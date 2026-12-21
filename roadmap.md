@@ -24,3 +24,6 @@ Phone app: finish matching the website
 - [x] Quick view tab bar rebuilt as the website's glass pill (sliding lens on tap and drag, shrinks on scroll); tap vibration on every button
 - On real phones the tab bar is the system one (iPhone glass bar, Android Material bar), not the website's pill; owner to say whether to replace it
 - [x] Phone Home rebuilt from the website's own carousel values (panel sizes, angles, glass, reflections, endless loop), with its header, dots, scores and next-game spacing; measured side by side in Quick view
+- [x] Live game field in the phone app: Home (joined teams playing now), team profiles and the game page; football field, basketball court, rink, diamond and pitch; tap for the top-down view
+- [x] The same live game field on the website's Home, team and game pages (owner chose phone app and website)
+- Live field not yet watched during a real live game (checked by replaying finished NFL and NBA games); hockey, baseball and soccer surfaces not yet seen with a game

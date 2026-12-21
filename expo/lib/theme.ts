@@ -246,3 +246,31 @@ const stages: Record<ColorScheme, StageGlass> = { dark: night, light: day };
 /** The Home stage and page lighting for the look in use. */
 export const useStageGlass = () => stages[useAppColorScheme()];
 
+
+/** The colours of the small live playing surfaces: turf, hardwood, ice, lines and the ball. The same in both looks. */
+export const pitch = {
+  turf: "#2f7d32",
+  turfDark: "#276b2b",
+  line: "rgba(255,255,255,0.85)",
+  lineSoft: "rgba(255,255,255,0.45)",
+  wood: "#c98f52",
+  woodDark: "#b47a40",
+  paint: "rgba(255,255,255,0.14)",
+  ice: "#e8f0f6",
+  iceRed: "#d6283b",
+  iceBlue: "#2b62c4",
+  dirt: "#b9834f",
+  post: "#f4c93a",
+  scrimmage: "#3b8cff",
+  gain: "#ffd21f",
+  trail: "rgba(255,255,255,0.9)",
+  shadow: "rgba(0,0,0,0.45)",
+  football: "#8a4b22",
+  basketball: "#f08a24",
+  puck: "#15161a",
+  white: "#ffffff",
+  rimRed: "#ff5a3c",
+  net: "rgba(255,255,255,0.55)",
+  fallbackHome: "#b3202c",
+  fallbackAway: "#33415c",
+} as const;
