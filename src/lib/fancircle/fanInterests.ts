@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { shuffled } from "./shuffle";
 import type { DiscoveryEvent } from "./eventDiscovery";
-import { SCORE_FEEDS, type ScoreGame, type ScoreLeague } from "./scores";
+import { MAIN_LEAGUES, type ScoreGame, type ScoreLeague } from "./scores";
 
 /** `leagues` have game highlights and live scores; `clips` are clip feeds for sports without them; `tags` match event and team sport labels. */
 export type SportOption = { id: string; label: string; icon: string; leagues: ScoreLeague[]; clips: string[]; tags: string[] };
@@ -35,7 +35,7 @@ export type FanInterests = { sports: string[]; events: string[]; city: string; d
 export const NO_INTERESTS: FanInterests = { sports: [], events: [], city: "", done: false };
 
 const chosenSports = (i: FanInterests) => SPORT_OPTIONS.filter(s => i.sports.includes(s.id));
-const ALL_LEAGUES = Object.keys(SCORE_FEEDS) as ScoreLeague[];
+const ALL_LEAGUES: ScoreLeague[] = MAIN_LEAGUES;
 
 /** Leagues to fill the feed with (`mine`) and leagues to sprinkle in for discovery (`extra`). No choice yet means every league, college football first. */
 export function feedLeagues(i: FanInterests): { mine: ScoreLeague[]; extra: ScoreLeague[] } {

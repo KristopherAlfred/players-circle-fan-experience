@@ -3,7 +3,7 @@ import type { League } from "./scores";
 // What the scores feed reports play by play, turned into where the ball goes on a small field, court, rink, diamond or pitch.
 // Every position comes from the feed (yard lines, shot spots, puck spots) or from the words of its play text; nothing is made up.
 export type Sport = "football" | "basketball" | "hockey" | "baseball" | "soccer";
-export const SPORT: Record<League, Sport> = { NFL: "football", CFB: "football", NBA: "basketball", WNBA: "basketball", CBB: "basketball", NHL: "hockey", MLB: "baseball", MLS: "soccer" };
+export const SPORT: Record<League, Sport> = { NFL: "football", CFB: "football", NBA: "basketball", WNBA: "basketball", CBB: "basketball", NHL: "hockey", MLB: "baseball", MLS: "soccer", WCBB: "basketball", EPL: "soccer", LALIGA: "soccer", SERIEA: "soccer", BUND: "soccer", LIGUE1: "soccer", LIGAMX: "soccer", UCL: "soccer", NWSL: "soccer" };
 /** A point on the playing surface: `x` along its length (0 left, 1 right), `y` across it (0 top, 1 bottom). */
 export type Spot = { x: number; y: number };
 /** One trip of the ball. No `from` means "from where it lies". `lift` is how high it flies (0 stays on the ground). */

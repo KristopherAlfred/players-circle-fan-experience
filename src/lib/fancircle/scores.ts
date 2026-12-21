@@ -1,6 +1,13 @@
 import { type LiveState, liveState } from "./livePlay";
 /** ESPN public scoreboard feeds; display-only, no FanCircle records are created. */
-export const SCORE_FEEDS = { NFL: "football/nfl", NBA: "basketball/nba", NHL: "hockey/nhl", WNBA: "basketball/wnba", MLB: "baseball/mlb", CFB: "football/college-football", CBB: "basketball/mens-college-basketball", MLS: "soccer/usa.1" } as const;
+const MAIN_FEEDS = { NFL: "football/nfl", NBA: "basketball/nba", NHL: "hockey/nhl", WNBA: "basketball/wnba", MLB: "baseball/mlb", CFB: "football/college-football", CBB: "basketball/mens-college-basketball", MLS: "soccer/usa.1" } as const;
+/** Followed for live games only: they join today's scores, not the feed, ticket search or the welcome questions. */
+const MORE_FEEDS = { WCBB: "basketball/womens-college-basketball", EPL: "soccer/eng.1", LALIGA: "soccer/esp.1", SERIEA: "soccer/ita.1", BUND: "soccer/ger.1", LIGUE1: "soccer/fra.1", LIGAMX: "soccer/mex.1", UCL: "soccer/uefa.champions", NWSL: "soccer/usa.nwsl" } as const;
+export const SCORE_FEEDS = { ...MAIN_FEEDS, ...MORE_FEEDS } as const;
+/** The leagues the fan's feed, ticket search and interests are built from. */
+export const MAIN_LEAGUES = Object.keys(MAIN_FEEDS) as (keyof typeof MAIN_FEEDS)[];
+/** College basketball lists only ranked teams unless asked for every Division I game. */
+const WIDE: Partial<Record<keyof typeof SCORE_FEEDS, string>> = { CBB: "?groups=50&limit=300", WCBB: "?groups=50&limit=300" };
 export type ScoreLeague = keyof typeof SCORE_FEEDS;
 /** `rank` is the team's national ranking or playoff seed as the scores feed reports it; absent when unranked. */
 export type ScoreSide = { abbr: string; name: string; score: string; logo?: string; color?: string; rank?: number; short?: string };
@@ -46,7 +53,7 @@ export function tickerPlayoffGames(games: ScoreGame[], now = Date.now()): ScoreG
 export async function loadScores(): Promise<ScoreGame[]> {
   const all = await Promise.all((Object.keys(SCORE_FEEDS) as ScoreLeague[]).map(async league => {
     try {
-      const r = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${SCORE_FEEDS[league]}/scoreboard`);
+      const r = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${SCORE_FEEDS[league]}/scoreboard${WIDE[league] ?? ""}`);
       if (!r.ok) return [];
       const d = await r.json();
       return (d.events ?? []).map((e: any) => toGame(league, e));
@@ -62,7 +69,7 @@ let upcomingCache: { at: number; key: string; games: Promise<ScoreGame[]> } | nu
 export function loadUpcomingGames(days: string[]): Promise<ScoreGame[]> {
   const key = days.join();
   if (upcomingCache && upcomingCache.key === key && Date.now() - upcomingCache.at < 300_000) return upcomingCache.games;
-  const games = Promise.all((Object.keys(SCORE_FEEDS) as ScoreLeague[]).flatMap(league => days.map(async day => {
+  const games = Promise.all(MAIN_LEAGUES.flatMap(league => days.map(async day => {
     try {
       const r = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${SCORE_FEEDS[league]}/scoreboard?dates=${day}`);
       return r.ok ? ((await r.json()).events ?? []).map((e: any) => toGame(league, e)) as ScoreGame[] : [];

@@ -102,7 +102,7 @@ export function mergeGames(...lists: ScoreGame[][]): ScoreGame[] {
   for (const g of lists.flat()) if (!seen.has(g.id)) seen.set(g.id, g);
   return [...seen.values()];
 }
-const SPORT_WORDS: Record<ScoreLeague, string> = { NFL: "nfl football", NBA: "nba basketball", NHL: "nhl hockey", WNBA: "wnba basketball", MLB: "mlb baseball", CFB: "ncaa college football cfb", CBB: "ncaa college basketball cbb", MLS: "mls soccer" };
+const SPORT_WORDS: Record<ScoreLeague, string> = { NFL: "nfl football", NBA: "nba basketball", NHL: "nhl hockey", WNBA: "wnba basketball", MLB: "mlb baseball", CFB: "ncaa college football cfb", CBB: "ncaa college basketball cbb", MLS: "mls soccer", WCBB: "ncaa women's college basketball wcbb", EPL: "premier league soccer epl", LALIGA: "la liga soccer", SERIEA: "serie a soccer", BUND: "bundesliga soccer", LIGUE1: "ligue 1 soccer", LIGAMX: "liga mx soccer", UCL: "champions league soccer ucl", NWSL: "nwsl soccer" };
 /** Upcoming games matching every word typed: team, city, venue, sport, playoff round or date ("sat", "dec 19"). Soonest first. */
 export function searchTicketGames(games: ScoreGame[], text: string): ScoreGame[] {
   const words = text.toLowerCase().split(/[^a-z0-9&'.]+/).filter(Boolean);

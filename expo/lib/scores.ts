@@ -1,7 +1,13 @@
 import { type LiveState, liveState } from "./livePlay";
 
 // Live scores from the same public scores feed the website reads.
-const FEEDS = { NFL: "football/nfl", NBA: "basketball/nba", NHL: "hockey/nhl", WNBA: "basketball/wnba", MLB: "baseball/mlb", CFB: "football/college-football", CBB: "basketball/mens-college-basketball", MLS: "soccer/usa.1" } as const;
+const MAIN_FEEDS = { NFL: "football/nfl", NBA: "basketball/nba", NHL: "hockey/nhl", WNBA: "basketball/wnba", MLB: "baseball/mlb", CFB: "football/college-football", CBB: "basketball/mens-college-basketball", MLS: "soccer/usa.1" } as const;
+/** Followed for live games only: they join today's scores, not the ticket search. */
+const MORE_FEEDS = { WCBB: "basketball/womens-college-basketball", EPL: "soccer/eng.1", LALIGA: "soccer/esp.1", SERIEA: "soccer/ita.1", BUND: "soccer/ger.1", LIGUE1: "soccer/fra.1", LIGAMX: "soccer/mex.1", UCL: "soccer/uefa.champions", NWSL: "soccer/usa.nwsl" } as const;
+const FEEDS = { ...MAIN_FEEDS, ...MORE_FEEDS } as const;
+const MAIN_LEAGUES = Object.keys(MAIN_FEEDS) as (keyof typeof MAIN_FEEDS)[];
+/** College basketball lists only ranked teams unless asked for every Division I game. */
+const WIDE: Partial<Record<keyof typeof FEEDS, string>> = { CBB: "?groups=50&limit=300", WCBB: "?groups=50&limit=300" };
 export type League = keyof typeof FEEDS;
 export type Side = { abbr: string; name: string; score: string; logo?: string; short?: string; /** The team's own nickname ("Chiefs"), when the feed gives one. */ nick?: string; color?: string; /** A top-25 ranking, when the feed reports one. */ rank?: number };
 export type Game = { id: string; eventId: string; league: League; state: string; detail: string; away: Side; home: Side; date?: string; venue?: string; note?: string };
@@ -32,7 +38,7 @@ async function fetchScores(): Promise<Game[]> {
   const extra = loadPlayoffGames();
   const all = await Promise.all((Object.keys(FEEDS) as League[]).map(async (league) => {
     try {
-      const r = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${FEEDS[league]}/scoreboard`);
+      const r = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${FEEDS[league]}/scoreboard${WIDE[league] ?? ""}`);
       if (!r.ok) return [];
       answered += 1;
       const d = await r.json();
@@ -161,7 +167,7 @@ export function mergeGames(...lists: Game[][]): Game[] {
   for (const g of lists.flat()) if (!seen.has(g.id)) seen.set(g.id, g);
   return [...seen.values()];
 }
-const SPORT_WORDS: Record<League, string> = { NFL: "nfl football", NBA: "nba basketball", NHL: "nhl hockey", WNBA: "wnba basketball", MLB: "mlb baseball", CFB: "ncaa college football cfb", CBB: "ncaa college basketball cbb", MLS: "mls soccer" };
+const SPORT_WORDS: Record<League, string> = { NFL: "nfl football", NBA: "nba basketball", NHL: "nhl hockey", WNBA: "wnba basketball", MLB: "mlb baseball", CFB: "ncaa college football cfb", CBB: "ncaa college basketball cbb", MLS: "mls soccer", WCBB: "ncaa women's college basketball wcbb", EPL: "premier league soccer epl", LALIGA: "la liga soccer", SERIEA: "serie a soccer", BUND: "bundesliga soccer", LIGUE1: "ligue 1 soccer", LIGAMX: "liga mx soccer", UCL: "champions league soccer ucl", NWSL: "nwsl soccer" };
 /** Upcoming games matching every word typed: team, city, venue, sport, playoff round or date ("sat", "dec 19"). Soonest first. */
 export function searchTicketGames(games: Game[], text: string): Game[] {
   const words = text.toLowerCase().split(/[^a-z0-9&'.]+/).filter(Boolean);
@@ -176,7 +182,7 @@ let week: { at: number; key: string; games: Promise<Game[]> } | null = null;
 export function loadUpcomingGames(days: string[]): Promise<Game[]> {
   const key = days.join();
   if (week && week.key === key && Date.now() - week.at < 300_000) return week.games;
-  const games = Promise.all((Object.keys(FEEDS) as League[]).flatMap((league) => days.map(async (day) => {
+  const games = Promise.all(MAIN_LEAGUES.flatMap((league) => days.map(async (day) => {
     try {
       const r = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${FEEDS[league]}/scoreboard?dates=${day}`);
       return r.ok ? (((await r.json()).events ?? []) as Feed[]).map((e) => toGame(league, e)) : [];
