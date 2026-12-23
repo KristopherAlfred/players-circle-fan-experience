@@ -16,7 +16,7 @@ vi.mock('@tanstack/react-router', () => ({
   Link: ({ children, to }: { children: ReactNode; to: string }) => <a href={to}>{children}</a>,
 }));
 beforeEach(() => {
-  localStorage.clear(); localStorage.setItem('fancircle-interests', JSON.stringify({ sports: ['nba'], events: [], city: '', done: true }));
+  localStorage.clear(); localStorage.setItem('fancircle-interests', JSON.stringify({ sports: ['nba'], events: [], city: '', done: true })); localStorage.setItem('fancircle-setup-seen', 'yes');
   vi.mocked(hasSeenVideoIntro).mockReturnValue(false);
   vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
   vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
@@ -64,5 +64,12 @@ describe('FanCircle automatic opening', () => {
     const point = (type: string, clientY: number) => { fireEvent(stage, new MouseEvent(type, { clientY, bubbles: true })); }, swipe = (to: number) => { point('pointerdown', 600); point('pointermove', to); point('pointerup', to); };
     swipe(594); expect(queryByText('Meet FanCircle.')).toBeNull(); swipe(380); expect(getByText('Meet FanCircle.')).toBeTruthy();
     vi.useFakeTimers(); fireEvent.click(getByText('Look around first')); act(() => { vi.advanceTimersByTime(700); }); vi.useRealTimers(); expect(JSON.parse(localStorage.getItem('fancircle-interests')!).done).toBe(true);
+  });
+  it('shows the new setup once to a fan who answered the earlier questions', () => {
+    localStorage.removeItem('fancircle-setup-seen'); vi.mocked(hasSeenVideoIntro).mockReturnValue(true);
+    const { getByRole, getByText, queryByRole } = render(<FanCircleShell><p>Fan page</p></FanCircleShell>);
+    expect(getByRole('dialog', { name: 'Set up FanCircle' })).toBeTruthy();
+    fireEvent.click(getByText('Swipe up to enter')); vi.useFakeTimers(); fireEvent.click(getByText('Look around first')); act(() => { vi.advanceTimersByTime(700); }); vi.useRealTimers();
+    expect(queryByRole('dialog')).toBeNull(); expect(localStorage.getItem('fancircle-setup-seen')).toBe('yes');
   });
 });
