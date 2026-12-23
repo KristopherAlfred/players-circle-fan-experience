@@ -1,22 +1,22 @@
 import type { ReactNode } from 'react';
-import { cleanup, fireEvent, render } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FanCircleShell } from '@/components/fancircle/FanCircleShell';
 import { hasSeenVideoIntro } from '@/lib/fancircle/videoIntroSession';
 
-const routeState = vi.hoisted(() => ({ landing: false }));
-vi.mock('@/components/fancircle/LandingVideoBackground', () => ({ LandingVideoBackground: () => null }));
+vi.mock('@/components/fancircle/onboarding/OnboardingGlass', () => ({ default: () => null }));
 
 vi.mock('@/lib/fancircle/videoIntroSession', () => ({ hasSeenVideoIntro: vi.fn(), markVideoIntroSeen: vi.fn() }));
-vi.mock('@/components/fancircle/PreviewContext', () => ({ useFanCirclePreview: () => ({ notice: '', setNotice: vi.fn(), profile: { avatar: '' } }) }));
+const setPicks = vi.hoisted(() => vi.fn());
+vi.mock('@/components/fancircle/PreviewContext', () => ({ useFanCirclePreview: () => ({ notice: '', setNotice: vi.fn(), profile: { avatar: '' }, followedTeams: [], joined: [], watchPartyCity: 'Chicago', setWatchPartyCity: vi.fn(), setPicks }) }));
 vi.mock('@tanstack/react-router', () => ({
-  useRouterState: () => routeState.landing,
+  useRouterState: () => false,
   useRouter: () => ({ preloadRoute: () => Promise.resolve() }),
   useNavigate: () => vi.fn(),
   Link: ({ children, to }: { children: ReactNode; to: string }) => <a href={to}>{children}</a>,
 }));
 beforeEach(() => {
-  routeState.landing = false;
+  localStorage.clear(); localStorage.setItem('fancircle-interests', JSON.stringify({ sports: ['nba'], events: [], city: '', done: true }));
   vi.mocked(hasSeenVideoIntro).mockReturnValue(false);
   vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
   vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
@@ -24,35 +24,6 @@ beforeEach(() => {
 });
 afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.clearAllMocks(); vi.unstubAllGlobals(); });
 describe('FanCircle automatic opening', () => {
-  it('re-arms playback after returning to the landing page and entering again', () => {
-    const { container, rerender } = render(<FanCircleShell><p>Feed</p></FanCircleShell>);
-    const first = container.querySelector('video');
-    if (!first) throw new Error('First intro missing');
-    fireEvent.ended(first);
-    routeState.landing = true;
-    rerender(<FanCircleShell><p>Landing</p></FanCircleShell>);
-    routeState.landing = false;
-    rerender(<FanCircleShell><p>Feed</p></FanCircleShell>);
-    expect(HTMLMediaElement.prototype.play).toHaveBeenCalledTimes(2);
-    const second = container.querySelector('video');
-    if (!second) throw new Error('Repeated entry intro missing');
-    fireEvent.ended(second);
-    rerender(<FanCircleShell><p>Discover</p></FanCircleShell>);
-    expect(HTMLMediaElement.prototype.play).toHaveBeenCalledTimes(2);
-  });
-  it('waits on the landing page and starts the video when Enter FanCircle opens the feed', () => {
-    routeState.landing = true;
-    const { container, rerender } = render(<FanCircleShell><p>Landing page</p></FanCircleShell>);
-    expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled();
-    expect(hasSeenVideoIntro).not.toHaveBeenCalled();
-    routeState.landing = false;
-    rerender(<FanCircleShell><p>Fan feed</p></FanCircleShell>);
-    expect(HTMLMediaElement.prototype.play).toHaveBeenCalledTimes(1);
-    const video = container.querySelector('video');
-    if (!video) throw new Error('Enter FanCircle did not start the intro');
-    fireEvent.ended(video);
-    expect(container.querySelector('video')).toBeNull();
-  });
   it('plays the supplied video on initial app entry and does not replay when page content changes', () => {
     const { container, rerender, getByText } = render(<FanCircleShell><p>Fan page</p></FanCircleShell>);
     const video = container.querySelector('video');
@@ -69,5 +40,29 @@ describe('FanCircle automatic opening', () => {
     const { getByText } = render(<FanCircleShell><p>Fan page</p></FanCircleShell>);
     expect(getByText('Fan page')).toBeTruthy();
     expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled();
+  });
+  it('shows the setup after the logo intro on a first visit only, and saves what the fan picked', () => {
+    localStorage.clear();
+    const { container, getByRole, getByText, getAllByRole, queryByRole } = render(<FanCircleShell><p>Fan page</p></FanCircleShell>);
+    expect(queryByRole('dialog')).toBeNull();
+    fireEvent.ended(container.querySelector('video')!);
+    expect(getByRole('dialog', { name: 'Set up FanCircle' })).toBeTruthy(); expect(container.querySelector('.fc-app')!.hasAttribute('inert')).toBe(true);
+    fireEvent.click(getByText('Swipe up to enter')); fireEvent.click(getByText('Make it yours'));
+    const next = () => getAllByRole('button').find(b => b.classList.contains('fc-ob-main'))!;
+    expect((next() as HTMLButtonElement).disabled).toBe(true); fireEvent.click(getByText('NBA')); fireEvent.click(next());
+    fireEvent.click(getByRole('button', { name: 'Chicago Bulls' })); fireEvent.click(getByRole('button', { name: 'Boston Celtics' })); expect(getByRole('button', { name: 'Chicago Bulls, your number one' })).toBeTruthy(); fireEvent.click(next());
+    expect(next().textContent).toBe('Join 2 circles'); fireEvent.click(within(getByRole('dialog')).getByText('Chicago Hoops Collective')); expect(next().textContent).toBe('Join 3 circles'); fireEvent.click(next());
+    fireEvent.click(getByText('Watch parties')); fireEvent.click(next());
+    expect(getByText('Let’s go, Bulls.')).toBeTruthy(); expect(setPicks).toHaveBeenLastCalledWith(['team-chicago-bulls', 'team-boston-celtics'], ['preview-chicago-hoops']);
+    vi.useFakeTimers(); fireEvent.click(getByText('Enter FanCircle')); act(() => { vi.advanceTimersByTime(700); }); vi.useRealTimers();
+    expect(JSON.parse(localStorage.getItem('fancircle-interests')!)).toMatchObject({ sports: ['nba'], events: ['watch-parties'], done: true }); expect(queryByRole('dialog')).toBeNull(); expect(container.querySelector('.fc-app')!.hasAttribute('inert')).toBe(false);
+  });
+  it('opens on a swipe up, springs back on a small one, and lets a fan look around first', () => {
+    localStorage.clear(); vi.mocked(hasSeenVideoIntro).mockReturnValue(true);
+    const { getByRole, getByText, queryByText } = render(<FanCircleShell><p>Fan page</p></FanCircleShell>); const stage = getByRole('dialog'); Object.defineProperty(stage, 'clientHeight', { value: 760 });
+    // jsdom has no PointerEvent, so mouse events carry the position.
+    const point = (type: string, clientY: number) => { fireEvent(stage, new MouseEvent(type, { clientY, bubbles: true })); }, swipe = (to: number) => { point('pointerdown', 600); point('pointermove', to); point('pointerup', to); };
+    swipe(594); expect(queryByText('Meet FanCircle.')).toBeNull(); swipe(380); expect(getByText('Meet FanCircle.')).toBeTruthy();
+    vi.useFakeTimers(); fireEvent.click(getByText('Look around first')); act(() => { vi.advanceTimersByTime(700); }); vi.useRealTimers(); expect(JSON.parse(localStorage.getItem('fancircle-interests')!).done).toBe(true);
   });
 });

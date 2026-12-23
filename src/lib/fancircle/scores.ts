@@ -29,7 +29,7 @@ export function playoffRound(note?: string): string | null {
   return "Playoff";
 }
 function side(c: any): ScoreSide { const rank = feedRank(c?.curatedRank?.current ?? c?.rank); return { ...(rank ? { rank } : {}), ...(c?.team?.location ? { short: String(c.team.location) } : {}), abbr: c?.team?.abbreviation ?? "—", name: c?.team?.displayName ?? "", score: c?.score ?? "", logo: c?.team?.logo ?? c?.team?.logos?.[0]?.href, color: c?.team?.color }; }
-function toGame(league: ScoreLeague, e: any): ScoreGame {
+export function toGame(league: ScoreLeague, e: any): ScoreGame {
   const c = e.competitions?.[0]?.competitors ?? [], v = e.competitions?.[0]?.venue;
   return { ...(v?.fullName ? { venue: String(v.fullName) } : {}), ...(v?.address?.city ? { city: [v.address.city, v.address.state].filter(Boolean).join(", ") } : {}), id: `${league}-${e.id}`, eventId: String(e.id), league, state: e.status?.type?.state ?? "pre", detail: e.status?.type?.shortDetail ?? "", date: e.date ?? e.competitions?.[0]?.date, note: e.competitions?.[0]?.notes?.[0]?.headline ?? e.gameNote, home: side(c.find((x: any) => x.homeAway === "home")), away: side(c.find((x: any) => x.homeAway === "away")) };
 }
@@ -64,6 +64,13 @@ export async function loadScores(): Promise<ScoreGame[]> {
   return [...today, ...playoff].sort((a, b) => (ORDER[a.state] ?? 3) - (ORDER[b.state] ?? 3));
 }
 
+/** Today's games in one league: a single request, for following one team without reading every league. */
+export async function loadLeagueScores(league: ScoreLeague): Promise<ScoreGame[]> {
+  const r = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${SCORE_FEEDS[league]}/scoreboard${WIDE[league] ?? ""}`);
+  if (!r.ok) throw new Error("scores unavailable");
+  return ((await r.json()).events ?? []).map((e: any) => toGame(league, e));
+}
+
 /** Games on the given days (`YYYYMMDD`), every league, one day per request because the feed rejects date ranges. Kept for five minutes. */
 let upcomingCache: { at: number; key: string; games: Promise<ScoreGame[]> } | null = null;
 export function loadUpcomingGames(days: string[]): Promise<ScoreGame[]> {
@@ -81,7 +88,16 @@ export function loadUpcomingGames(days: string[]): Promise<ScoreGame[]> {
 
 /** Where a game is played, as the scores feed reports it. */
 export type GameVenue = { name: string; city: string; image?: string };
-export type Highlight = { id: string; title: string; thumb?: string; video?: string; link?: string };
+/** `tall` is the same clip framed upright for phones (a stream not every browser plays); `video` always works. */
+export type Highlight = { id: string; title: string; thumb?: string; video?: string; tall?: string; link?: string };
+/** The clips attached to a game or news video. */
+export function gameClips(d: any, max = 8): Highlight[] {
+  return (d?.videos ?? []).slice(0, max).map((v: any) => {
+    const clip: Highlight = { id: String(v.id), title: v.headline ?? "Highlight", thumb: v.thumbnail, video: v.links?.source?.HD?.href ?? v.links?.source?.href, link: v.links?.web?.href };
+    const tall = v.links?.source?.HLS?.["9x16"]?.href; if (tall) clip.tall = tall;
+    return clip;
+  });
+}
 /** Home-team win chance (0–100) from the live win-probability feed, or the pregame projection. */
 export function homeWinChance(d: any): number | null {
   const wp = d?.winprobability; const last = Array.isArray(wp) && wp.length ? wp[wp.length - 1] : null;
@@ -104,7 +120,7 @@ export async function loadGame(league: ScoreLeague, eventId: string, maxHighligh
   const d = await r.json();
   const comp = d.header?.competitions?.[0];
   const game = comp ? toGame(league, { id: eventId, competitions: [comp], status: comp.status, date: comp.date, gameNote: d.header?.gameNote }) : null;
-  const highlights: Highlight[] = (d.videos ?? []).slice(0, maxHighlights).map((v: any) => ({ id: String(v.id), title: v.headline ?? "Highlight", thumb: v.thumbnail, video: v.links?.source?.HD?.href ?? v.links?.source?.href, link: v.links?.web?.href }));
+  const highlights = gameClips(d, maxHighlights);
   const v = d.gameInfo?.venue;
   const venue: GameVenue | undefined = v?.fullName ? { name: v.fullName, city: [v.address?.city, v.address?.state].filter(Boolean).join(", "), image: v.images?.[0]?.href } : undefined;
   return { game, highlights, link, homeWin: homeWinChance(d), date: comp?.date, venue };

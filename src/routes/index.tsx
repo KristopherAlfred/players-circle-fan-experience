@@ -1,10 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { FanCircleLanding } from "@/components/fancircle/FanCircleLanding";
-import { fanCircleHead } from "@/lib/fancircle/metadata";
-import { getLandingAccess } from '@/lib/site-gate.functions';
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
-export const Route = createFileRoute("/")({
-  loader: () => getLandingAccess(),
-  head: () => fanCircleHead("FanCircle", "FanCircle by PlayersTV. Your teams, your people and your game-day community."),
-  component: () => <FanCircleLanding tagline={Route.useLoaderData().tagline} />,
-});
+/** FanCircle opens straight into the logo intro, the setup on a first visit, and then the app. There is no separate landing page (owner request). */
+export const Route = createFileRoute("/")({ beforeLoad: () => { throw redirect({ to: "/feed", replace: true }); } });

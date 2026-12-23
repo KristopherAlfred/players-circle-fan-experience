@@ -34,7 +34,8 @@ export function parseSchedule(data: any, teamId: string): ScheduleGame[] {
 export async function loadTeamSchedule(sourceUrl?: string): Promise<ScheduleGame[]> {
   const src = scheduleSource(sourceUrl);
   if (!src) return [];
-  const r = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${src.path}/teams/${src.id}/schedule`);
+  // Without a season type, college football answers with only the postseason once bowls are set.
+  const r = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${src.path}/teams/${src.id}/schedule${src.path === SCORE_FEEDS.CFB ? "?seasontype=2" : ""}`);
   if (!r.ok) throw new Error("schedule unavailable");
   const games = parseSchedule(await r.json(), src.id);
   // College football lists bowls and playoff games as a separate postseason schedule.

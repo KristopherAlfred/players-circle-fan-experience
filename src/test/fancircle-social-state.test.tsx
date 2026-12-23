@@ -1,7 +1,9 @@
 import { act, renderHook } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, beforeEach } from "vitest";
 import { FanCirclePreviewProvider, useFanCirclePreview } from "@/components/fancircle/PreviewContext";
 
+// Teams and circles are kept between visits, so each test starts on a clean device.
+beforeEach(() => localStorage.clear());
 describe("Fan actions and canonical team circles", () => {
   it.each([
     { teamId: "team-dallas-cowboys", circleId: "fan-circle-team-dallas-cowboys" },

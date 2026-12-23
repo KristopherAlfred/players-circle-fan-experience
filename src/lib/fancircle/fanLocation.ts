@@ -57,8 +57,12 @@ export function readLocation(raw: string | null): FanLocation | null {
   } catch { /* unreadable: treat as off */ }
   return null;
 }
-export function turnOffLocation() { localStorage.removeItem(KEY); window.dispatchEvent(new Event(CHANGED)); }
+export function turnOffLocation() { localStorage.removeItem(KEY); localStorage.removeItem("fancircle-near-me"); window.dispatchEvent(new Event(CHANGED)); }
 
+const NEAR = "fancircle-near-me";
+/** The fan agreed to send their rough area to Google for places nearby. Separate from having location on, which stays on the device. */
+export const agreeNearMe = () => { try { localStorage.setItem(NEAR, "yes"); } catch { /* Asked again next time. */ } };
+export function nearMe(): FanLocation | null { try { return localStorage.getItem(NEAR) === "yes" ? readLocation(localStorage.getItem(KEY)) : null; } catch { return null; } }
 export type LocationResult = { ok: true; location: FanLocation } | { ok: false; reason: "denied" | "unavailable" };
 /** Asks the browser for the fan's location. Call only from a tap on a clearly labelled button. */
 export function turnOnLocation(): Promise<LocationResult> {

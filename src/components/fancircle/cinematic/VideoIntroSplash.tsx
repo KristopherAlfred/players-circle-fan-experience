@@ -3,7 +3,7 @@ import videoAsset from '@/assets/cinematic-intro/fancircle-final-intro.mp4.asset
 import { endIntroEntry, getIntroVideo, isIntroEntryActive, takePrimedPlayback } from '@/lib/fancircle/introVideoPlayer';
 import { hasSeenVideoIntro, markVideoIntroSeen } from '@/lib/fancircle/videoIntroSession';
 
-export const VIDEO_START_TIMEOUT_MS = 15000;
+export const VIDEO_START_TIMEOUT_MS = 8000;
 export const VIDEO_STALL_TIMEOUT_MS = 5000;
 
 export function VideoIntroSplash({ onComplete, enabled = true }: { onComplete: () => void; enabled?: boolean }) {

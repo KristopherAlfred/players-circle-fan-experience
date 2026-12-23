@@ -80,3 +80,4 @@ use the editor.
 - Landing and unlock call `warmIntroVideo`; Enter plays that copy (phones froze streaming).
 - Fan search and profiles read only `fanDirectory.ts` samples.
 - Fan location: `fanLocation.ts` only; own profile, device-only.
+- FanCircle has no landing page any more (owner request, replaces the landing rules above): `/` redirects to `/feed`, the logo intro plays automatically once a session, a first visit continues into the setup, then the app. Sound plays only where the browser allows it without a tap. Why: opening the app must go straight in.
